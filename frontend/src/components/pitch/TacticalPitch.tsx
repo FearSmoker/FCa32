@@ -1,0 +1,272 @@
+import React from 'react';
+import { FORMATIONS } from '../../config/brand';
+import type {
+  ActiveSlotChemistryEdge,
+  CompetitionCode,
+  DifficultyMode,
+  DraftCard,
+  DraftSlotAssignment,
+  FormationId,
+} from '../../types/game';
+
+interface TacticalPitchProps {
+  competition: CompetitionCode;
+  formation: FormationId;
+  slots: DraftSlotAssignment[];
+  difficulty?: DifficultyMode;
+  activeEdges?: ActiveSlotChemistryEdge[];
+  eligibleSlotIndices?: number[];
+  moveTargetIndices?: number[];
+  selectedSlotIndex?: number | null;
+  onSlotClick?: (slotIndex: number, currentCard: DraftCard | null) => void;
+  compact?: boolean;
+  animatedSlotIndices?: number[];
+  pitchLabel?: string;
+}
+
+function getSurname(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/);
+  if (parts.length <= 1) return fullName;
+  if (parts[0].length <= 3 && parts.length === 2) return fullName;
+  const particles = new Set(['di', 'de', 'da', 'do', 'dos', 'das', 'van', 'von', 'del', 'la', 'el']);
+  if (parts.length >= 3 && particles.has(parts[parts.length - 2].toLowerCase())) {
+    return `${parts[parts.length - 2]} ${parts[parts.length - 1]}`;
+  }
+  return parts[parts.length - 1];
+}
+
+export const TacticalPitch: React.FC<TacticalPitchProps> = ({
+  competition,
+  formation,
+  slots,
+  difficulty = 'classic',
+  activeEdges = [],
+  eligibleSlotIndices = [],
+  moveTargetIndices = [],
+  selectedSlotIndex = null,
+  onSlotClick,
+  compact = false,
+  animatedSlotIndices = [],
+  pitchLabel = 'Tactical Formation Pitch',
+}) => {
+  const formConfig = FORMATIONS[formation];
+  const hideRatings = difficulty === 'from_memory';
+  const eligibleSet = new Set(eligibleSlotIndices);
+  const moveTargets = new Set(moveTargetIndices);
+
+  return (
+    <div
+      className="pitch-board"
+      role="region"
+      aria-label={`${pitchLabel} (${formation})`}
+      style={compact ? { maxInlineSize: '430px', marginInline: 'auto' } : undefined}
+    >
+      {/* Crisp Vector Football Pitch Markings + Chemistry Beams */}
+      <svg
+        className="pitch-markings"
+        viewBox="0 0 300 405"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <radialGradient id="pitchFloodlight" cx="50%" cy="40%" r="70%">
+            <stop offset="0%" stopColor="rgba(255,255,255,0.12)" />
+            <stop offset="100%" stopColor="rgba(0,0,0,0.22)" />
+          </radialGradient>
+        </defs>
+        <rect x="0" y="0" width="300" height="405" fill="url(#pitchFloodlight)" />
+
+        {/* Outer touchline & goal lines */}
+        <rect
+          x="10"
+          y="10"
+          width="280"
+          height="385"
+          fill="none"
+          stroke="rgba(255,255,255,0.42)"
+          strokeWidth="1.6"
+        />
+
+        {/* Halfway line & center circle */}
+        <line
+          x1="10"
+          y1="202.5"
+          x2="290"
+          y2="202.5"
+          stroke="rgba(255,255,255,0.4)"
+          strokeWidth="1.4"
+        />
+        <circle
+          cx="150"
+          cy="202.5"
+          r="38"
+          fill="none"
+          stroke="rgba(255,255,255,0.4)"
+          strokeWidth="1.4"
+        />
+        <circle cx="150" cy="202.5" r="2.6" fill="rgba(255,255,255,0.6)" />
+
+        {/* Top Penalty Area (Attacking Goal) */}
+        <rect
+          x="74"
+          y="10"
+          width="152"
+          height="58"
+          fill="none"
+          stroke="rgba(255,255,255,0.4)"
+          strokeWidth="1.4"
+        />
+        <rect
+          x="110"
+          y="10"
+          width="80"
+          height="22"
+          fill="none"
+          stroke="rgba(255,255,255,0.4)"
+          strokeWidth="1.4"
+        />
+        <circle cx="150" cy="48" r="2.2" fill="rgba(255,255,255,0.6)" />
+        <path
+          d="M 118 68 A 36 36 0 0 0 182 68"
+          fill="none"
+          stroke="rgba(255,255,255,0.4)"
+          strokeWidth="1.4"
+        />
+
+        {/* Bottom Penalty Area (Defending / GK) */}
+        <rect
+          x="74"
+          y="337"
+          width="152"
+          height="58"
+          fill="none"
+          stroke="rgba(255,255,255,0.4)"
+          strokeWidth="1.4"
+        />
+        <rect
+          x="110"
+          y="373"
+          width="80"
+          height="22"
+          fill="none"
+          stroke="rgba(255,255,255,0.4)"
+          strokeWidth="1.4"
+        />
+        <circle cx="150" cy="357" r="2.2" fill="rgba(255,255,255,0.6)" />
+        <path
+          d="M 118 337 A 36 36 0 0 1 182 337"
+          fill="none"
+          stroke="rgba(255,255,255,0.4)"
+          strokeWidth="1.4"
+        />
+
+        {/* Corner arcs */}
+        <path d="M 10 18 A 8 8 0 0 0 18 10" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.3" />
+        <path d="M 282 10 A 8 8 0 0 0 290 18" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.3" />
+        <path d="M 10 387 A 8 8 0 0 1 18 395" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.3" />
+        <path d="M 282 395 A 8 8 0 0 1 290 387" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.3" />
+
+        {/* Verified Chemistry Links between Drafted Players */}
+        {activeEdges.map((edge) => {
+          const fromSpec = formConfig.slots[edge.fromSlotIndex];
+          const toSpec = formConfig.slots[edge.toSlotIndex];
+          if (!fromSpec || !toSpec) return null;
+          const x1 = (fromSpec.x / 100) * 300;
+          const y1 = (fromSpec.y / 100) * 405;
+          const x2 = (toSpec.x / 100) * 300;
+          const y2 = (toSpec.y / 100) * 405;
+          const isEdition = edge.tier === 'edition';
+          return (
+            <line
+              key={`${edge.fromSlotIndex}-${edge.toSlotIndex}`}
+              x1={x1}
+              y1={y1}
+              x2={x2}
+              y2={y2}
+              stroke={isEdition ? '#facc15' : '#5eead4'}
+              strokeWidth={isEdition ? '2.8' : '2'}
+              strokeOpacity="0.82"
+              strokeDasharray={isEdition ? undefined : '5 4'}
+            />
+          );
+        })}
+      </svg>
+
+      {/* 11 Interactive Position Nodes */}
+      {formConfig.slots.map((spec) => {
+        const assignment = slots.find((s) => s.slotIndex === spec.slotIndex);
+        const card = assignment?.card ?? null;
+        const isEligible = !card && eligibleSet.has(spec.slotIndex);
+        const isMoveTarget = moveTargets.has(spec.slotIndex);
+        const isSelected = selectedSlotIndex === spec.slotIndex;
+        const shirt = card?.shirt_numbers?.[0];
+        const arriving = card && animatedSlotIndices.includes(spec.slotIndex);
+        const nameWidth = formConfig.slots.reduce((width, neighbor) => {
+          if (neighbor === spec || Math.abs(neighbor.y - spec.y) > 5) return width;
+          return Math.min(width, Math.abs(neighbor.x - spec.x) - 1.5);
+        }, Math.min(27, spec.x * 2 - 4, (100 - spec.x) * 2 - 4));
+
+        const buttonLabel = card
+          ? `${spec.role}: ${card.player_name} (${card.team_code} ${card.edition})${hideRatings ? '' : `, OVR ${card.ovr}`}`
+          : `Empty ${spec.role} slot${isEligible ? ' — compatible with selected player' : ''}`;
+
+        return (
+          <div
+            key={spec.slotIndex}
+            className="pitch-node-wrapper"
+            style={{ left: `${spec.x}%`, top: `${spec.y}%`, '--pitch-name-width': `${nameWidth}cqi` } as React.CSSProperties}
+          >
+            <button
+              type="button"
+              className={[
+                'pitch-slot-btn',
+                card ? 'is-filled' : '',
+                !hideRatings && card?.legend ? 'legend-card' : '',
+                isEligible ? 'is-eligible' : '',
+                isMoveTarget ? 'is-move-target' : '',
+                isSelected ? 'is-active-slot' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              aria-label={isMoveTarget ? `${buttonLabel} — ${card ? 'swap' : 'move'} selected player here` : buttonLabel}
+              aria-pressed={isSelected}
+              onClick={() => onSlotClick?.(spec.slotIndex, card)}
+            >
+              {card ? (
+                <>
+                  {arriving && <span key={`arrival:${card.card_id}`} className="pitch-pick-ring" aria-hidden="true" />}
+                  <span key={card.card_id} className={arriving ? 'tabular-nums pitch-pick-mark' : 'tabular-nums'}
+                    style={{ fontSize: '0.96rem' }}>
+                    {shirt ?? spec.role}
+                  </span>
+                  {!compact && !hideRatings && (
+                    <span className="pitch-ovr-tag" aria-hidden="true">
+                      {card.ovr}
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span>{spec.role}</span>
+              )}
+            </button>
+
+            {card && (
+              <div
+                key={card.card_id}
+                className={arriving ? 'pitch-name-plate pitch-pick-name' : 'pitch-name-plate'}
+                style={{
+                  borderColor:
+                    competition === 'worldcup'
+                      ? 'rgba(250, 204, 21, 0.45)'
+                      : 'rgba(147, 197, 253, 0.45)',
+                }}
+              >
+                {getSurname(card.player_name)}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+};

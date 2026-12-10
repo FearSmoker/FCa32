@@ -1,0 +1,627 @@
+year,club,player,birth,role,apps,goals,source,source_id,full,country,starts,assists,raw_position,role_basis,wikidata_id,transfermarkt_id
+1983,Waldhof Mannheim,Jürgen Kohler,1965-10-06,DF,5,0,https://en.wikipedia.org/wiki/J%C3%BCrgen_Kohler#Career_statistics,wd:Q308925,Jürgen Kohler,GER,,,DF,recorded_career_role,Q308925,119
+1984,FC Schalke 04,Olaf Thon,1966-05-01,DF,34,10,https://en.wikipedia.org/wiki/Olaf_Thon#Career_statistics,wd:Q366493,Olaf Thon,,,,DF,recorded_career_role,Q366493,282
+1984,Waldhof Mannheim,Jürgen Kohler,1965-10-06,DF,26,2,https://en.wikipedia.org/wiki/J%C3%BCrgen_Kohler#Career_statistics,wd:Q308925,Jürgen Kohler,GER,,,DF,recorded_career_role,Q308925,119
+1985,1. FC Köln,Bodo Illgner,1967-04-07,GK,2,0,https://en.wikipedia.org/wiki/Bodo_Illgner#Career_statistics,wd:Q833002,Bodo Illgner,GER,,,GK,recorded_career_role,Q833002,24474
+1985,1. FC Nürnberg,Stefan Reuter,1966-10-16,DF,33,2,https://en.wikipedia.org/wiki/Stefan_Reuter#Career_statistics,wd:Q327285,Stefan Reuter,GER,,,DF,recorded_career_role,Q327285,130
+1985,Eintracht Frankfurt,Andreas Möller,1967-09-02,MF,1,0,https://en.wikipedia.org/wiki/Andreas_M%C3%B6ller#Career_statistics,wd:Q155919,Andreas Möller,,,,MF,recorded_career_role,Q155919,124
+1985,FC Schalke 04,Olaf Thon,1966-05-01,DF,34,10,https://en.wikipedia.org/wiki/Olaf_Thon#Career_statistics,wd:Q366493,Olaf Thon,,,,DF,recorded_career_role,Q366493,282
+1985,Waldhof Mannheim,Jürgen Kohler,1965-10-06,DF,32,1,https://en.wikipedia.org/wiki/J%C3%BCrgen_Kohler#Career_statistics,wd:Q308925,Jürgen Kohler,GER,,,DF,recorded_career_role,Q308925,119
+1986,1. FC Köln,Bodo Illgner,1967-04-07,GK,16,0,https://en.wikipedia.org/wiki/Bodo_Illgner#Career_statistics,wd:Q833002,Bodo Illgner,GER,,,GK,recorded_career_role,Q833002,24474
+1986,1. FC Nürnberg,Stefan Reuter,1966-10-16,DF,33,6,https://en.wikipedia.org/wiki/Stefan_Reuter#Career_statistics,wd:Q327285,Stefan Reuter,GER,,,DF,recorded_career_role,Q327285,130
+1986,Eintracht Frankfurt,Andreas Möller,1967-09-02,MF,22,1,https://en.wikipedia.org/wiki/Andreas_M%C3%B6ller#Career_statistics,wd:Q155919,Andreas Möller,,,,MF,recorded_career_role,Q155919,124
+1986,FC Schalke 04,Olaf Thon,1966-05-01,DF,33,8,https://en.wikipedia.org/wiki/Olaf_Thon#Career_statistics,wd:Q366493,Olaf Thon,,,,DF,recorded_career_role,Q366493,282
+1986,Waldhof Mannheim,Jürgen Kohler,1965-10-06,DF,32,3,https://en.wikipedia.org/wiki/J%C3%BCrgen_Kohler#Career_statistics,wd:Q308925,Jürgen Kohler,GER,,,DF,recorded_career_role,Q308925,119
+1986,Werder Bremen,Dieter Eilts,1964-12-13,MF,1,0,https://en.wikipedia.org/wiki/Dieter_Eilts#Career_statistics,wd:Q247242,Dieter Eilts,GER,,,MF,recorded_career_role,Q247242,525
+1987,1. FC Köln,Jürgen Kohler,1965-10-06,DF,30,2,https://en.wikipedia.org/wiki/J%C3%BCrgen_Kohler#Career_statistics,wd:Q308925,Jürgen Kohler,GER,,,DF,recorded_career_role,Q308925,119
+1987,1. FC Köln,Bodo Illgner,1967-04-07,GK,34,0,https://en.wikipedia.org/wiki/Bodo_Illgner#Career_statistics,wd:Q833002,Bodo Illgner,GER,,,GK,recorded_career_role,Q833002,24474
+1987,1. FC Nürnberg,Stefan Reuter,1966-10-16,DF,34,2,https://en.wikipedia.org/wiki/Stefan_Reuter#Career_statistics,wd:Q327285,Stefan Reuter,GER,,,DF,recorded_career_role,Q327285,130
+1987,Bayern Munchen,Mark Hughes,1963-11-01,FW,18,6,https://en.wikipedia.org/wiki/Mark_Hughes#Career_statistics,wd:Q214513,Mark Hughes,WAL,,,FW,recorded_career_role,Q214513,8022
+1987,Borussia Dortmund,Andreas Möller,1967-09-02,MF,14,3,https://en.wikipedia.org/wiki/Andreas_M%C3%B6ller#Career_statistics,wd:Q155919,Andreas Möller,,,,MF,recorded_career_role,Q155919,124
+1987,Borussia Mönchengladbach,Stefan Effenberg,1968-08-02,MF,15,1,https://en.wikipedia.org/wiki/Stefan_Effenberg#Career_statistics,wd:Q44522,Stefan Effenberg,,,,MF,recorded_career_role,Q44522,197
+1987,Eintracht Frankfurt,Andreas Möller,1967-09-02,MF,12,4,https://en.wikipedia.org/wiki/Andreas_M%C3%B6ller#Career_statistics,wd:Q155919,Andreas Möller,,,,MF,recorded_career_role,Q155919,124
+1987,Eintracht Frankfurt,Thomas Ernst,1967-12-23,GK,1,0,https://en.wikipedia.org/wiki/Thomas_Ernst#Career_statistics,wd:Q98406,Thomas Ernst,,,,GK,recorded_career_role,Q98406,594
+1987,FC Schalke 04,Olaf Thon,1966-05-01,DF,28,14,https://en.wikipedia.org/wiki/Olaf_Thon#Career_statistics,wd:Q366493,Olaf Thon,,,,DF,recorded_career_role,Q366493,282
+1987,FC Schalke 04,Bjarne Goldbæk,1968-10-06,MF,22,3,https://en.wikipedia.org/wiki/Bjarne_Goldb%C3%A6k#Career_statistics,wd:Q681412,Bjarne Goldbæk,,,,MF,recorded_career_role,Q681412,3105
+1987,Karlsruher SC,Oliver Kahn,1969-06-15,GK,2,0,https://en.wikipedia.org/wiki/Oliver_Kahn#Career_statistics,wd:Q131261,Oliver Kahn,,,,GK,recorded_career_role,Q131261,206
+1987,Werder Bremen,Karl-Heinz Riedle,1965-09-16,FW,33,18,https://en.wikipedia.org/wiki/Karl-Heinz_Riedle#Career_statistics,wd:Q159951,Karl-Heinz Riedle,GER,,,FW,recorded_career_role,Q159951,13806
+1987,Werder Bremen,Dieter Eilts,1964-12-13,MF,2,0,https://en.wikipedia.org/wiki/Dieter_Eilts#Career_statistics,wd:Q247242,Dieter Eilts,GER,,,MF,recorded_career_role,Q247242,525
+1988,1. FC Köln,Jürgen Kohler,1965-10-06,DF,27,0,https://en.wikipedia.org/wiki/J%C3%BCrgen_Kohler#Career_statistics,wd:Q308925,Jürgen Kohler,GER,,,DF,recorded_career_role,Q308925,119
+1988,1. FC Köln,Bodo Illgner,1967-04-07,GK,33,0,https://en.wikipedia.org/wiki/Bodo_Illgner#Career_statistics,wd:Q833002,Bodo Illgner,GER,,,GK,recorded_career_role,Q833002,24474
+1988,Bayern Munchen,Stefan Reuter,1966-10-16,DF,32,0,https://en.wikipedia.org/wiki/Stefan_Reuter#Career_statistics,wd:Q327285,Stefan Reuter,GER,,,DF,recorded_career_role,Q327285,130
+1988,Bayern Munchen,Olaf Thon,1966-05-01,DF,32,8,https://en.wikipedia.org/wiki/Olaf_Thon#Career_statistics,wd:Q366493,Olaf Thon,,,,DF,recorded_career_role,Q366493,282
+1988,Borussia Dortmund,Andreas Möller,1967-09-02,MF,29,11,https://en.wikipedia.org/wiki/Andreas_M%C3%B6ller#Career_statistics,wd:Q155919,Andreas Möller,,,,MF,recorded_career_role,Q155919,124
+1988,Borussia Mönchengladbach,Stefan Effenberg,1968-08-02,MF,29,3,https://en.wikipedia.org/wiki/Stefan_Effenberg#Career_statistics,wd:Q44522,Stefan Effenberg,,,,MF,recorded_career_role,Q44522,197
+1988,Karlsruher SC,Oliver Kahn,1969-06-15,GK,2,0,https://en.wikipedia.org/wiki/Oliver_Kahn#Career_statistics,wd:Q131261,Oliver Kahn,,,,GK,recorded_career_role,Q131261,206
+1988,Werder Bremen,Karl-Heinz Riedle,1965-09-16,FW,33,13,https://en.wikipedia.org/wiki/Karl-Heinz_Riedle#Career_statistics,wd:Q159951,Karl-Heinz Riedle,GER,,,FW,recorded_career_role,Q159951,13806
+1988,Werder Bremen,Dieter Eilts,1964-12-13,MF,13,0,https://en.wikipedia.org/wiki/Dieter_Eilts#Career_statistics,wd:Q247242,Dieter Eilts,GER,,,MF,recorded_career_role,Q247242,525
+1989,1. FC Kaiserslautern,Bjarne Goldbæk,1968-10-06,MF,3,0,https://en.wikipedia.org/wiki/Bjarne_Goldb%C3%A6k#Career_statistics,wd:Q681412,Bjarne Goldbæk,,,,MF,recorded_career_role,Q681412,3105
+1989,1. FC Köln,Bodo Illgner,1967-04-07,GK,34,0,https://en.wikipedia.org/wiki/Bodo_Illgner#Career_statistics,wd:Q833002,Bodo Illgner,GER,,,GK,recorded_career_role,Q833002,24474
+1989,Bayer 04 Leverkusen,Heiko Herrlich,1971-12-03,FW,16,0,https://en.wikipedia.org/wiki/Heiko_Herrlich#Career_statistics,wd:Q677546,Heiko Herrlich,GER,,,FW,recorded_career_role,Q677546,114
+1989,Bayern Munchen,Jürgen Kohler,1965-10-06,DF,26,2,https://en.wikipedia.org/wiki/J%C3%BCrgen_Kohler#Career_statistics,wd:Q308925,Jürgen Kohler,GER,,,DF,recorded_career_role,Q308925,119
+1989,Bayern Munchen,Stefan Reuter,1966-10-16,DF,33,0,https://en.wikipedia.org/wiki/Stefan_Reuter#Career_statistics,wd:Q327285,Stefan Reuter,GER,,,DF,recorded_career_role,Q327285,130
+1989,Bayern Munchen,Olaf Thon,1966-05-01,DF,20,8,https://en.wikipedia.org/wiki/Olaf_Thon#Career_statistics,wd:Q366493,Olaf Thon,,,,DF,recorded_career_role,Q366493,282
+1989,Borussia Dortmund,Andreas Möller,1967-09-02,MF,32,10,https://en.wikipedia.org/wiki/Andreas_M%C3%B6ller#Career_statistics,wd:Q155919,Andreas Möller,,,,MF,recorded_career_role,Q155919,124
+1989,Borussia Mönchengladbach,Stefan Effenberg,1968-08-02,MF,29,6,https://en.wikipedia.org/wiki/Stefan_Effenberg#Career_statistics,wd:Q44522,Stefan Effenberg,,,,MF,recorded_career_role,Q44522,197
+1989,Karlsruher SC,Mehmet Scholl,1970-10-16,MF,3,1,https://en.wikipedia.org/wiki/Mehmet_Scholl#Career_statistics,wd:Q154156,Mehmet Scholl,,,,MF,recorded_career_role,Q154156,217
+1989,Werder Bremen,Karl-Heinz Riedle,1965-09-16,FW,20,7,https://en.wikipedia.org/wiki/Karl-Heinz_Riedle#Career_statistics,wd:Q159951,Karl-Heinz Riedle,GER,,,FW,recorded_career_role,Q159951,13806
+1989,Werder Bremen,Dieter Eilts,1964-12-13,MF,31,1,https://en.wikipedia.org/wiki/Dieter_Eilts#Career_statistics,wd:Q247242,Dieter Eilts,GER,,,MF,recorded_career_role,Q247242,525
+1989,Werder Bremen,Marco Bode,1969-07-23,MF,20,4,https://en.wikipedia.org/wiki/Marco_Bode#Career_statistics,wd:Q437274,Marco Bode,GER,,,MF,recorded_career_role,Q437274,520
+1990,1. FC Kaiserslautern,Bjarne Goldbæk,1968-10-06,MF,22,4,https://en.wikipedia.org/wiki/Bjarne_Goldb%C3%A6k#Career_statistics,wd:Q681412,Bjarne Goldbæk,,,,MF,recorded_career_role,Q681412,3105
+1990,1. FC Köln,Alexander Bade,1970-08-25,GK,1,0,https://en.wikipedia.org/wiki/Alexander_Bade#Career_statistics,wd:Q316801,Alexander Bade,,,,GK,recorded_career_role,Q316801,31
+1990,1. FC Köln,Bodo Illgner,1967-04-07,GK,34,0,https://en.wikipedia.org/wiki/Bodo_Illgner#Career_statistics,wd:Q833002,Bodo Illgner,GER,,,GK,recorded_career_role,Q833002,24474
+1990,Bayer 04 Leverkusen,Ulf Kirsten,1965-12-04,FW,32,11,https://en.wikipedia.org/wiki/Ulf_Kirsten#Career_statistics,wd:Q310519,Ulf Kirsten,,,,FW,recorded_career_role,Q310519,74
+1990,Bayer 04 Leverkusen,Heiko Herrlich,1971-12-03,FW,18,3,https://en.wikipedia.org/wiki/Heiko_Herrlich#Career_statistics,wd:Q677546,Heiko Herrlich,GER,,,FW,recorded_career_role,Q677546,114
+1990,Bayern Munchen,Jürgen Kohler,1965-10-06,DF,29,4,https://en.wikipedia.org/wiki/J%C3%BCrgen_Kohler#Career_statistics,wd:Q308925,Jürgen Kohler,GER,,,DF,recorded_career_role,Q308925,119
+1990,Bayern Munchen,Stefan Reuter,1966-10-16,DF,30,4,https://en.wikipedia.org/wiki/Stefan_Reuter#Career_statistics,wd:Q327285,Stefan Reuter,GER,,,DF,recorded_career_role,Q327285,130
+1990,Bayern Munchen,Olaf Thon,1966-05-01,DF,25,6,https://en.wikipedia.org/wiki/Olaf_Thon#Career_statistics,wd:Q366493,Olaf Thon,,,,DF,recorded_career_role,Q366493,282
+1990,Bayern Munchen,Stefan Effenberg,1968-08-02,MF,32,9,https://en.wikipedia.org/wiki/Stefan_Effenberg#Career_statistics,wd:Q44522,Stefan Effenberg,,,,MF,recorded_career_role,Q44522,197
+1990,Eintracht Frankfurt,Andreas Möller,1967-09-02,MF,32,16,https://en.wikipedia.org/wiki/Andreas_M%C3%B6ller#Career_statistics,wd:Q155919,Andreas Möller,,,,MF,recorded_career_role,Q155919,124
+1990,Eintracht Frankfurt,Tony Yeboah,1966-06-06,FW,26,8,https://en.wikipedia.org/wiki/Tony_Yeboah#Career_statistics,wd:Q379603,Tony Yeboah,GHA,,,FW,recorded_career_role,Q379603,328
+1990,Fortuna Dusseldorf,Jörg Albertz,1971-01-29,MF,12,1,https://en.wikipedia.org/wiki/J%C3%B6rg_Albertz#Career_statistics,wd:Q651132,Jörg Albertz,,,,MF,recorded_career_role,Q651132,1125
+1990,Karlsruher SC,Oliver Kahn,1969-06-15,GK,22,0,https://en.wikipedia.org/wiki/Oliver_Kahn#Career_statistics,wd:Q131261,Oliver Kahn,,,,GK,recorded_career_role,Q131261,206
+1990,Karlsruher SC,Mehmet Scholl,1970-10-16,MF,27,6,https://en.wikipedia.org/wiki/Mehmet_Scholl#Career_statistics,wd:Q154156,Mehmet Scholl,,,,MF,recorded_career_role,Q154156,217
+1990,SG Wattenscheid 09,Thorsten Fink,1967-10-29,MF,28,4,https://en.wikipedia.org/wiki/Thorsten_Fink#Career_statistics,wd:Q558041,Thorsten Fink,,,,MF,recorded_career_role,Q558041,199
+1990,VfL Bochum,Peter Peschel,1972-01-26,MF,29,5,https://en.wikipedia.org/wiki/Peter_Peschel#Career_statistics,wd:Q872125,Peter Peschel,,,,MF,recorded_career_role,Q872125,633
+1990,Werder Bremen,Dieter Eilts,1964-12-13,MF,32,0,https://en.wikipedia.org/wiki/Dieter_Eilts#Career_statistics,wd:Q247242,Dieter Eilts,GER,,,MF,recorded_career_role,Q247242,525
+1990,Werder Bremen,Marco Bode,1969-07-23,MF,25,3,https://en.wikipedia.org/wiki/Marco_Bode#Career_statistics,wd:Q437274,Marco Bode,GER,,,MF,recorded_career_role,Q437274,520
+1991,1. FC Kaiserslautern,Bjarne Goldbæk,1968-10-06,MF,24,2,https://en.wikipedia.org/wiki/Bjarne_Goldb%C3%A6k#Career_statistics,wd:Q681412,Bjarne Goldbæk,,,,MF,recorded_career_role,Q681412,3105
+1991,1. FC Köln,Alexander Bade,1970-08-25,GK,4,0,https://en.wikipedia.org/wiki/Alexander_Bade#Career_statistics,wd:Q316801,Alexander Bade,,,,GK,recorded_career_role,Q316801,31
+1991,1. FC Köln,Bodo Illgner,1967-04-07,GK,37,0,https://en.wikipedia.org/wiki/Bodo_Illgner#Career_statistics,wd:Q833002,Bodo Illgner,GER,,,GK,recorded_career_role,Q833002,24474
+1991,Bayer 04 Leverkusen,Christian Wörns,1972-05-10,DF,38,0,https://en.wikipedia.org/wiki/Christian_W%C3%B6rns#Career_statistics,wd:Q167241,Christian Wörns,GER,,,DF,recorded_career_role,Q167241,137
+1991,Bayer 04 Leverkusen,Ulf Kirsten,1965-12-04,FW,23,12,https://en.wikipedia.org/wiki/Ulf_Kirsten#Career_statistics,wd:Q310519,Ulf Kirsten,,,,FW,recorded_career_role,Q310519,74
+1991,Bayer 04 Leverkusen,Heiko Herrlich,1971-12-03,FW,28,3,https://en.wikipedia.org/wiki/Heiko_Herrlich#Career_statistics,wd:Q677546,Heiko Herrlich,GER,,,FW,recorded_career_role,Q677546,114
+1991,Bayern München,Olaf Thon,1966-05-01,DF,24,2,https://en.wikipedia.org/wiki/Olaf_Thon#Career_statistics,wd:Q366493,Olaf Thon,,,,DF,recorded_career_role,Q366493,282
+1991,Bayern München,Stefan Effenberg,1968-08-02,MF,33,10,https://en.wikipedia.org/wiki/Stefan_Effenberg#Career_statistics,wd:Q44522,Stefan Effenberg,,,,MF,recorded_career_role,Q44522,197
+1991,Bayern München,Uwe Gospodarek,1973-08-06,GK,1,0,https://en.wikipedia.org/wiki/Uwe_Gospodarek#Career_statistics,wd:Q542976,Uwe Gospodarek,,,,GK,recorded_career_role,Q542976,6
+1991,Dynamo Dresden,Sven Kmetsch,1970-08-13,MF,30,3,https://en.wikipedia.org/wiki/Sven_Kmetsch#Career_statistics,wd:Q464102,Sven Kmetsch,,,,MF,recorded_career_role,Q464102,267
+1991,Dynamo Dresden,Uwe Rösler,1968-11-15,FW,33,4,https://en.wikipedia.org/wiki/Uwe_R%C3%B6sler#Career_statistics,wd:Q566127,Uwe Rösler,,,,FW,recorded_career_role,Q566127,1440
+1991,Eintracht Frankfurt,Andreas Möller,1967-09-02,MF,37,12,https://en.wikipedia.org/wiki/Andreas_M%C3%B6ller#Career_statistics,wd:Q155919,Andreas Möller,,,,MF,recorded_career_role,Q155919,124
+1991,Eintracht Frankfurt,Tony Yeboah,1966-06-06,FW,34,15,https://en.wikipedia.org/wiki/Tony_Yeboah#Career_statistics,wd:Q379603,Tony Yeboah,GHA,,,FW,recorded_career_role,Q379603,328
+1991,FC Schalke 04,Jens Lehmann,1969-11-10,GK,37,0,https://en.wikipedia.org/wiki/Jens_Lehmann#Career_statistics,wd:Q57114,Jens Lehmann,GER,,,GK,recorded_career_role,Q57114,122
+1991,Fortuna Düsseldorf,Jörg Albertz,1971-01-29,MF,11,0,https://en.wikipedia.org/wiki/J%C3%B6rg_Albertz#Career_statistics,wd:Q651132,Jörg Albertz,,,,MF,recorded_career_role,Q651132,1125
+1991,Karlsruher SC,Oliver Kahn,1969-06-15,GK,37,0,https://en.wikipedia.org/wiki/Oliver_Kahn#Career_statistics,wd:Q131261,Oliver Kahn,,,,GK,recorded_career_role,Q131261,206
+1991,Karlsruher SC,Mehmet Scholl,1970-10-16,MF,28,4,https://en.wikipedia.org/wiki/Mehmet_Scholl#Career_statistics,wd:Q154156,Mehmet Scholl,,,,MF,recorded_career_role,Q154156,217
+1991,Karlsruher SC,Jens Nowotny,1974-01-11,DF,4,0,https://en.wikipedia.org/wiki/Jens_Nowotny#Career_statistics,wd:Q159050,Jens Nowotny,,,,DF,recorded_career_role,Q159050,82
+1991,MSV Duisburg,Alfred Nijhuis,1966-03-23,DF,33,5,https://en.wikipedia.org/wiki/Alfred_Nijhuis#Career_statistics,wd:Q1365861,Alfred Nijhuis,NED,,,DF,recorded_career_role,Q1365861,126
+1991,SG Wattenscheid 09,Thorsten Fink,1967-10-29,MF,32,8,https://en.wikipedia.org/wiki/Thorsten_Fink#Career_statistics,wd:Q558041,Thorsten Fink,,,,MF,recorded_career_role,Q558041,199
+1991,Stuttgarter Kickers,Claus Reitmaier,1964-03-17,GK,30,0,https://en.wikipedia.org/wiki/Claus_Reitmaier#Career_statistics,wd:Q461842,Claus Reitmaier,,,,GK,recorded_career_role,Q461842,671
+1991,VfL Bochum,Dariusz Wosz,1969-06-08,MF,16,0,https://en.wikipedia.org/wiki/Dariusz_Wosz#Career_statistics,wd:Q644323,Dariusz Wosz,,,,MF,recorded_career_role,Q644323,360
+1991,VfL Bochum,Peter Peschel,1972-01-26,MF,13,0,https://en.wikipedia.org/wiki/Peter_Peschel#Career_statistics,wd:Q872125,Peter Peschel,,,,MF,recorded_career_role,Q872125,633
+1991,Werder Bremen,Dieter Eilts,1964-12-13,MF,37,1,https://en.wikipedia.org/wiki/Dieter_Eilts#Career_statistics,wd:Q247242,Dieter Eilts,GER,,,MF,recorded_career_role,Q247242,525
+1991,Werder Bremen,Marco Bode,1969-07-23,MF,32,12,https://en.wikipedia.org/wiki/Marco_Bode#Career_statistics,wd:Q437274,Marco Bode,GER,,,MF,recorded_career_role,Q437274,520
+1992,1. FC Kaiserslautern,Bjarne Goldbæk,1968-10-06,MF,28,5,https://en.wikipedia.org/wiki/Bjarne_Goldb%C3%A6k#Career_statistics,wd:Q681412,Bjarne Goldbæk,,,,MF,recorded_career_role,Q681412,3105
+1992,1. FC Köln,Bodo Illgner,1967-04-07,GK,31,0,https://en.wikipedia.org/wiki/Bodo_Illgner#Career_statistics,wd:Q833002,Bodo Illgner,GER,,,GK,recorded_career_role,Q833002,24474
+1992,1. FC Nürnberg,Uwe Rösler,1968-11-15,FW,28,0,https://en.wikipedia.org/wiki/Uwe_R%C3%B6sler#Career_statistics,wd:Q566127,Uwe Rösler,,,,FW,recorded_career_role,Q566127,1440
+1992,Bayer 04 Leverkusen,Christian Wörns,1972-05-10,DF,34,2,https://en.wikipedia.org/wiki/Christian_W%C3%B6rns#Career_statistics,wd:Q167241,Christian Wörns,GER,,,DF,recorded_career_role,Q167241,137
+1992,Bayer 04 Leverkusen,Ulf Kirsten,1965-12-04,FW,33,20,https://en.wikipedia.org/wiki/Ulf_Kirsten#Career_statistics,wd:Q310519,Ulf Kirsten,,,,FW,recorded_career_role,Q310519,74
+1992,Bayer 04 Leverkusen,Heiko Herrlich,1971-12-03,FW,13,0,https://en.wikipedia.org/wiki/Heiko_Herrlich#Career_statistics,wd:Q677546,Heiko Herrlich,GER,,,FW,recorded_career_role,Q677546,114
+1992,Bayer 05 Uerdingen,Markus Feldhoff,1974-08-29,FW,5,0,https://en.wikipedia.org/wiki/Markus_Feldhoff#Career_statistics,wd:Q1901472,Markus Feldhoff,,,,FW,recorded_career_role,Q1901472,654
+1992,Bayern Munchen,Mehmet Scholl,1970-10-16,MF,31,7,https://en.wikipedia.org/wiki/Mehmet_Scholl#Career_statistics,wd:Q154156,Mehmet Scholl,,,,MF,recorded_career_role,Q154156,217
+1992,Bayern Munchen,Olaf Thon,1966-05-01,DF,32,5,https://en.wikipedia.org/wiki/Olaf_Thon#Career_statistics,wd:Q366493,Olaf Thon,,,,DF,recorded_career_role,Q366493,282
+1992,Bayern Munchen,Uwe Gospodarek,1973-08-06,GK,2,0,https://en.wikipedia.org/wiki/Uwe_Gospodarek#Career_statistics,wd:Q542976,Uwe Gospodarek,,,,GK,recorded_career_role,Q542976,6
+1992,Borussia Dortmund,Stefan Reuter,1966-10-16,DF,26,0,https://en.wikipedia.org/wiki/Stefan_Reuter#Career_statistics,wd:Q327285,Stefan Reuter,GER,,,DF,recorded_career_role,Q327285,130
+1992,Dynamo Dresden,Sven Kmetsch,1970-08-13,MF,34,1,https://en.wikipedia.org/wiki/Sven_Kmetsch#Career_statistics,wd:Q464102,Sven Kmetsch,,,,MF,recorded_career_role,Q464102,267
+1992,Eintracht Frankfurt,Thomas Reis,1973-10-04,DF,3,0,https://en.wikipedia.org/wiki/Thomas_Reis#Career_statistics,wd:Q2426747,Thomas Reis,,,,DF,recorded_career_role,Q2426747,634
+1992,Eintracht Frankfurt,Tony Yeboah,1966-06-06,FW,27,20,https://en.wikipedia.org/wiki/Tony_Yeboah#Career_statistics,wd:Q379603,Tony Yeboah,GHA,,,FW,recorded_career_role,Q379603,328
+1992,FC Schalke 04,Thomas Linke,1969-12-26,DF,25,0,https://en.wikipedia.org/wiki/Thomas_Linke#Career_statistics,wd:Q163040,Thomas Linke,,,,DF,recorded_career_role,Q163040,209
+1992,FC Schalke 04,Jens Lehmann,1969-11-10,GK,8,0,https://en.wikipedia.org/wiki/Jens_Lehmann#Career_statistics,wd:Q57114,Jens Lehmann,GER,,,GK,recorded_career_role,Q57114,122
+1992,Karlsruher SC,Oliver Kahn,1969-06-15,GK,34,0,https://en.wikipedia.org/wiki/Oliver_Kahn#Career_statistics,wd:Q131261,Oliver Kahn,,,,GK,recorded_career_role,Q131261,206
+1992,Karlsruher SC,Jens Nowotny,1974-01-11,DF,29,3,https://en.wikipedia.org/wiki/Jens_Nowotny#Career_statistics,wd:Q159050,Jens Nowotny,,,,DF,recorded_career_role,Q159050,82
+1992,SG Wattenscheid 09,Thorsten Fink,1967-10-29,MF,32,8,https://en.wikipedia.org/wiki/Thorsten_Fink#Career_statistics,wd:Q558041,Thorsten Fink,,,,MF,recorded_career_role,Q558041,199
+1992,VfL Bochum,Dariusz Wosz,1969-06-08,MF,33,3,https://en.wikipedia.org/wiki/Dariusz_Wosz#Career_statistics,wd:Q644323,Dariusz Wosz,,,,MF,recorded_career_role,Q644323,360
+1992,VfL Bochum,Peter Peschel,1972-01-26,MF,7,0,https://en.wikipedia.org/wiki/Peter_Peschel#Career_statistics,wd:Q872125,Peter Peschel,,,,MF,recorded_career_role,Q872125,633
+1992,Werder Bremen,Andi Herzog,1968-09-10,MF,33,10,https://en.wikipedia.org/wiki/Andi_Herzog#Career_statistics,wd:Q160403,Andi Herzog,AUT,,,MF,recorded_career_role,Q160403,530
+1992,Werder Bremen,Dieter Eilts,1964-12-13,MF,24,1,https://en.wikipedia.org/wiki/Dieter_Eilts#Career_statistics,wd:Q247242,Dieter Eilts,GER,,,MF,recorded_career_role,Q247242,525
+1992,Werder Bremen,Marco Bode,1969-07-23,MF,29,4,https://en.wikipedia.org/wiki/Marco_Bode#Career_statistics,wd:Q437274,Marco Bode,GER,,,MF,recorded_career_role,Q437274,520
+1993,1. FC Kaiserslautern,Claus Reitmaier,1964-03-17,GK,7,0,https://en.wikipedia.org/wiki/Claus_Reitmaier#Career_statistics,wd:Q461842,Claus Reitmaier,,,,GK,recorded_career_role,Q461842,671
+1993,1. FC Kaiserslautern,Bjarne Goldbæk,1968-10-06,MF,3,0,https://en.wikipedia.org/wiki/Bjarne_Goldb%C3%A6k#Career_statistics,wd:Q681412,Bjarne Goldbæk,,,,MF,recorded_career_role,Q681412,3105
+1993,1. FC Köln,Carsten Jancker,1974-08-28,FW,1,1,https://en.wikipedia.org/wiki/Carsten_Jancker#Career_statistics,wd:Q170150,Carsten Jancker,,,,FW,recorded_career_role,Q170150,202
+1993,1. FC Köln,Tomasz Zdebel,1973-05-25,MF,1,0,https://en.wikipedia.org/wiki/Tomasz_Zdebel#Career_statistics,wd:Q62796,Tomasz Zdebel,POL,,,MF,recorded_career_role,Q62796,3836
+1993,1. FC Köln,Bodo Illgner,1967-04-07,GK,33,0,https://en.wikipedia.org/wiki/Bodo_Illgner#Career_statistics,wd:Q833002,Bodo Illgner,GER,,,GK,recorded_career_role,Q833002,24474
+1993,Bayer 04 Leverkusen,Christian Wörns,1972-05-10,DF,33,6,https://en.wikipedia.org/wiki/Christian_W%C3%B6rns#Career_statistics,wd:Q167241,Christian Wörns,GER,,,DF,recorded_career_role,Q167241,137
+1993,Bayer 04 Leverkusen,Ulf Kirsten,1965-12-04,FW,28,12,https://en.wikipedia.org/wiki/Ulf_Kirsten#Career_statistics,wd:Q310519,Ulf Kirsten,,,,FW,recorded_career_role,Q310519,74
+1993,Bayer 04 Leverkusen,Paulo Sérgio,1969-06-02,FW,32,17,https://en.wikipedia.org/wiki/Paulo_S%C3%A9rgio_%28footballer%2C_born_June_1969%29#Career_statistics,wd:Q316229,Paulo Sérgio,,,,FW,recorded_career_role,Q316229,218
+1993,Bayer 04 Leverkusen,Dirk Heinen,1970-12-03,GK,2,0,https://en.wikipedia.org/wiki/Dirk_Heinen#Career_statistics,wd:Q69806,Dirk Heinen,,,,GK,recorded_career_role,Q69806,440
+1993,Bayern Munchen,Mehmet Scholl,1970-10-16,MF,27,11,https://en.wikipedia.org/wiki/Mehmet_Scholl#Career_statistics,wd:Q154156,Mehmet Scholl,,,,MF,recorded_career_role,Q154156,217
+1993,Bayern Munchen,Dietmar Hamann,1973-08-27,MF,5,1,https://en.wikipedia.org/wiki/Dietmar_Hamann#Career_statistics,wd:Q155903,Dietmar Hamann,,,,MF,recorded_career_role,Q155903,919
+1993,Bayern Munchen,Olaf Thon,1966-05-01,DF,15,1,https://en.wikipedia.org/wiki/Olaf_Thon#Career_statistics,wd:Q366493,Olaf Thon,,,,DF,recorded_career_role,Q366493,282
+1993,Bayern Munchen,Uwe Gospodarek,1973-08-06,GK,2,0,https://en.wikipedia.org/wiki/Uwe_Gospodarek#Career_statistics,wd:Q542976,Uwe Gospodarek,,,,GK,recorded_career_role,Q542976,6
+1993,Borussia Dortmund,Karl-Heinz Riedle,1965-09-16,FW,22,4,https://en.wikipedia.org/wiki/Karl-Heinz_Riedle#Career_statistics,wd:Q159951,Karl-Heinz Riedle,GER,,,FW,recorded_career_role,Q159951,13806
+1993,Borussia Dortmund,Stefan Reuter,1966-10-16,DF,21,0,https://en.wikipedia.org/wiki/Stefan_Reuter#Career_statistics,wd:Q327285,Stefan Reuter,GER,,,DF,recorded_career_role,Q327285,130
+1993,Borussia Dortmund,Lars Ricken,1976-07-10,MF,5,1,https://en.wikipedia.org/wiki/Lars_Ricken#Career_statistics,wd:Q506919,Lars Ricken,GER,,,MF,recorded_career_role,Q506919,131
+1993,Borussia Mönchengladbach,Patrik Andersson,1971-08-18,DF,17,1,https://en.wikipedia.org/wiki/Patrik_Andersson#Career_statistics,wd:Q312089,Patrik Andersson,SWE,,,DF,recorded_career_role,Q312089,191
+1993,Borussia Mönchengladbach,Heiko Herrlich,1971-12-03,FW,23,8,https://en.wikipedia.org/wiki/Heiko_Herrlich#Career_statistics,wd:Q677546,Heiko Herrlich,GER,,,FW,recorded_career_role,Q677546,114
+1993,Dynamo Dresden,Sven Kmetsch,1970-08-13,MF,27,2,https://en.wikipedia.org/wiki/Sven_Kmetsch#Career_statistics,wd:Q464102,Sven Kmetsch,,,,MF,recorded_career_role,Q464102,267
+1993,Dynamo Dresden,Uwe Rösler,1968-11-15,FW,7,0,https://en.wikipedia.org/wiki/Uwe_R%C3%B6sler#Career_statistics,wd:Q566127,Uwe Rösler,,,,FW,recorded_career_role,Q566127,1440
+1993,Eintracht Frankfurt,Mirko Dickhaut,1971-01-11,DF,32,3,https://en.wikipedia.org/wiki/Mirko_Dickhaut#Career_statistics,wd:Q1938276,Mirko Dickhaut,GER,,,DF,recorded_career_role,Q1938276,622
+1993,Eintracht Frankfurt,Thomas Reis,1973-10-04,DF,9,1,https://en.wikipedia.org/wiki/Thomas_Reis#Career_statistics,wd:Q2426747,Thomas Reis,,,,DF,recorded_career_role,Q2426747,634
+1993,Eintracht Frankfurt,Tony Yeboah,1966-06-06,FW,22,18,https://en.wikipedia.org/wiki/Tony_Yeboah#Career_statistics,wd:Q379603,Tony Yeboah,GHA,,,FW,recorded_career_role,Q379603,328
+1993,Eintracht Frankfurt,Thomas Ernst,1967-12-23,GK,4,0,https://en.wikipedia.org/wiki/Thomas_Ernst#Career_statistics,wd:Q98406,Thomas Ernst,,,,GK,recorded_career_role,Q98406,594
+1993,FC Schalke 04,Thomas Linke,1969-12-26,DF,31,4,https://en.wikipedia.org/wiki/Thomas_Linke#Career_statistics,wd:Q163040,Thomas Linke,,,,DF,recorded_career_role,Q163040,209
+1993,FC Schalke 04,Jens Lehmann,1969-11-10,GK,21,0,https://en.wikipedia.org/wiki/Jens_Lehmann#Career_statistics,wd:Q57114,Jens Lehmann,GER,,,GK,recorded_career_role,Q57114,122
+1993,Hamburger SV,Jörg Albertz,1971-01-29,MF,31,4,https://en.wikipedia.org/wiki/J%C3%B6rg_Albertz#Career_statistics,wd:Q651132,Jörg Albertz,,,,MF,recorded_career_role,Q651132,1125
+1993,Karlsruher SC,Oliver Kahn,1969-06-15,GK,31,0,https://en.wikipedia.org/wiki/Oliver_Kahn#Career_statistics,wd:Q131261,Oliver Kahn,,,,GK,recorded_career_role,Q131261,206
+1993,Karlsruher SC,Jens Nowotny,1974-01-11,DF,20,2,https://en.wikipedia.org/wiki/Jens_Nowotny#Career_statistics,wd:Q159050,Jens Nowotny,,,,DF,recorded_career_role,Q159050,82
+1993,MSV Duisburg,Alfred Nijhuis,1966-03-23,DF,28,0,https://en.wikipedia.org/wiki/Alfred_Nijhuis#Career_statistics,wd:Q1365861,Alfred Nijhuis,NED,,,DF,recorded_career_role,Q1365861,126
+1993,SG Wattenscheid 09,Thorsten Fink,1967-10-29,MF,33,5,https://en.wikipedia.org/wiki/Thorsten_Fink#Career_statistics,wd:Q558041,Thorsten Fink,,,,MF,recorded_career_role,Q558041,199
+1993,Werder Bremen,Andi Herzog,1968-09-10,MF,30,6,https://en.wikipedia.org/wiki/Andi_Herzog#Career_statistics,wd:Q160403,Andi Herzog,AUT,,,MF,recorded_career_role,Q160403,530
+1993,Werder Bremen,Dieter Eilts,1964-12-13,MF,26,1,https://en.wikipedia.org/wiki/Dieter_Eilts#Career_statistics,wd:Q247242,Dieter Eilts,GER,,,MF,recorded_career_role,Q247242,525
+1993,Werder Bremen,Marco Bode,1969-07-23,MF,32,7,https://en.wikipedia.org/wiki/Marco_Bode#Career_statistics,wd:Q437274,Marco Bode,GER,,,MF,recorded_career_role,Q437274,520
+1994,1. FC Köln,Carsten Jancker,1974-08-28,FW,4,0,https://en.wikipedia.org/wiki/Carsten_Jancker#Career_statistics,wd:Q170150,Carsten Jancker,,,,FW,recorded_career_role,Q170150,202
+1994,1. FC Köln,Tomasz Zdebel,1973-05-25,MF,13,1,https://en.wikipedia.org/wiki/Tomasz_Zdebel#Career_statistics,wd:Q62796,Tomasz Zdebel,POL,,,MF,recorded_career_role,Q62796,3836
+1994,1. FC Köln,Bjarne Goldbæk,1968-10-06,MF,14,0,https://en.wikipedia.org/wiki/Bjarne_Goldb%C3%A6k#Career_statistics,wd:Q681412,Bjarne Goldbæk,,,,MF,recorded_career_role,Q681412,3105
+1994,1. FC Köln,Bodo Illgner,1967-04-07,GK,34,0,https://en.wikipedia.org/wiki/Bodo_Illgner#Career_statistics,wd:Q833002,Bodo Illgner,GER,,,GK,recorded_career_role,Q833002,24474
+1994,Bayer 04 Leverkusen,Christian Wörns,1972-05-10,DF,19,1,https://en.wikipedia.org/wiki/Christian_W%C3%B6rns#Career_statistics,wd:Q167241,Christian Wörns,GER,,,DF,recorded_career_role,Q167241,137
+1994,Bayer 04 Leverkusen,Ulf Kirsten,1965-12-04,FW,27,15,https://en.wikipedia.org/wiki/Ulf_Kirsten#Career_statistics,wd:Q310519,Ulf Kirsten,,,,FW,recorded_career_role,Q310519,74
+1994,Bayer 04 Leverkusen,Paulo Sérgio,1969-06-02,FW,28,9,https://en.wikipedia.org/wiki/Paulo_S%C3%A9rgio_%28footballer%2C_born_June_1969%29#Career_statistics,wd:Q316229,Paulo Sérgio,,,,FW,recorded_career_role,Q316229,218
+1994,Bayer 04 Leverkusen,Dirk Heinen,1970-12-03,GK,4,0,https://en.wikipedia.org/wiki/Dirk_Heinen#Career_statistics,wd:Q69806,Dirk Heinen,,,,GK,recorded_career_role,Q69806,440
+1994,Bayer 05 Uerdingen,Markus Feldhoff,1974-08-29,FW,33,7,https://en.wikipedia.org/wiki/Markus_Feldhoff#Career_statistics,wd:Q1901472,Markus Feldhoff,,,,FW,recorded_career_role,Q1901472,654
+1994,Bayern Munchen,Oliver Kahn,1969-06-15,GK,23,0,https://en.wikipedia.org/wiki/Oliver_Kahn#Career_statistics,wd:Q131261,Oliver Kahn,,,,GK,recorded_career_role,Q131261,206
+1994,Bayern Munchen,Mehmet Scholl,1970-10-16,MF,31,9,https://en.wikipedia.org/wiki/Mehmet_Scholl#Career_statistics,wd:Q154156,Mehmet Scholl,,,,MF,recorded_career_role,Q154156,217
+1994,Bayern Munchen,Dietmar Hamann,1973-08-27,MF,30,0,https://en.wikipedia.org/wiki/Dietmar_Hamann#Career_statistics,wd:Q155903,Dietmar Hamann,,,,MF,recorded_career_role,Q155903,919
+1994,Bayern Munchen,Uwe Gospodarek,1973-08-06,GK,2,0,https://en.wikipedia.org/wiki/Uwe_Gospodarek#Career_statistics,wd:Q542976,Uwe Gospodarek,,,,GK,recorded_career_role,Q542976,6
+1994,Borussia Dortmund,Andreas Möller,1967-09-02,MF,30,14,https://en.wikipedia.org/wiki/Andreas_M%C3%B6ller#Career_statistics,wd:Q155919,Andreas Möller,,,,MF,recorded_career_role,Q155919,124
+1994,Borussia Dortmund,Karl-Heinz Riedle,1965-09-16,FW,29,6,https://en.wikipedia.org/wiki/Karl-Heinz_Riedle#Career_statistics,wd:Q159951,Karl-Heinz Riedle,GER,,,FW,recorded_career_role,Q159951,13806
+1994,Borussia Dortmund,Stefan Reuter,1966-10-16,DF,33,4,https://en.wikipedia.org/wiki/Stefan_Reuter#Career_statistics,wd:Q327285,Stefan Reuter,GER,,,DF,recorded_career_role,Q327285,130
+1994,Borussia Dortmund,Lars Ricken,1976-07-10,MF,21,2,https://en.wikipedia.org/wiki/Lars_Ricken#Career_statistics,wd:Q506919,Lars Ricken,GER,,,MF,recorded_career_role,Q506919,131
+1994,Borussia Mönchengladbach,Patrik Andersson,1971-08-18,DF,34,1,https://en.wikipedia.org/wiki/Patrik_Andersson#Career_statistics,wd:Q312089,Patrik Andersson,SWE,,,DF,recorded_career_role,Q312089,191
+1994,Borussia Mönchengladbach,Stefan Effenberg,1968-08-02,MF,30,7,https://en.wikipedia.org/wiki/Stefan_Effenberg#Career_statistics,wd:Q44522,Stefan Effenberg,,,,MF,recorded_career_role,Q44522,197
+1994,Borussia Mönchengladbach,Heiko Herrlich,1971-12-03,FW,32,20,https://en.wikipedia.org/wiki/Heiko_Herrlich#Career_statistics,wd:Q677546,Heiko Herrlich,GER,,,FW,recorded_career_role,Q677546,114
+1994,Dynamo Dresden,Mark Schwarzer,1972-10-06,GK,2,0,https://en.wikipedia.org/wiki/Mark_Schwarzer#Career_statistics,wd:Q159057,Mark Schwarzer,,,,GK,recorded_career_role,Q159057,3357
+1994,Dynamo Dresden,Jens Jeremies,1974-03-05,MF,10,1,https://en.wikipedia.org/wiki/Jens_Jeremies#Career_statistics,wd:Q167962,Jens Jeremies,,,,MF,recorded_career_role,Q167962,204
+1994,Dynamo Dresden,Sven Kmetsch,1970-08-13,MF,2,0,https://en.wikipedia.org/wiki/Sven_Kmetsch#Career_statistics,wd:Q464102,Sven Kmetsch,,,,MF,recorded_career_role,Q464102,267
+1994,Eintracht Frankfurt,Mirko Dickhaut,1971-01-11,DF,29,3,https://en.wikipedia.org/wiki/Mirko_Dickhaut#Career_statistics,wd:Q1938276,Mirko Dickhaut,GER,,,DF,recorded_career_role,Q1938276,622
+1994,Eintracht Frankfurt,Thomas Reis,1973-10-04,DF,4,1,https://en.wikipedia.org/wiki/Thomas_Reis#Career_statistics,wd:Q2426747,Thomas Reis,,,,DF,recorded_career_role,Q2426747,634
+1994,Eintracht Frankfurt,Tony Yeboah,1966-06-06,FW,14,7,https://en.wikipedia.org/wiki/Tony_Yeboah#Career_statistics,wd:Q379603,Tony Yeboah,GHA,,,FW,recorded_career_role,Q379603,328
+1994,FC Schalke 04,Thomas Linke,1969-12-26,DF,31,2,https://en.wikipedia.org/wiki/Thomas_Linke#Career_statistics,wd:Q163040,Thomas Linke,,,,DF,recorded_career_role,Q163040,209
+1994,FC Schalke 04,Olaf Thon,1966-05-01,DF,26,1,https://en.wikipedia.org/wiki/Olaf_Thon#Career_statistics,wd:Q366493,Olaf Thon,,,,DF,recorded_career_role,Q366493,282
+1994,FC Schalke 04,Jens Lehmann,1969-11-10,GK,34,1,https://en.wikipedia.org/wiki/Jens_Lehmann#Career_statistics,wd:Q57114,Jens Lehmann,GER,,,GK,recorded_career_role,Q57114,122
+1994,Hamburger SV,Jörg Albertz,1971-01-29,MF,34,9,https://en.wikipedia.org/wiki/J%C3%B6rg_Albertz#Career_statistics,wd:Q651132,Jörg Albertz,,,,MF,recorded_career_role,Q651132,1125
+1994,Karlsruher SC,Tomislav Marić,1973-01-28,FW,4,0,https://en.wikipedia.org/wiki/Tomislav_Mari%C4%87#Career_statistics,wd:Q113351,Tomislav Marić,,,,FW,recorded_career_role,Q113351,664
+1994,Karlsruher SC,Jens Nowotny,1974-01-11,DF,26,1,https://en.wikipedia.org/wiki/Jens_Nowotny#Career_statistics,wd:Q159050,Jens Nowotny,,,,DF,recorded_career_role,Q159050,82
+1994,Karlsruher SC,Claus Reitmaier,1964-03-17,GK,33,0,https://en.wikipedia.org/wiki/Claus_Reitmaier#Career_statistics,wd:Q461842,Claus Reitmaier,,,,GK,recorded_career_role,Q461842,671
+1994,Karlsruher SC,Thorsten Fink,1967-10-29,MF,31,5,https://en.wikipedia.org/wiki/Thorsten_Fink#Career_statistics,wd:Q558041,Thorsten Fink,,,,MF,recorded_career_role,Q558041,199
+1994,Karlsruher SC,Markus Schroth,1975-01-25,FW,1,0,https://en.wikipedia.org/wiki/Markus_Schroth#Career_statistics,wd:Q879747,Markus Schroth,,,,FW,recorded_career_role,Q879747,567
+1994,MSV Duisburg,Alfred Nijhuis,1966-03-23,DF,28,2,https://en.wikipedia.org/wiki/Alfred_Nijhuis#Career_statistics,wd:Q1365861,Alfred Nijhuis,NED,,,DF,recorded_career_role,Q1365861,126
+1994,VfB Stuttgart,Giovane Élber,1972-07-23,FW,23,8,https://en.wikipedia.org/wiki/Giovane_%C3%89lber#Career_statistics,wd:Q44815,Giovane Élber,,,,FW,recorded_career_role,Q44815,198
+1994,VfB Stuttgart,Fredi Bobic,1971-10-30,FW,32,12,https://en.wikipedia.org/wiki/Fredi_Bobic#Career_statistics,wd:Q61219,Fredi Bobic,,,,FW,recorded_career_role,Q61219,104
+1994,VfL Bochum,Dariusz Wosz,1969-06-08,MF,32,2,https://en.wikipedia.org/wiki/Dariusz_Wosz#Career_statistics,wd:Q644323,Dariusz Wosz,,,,MF,recorded_career_role,Q644323,360
+1994,VfL Bochum,Peter Peschel,1972-01-26,MF,23,4,https://en.wikipedia.org/wiki/Peter_Peschel#Career_statistics,wd:Q872125,Peter Peschel,,,,MF,recorded_career_role,Q872125,633
+1994,Werder Bremen,Andi Herzog,1968-09-10,MF,31,10,https://en.wikipedia.org/wiki/Andi_Herzog#Career_statistics,wd:Q160403,Andi Herzog,AUT,,,MF,recorded_career_role,Q160403,530
+1994,Werder Bremen,Dieter Eilts,1964-12-13,MF,34,1,https://en.wikipedia.org/wiki/Dieter_Eilts#Career_statistics,wd:Q247242,Dieter Eilts,GER,,,MF,recorded_career_role,Q247242,525
+1994,Werder Bremen,Vladimir Beschastnykh,1974-04-01,FW,29,10,https://en.wikipedia.org/wiki/Vladimir_Beschastnykh#Career_statistics,wd:Q264568,Vladimir Beschastnykh,RUS,,,FW,recorded_career_role,Q264568,6927
+1994,Werder Bremen,Marco Bode,1969-07-23,MF,33,14,https://en.wikipedia.org/wiki/Marco_Bode#Career_statistics,wd:Q437274,Marco Bode,GER,,,MF,recorded_career_role,Q437274,520
+1995,1. FC Kaiserslautern,Mark Schwarzer,1972-10-06,GK,4,0,https://en.wikipedia.org/wiki/Mark_Schwarzer#Career_statistics,wd:Q159057,Mark Schwarzer,,,,GK,recorded_career_role,Q159057,3357
+1995,1. FC Köln,Dorinel Munteanu,1968-06-25,MF,33,4,https://en.wikipedia.org/wiki/Dorinel_Munteanu#Career_statistics,wd:Q433666,Dorinel Munteanu,,,,MF,recorded_career_role,Q433666,666
+1995,1. FC Köln,Sunday Oliseh,1974-09-14,MF,24,0,https://en.wikipedia.org/wiki/Sunday_Oliseh#Career_statistics,wd:Q434750,Sunday Oliseh,,,,MF,recorded_career_role,Q434750,127
+1995,1. FC Köln,Tomasz Zdebel,1973-05-25,MF,23,0,https://en.wikipedia.org/wiki/Tomasz_Zdebel#Career_statistics,wd:Q62796,Tomasz Zdebel,POL,,,MF,recorded_career_role,Q62796,3836
+1995,1. FC Köln,Bjarne Goldbæk,1968-10-06,MF,16,2,https://en.wikipedia.org/wiki/Bjarne_Goldb%C3%A6k#Career_statistics,wd:Q681412,Bjarne Goldbæk,,,,MF,recorded_career_role,Q681412,3105
+1995,1. FC Köln,Bodo Illgner,1967-04-07,GK,34,0,https://en.wikipedia.org/wiki/Bodo_Illgner#Career_statistics,wd:Q833002,Bodo Illgner,GER,,,GK,recorded_career_role,Q833002,24474
+1995,Bayer 04 Leverkusen,Christian Wörns,1972-05-10,DF,25,2,https://en.wikipedia.org/wiki/Christian_W%C3%B6rns#Career_statistics,wd:Q167241,Christian Wörns,GER,,,DF,recorded_career_role,Q167241,137
+1995,Bayer 04 Leverkusen,Markus Feldhoff,1974-08-29,FW,33,3,https://en.wikipedia.org/wiki/Markus_Feldhoff#Career_statistics,wd:Q1901472,Markus Feldhoff,,,,FW,recorded_career_role,Q1901472,654
+1995,Bayer 04 Leverkusen,Ulf Kirsten,1965-12-04,FW,29,8,https://en.wikipedia.org/wiki/Ulf_Kirsten#Career_statistics,wd:Q310519,Ulf Kirsten,,,,FW,recorded_career_role,Q310519,74
+1995,Bayer 04 Leverkusen,Paulo Sérgio,1969-06-02,FW,28,4,https://en.wikipedia.org/wiki/Paulo_S%C3%A9rgio_%28footballer%2C_born_June_1969%29#Career_statistics,wd:Q316229,Paulo Sérgio,,,,FW,recorded_career_role,Q316229,218
+1995,Bayer 04 Leverkusen,Dirk Heinen,1970-12-03,GK,34,0,https://en.wikipedia.org/wiki/Dirk_Heinen#Career_statistics,wd:Q69806,Dirk Heinen,,,,GK,recorded_career_role,Q69806,440
+1995,Bayern Munchen,Oliver Kahn,1969-06-15,GK,32,0,https://en.wikipedia.org/wiki/Oliver_Kahn#Career_statistics,wd:Q131261,Oliver Kahn,,,,GK,recorded_career_role,Q131261,206
+1995,Bayern Munchen,Mehmet Scholl,1970-10-16,MF,30,10,https://en.wikipedia.org/wiki/Mehmet_Scholl#Career_statistics,wd:Q154156,Mehmet Scholl,,,,MF,recorded_career_role,Q154156,217
+1995,Bayern Munchen,Dietmar Hamann,1973-08-27,MF,20,2,https://en.wikipedia.org/wiki/Dietmar_Hamann#Career_statistics,wd:Q155903,Dietmar Hamann,,,,MF,recorded_career_role,Q155903,919
+1995,Bayern Munchen,Andi Herzog,1968-09-10,MF,28,2,https://en.wikipedia.org/wiki/Andi_Herzog#Career_statistics,wd:Q160403,Andi Herzog,AUT,,,MF,recorded_career_role,Q160403,530
+1995,Borussia Dortmund,Andreas Möller,1967-09-02,MF,23,8,https://en.wikipedia.org/wiki/Andreas_M%C3%B6ller#Career_statistics,wd:Q155919,Andreas Möller,,,,MF,recorded_career_role,Q155919,124
+1995,Borussia Dortmund,Patrik Berger,1973-11-10,MF,27,4,https://en.wikipedia.org/wiki/Patrik_Berger#Career_statistics,wd:Q155924,Patrik Berger,,,,MF,recorded_career_role,Q155924,3218
+1995,Borussia Dortmund,Karl-Heinz Riedle,1965-09-16,FW,18,7,https://en.wikipedia.org/wiki/Karl-Heinz_Riedle#Career_statistics,wd:Q159951,Karl-Heinz Riedle,GER,,,FW,recorded_career_role,Q159951,13806
+1995,Borussia Dortmund,Jürgen Kohler,1965-10-06,DF,29,5,https://en.wikipedia.org/wiki/J%C3%BCrgen_Kohler#Career_statistics,wd:Q308925,Jürgen Kohler,GER,,,DF,recorded_career_role,Q308925,119
+1995,Borussia Dortmund,Stefan Reuter,1966-10-16,DF,26,6,https://en.wikipedia.org/wiki/Stefan_Reuter#Career_statistics,wd:Q327285,Stefan Reuter,GER,,,DF,recorded_career_role,Q327285,130
+1995,Borussia Dortmund,Lars Ricken,1976-07-10,MF,26,6,https://en.wikipedia.org/wiki/Lars_Ricken#Career_statistics,wd:Q506919,Lars Ricken,GER,,,MF,recorded_career_role,Q506919,131
+1995,Borussia Dortmund,Heiko Herrlich,1971-12-03,FW,16,7,https://en.wikipedia.org/wiki/Heiko_Herrlich#Career_statistics,wd:Q677546,Heiko Herrlich,GER,,,FW,recorded_career_role,Q677546,114
+1995,Borussia Mönchengladbach,Patrik Andersson,1971-08-18,DF,33,4,https://en.wikipedia.org/wiki/Patrik_Andersson#Career_statistics,wd:Q312089,Patrik Andersson,SWE,,,DF,recorded_career_role,Q312089,191
+1995,Borussia Mönchengladbach,Stefan Effenberg,1968-08-02,MF,31,7,https://en.wikipedia.org/wiki/Stefan_Effenberg#Career_statistics,wd:Q44522,Stefan Effenberg,,,,MF,recorded_career_role,Q44522,197
+1995,Eintracht Frankfurt,Mirko Dickhaut,1971-01-11,DF,28,1,https://en.wikipedia.org/wiki/Mirko_Dickhaut#Career_statistics,wd:Q1938276,Mirko Dickhaut,GER,,,DF,recorded_career_role,Q1938276,622
+1995,Eintracht Frankfurt,Oka Nikolov,1974-05-25,GK,4,0,https://en.wikipedia.org/wiki/Oka_Nikolov#Career_statistics,wd:Q60544,Oka Nikolov,,,,GK,recorded_career_role,Q60544,447
+1995,FC Schalke 04,Thomas Linke,1969-12-26,DF,27,3,https://en.wikipedia.org/wiki/Thomas_Linke#Career_statistics,wd:Q163040,Thomas Linke,,,,DF,recorded_career_role,Q163040,209
+1995,FC Schalke 04,Olaf Thon,1966-05-01,DF,30,3,https://en.wikipedia.org/wiki/Olaf_Thon#Career_statistics,wd:Q366493,Olaf Thon,,,,DF,recorded_career_role,Q366493,282
+1995,FC Schalke 04,Jens Lehmann,1969-11-10,GK,32,0,https://en.wikipedia.org/wiki/Jens_Lehmann#Career_statistics,wd:Q57114,Jens Lehmann,GER,,,GK,recorded_career_role,Q57114,122
+1995,Fortuna Dusseldorf,Georg Koch,1972-02-03,GK,34,0,https://en.wikipedia.org/wiki/Georg_Koch#Career_statistics,wd:Q470688,Georg Koch,,,,GK,recorded_career_role,Q470688,11
+1995,Hamburger SV,Hasan Salihamidžić,1977-01-01,MF,9,2,https://en.wikipedia.org/wiki/Hasan_Salihamid%C5%BEi%C4%87#Career_statistics,wd:Q153387,Hasan Salihamidžić,,,,MF,recorded_career_role,Q153387,214
+1995,Hamburger SV,Stéphane Henchoz,1974-09-07,DF,31,2,https://en.wikipedia.org/wiki/St%C3%A9phane_Henchoz#Career_statistics,wd:Q313137,Stéphane Henchoz,,,,DF,recorded_career_role,Q313137,3210
+1995,Hamburger SV,Sven Kmetsch,1970-08-13,MF,26,0,https://en.wikipedia.org/wiki/Sven_Kmetsch#Career_statistics,wd:Q464102,Sven Kmetsch,,,,MF,recorded_career_role,Q464102,267
+1995,Hamburger SV,Jörg Albertz,1971-01-29,MF,34,9,https://en.wikipedia.org/wiki/J%C3%B6rg_Albertz#Career_statistics,wd:Q651132,Jörg Albertz,,,,MF,recorded_career_role,Q651132,1125
+1995,Karlsruher SC,Jens Nowotny,1974-01-11,DF,24,1,https://en.wikipedia.org/wiki/Jens_Nowotny#Career_statistics,wd:Q159050,Jens Nowotny,,,,DF,recorded_career_role,Q159050,82
+1995,Karlsruher SC,Claus Reitmaier,1964-03-17,GK,34,0,https://en.wikipedia.org/wiki/Claus_Reitmaier#Career_statistics,wd:Q461842,Claus Reitmaier,,,,GK,recorded_career_role,Q461842,671
+1995,Karlsruher SC,Thorsten Fink,1967-10-29,MF,29,1,https://en.wikipedia.org/wiki/Thorsten_Fink#Career_statistics,wd:Q558041,Thorsten Fink,,,,MF,recorded_career_role,Q558041,199
+1995,Karlsruher SC,Markus Schroth,1975-01-25,FW,4,1,https://en.wikipedia.org/wiki/Markus_Schroth#Career_statistics,wd:Q879747,Markus Schroth,,,,FW,recorded_career_role,Q879747,567
+1995,VfB Stuttgart,Giovane Élber,1972-07-23,FW,33,16,https://en.wikipedia.org/wiki/Giovane_%C3%89lber#Career_statistics,wd:Q44815,Giovane Élber,,,,FW,recorded_career_role,Q44815,198
+1995,VfB Stuttgart,Fredi Bobic,1971-10-30,FW,26,17,https://en.wikipedia.org/wiki/Fredi_Bobic#Career_statistics,wd:Q61219,Fredi Bobic,,,,FW,recorded_career_role,Q61219,104
+1995,VfB Stuttgart,Marc Ziegler,1976-06-13,GK,29,0,https://en.wikipedia.org/wiki/Marc_Ziegler#Career_statistics,wd:Q64035,Marc Ziegler,,,,GK,recorded_career_role,Q64035,162
+1995,VfB Stuttgart,Danny Schwarz,1975-05-11,MF,9,0,https://en.wikipedia.org/wiki/Danny_Schwarz#Career_statistics,wd:Q76047,Danny Schwarz,,,,MF,recorded_career_role,Q76047,481
+1995,Werder Bremen,Frank Rost,1973-06-30,GK,15,0,https://en.wikipedia.org/wiki/Frank_Rost#Career_statistics,wd:Q159518,Frank Rost,,,,GK,recorded_career_role,Q159518,533
+1995,Werder Bremen,Dieter Eilts,1964-12-13,MF,32,0,https://en.wikipedia.org/wiki/Dieter_Eilts#Career_statistics,wd:Q247242,Dieter Eilts,GER,,,MF,recorded_career_role,Q247242,525
+1995,Werder Bremen,Vladimir Beschastnykh,1974-04-01,FW,24,1,https://en.wikipedia.org/wiki/Vladimir_Beschastnykh#Career_statistics,wd:Q264568,Vladimir Beschastnykh,RUS,,,FW,recorded_career_role,Q264568,6927
+1995,Werder Bremen,Marco Bode,1969-07-23,MF,34,5,https://en.wikipedia.org/wiki/Marco_Bode#Career_statistics,wd:Q437274,Marco Bode,GER,,,MF,recorded_career_role,Q437274,520
+1996,1. FC Köln,Dorinel Munteanu,1968-06-25,MF,31,4,https://en.wikipedia.org/wiki/Dorinel_Munteanu#Career_statistics,wd:Q433666,Dorinel Munteanu,,,,MF,recorded_career_role,Q433666,666
+1996,1. FC Köln,Sunday Oliseh,1974-09-14,MF,30,4,https://en.wikipedia.org/wiki/Sunday_Oliseh#Career_statistics,wd:Q434750,Sunday Oliseh,,,,MF,recorded_career_role,Q434750,127
+1996,1. FC Köln,Tomasz Zdebel,1973-05-25,MF,20,1,https://en.wikipedia.org/wiki/Tomasz_Zdebel#Career_statistics,wd:Q62796,Tomasz Zdebel,POL,,,MF,recorded_career_role,Q62796,3836
+1996,1. FC Köln,Bodo Illgner,1967-04-07,GK,4,0,https://en.wikipedia.org/wiki/Bodo_Illgner#Career_statistics,wd:Q833002,Bodo Illgner,GER,,,GK,recorded_career_role,Q833002,24474
+1996,Bayer 04 Leverkusen,Niko Kovač,1971-10-15,MF,32,3,https://en.wikipedia.org/wiki/Niko_Kova%C4%8D#Career_statistics,wd:Q154305,Niko Kovač,,,,MF,recorded_career_role,Q154305,315
+1996,Bayer 04 Leverkusen,Jens Nowotny,1974-01-11,DF,32,0,https://en.wikipedia.org/wiki/Jens_Nowotny#Career_statistics,wd:Q159050,Jens Nowotny,,,,DF,recorded_career_role,Q159050,82
+1996,Bayer 04 Leverkusen,Christian Wörns,1972-05-10,DF,33,1,https://en.wikipedia.org/wiki/Christian_W%C3%B6rns#Career_statistics,wd:Q167241,Christian Wörns,GER,,,DF,recorded_career_role,Q167241,137
+1996,Bayer 04 Leverkusen,Markus Feldhoff,1974-08-29,FW,22,8,https://en.wikipedia.org/wiki/Markus_Feldhoff#Career_statistics,wd:Q1901472,Markus Feldhoff,,,,FW,recorded_career_role,Q1901472,654
+1996,Bayer 04 Leverkusen,Ulf Kirsten,1965-12-04,FW,29,22,https://en.wikipedia.org/wiki/Ulf_Kirsten#Career_statistics,wd:Q310519,Ulf Kirsten,,,,FW,recorded_career_role,Q310519,74
+1996,Bayer 04 Leverkusen,Paulo Sérgio,1969-06-02,FW,33,17,https://en.wikipedia.org/wiki/Paulo_S%C3%A9rgio_%28footballer%2C_born_June_1969%29#Career_statistics,wd:Q316229,Paulo Sérgio,,,,FW,recorded_career_role,Q316229,218
+1996,Bayer 04 Leverkusen,Dirk Heinen,1970-12-03,GK,33,0,https://en.wikipedia.org/wiki/Dirk_Heinen#Career_statistics,wd:Q69806,Dirk Heinen,,,,GK,recorded_career_role,Q69806,440
+1996,Bayern Munchen,Oliver Kahn,1969-06-15,GK,32,0,https://en.wikipedia.org/wiki/Oliver_Kahn#Career_statistics,wd:Q131261,Oliver Kahn,,,,GK,recorded_career_role,Q131261,206
+1996,Bayern Munchen,Mehmet Scholl,1970-10-16,MF,23,5,https://en.wikipedia.org/wiki/Mehmet_Scholl#Career_statistics,wd:Q154156,Mehmet Scholl,,,,MF,recorded_career_role,Q154156,217
+1996,Bayern Munchen,Dietmar Hamann,1973-08-27,MF,23,1,https://en.wikipedia.org/wiki/Dietmar_Hamann#Career_statistics,wd:Q155903,Dietmar Hamann,,,,MF,recorded_career_role,Q155903,919
+1996,Bayern Munchen,Carsten Jancker,1974-08-28,FW,22,1,https://en.wikipedia.org/wiki/Carsten_Jancker#Career_statistics,wd:Q170150,Carsten Jancker,,,,FW,recorded_career_role,Q170150,202
+1996,Borussia Dortmund,Andreas Möller,1967-09-02,MF,26,5,https://en.wikipedia.org/wiki/Andreas_M%C3%B6ller#Career_statistics,wd:Q155919,Andreas Möller,,,,MF,recorded_career_role,Q155919,124
+1996,Borussia Dortmund,Karl-Heinz Riedle,1965-09-16,FW,18,7,https://en.wikipedia.org/wiki/Karl-Heinz_Riedle#Career_statistics,wd:Q159951,Karl-Heinz Riedle,GER,,,FW,recorded_career_role,Q159951,13806
+1996,Borussia Dortmund,Paul Lambert,1969-08-07,MF,31,1,https://en.wikipedia.org/wiki/Paul_Lambert#Career_statistics,wd:Q246724,Paul Lambert,,,,MF,recorded_career_role,Q246724,3982
+1996,Borussia Dortmund,Jürgen Kohler,1965-10-06,DF,30,2,https://en.wikipedia.org/wiki/J%C3%BCrgen_Kohler#Career_statistics,wd:Q308925,Jürgen Kohler,GER,,,DF,recorded_career_role,Q308925,119
+1996,Borussia Dortmund,Paulo Sousa,1970-08-30,MF,11,1,https://en.wikipedia.org/wiki/Paulo_Sousa#Career_statistics,wd:Q314440,Paulo Sousa,POR,,,MF,recorded_career_role,Q314440,1536
+1996,Borussia Dortmund,Stefan Reuter,1966-10-16,DF,27,1,https://en.wikipedia.org/wiki/Stefan_Reuter#Career_statistics,wd:Q327285,Stefan Reuter,GER,,,DF,recorded_career_role,Q327285,130
+1996,Borussia Dortmund,Lars Ricken,1976-07-10,MF,23,2,https://en.wikipedia.org/wiki/Lars_Ricken#Career_statistics,wd:Q506919,Lars Ricken,GER,,,MF,recorded_career_role,Q506919,131
+1996,Borussia Dortmund,Heiko Herrlich,1971-12-03,FW,23,8,https://en.wikipedia.org/wiki/Heiko_Herrlich#Career_statistics,wd:Q677546,Heiko Herrlich,GER,,,FW,recorded_career_role,Q677546,114
+1996,Borussia Dortmund,Vladimir But,1977-09-07,MF,11,1,https://en.wikipedia.org/wiki/Vladimir_But#Career_statistics,wd:Q941320,Vladimir But,RUS,,,MF,recorded_career_role,Q941320,106
+1996,Borussia Mönchengladbach,Patrik Andersson,1971-08-18,DF,32,1,https://en.wikipedia.org/wiki/Patrik_Andersson#Career_statistics,wd:Q312089,Patrik Andersson,SWE,,,DF,recorded_career_role,Q312089,191
+1996,Borussia Mönchengladbach,Stefan Effenberg,1968-08-02,MF,29,1,https://en.wikipedia.org/wiki/Stefan_Effenberg#Career_statistics,wd:Q44522,Stefan Effenberg,,,,MF,recorded_career_role,Q44522,197
+1996,FC Schalke 04,Thomas Linke,1969-12-26,DF,30,1,https://en.wikipedia.org/wiki/Thomas_Linke#Career_statistics,wd:Q163040,Thomas Linke,,,,DF,recorded_career_role,Q163040,209
+1996,FC Schalke 04,Olaf Thon,1966-05-01,DF,33,2,https://en.wikipedia.org/wiki/Olaf_Thon#Career_statistics,wd:Q366493,Olaf Thon,,,,DF,recorded_career_role,Q366493,282
+1996,FC Schalke 04,Jens Lehmann,1969-11-10,GK,34,0,https://en.wikipedia.org/wiki/Jens_Lehmann#Career_statistics,wd:Q57114,Jens Lehmann,GER,,,GK,recorded_career_role,Q57114,122
+1996,Fortuna Dusseldorf,David Nielsen,1976-12-01,FW,13,1,https://en.wikipedia.org/wiki/David_Nielsen#Career_statistics,wd:Q2361467,David Nielsen,DEN,,,FW,recorded_career_role,Q2361467,22829
+1996,Fortuna Dusseldorf,Sergei Yuran,1969-06-11,FW,16,5,https://en.wikipedia.org/wiki/Sergei_Yuran#Career_statistics,wd:Q385742,Sergei Yuran,UKR,,,FW,recorded_career_role,Q385742,85424
+1996,Fortuna Dusseldorf,Georg Koch,1972-02-03,GK,22,0,https://en.wikipedia.org/wiki/Georg_Koch#Career_statistics,wd:Q470688,Georg Koch,,,,GK,recorded_career_role,Q470688,11
+1996,Hamburger SV,Hasan Salihamidžić,1977-01-01,MF,32,7,https://en.wikipedia.org/wiki/Hasan_Salihamid%C5%BEi%C4%87#Career_statistics,wd:Q153387,Hasan Salihamidžić,,,,MF,recorded_career_role,Q153387,214
+1996,Hamburger SV,Stéphane Henchoz,1974-09-07,DF,18,0,https://en.wikipedia.org/wiki/St%C3%A9phane_Henchoz#Career_statistics,wd:Q313137,Stéphane Henchoz,,,,DF,recorded_career_role,Q313137,3210
+1996,Hamburger SV,Sven Kmetsch,1970-08-13,MF,32,4,https://en.wikipedia.org/wiki/Sven_Kmetsch#Career_statistics,wd:Q464102,Sven Kmetsch,,,,MF,recorded_career_role,Q464102,267
+1996,Karlsruher SC,Claus Reitmaier,1964-03-17,GK,34,0,https://en.wikipedia.org/wiki/Claus_Reitmaier#Career_statistics,wd:Q461842,Claus Reitmaier,,,,GK,recorded_career_role,Q461842,671
+1996,Karlsruher SC,Thorsten Fink,1967-10-29,MF,32,5,https://en.wikipedia.org/wiki/Thorsten_Fink#Career_statistics,wd:Q558041,Thorsten Fink,,,,MF,recorded_career_role,Q558041,199
+1996,Karlsruher SC,Markus Schroth,1975-01-25,FW,28,4,https://en.wikipedia.org/wiki/Markus_Schroth#Career_statistics,wd:Q879747,Markus Schroth,,,,FW,recorded_career_role,Q879747,567
+1996,MSV Duisburg,Alfred Nijhuis,1966-03-23,DF,32,4,https://en.wikipedia.org/wiki/Alfred_Nijhuis#Career_statistics,wd:Q1365861,Alfred Nijhuis,NED,,,DF,recorded_career_role,Q1365861,126
+1996,VfB Stuttgart,Giovane Élber,1972-07-23,FW,31,17,https://en.wikipedia.org/wiki/Giovane_%C3%89lber#Career_statistics,wd:Q44815,Giovane Élber,,,,FW,recorded_career_role,Q44815,198
+1996,VfB Stuttgart,Fredi Bobic,1971-10-30,FW,33,19,https://en.wikipedia.org/wiki/Fredi_Bobic#Career_statistics,wd:Q61219,Fredi Bobic,,,,FW,recorded_career_role,Q61219,104
+1996,VfB Stuttgart,Marc Ziegler,1976-06-13,GK,1,0,https://en.wikipedia.org/wiki/Marc_Ziegler#Career_statistics,wd:Q64035,Marc Ziegler,,,,GK,recorded_career_role,Q64035,162
+1996,VfB Stuttgart,Krisztián Lisztes,1976-07-02,MF,12,1,https://en.wikipedia.org/wiki/Kriszti%C3%A1n_Lisztes_%28footballer%2C_born_1976%29#Career_statistics,wd:Q655664,Krisztián Lisztes,HUN,,,MF,recorded_career_role,Q655664,604
+1996,VfB Stuttgart,Danny Schwarz,1975-05-11,MF,7,1,https://en.wikipedia.org/wiki/Danny_Schwarz#Career_statistics,wd:Q76047,Danny Schwarz,,,,MF,recorded_career_role,Q76047,481
+1996,VfL Bochum,Olaf Schreiber,1969-09-12,MF,24,1,https://en.wikipedia.org/wiki/Olaf_Schreiber#Career_statistics,wd:Q2018084,Olaf Schreiber,GER,,,MF,recorded_career_role,Q2018084,638
+1996,VfL Bochum,Thomas Reis,1973-10-04,DF,34,2,https://en.wikipedia.org/wiki/Thomas_Reis#Career_statistics,wd:Q2426747,Thomas Reis,,,,DF,recorded_career_role,Q2426747,634
+1996,VfL Bochum,Uwe Gospodarek,1973-08-06,GK,33,0,https://en.wikipedia.org/wiki/Uwe_Gospodarek#Career_statistics,wd:Q542976,Uwe Gospodarek,,,,GK,recorded_career_role,Q542976,6
+1996,VfL Bochum,Dariusz Wosz,1969-06-08,MF,32,9,https://en.wikipedia.org/wiki/Dariusz_Wosz#Career_statistics,wd:Q644323,Dariusz Wosz,,,,MF,recorded_career_role,Q644323,360
+1996,VfL Bochum,Frank Fahrenhorst,1977-09-24,DF,4,0,https://en.wikipedia.org/wiki/Frank_Fahrenhorst#Career_statistics,wd:Q650123,Frank Fahrenhorst,,,,DF,recorded_career_role,Q650123,626
+1996,VfL Bochum,Peter Peschel,1972-01-26,MF,22,5,https://en.wikipedia.org/wiki/Peter_Peschel#Career_statistics,wd:Q872125,Peter Peschel,,,,MF,recorded_career_role,Q872125,633
+1996,VfL Bochum,Thomas Ernst,1967-12-23,GK,1,0,https://en.wikipedia.org/wiki/Thomas_Ernst#Career_statistics,wd:Q98406,Thomas Ernst,,,,GK,recorded_career_role,Q98406,594
+1996,Werder Bremen,Torsten Frings,1976-11-22,MF,15,0,https://en.wikipedia.org/wiki/Torsten_Frings#Career_statistics,wd:Q107076,Torsten Frings,GER,,,MF,recorded_career_role,Q107076,528
+1996,Werder Bremen,Viktor Skrypnyk,1969-11-19,DF,22,1,https://en.wikipedia.org/wiki/Viktor_Skrypnyk#Career_statistics,wd:Q126001,Viktor Skrypnyk,UKR,,,DF,recorded_career_role,Q126001,535
+1996,Werder Bremen,Andi Herzog,1968-09-10,MF,29,15,https://en.wikipedia.org/wiki/Andi_Herzog#Career_statistics,wd:Q160403,Andi Herzog,AUT,,,MF,recorded_career_role,Q160403,530
+1996,Werder Bremen,Dieter Eilts,1964-12-13,MF,30,0,https://en.wikipedia.org/wiki/Dieter_Eilts#Career_statistics,wd:Q247242,Dieter Eilts,GER,,,MF,recorded_career_role,Q247242,525
+1996,Werder Bremen,Vladimir Beschastnykh,1974-04-01,FW,3,0,https://en.wikipedia.org/wiki/Vladimir_Beschastnykh#Career_statistics,wd:Q264568,Vladimir Beschastnykh,RUS,,,FW,recorded_career_role,Q264568,6927
+1996,Werder Bremen,Marco Bode,1969-07-23,MF,33,10,https://en.wikipedia.org/wiki/Marco_Bode#Career_statistics,wd:Q437274,Marco Bode,GER,,,MF,recorded_career_role,Q437274,520
+1997,1. FC Kaiserslautern,Michael Ballack,1976-09-26,MF,16,0,https://en.wikipedia.org/wiki/Michael_Ballack#Career_statistics,wd:Q11948,Michael Ballack,,,,MF,recorded_career_role,Q11948,63
+1997,1. FC Köln,Dorinel Munteanu,1968-06-25,MF,33,3,https://en.wikipedia.org/wiki/Dorinel_Munteanu#Career_statistics,wd:Q433666,Dorinel Munteanu,,,,MF,recorded_career_role,Q433666,666
+1997,Arminia Bielefeld,Hayden Foxe,1977-06-23,DF,1,0,https://en.wikipedia.org/wiki/Hayden_Foxe#Career_statistics,wd:Q2284007,Hayden Foxe,AUS,,,DF,recorded_career_role,Q2284007,3336
+1997,Arminia Bielefeld,Karim Bagheri,1974-02-20,MF,18,3,https://en.wikipedia.org/wiki/Karim_Bagheri#Career_statistics,wd:Q466108,Karim Bagheri,IRN,,,MF,recorded_career_role,Q466108,14829
+1997,Arminia Bielefeld,Georg Koch,1972-02-03,GK,22,0,https://en.wikipedia.org/wiki/Georg_Koch#Career_statistics,wd:Q470688,Georg Koch,,,,GK,recorded_career_role,Q470688,11
+1997,Bayer 04 Leverkusen,Niko Kovač,1971-10-15,MF,18,1,https://en.wikipedia.org/wiki/Niko_Kova%C4%8D#Career_statistics,wd:Q154305,Niko Kovač,,,,MF,recorded_career_role,Q154305,315
+1997,Bayer 04 Leverkusen,Jens Nowotny,1974-01-11,DF,23,0,https://en.wikipedia.org/wiki/Jens_Nowotny#Career_statistics,wd:Q159050,Jens Nowotny,,,,DF,recorded_career_role,Q159050,82
+1997,Bayer 04 Leverkusen,Christian Wörns,1972-05-10,DF,29,1,https://en.wikipedia.org/wiki/Christian_W%C3%B6rns#Career_statistics,wd:Q167241,Christian Wörns,GER,,,DF,recorded_career_role,Q167241,137
+1997,Bayer 04 Leverkusen,Markus Feldhoff,1974-08-29,FW,22,3,https://en.wikipedia.org/wiki/Markus_Feldhoff#Career_statistics,wd:Q1901472,Markus Feldhoff,,,,FW,recorded_career_role,Q1901472,654
+1997,Bayer 04 Leverkusen,Emerson,1976-04-04,MF,25,1,https://en.wikipedia.org/wiki/Emerson_%28footballer%2C_born_1976%29#Career_statistics,wd:Q215952,Emerson,,,,MF,recorded_career_role,Q215952,70
+1997,Bayer 04 Leverkusen,Ulf Kirsten,1965-12-04,FW,27,22,https://en.wikipedia.org/wiki/Ulf_Kirsten#Career_statistics,wd:Q310519,Ulf Kirsten,,,,FW,recorded_career_role,Q310519,74
+1997,Bayer 04 Leverkusen,Dirk Heinen,1970-12-03,GK,32,0,https://en.wikipedia.org/wiki/Dirk_Heinen#Career_statistics,wd:Q69806,Dirk Heinen,,,,GK,recorded_career_role,Q69806,440
+1997,Bayern Munchen,Oliver Kahn,1969-06-15,GK,34,0,https://en.wikipedia.org/wiki/Oliver_Kahn#Career_statistics,wd:Q131261,Oliver Kahn,,,,GK,recorded_career_role,Q131261,206
+1997,Bayern Munchen,Mehmet Scholl,1970-10-16,MF,32,9,https://en.wikipedia.org/wiki/Mehmet_Scholl#Career_statistics,wd:Q154156,Mehmet Scholl,,,,MF,recorded_career_role,Q154156,217
+1997,Bayern Munchen,Dietmar Hamann,1973-08-27,MF,28,2,https://en.wikipedia.org/wiki/Dietmar_Hamann#Career_statistics,wd:Q155903,Dietmar Hamann,,,,MF,recorded_career_role,Q155903,919
+1997,Bayern Munchen,Carsten Jancker,1974-08-28,FW,29,13,https://en.wikipedia.org/wiki/Carsten_Jancker#Career_statistics,wd:Q170150,Carsten Jancker,,,,FW,recorded_career_role,Q170150,202
+1997,Bayern Munchen,Bixente Lizarazu,1969-12-09,DF,19,0,https://en.wikipedia.org/wiki/Bixente_Lizarazu#Career_statistics,wd:Q44073,Bixente Lizarazu,,,,DF,recorded_career_role,Q44073,210
+1997,Bayern Munchen,Giovane Élber,1972-07-23,FW,28,11,https://en.wikipedia.org/wiki/Giovane_%C3%89lber#Career_statistics,wd:Q44815,Giovane Élber,,,,FW,recorded_career_role,Q44815,198
+1997,Bayern Munchen,Thorsten Fink,1967-10-29,MF,33,1,https://en.wikipedia.org/wiki/Thorsten_Fink#Career_statistics,wd:Q558041,Thorsten Fink,,,,MF,recorded_career_role,Q558041,199
+1997,Borussia Dortmund,Andreas Möller,1967-09-02,MF,26,10,https://en.wikipedia.org/wiki/Andreas_M%C3%B6ller#Career_statistics,wd:Q155919,Andreas Möller,,,,MF,recorded_career_role,Q155919,124
+1997,Borussia Dortmund,Paul Lambert,1969-08-07,MF,13,0,https://en.wikipedia.org/wiki/Paul_Lambert#Career_statistics,wd:Q246724,Paul Lambert,,,,MF,recorded_career_role,Q246724,3982
+1997,Borussia Dortmund,Jürgen Kohler,1965-10-06,DF,23,3,https://en.wikipedia.org/wiki/J%C3%BCrgen_Kohler#Career_statistics,wd:Q308925,Jürgen Kohler,GER,,,DF,recorded_career_role,Q308925,119
+1997,Borussia Dortmund,Paulo Sousa,1970-08-30,MF,16,0,https://en.wikipedia.org/wiki/Paulo_Sousa#Career_statistics,wd:Q314440,Paulo Sousa,POR,,,MF,recorded_career_role,Q314440,1536
+1997,Borussia Dortmund,Stefan Reuter,1966-10-16,DF,28,0,https://en.wikipedia.org/wiki/Stefan_Reuter#Career_statistics,wd:Q327285,Stefan Reuter,GER,,,DF,recorded_career_role,Q327285,130
+1997,Borussia Dortmund,Lars Ricken,1976-07-10,MF,25,2,https://en.wikipedia.org/wiki/Lars_Ricken#Career_statistics,wd:Q506919,Lars Ricken,GER,,,MF,recorded_career_role,Q506919,131
+1997,Borussia Dortmund,Heiko Herrlich,1971-12-03,FW,21,7,https://en.wikipedia.org/wiki/Heiko_Herrlich#Career_statistics,wd:Q677546,Heiko Herrlich,GER,,,FW,recorded_career_role,Q677546,114
+1997,Borussia Dortmund,Scott Booth,1971-12-16,FW,10,1,https://en.wikipedia.org/wiki/Scott_Booth#Career_statistics,wd:Q714689,Scott Booth,Scotland,,,FW,recorded_career_role,Q714689,3558
+1997,Borussia Dortmund,Vladimir But,1977-09-07,MF,23,3,https://en.wikipedia.org/wiki/Vladimir_But#Career_statistics,wd:Q941320,Vladimir But,RUS,,,MF,recorded_career_role,Q941320,106
+1997,Borussia Mönchengladbach,Patrik Andersson,1971-08-18,DF,30,3,https://en.wikipedia.org/wiki/Patrik_Andersson#Career_statistics,wd:Q312089,Patrik Andersson,SWE,,,DF,recorded_career_role,Q312089,191
+1997,Borussia Mönchengladbach,Stefan Effenberg,1968-08-02,MF,28,8,https://en.wikipedia.org/wiki/Stefan_Effenberg#Career_statistics,wd:Q44522,Stefan Effenberg,,,,MF,recorded_career_role,Q44522,197
+1997,FC Schalke 04,Thomas Linke,1969-12-26,DF,31,3,https://en.wikipedia.org/wiki/Thomas_Linke#Career_statistics,wd:Q163040,Thomas Linke,,,,DF,recorded_career_role,Q163040,209
+1997,FC Schalke 04,Olaf Thon,1966-05-01,DF,29,1,https://en.wikipedia.org/wiki/Olaf_Thon#Career_statistics,wd:Q366493,Olaf Thon,,,,DF,recorded_career_role,Q366493,282
+1997,FC Schalke 04,Jens Lehmann,1969-11-10,GK,34,1,https://en.wikipedia.org/wiki/Jens_Lehmann#Career_statistics,wd:Q57114,Jens Lehmann,GER,,,GK,recorded_career_role,Q57114,122
+1997,Hamburger SV,Hasan Salihamidžić,1977-01-01,MF,31,10,https://en.wikipedia.org/wiki/Hasan_Salihamid%C5%BEi%C4%87#Career_statistics,wd:Q153387,Hasan Salihamidžić,,,,MF,recorded_career_role,Q153387,214
+1997,Hamburger SV,Josip Šimunić,1978-02-18,DF,2,0,https://en.wikipedia.org/wiki/Josip_%C5%A0imuni%C4%87#Career_statistics,wd:Q295027,Josip Šimunić,,,,DF,recorded_career_role,Q295027,354
+1997,Hamburger SV,Thomas Gravesen,1976-03-11,MF,26,2,https://en.wikipedia.org/wiki/Thomas_Gravesen#Career_statistics,wd:Q311324,Thomas Gravesen,,,,MF,recorded_career_role,Q311324,301
+1997,Hamburger SV,Tony Yeboah,1966-06-06,FW,23,3,https://en.wikipedia.org/wiki/Tony_Yeboah#Career_statistics,wd:Q379603,Tony Yeboah,GHA,,,FW,recorded_career_role,Q379603,328
+1997,Hamburger SV,Sven Kmetsch,1970-08-13,MF,22,0,https://en.wikipedia.org/wiki/Sven_Kmetsch#Career_statistics,wd:Q464102,Sven Kmetsch,,,,MF,recorded_career_role,Q464102,267
+1997,Hamburger SV,Andrej Panadić,1969-03-09,DF,13,2,https://en.wikipedia.org/wiki/Andrej_Panadi%C4%87#Career_statistics,wd:Q503002,Andrej Panadić,CRO,,,DF,recorded_career_role,Q503002,319
+1997,Hansa Rostock,Oliver Neuville,1973-05-01,FW,17,8,https://en.wikipedia.org/wiki/Oliver_Neuville#Career_statistics,wd:Q152972,Oliver Neuville,,,,FW,recorded_career_role,Q152972,81
+1997,Hertha BSC,Gábor Király,1976-04-01,GK,27,0,https://en.wikipedia.org/wiki/G%C3%A1bor_Kir%C3%A1ly#Career_statistics,wd:Q547455,Gábor Király,HUN,,,GK,recorded_career_role,Q547455,342
+1997,Hertha BSC,Christian Fiedler,1975-03-27,GK,7,0,https://en.wikipedia.org/wiki/Christian_Fiedler#Career_statistics,wd:Q566490,Christian Fiedler,,,,GK,recorded_career_role,Q566490,339
+1997,Hertha BSC,Pál Dárdai,1976-03-16,MF,14,0,https://en.wikipedia.org/wiki/P%C3%A1l_D%C3%A1rdai#Career_statistics,wd:Q742429,Pál Dárdai,HUN,,,MF,recorded_career_role,Q742429,336
+1997,Karlsruher SC,Claus Reitmaier,1964-03-17,GK,29,0,https://en.wikipedia.org/wiki/Claus_Reitmaier#Career_statistics,wd:Q461842,Claus Reitmaier,,,,GK,recorded_career_role,Q461842,671
+1997,Karlsruher SC,Simon Jentzsch,1976-05-04,GK,6,0,https://en.wikipedia.org/wiki/Simon_Jentzsch#Career_statistics,wd:Q697242,Simon Jentzsch,,,,GK,recorded_career_role,Q697242,557
+1997,Karlsruher SC,Markus Schroth,1975-01-25,FW,34,6,https://en.wikipedia.org/wiki/Markus_Schroth#Career_statistics,wd:Q879747,Markus Schroth,,,,FW,recorded_career_role,Q879747,567
+1997,VfB Stuttgart,Fredi Bobic,1971-10-30,FW,29,13,https://en.wikipedia.org/wiki/Fredi_Bobic#Career_statistics,wd:Q61219,Fredi Bobic,,,,FW,recorded_career_role,Q61219,104
+1997,VfB Stuttgart,Marc Ziegler,1976-06-13,GK,2,0,https://en.wikipedia.org/wiki/Marc_Ziegler#Career_statistics,wd:Q64035,Marc Ziegler,,,,GK,recorded_career_role,Q64035,162
+1997,VfB Stuttgart,Krisztián Lisztes,1976-07-02,MF,14,2,https://en.wikipedia.org/wiki/Kriszti%C3%A1n_Lisztes_%28footballer%2C_born_1976%29#Career_statistics,wd:Q655664,Krisztián Lisztes,HUN,,,MF,recorded_career_role,Q655664,604
+1997,VfB Stuttgart,Danny Schwarz,1975-05-11,MF,12,0,https://en.wikipedia.org/wiki/Danny_Schwarz#Career_statistics,wd:Q76047,Danny Schwarz,,,,MF,recorded_career_role,Q76047,481
+1997,VfL Bochum,Mirko Dickhaut,1971-01-11,DF,30,3,https://en.wikipedia.org/wiki/Mirko_Dickhaut#Career_statistics,wd:Q1938276,Mirko Dickhaut,GER,,,DF,recorded_career_role,Q1938276,622
+1997,VfL Bochum,Olaf Schreiber,1969-09-12,MF,27,1,https://en.wikipedia.org/wiki/Olaf_Schreiber#Career_statistics,wd:Q2018084,Olaf Schreiber,GER,,,MF,recorded_career_role,Q2018084,638
+1997,VfL Bochum,Thomas Reis,1973-10-04,DF,23,1,https://en.wikipedia.org/wiki/Thomas_Reis#Career_statistics,wd:Q2426747,Thomas Reis,,,,DF,recorded_career_role,Q2426747,634
+1997,VfL Bochum,Sergei Yuran,1969-06-11,FW,23,4,https://en.wikipedia.org/wiki/Sergei_Yuran#Career_statistics,wd:Q385742,Sergei Yuran,UKR,,,FW,recorded_career_role,Q385742,85424
+1997,VfL Bochum,Uwe Gospodarek,1973-08-06,GK,16,0,https://en.wikipedia.org/wiki/Uwe_Gospodarek#Career_statistics,wd:Q542976,Uwe Gospodarek,,,,GK,recorded_career_role,Q542976,6
+1997,VfL Bochum,Dariusz Wosz,1969-06-08,MF,33,5,https://en.wikipedia.org/wiki/Dariusz_Wosz#Career_statistics,wd:Q644323,Dariusz Wosz,,,,MF,recorded_career_role,Q644323,360
+1997,VfL Bochum,Frank Fahrenhorst,1977-09-24,DF,7,0,https://en.wikipedia.org/wiki/Frank_Fahrenhorst#Career_statistics,wd:Q650123,Frank Fahrenhorst,,,,DF,recorded_career_role,Q650123,626
+1997,VfL Bochum,Peter Peschel,1972-01-26,MF,24,6,https://en.wikipedia.org/wiki/Peter_Peschel#Career_statistics,wd:Q872125,Peter Peschel,,,,MF,recorded_career_role,Q872125,633
+1997,VfL Bochum,Thomas Ernst,1967-12-23,GK,18,0,https://en.wikipedia.org/wiki/Thomas_Ernst#Career_statistics,wd:Q98406,Thomas Ernst,,,,GK,recorded_career_role,Q98406,594
+1997,Werder Bremen,Torsten Frings,1976-11-22,MF,28,2,https://en.wikipedia.org/wiki/Torsten_Frings#Career_statistics,wd:Q107076,Torsten Frings,GER,,,MF,recorded_career_role,Q107076,528
+1997,Werder Bremen,Viktor Skrypnyk,1969-11-19,DF,23,0,https://en.wikipedia.org/wiki/Viktor_Skrypnyk#Career_statistics,wd:Q126001,Viktor Skrypnyk,UKR,,,DF,recorded_career_role,Q126001,535
+1997,Werder Bremen,Yuriy Maksymov,1968-12-08,MF,12,3,https://en.wikipedia.org/wiki/Yuriy_Maksymov#Career_statistics,wd:Q1369609,Yuriy Maksymov,UKR,,,MF,recorded_career_role,Q1369609,531
+1997,Werder Bremen,Frank Rost,1973-06-30,GK,2,0,https://en.wikipedia.org/wiki/Frank_Rost#Career_statistics,wd:Q159518,Frank Rost,,,,GK,recorded_career_role,Q159518,533
+1997,Werder Bremen,Andi Herzog,1968-09-10,MF,18,4,https://en.wikipedia.org/wiki/Andi_Herzog#Career_statistics,wd:Q160403,Andi Herzog,AUT,,,MF,recorded_career_role,Q160403,530
+1997,Werder Bremen,Dieter Eilts,1964-12-13,MF,33,1,https://en.wikipedia.org/wiki/Dieter_Eilts#Career_statistics,wd:Q247242,Dieter Eilts,GER,,,MF,recorded_career_role,Q247242,525
+1997,Werder Bremen,Marco Bode,1969-07-23,MF,28,9,https://en.wikipedia.org/wiki/Marco_Bode#Career_statistics,wd:Q437274,Marco Bode,GER,,,MF,recorded_career_role,Q437274,520
+1998,1. FC Kaiserslautern,Michael Ballack,1976-09-26,MF,30,4,https://en.wikipedia.org/wiki/Michael_Ballack#Career_statistics,wd:Q11948,Michael Ballack,,,,MF,recorded_career_role,Q11948,63
+1998,1. FC Kaiserslautern,Uwe Rösler,1968-11-15,FW,28,8,https://en.wikipedia.org/wiki/Uwe_R%C3%B6sler#Career_statistics,wd:Q566127,Uwe Rösler,,,,FW,recorded_career_role,Q566127,1440
+1998,1. FC Nürnberg,Frank Baumann,1975-10-29,MF,30,1,https://en.wikipedia.org/wiki/Frank_Baumann_%28footballer%29#Career_statistics,wd:Q159803,Frank Baumann,GER,,,MF,recorded_career_role,Q159803,519
+1998,1. FC Nürnberg,Darius Kampa,1977-01-16,GK,1,0,https://en.wikipedia.org/wiki/Darius_Kampa#Career_statistics,wd:Q539916,Darius Kampa,,,,GK,recorded_career_role,Q539916,776
+1998,Bayer 04 Leverkusen,Niko Kovač,1971-10-15,MF,27,4,https://en.wikipedia.org/wiki/Niko_Kova%C4%8D#Career_statistics,wd:Q154305,Niko Kovač,,,,MF,recorded_career_role,Q154305,315
+1998,Bayer 04 Leverkusen,Jens Nowotny,1974-01-11,DF,33,1,https://en.wikipedia.org/wiki/Jens_Nowotny#Career_statistics,wd:Q159050,Jens Nowotny,,,,DF,recorded_career_role,Q159050,82
+1998,Bayer 04 Leverkusen,Emerson,1976-04-04,MF,28,5,https://en.wikipedia.org/wiki/Emerson_%28footballer%2C_born_1976%29#Career_statistics,wd:Q215952,Emerson,,,,MF,recorded_career_role,Q215952,70
+1998,Bayer 04 Leverkusen,Ulf Kirsten,1965-12-04,FW,31,19,https://en.wikipedia.org/wiki/Ulf_Kirsten#Career_statistics,wd:Q310519,Ulf Kirsten,,,,FW,recorded_career_role,Q310519,74
+1998,Bayern Munchen,Oliver Kahn,1969-06-15,GK,30,0,https://en.wikipedia.org/wiki/Oliver_Kahn#Career_statistics,wd:Q131261,Oliver Kahn,,,,GK,recorded_career_role,Q131261,206
+1998,Bayern Munchen,Hasan Salihamidžić,1977-01-01,MF,30,3,https://en.wikipedia.org/wiki/Hasan_Salihamid%C5%BEi%C4%87#Career_statistics,wd:Q153387,Hasan Salihamidžić,,,,MF,recorded_career_role,Q153387,214
+1998,Bayern Munchen,Mehmet Scholl,1970-10-16,MF,13,4,https://en.wikipedia.org/wiki/Mehmet_Scholl#Career_statistics,wd:Q154156,Mehmet Scholl,,,,MF,recorded_career_role,Q154156,217
+1998,Bayern Munchen,Thomas Linke,1969-12-26,DF,27,1,https://en.wikipedia.org/wiki/Thomas_Linke#Career_statistics,wd:Q163040,Thomas Linke,,,,DF,recorded_career_role,Q163040,209
+1998,Bayern Munchen,Jens Jeremies,1974-03-05,MF,30,1,https://en.wikipedia.org/wiki/Jens_Jeremies#Career_statistics,wd:Q167962,Jens Jeremies,,,,MF,recorded_career_role,Q167962,204
+1998,Bayern Munchen,Carsten Jancker,1974-08-28,FW,26,13,https://en.wikipedia.org/wiki/Carsten_Jancker#Career_statistics,wd:Q170150,Carsten Jancker,,,,FW,recorded_career_role,Q170150,202
+1998,Bayern Munchen,Bixente Lizarazu,1969-12-09,DF,19,2,https://en.wikipedia.org/wiki/Bixente_Lizarazu#Career_statistics,wd:Q44073,Bixente Lizarazu,,,,DF,recorded_career_role,Q44073,210
+1998,Bayern Munchen,Stefan Effenberg,1968-08-02,MF,31,8,https://en.wikipedia.org/wiki/Stefan_Effenberg#Career_statistics,wd:Q44522,Stefan Effenberg,,,,MF,recorded_career_role,Q44522,197
+1998,Bayern Munchen,Giovane Élber,1972-07-23,FW,21,13,https://en.wikipedia.org/wiki/Giovane_%C3%89lber#Career_statistics,wd:Q44815,Giovane Élber,,,,FW,recorded_career_role,Q44815,198
+1998,Bayern Munchen,Thorsten Fink,1967-10-29,MF,28,0,https://en.wikipedia.org/wiki/Thorsten_Fink#Career_statistics,wd:Q558041,Thorsten Fink,,,,MF,recorded_career_role,Q558041,199
+1998,Bayern Munchen,Nils-Eric Johansson,1980-01-13,DF,2,0,https://en.wikipedia.org/wiki/Nils-Eric_Johansson#Career_statistics,wd:Q699824,Nils-Eric Johansson,SWE,,,DF,recorded_career_role,Q699824,205
+1998,Borussia Dortmund,Alfred Nijhuis,1966-03-23,DF,27,4,https://en.wikipedia.org/wiki/Alfred_Nijhuis#Career_statistics,wd:Q1365861,Alfred Nijhuis,NED,,,DF,recorded_career_role,Q1365861,126
+1998,Borussia Dortmund,Andreas Möller,1967-09-02,MF,30,7,https://en.wikipedia.org/wiki/Andreas_M%C3%B6ller#Career_statistics,wd:Q155919,Andreas Möller,,,,MF,recorded_career_role,Q155919,124
+1998,Borussia Dortmund,Jürgen Kohler,1965-10-06,DF,29,2,https://en.wikipedia.org/wiki/J%C3%BCrgen_Kohler#Career_statistics,wd:Q308925,Jürgen Kohler,GER,,,DF,recorded_career_role,Q308925,119
+1998,Borussia Dortmund,Stefan Reuter,1966-10-16,DF,25,0,https://en.wikipedia.org/wiki/Stefan_Reuter#Career_statistics,wd:Q327285,Stefan Reuter,GER,,,DF,recorded_career_role,Q327285,130
+1998,Borussia Dortmund,Lars Ricken,1976-07-10,MF,28,5,https://en.wikipedia.org/wiki/Lars_Ricken#Career_statistics,wd:Q506919,Lars Ricken,GER,,,MF,recorded_career_role,Q506919,131
+1998,Borussia Dortmund,Jens Lehmann,1969-11-10,GK,13,0,https://en.wikipedia.org/wiki/Jens_Lehmann#Career_statistics,wd:Q57114,Jens Lehmann,GER,,,GK,recorded_career_role,Q57114,122
+1998,Borussia Dortmund,Heiko Herrlich,1971-12-03,FW,21,6,https://en.wikipedia.org/wiki/Heiko_Herrlich#Career_statistics,wd:Q677546,Heiko Herrlich,GER,,,FW,recorded_career_role,Q677546,114
+1998,Borussia Dortmund,Vladimir But,1977-09-07,MF,23,3,https://en.wikipedia.org/wiki/Vladimir_But#Career_statistics,wd:Q941320,Vladimir But,RUS,,,MF,recorded_career_role,Q941320,106
+1998,Borussia Mönchengladbach,Robert Enke,1977-08-24,GK,32,0,https://en.wikipedia.org/wiki/Robert_Enke#Career_statistics,wd:Q107089,Robert Enke,,,,GK,recorded_career_role,Q107089,2995
+1998,Borussia Mönchengladbach,Sebastian Deisler,1980-01-05,MF,17,1,https://en.wikipedia.org/wiki/Sebastian_Deisler#Career_statistics,wd:Q160106,Sebastian Deisler,,,,MF,recorded_career_role,Q160106,337
+1998,Borussia Mönchengladbach,Markus Feldhoff,1974-08-29,FW,18,1,https://en.wikipedia.org/wiki/Markus_Feldhoff#Career_statistics,wd:Q1901472,Markus Feldhoff,,,,FW,recorded_career_role,Q1901472,654
+1998,Borussia Mönchengladbach,Patrik Andersson,1971-08-18,DF,28,0,https://en.wikipedia.org/wiki/Patrik_Andersson#Career_statistics,wd:Q312089,Patrik Andersson,SWE,,,DF,recorded_career_role,Q312089,191
+1998,Eintracht Frankfurt,Bernd Schneider,1973-11-17,MF,33,4,https://en.wikipedia.org/wiki/Bernd_Schneider_%28footballer%29#Career_statistics,wd:Q152458,Bernd Schneider,,,,MF,recorded_career_role,Q152458,90
+1998,Eintracht Frankfurt,Oka Nikolov,1974-05-25,GK,34,0,https://en.wikipedia.org/wiki/Oka_Nikolov#Career_statistics,wd:Q60544,Oka Nikolov,,,,GK,recorded_career_role,Q60544,447
+1998,Eintracht Frankfurt,Jan Åge Fjørtoft,1967-01-10,FW,17,6,https://en.wikipedia.org/wiki/Jan_%C3%85ge_Fj%C3%B8rtoft#Career_statistics,wd:Q709585,Jan Åge Fjørtoft,NOR,,,FW,recorded_career_role,Q709585,514
+1998,FC Schalke 04,Frode Grodås,1964-10-24,GK,2,0,https://en.wikipedia.org/wiki/Frode_Grod%C3%A5s#Career_statistics,wd:Q264613,Frode Grodås,NOR,,,GK,recorded_career_role,Q264613,263
+1998,FC Schalke 04,Olaf Thon,1966-05-01,DF,16,2,https://en.wikipedia.org/wiki/Olaf_Thon#Career_statistics,wd:Q366493,Olaf Thon,,,,DF,recorded_career_role,Q366493,282
+1998,FC Schalke 04,Sven Kmetsch,1970-08-13,MF,18,2,https://en.wikipedia.org/wiki/Sven_Kmetsch#Career_statistics,wd:Q464102,Sven Kmetsch,,,,MF,recorded_career_role,Q464102,267
+1998,Hamburger SV,Thomas Gravesen,1976-03-11,MF,22,3,https://en.wikipedia.org/wiki/Thomas_Gravesen#Career_statistics,wd:Q311324,Thomas Gravesen,,,,MF,recorded_career_role,Q311324,301
+1998,Hamburger SV,Tony Yeboah,1966-06-06,FW,34,14,https://en.wikipedia.org/wiki/Tony_Yeboah#Career_statistics,wd:Q379603,Tony Yeboah,GHA,,,FW,recorded_career_role,Q379603,328
+1998,Hamburger SV,Dimitrios Grammozis,1978-07-08,MF,15,0,https://en.wikipedia.org/wiki/Dimitrios_Grammozis#Career_statistics,wd:Q470558,Dimitrios Grammozis,,,,MF,recorded_career_role,Q470558,7
+1998,Hamburger SV,Andrej Panadić,1969-03-09,DF,26,2,https://en.wikipedia.org/wiki/Andrej_Panadi%C4%87#Career_statistics,wd:Q503002,Andrej Panadić,CRO,,,DF,recorded_career_role,Q503002,319
+1998,Hansa Rostock,Oliver Neuville,1973-05-01,FW,33,14,https://en.wikipedia.org/wiki/Oliver_Neuville#Career_statistics,wd:Q152972,Oliver Neuville,,,,FW,recorded_career_role,Q152972,81
+1998,Hertha BSC,Ivica Olić,1979-09-14,FW,2,0,https://en.wikipedia.org/wiki/Ivica_Oli%C4%87#Career_statistics,wd:Q150484,Ivica Olić,,,,FW,recorded_career_role,Q150484,7427
+1998,Hertha BSC,Gábor Király,1976-04-01,GK,34,0,https://en.wikipedia.org/wiki/G%C3%A1bor_Kir%C3%A1ly#Career_statistics,wd:Q547455,Gábor Király,HUN,,,GK,recorded_career_role,Q547455,342
+1998,Hertha BSC,Dariusz Wosz,1969-06-08,MF,31,3,https://en.wikipedia.org/wiki/Dariusz_Wosz#Career_statistics,wd:Q644323,Dariusz Wosz,,,,MF,recorded_career_role,Q644323,360
+1998,Hertha BSC,Pál Dárdai,1976-03-16,MF,21,1,https://en.wikipedia.org/wiki/P%C3%A1l_D%C3%A1rdai#Career_statistics,wd:Q742429,Pál Dárdai,HUN,,,MF,recorded_career_role,Q742429,336
+1998,SC Freiburg,Alexander Iashvili,1976-10-23,FW,11,6,https://en.wikipedia.org/wiki/Aleksandr_Iashvili#Career_statistics,wd:Q195317,Alexander Iashvili,,,,FW,recorded_career_role,Q195317,408
+1998,VfB Stuttgart,Fredi Bobic,1971-10-30,FW,28,8,https://en.wikipedia.org/wiki/Fredi_Bobic#Career_statistics,wd:Q61219,Fredi Bobic,,,,FW,recorded_career_role,Q61219,104
+1998,VfB Stuttgart,Marc Ziegler,1976-06-13,GK,9,0,https://en.wikipedia.org/wiki/Marc_Ziegler#Career_statistics,wd:Q64035,Marc Ziegler,,,,GK,recorded_career_role,Q64035,162
+1998,VfB Stuttgart,Krisztián Lisztes,1976-07-02,MF,31,2,https://en.wikipedia.org/wiki/Kriszti%C3%A1n_Lisztes_%28footballer%2C_born_1976%29#Career_statistics,wd:Q655664,Krisztián Lisztes,HUN,,,MF,recorded_career_role,Q655664,604
+1998,VfL Bochum,Mirko Dickhaut,1971-01-11,DF,3,0,https://en.wikipedia.org/wiki/Mirko_Dickhaut#Career_statistics,wd:Q1938276,Mirko Dickhaut,GER,,,DF,recorded_career_role,Q1938276,622
+1998,VfL Bochum,Olaf Schreiber,1969-09-12,MF,10,0,https://en.wikipedia.org/wiki/Olaf_Schreiber#Career_statistics,wd:Q2018084,Olaf Schreiber,GER,,,MF,recorded_career_role,Q2018084,638
+1998,VfL Bochum,Thomas Reis,1973-10-04,DF,25,5,https://en.wikipedia.org/wiki/Thomas_Reis#Career_statistics,wd:Q2426747,Thomas Reis,,,,DF,recorded_career_role,Q2426747,634
+1998,VfL Bochum,Samir Toplak,1970-04-23,DF,23,1,https://en.wikipedia.org/wiki/Samir_Toplak#Career_statistics,wd:Q647269,Samir Toplak,CRO,,,DF,recorded_career_role,Q647269,641
+1998,VfL Bochum,Frank Fahrenhorst,1977-09-24,DF,18,1,https://en.wikipedia.org/wiki/Frank_Fahrenhorst#Career_statistics,wd:Q650123,Frank Fahrenhorst,,,,DF,recorded_career_role,Q650123,626
+1998,VfL Bochum,Peter Peschel,1972-01-26,MF,16,2,https://en.wikipedia.org/wiki/Peter_Peschel#Career_statistics,wd:Q872125,Peter Peschel,,,,MF,recorded_career_role,Q872125,633
+1998,VfL Bochum,Thomas Ernst,1967-12-23,GK,32,0,https://en.wikipedia.org/wiki/Thomas_Ernst#Career_statistics,wd:Q98406,Thomas Ernst,,,,GK,recorded_career_role,Q98406,594
+1998,VfL Wolfsburg,Claus Reitmaier,1964-03-17,GK,34,0,https://en.wikipedia.org/wiki/Claus_Reitmaier#Career_statistics,wd:Q461842,Claus Reitmaier,,,,GK,recorded_career_role,Q461842,671
+1998,VfL Wolfsburg,Marcel Maltritz,1978-10-02,DF,15,0,https://en.wikipedia.org/wiki/Marcel_Maltritz#Career_statistics,wd:Q568265,Marcel Maltritz,,,,DF,recorded_career_role,Q568265,663
+1998,Werder Bremen,Torsten Frings,1976-11-22,MF,23,3,https://en.wikipedia.org/wiki/Torsten_Frings#Career_statistics,wd:Q107076,Torsten Frings,GER,,,MF,recorded_career_role,Q107076,528
+1998,Werder Bremen,Viktor Skrypnyk,1969-11-19,DF,16,0,https://en.wikipedia.org/wiki/Viktor_Skrypnyk#Career_statistics,wd:Q126001,Viktor Skrypnyk,UKR,,,DF,recorded_career_role,Q126001,535
+1998,Werder Bremen,Yuriy Maksymov,1968-12-08,MF,20,3,https://en.wikipedia.org/wiki/Yuriy_Maksymov#Career_statistics,wd:Q1369609,Yuriy Maksymov,UKR,,,MF,recorded_career_role,Q1369609,531
+1998,Werder Bremen,Frank Rost,1973-06-30,GK,28,0,https://en.wikipedia.org/wiki/Frank_Rost#Career_statistics,wd:Q159518,Frank Rost,,,,GK,recorded_career_role,Q159518,533
+1998,Werder Bremen,Aílton,1973-07-19,FW,12,2,https://en.wikipedia.org/wiki/A%C3%ADlton_%28footballer%2C_born_1973%29#Career_statistics,wd:Q160363,Aílton,,,,FW,recorded_career_role,Q160363,516
+1998,Werder Bremen,Andi Herzog,1968-09-10,MF,27,3,https://en.wikipedia.org/wiki/Andi_Herzog#Career_statistics,wd:Q160403,Andi Herzog,AUT,,,MF,recorded_career_role,Q160403,530
+1998,Werder Bremen,Dieter Eilts,1964-12-13,MF,32,0,https://en.wikipedia.org/wiki/Dieter_Eilts#Career_statistics,wd:Q247242,Dieter Eilts,GER,,,MF,recorded_career_role,Q247242,525
+1998,Werder Bremen,Marco Bode,1969-07-23,MF,29,8,https://en.wikipedia.org/wiki/Marco_Bode#Career_statistics,wd:Q437274,Marco Bode,GER,,,MF,recorded_career_role,Q437274,520
+1998,Werder Bremen,Rade Bogdanovic,1970-05-21,FW,23,8,https://en.wikipedia.org/wiki/Rade_Bogdanovi%C4%87#Career_statistics,wd:Q493072,Rade Bogdanovic,,,,FW,recorded_career_role,Q493072,521
+1998,Werder Bremen,Christoph Dabrowski,1978-08-01,MF,15,1,https://en.wikipedia.org/wiki/Christoph_Dabrowski#Career_statistics,wd:Q531386,Christoph Dabrowski,,,,MF,recorded_career_role,Q531386,524
+1999,1. FC Kaiserslautern,Georg Koch,1972-02-03,GK,9,0,https://en.wikipedia.org/wiki/Georg_Koch#Career_statistics,wd:Q470688,Georg Koch,,,,GK,recorded_career_role,Q470688,11
+1999,1. FC Kaiserslautern,Uwe Gospodarek,1973-08-06,GK,8,0,https://en.wikipedia.org/wiki/Uwe_Gospodarek#Career_statistics,wd:Q542976,Uwe Gospodarek,,,,GK,recorded_career_role,Q542976,6
+1999,1. FC Kaiserslautern,Miroslav Klose,1978-06-09,FW,2,0,https://en.wikipedia.org/wiki/Miroslav_Klose#Career_statistics,wd:Q80471,Miroslav Klose,,,,FW,recorded_career_role,Q80471,10
+1999,Arminia Bielefeld,Karim Bagheri,1974-02-20,MF,11,1,https://en.wikipedia.org/wiki/Karim_Bagheri#Career_statistics,wd:Q466108,Karim Bagheri,IRN,,,MF,recorded_career_role,Q466108,14829
+1999,Arminia Bielefeld,Georg Koch,1972-02-03,GK,16,0,https://en.wikipedia.org/wiki/Georg_Koch#Career_statistics,wd:Q470688,Georg Koch,,,,GK,recorded_career_role,Q470688,11
+1999,Arminia Bielefeld,Marc Ziegler,1976-06-13,GK,5,0,https://en.wikipedia.org/wiki/Marc_Ziegler#Career_statistics,wd:Q64035,Marc Ziegler,,,,GK,recorded_career_role,Q64035,162
+1999,Bayer 04 Leverkusen,Michael Ballack,1976-09-26,MF,23,3,https://en.wikipedia.org/wiki/Michael_Ballack#Career_statistics,wd:Q11948,Michael Ballack,,,,MF,recorded_career_role,Q11948,63
+1999,Bayer 04 Leverkusen,Bernd Schneider,1973-11-17,MF,32,3,https://en.wikipedia.org/wiki/Bernd_Schneider_%28footballer%29#Career_statistics,wd:Q152458,Bernd Schneider,,,,MF,recorded_career_role,Q152458,90
+1999,Bayer 04 Leverkusen,Oliver Neuville,1973-05-01,FW,33,4,https://en.wikipedia.org/wiki/Oliver_Neuville#Career_statistics,wd:Q152972,Oliver Neuville,,,,FW,recorded_career_role,Q152972,81
+1999,Bayer 04 Leverkusen,Jens Nowotny,1974-01-11,DF,33,1,https://en.wikipedia.org/wiki/Jens_Nowotny#Career_statistics,wd:Q159050,Jens Nowotny,,,,DF,recorded_career_role,Q159050,82
+1999,Bayer 04 Leverkusen,Emerson,1976-04-04,MF,29,5,https://en.wikipedia.org/wiki/Emerson_%28footballer%2C_born_1976%29#Career_statistics,wd:Q215952,Emerson,,,,MF,recorded_career_role,Q215952,70
+1999,Bayer 04 Leverkusen,Ulf Kirsten,1965-12-04,FW,27,17,https://en.wikipedia.org/wiki/Ulf_Kirsten#Career_statistics,wd:Q310519,Ulf Kirsten,,,,FW,recorded_career_role,Q310519,74
+1999,Bayer 04 Leverkusen,Jurica Vranješ,1980-01-30,MF,2,0,https://en.wikipedia.org/wiki/Jurica_Vranje%C5%A1#Career_statistics,wd:Q360056,Jurica Vranješ,,,,MF,recorded_career_role,Q360056,92
+1999,Bayer 04 Leverkusen,Dirk Heinen,1970-12-03,GK,2,0,https://en.wikipedia.org/wiki/Dirk_Heinen#Career_statistics,wd:Q69806,Dirk Heinen,,,,GK,recorded_career_role,Q69806,440
+1999,Bayer 04 Leverkusen,Frank Jurić,1973-10-28,GK,4,0,https://en.wikipedia.org/wiki/Frank_Juric#Career_statistics,wd:Q783157,Frank Jurić,AUS,,,GK,recorded_career_role,Q783157,73
+1999,Bayer 04 Leverkusen,Robson Ponte,1976-11-06,MF,24,2,https://en.wikipedia.org/wiki/Robson_Ponte#Career_statistics,wd:Q864670,Robson Ponte,BRA,,,MF,recorded_career_role,Q864670,85
+1999,Bayern Munchen,Oliver Kahn,1969-06-15,GK,27,0,https://en.wikipedia.org/wiki/Oliver_Kahn#Career_statistics,wd:Q131261,Oliver Kahn,,,,GK,recorded_career_role,Q131261,206
+1999,Bayern Munchen,Roque Santa Cruz,1981-08-16,FW,28,5,https://en.wikipedia.org/wiki/Roque_Santa_Cruz#Career_statistics,wd:Q152492,Roque Santa Cruz,,,,FW,recorded_career_role,Q152492,215
+1999,Bayern Munchen,Hasan Salihamidžić,1977-01-01,MF,30,4,https://en.wikipedia.org/wiki/Hasan_Salihamid%C5%BEi%C4%87#Career_statistics,wd:Q153387,Hasan Salihamidžić,,,,MF,recorded_career_role,Q153387,214
+1999,Bayern Munchen,Mehmet Scholl,1970-10-16,MF,25,6,https://en.wikipedia.org/wiki/Mehmet_Scholl#Career_statistics,wd:Q154156,Mehmet Scholl,,,,MF,recorded_career_role,Q154156,217
+1999,Bayern Munchen,Thomas Linke,1969-12-26,DF,27,1,https://en.wikipedia.org/wiki/Thomas_Linke#Career_statistics,wd:Q163040,Thomas Linke,,,,DF,recorded_career_role,Q163040,209
+1999,Bayern Munchen,Jens Jeremies,1974-03-05,MF,30,3,https://en.wikipedia.org/wiki/Jens_Jeremies#Career_statistics,wd:Q167962,Jens Jeremies,,,,MF,recorded_career_role,Q167962,204
+1999,Bayern Munchen,Carsten Jancker,1974-08-28,FW,23,9,https://en.wikipedia.org/wiki/Carsten_Jancker#Career_statistics,wd:Q170150,Carsten Jancker,,,,FW,recorded_career_role,Q170150,202
+1999,Bayern Munchen,Patrik Andersson,1971-08-18,DF,15,0,https://en.wikipedia.org/wiki/Patrik_Andersson#Career_statistics,wd:Q312089,Patrik Andersson,SWE,,,DF,recorded_career_role,Q312089,191
+1999,Bayern Munchen,Paulo Sérgio,1969-06-02,FW,28,13,https://en.wikipedia.org/wiki/Paulo_S%C3%A9rgio_%28footballer%2C_born_June_1969%29#Career_statistics,wd:Q316229,Paulo Sérgio,,,,FW,recorded_career_role,Q316229,218
+1999,Bayern Munchen,Bixente Lizarazu,1969-12-09,DF,22,1,https://en.wikipedia.org/wiki/Bixente_Lizarazu#Career_statistics,wd:Q44073,Bixente Lizarazu,,,,DF,recorded_career_role,Q44073,210
+1999,Bayern Munchen,Stefan Effenberg,1968-08-02,MF,27,2,https://en.wikipedia.org/wiki/Stefan_Effenberg#Career_statistics,wd:Q44522,Stefan Effenberg,,,,MF,recorded_career_role,Q44522,197
+1999,Bayern Munchen,Giovane Élber,1972-07-23,FW,26,14,https://en.wikipedia.org/wiki/Giovane_%C3%89lber#Career_statistics,wd:Q44815,Giovane Élber,,,,FW,recorded_career_role,Q44815,198
+1999,Bayern Munchen,Thorsten Fink,1967-10-29,MF,26,0,https://en.wikipedia.org/wiki/Thorsten_Fink#Career_statistics,wd:Q558041,Thorsten Fink,,,,MF,recorded_career_role,Q558041,199
+1999,Bayern Munchen,Stefan Wessels,1979-02-28,GK,2,0,https://en.wikipedia.org/wiki/Stefan_Wessels#Career_statistics,wd:Q635412,Stefan Wessels,,,,GK,recorded_career_role,Q635412,223
+1999,Borussia Dortmund,Alfred Nijhuis,1966-03-23,DF,20,2,https://en.wikipedia.org/wiki/Alfred_Nijhuis#Career_statistics,wd:Q1365861,Alfred Nijhuis,NED,,,DF,recorded_career_role,Q1365861,126
+1999,Borussia Dortmund,Andreas Möller,1967-09-02,MF,18,3,https://en.wikipedia.org/wiki/Andreas_M%C3%B6ller#Career_statistics,wd:Q155919,Andreas Möller,,,,MF,recorded_career_role,Q155919,124
+1999,Borussia Dortmund,Christian Wörns,1972-05-10,DF,26,2,https://en.wikipedia.org/wiki/Christian_W%C3%B6rns#Career_statistics,wd:Q167241,Christian Wörns,GER,,,DF,recorded_career_role,Q167241,137
+1999,Borussia Dortmund,Jürgen Kohler,1965-10-06,DF,30,2,https://en.wikipedia.org/wiki/J%C3%BCrgen_Kohler#Career_statistics,wd:Q308925,Jürgen Kohler,GER,,,DF,recorded_career_role,Q308925,119
+1999,Borussia Dortmund,Stefan Reuter,1966-10-16,DF,26,0,https://en.wikipedia.org/wiki/Stefan_Reuter#Career_statistics,wd:Q327285,Stefan Reuter,GER,,,DF,recorded_career_role,Q327285,130
+1999,Borussia Dortmund,Lars Ricken,1976-07-10,MF,29,4,https://en.wikipedia.org/wiki/Lars_Ricken#Career_statistics,wd:Q506919,Lars Ricken,GER,,,MF,recorded_career_role,Q506919,131
+1999,Borussia Dortmund,Jens Lehmann,1969-11-10,GK,31,0,https://en.wikipedia.org/wiki/Jens_Lehmann#Career_statistics,wd:Q57114,Jens Lehmann,GER,,,GK,recorded_career_role,Q57114,122
+1999,Borussia Dortmund,Fredi Bobic,1971-10-30,FW,29,7,https://en.wikipedia.org/wiki/Fredi_Bobic#Career_statistics,wd:Q61219,Fredi Bobic,,,,FW,recorded_career_role,Q61219,104
+1999,Borussia Dortmund,Heiko Herrlich,1971-12-03,FW,22,6,https://en.wikipedia.org/wiki/Heiko_Herrlich#Career_statistics,wd:Q677546,Heiko Herrlich,GER,,,FW,recorded_career_role,Q677546,114
+1999,Borussia Dortmund,Vladimir But,1977-09-07,MF,19,1,https://en.wikipedia.org/wiki/Vladimir_But#Career_statistics,wd:Q941320,Vladimir But,RUS,,,MF,recorded_career_role,Q941320,106
+1999,Eintracht Frankfurt,Jens Rasiejewski,1975-01-01,DF,21,0,https://en.wikipedia.org/wiki/Jens_Rasiejewski#Career_statistics,wd:Q1687342,Jens Rasiejewski,,,,DF,recorded_career_role,Q1687342,449
+1999,Eintracht Frankfurt,Oka Nikolov,1974-05-25,GK,17,0,https://en.wikipedia.org/wiki/Oka_Nikolov#Career_statistics,wd:Q60544,Oka Nikolov,,,,GK,recorded_career_role,Q60544,447
+1999,Eintracht Frankfurt,Dirk Heinen,1970-12-03,GK,17,0,https://en.wikipedia.org/wiki/Dirk_Heinen#Career_statistics,wd:Q69806,Dirk Heinen,,,,GK,recorded_career_role,Q69806,440
+1999,Eintracht Frankfurt,Jan Åge Fjørtoft,1967-01-10,FW,21,5,https://en.wikipedia.org/wiki/Jan_%C3%85ge_Fj%C3%B8rtoft#Career_statistics,wd:Q709585,Jan Åge Fjørtoft,NOR,,,FW,recorded_career_role,Q709585,514
+1999,Eintracht Frankfurt,Tibor Dombi,1973-11-11,MF,15,0,https://en.wikipedia.org/wiki/Tibor_Dombi#Career_statistics,wd:Q746062,Tibor Dombi,,,,MF,recorded_career_role,Q746062,681
+1999,FC Schalke 04,Ebbe Sand,1972-07-19,FW,32,14,https://en.wikipedia.org/wiki/Ebbe_Sand#Career_statistics,wd:Q313913,Ebbe Sand,,,,FW,recorded_career_role,Q313913,279
+1999,FC Schalke 04,Émile Mpenza,1978-07-04,FW,15,6,https://en.wikipedia.org/wiki/%C3%89mile_Mpenza#Career_statistics,wd:Q346735,Émile Mpenza,,,,FW,recorded_career_role,Q346735,272
+1999,FC Schalke 04,Tamás Hajnal,1981-03-15,MF,8,0,https://en.wikipedia.org/wiki/Tam%C3%A1s_Hajnal#Career_statistics,wd:Q351463,Tamás Hajnal,HUN,,,MF,recorded_career_role,Q351463,264
+1999,FC Schalke 04,Olaf Thon,1966-05-01,DF,23,1,https://en.wikipedia.org/wiki/Olaf_Thon#Career_statistics,wd:Q366493,Olaf Thon,,,,DF,recorded_career_role,Q366493,282
+1999,FC Schalke 04,Sven Kmetsch,1970-08-13,MF,24,0,https://en.wikipedia.org/wiki/Sven_Kmetsch#Career_statistics,wd:Q464102,Sven Kmetsch,,,,MF,recorded_career_role,Q464102,267
+1999,Hamburger SV,Niko Kovač,1971-10-15,MF,30,8,https://en.wikipedia.org/wiki/Niko_Kova%C4%8D#Career_statistics,wd:Q154305,Niko Kovač,,,,MF,recorded_career_role,Q154305,315
+1999,Hamburger SV,Vahid Hashemian,1976-07-21,FW,11,0,https://en.wikipedia.org/wiki/Vahid_Hashemian#Career_statistics,wd:Q276207,Vahid Hashemian,IRN,,,FW,recorded_career_role,Q276207,305
+1999,Hamburger SV,Josip Šimunić,1978-02-18,DF,6,0,https://en.wikipedia.org/wiki/Josip_%C5%A0imuni%C4%87#Career_statistics,wd:Q295027,Josip Šimunić,,,,DF,recorded_career_role,Q295027,354
+1999,Hamburger SV,Thomas Gravesen,1976-03-11,MF,26,1,https://en.wikipedia.org/wiki/Thomas_Gravesen#Career_statistics,wd:Q311324,Thomas Gravesen,,,,MF,recorded_career_role,Q311324,301
+1999,Hamburger SV,Tony Yeboah,1966-06-06,FW,24,9,https://en.wikipedia.org/wiki/Tony_Yeboah#Career_statistics,wd:Q379603,Tony Yeboah,GHA,,,FW,recorded_career_role,Q379603,328
+1999,Hamburger SV,Dimitrios Grammozis,1978-07-08,MF,17,1,https://en.wikipedia.org/wiki/Dimitrios_Grammozis#Career_statistics,wd:Q470558,Dimitrios Grammozis,,,,MF,recorded_career_role,Q470558,7
+1999,Hamburger SV,Andrej Panadić,1969-03-09,DF,29,1,https://en.wikipedia.org/wiki/Andrej_Panadi%C4%87#Career_statistics,wd:Q503002,Andrej Panadić,CRO,,,DF,recorded_career_role,Q503002,319
+1999,Hertha BSC,Sebastian Deisler,1980-01-05,MF,20,2,https://en.wikipedia.org/wiki/Sebastian_Deisler#Career_statistics,wd:Q160106,Sebastian Deisler,,,,MF,recorded_career_role,Q160106,337
+1999,Hertha BSC,Gábor Király,1976-04-01,GK,27,0,https://en.wikipedia.org/wiki/G%C3%A1bor_Kir%C3%A1ly#Career_statistics,wd:Q547455,Gábor Király,HUN,,,GK,recorded_career_role,Q547455,342
+1999,Hertha BSC,Christian Fiedler,1975-03-27,GK,7,0,https://en.wikipedia.org/wiki/Christian_Fiedler#Career_statistics,wd:Q566490,Christian Fiedler,,,,GK,recorded_career_role,Q566490,339
+1999,Hertha BSC,Dariusz Wosz,1969-06-08,MF,32,5,https://en.wikipedia.org/wiki/Dariusz_Wosz#Career_statistics,wd:Q644323,Dariusz Wosz,,,,MF,recorded_career_role,Q644323,360
+1999,Hertha BSC,Pál Dárdai,1976-03-16,MF,15,1,https://en.wikipedia.org/wiki/P%C3%A1l_D%C3%A1rdai#Career_statistics,wd:Q742429,Pál Dárdai,HUN,,,MF,recorded_career_role,Q742429,336
+1999,SC Freiburg,Alexander Iashvili,1976-10-23,FW,22,1,https://en.wikipedia.org/wiki/Aleksandr_Iashvili#Career_statistics,wd:Q195317,Alexander Iashvili,,,,FW,recorded_career_role,Q195317,408
+1999,SSV Ulm 1846,Philipp Laux,1973-01-25,GK,34,0,https://en.wikipedia.org/wiki/Philipp_Laux#Career_statistics,wd:Q186311,Philipp Laux,,,,GK,recorded_career_role,Q186311,121
+1999,SpVgg Unterhaching,Gerhard Tremmel,1978-11-16,GK,7,0,https://en.wikipedia.org/wiki/Gerhard_Tremmel#Career_statistics,wd:Q686197,Gerhard Tremmel,,,,GK,recorded_career_role,Q686197,488
+1999,SpVgg Unterhaching,Danny Schwarz,1975-05-11,MF,34,2,https://en.wikipedia.org/wiki/Danny_Schwarz#Career_statistics,wd:Q76047,Danny Schwarz,,,,MF,recorded_career_role,Q76047,481
+1999,VfB Stuttgart,Timo Hildebrand,1979-04-05,GK,6,0,https://en.wikipedia.org/wiki/Timo_Hildebrand#Career_statistics,wd:Q57142,Timo Hildebrand,,,,GK,recorded_career_role,Q57142,598
+1999,VfB Stuttgart,Krisztián Lisztes,1976-07-02,MF,29,4,https://en.wikipedia.org/wiki/Kriszti%C3%A1n_Lisztes_%28footballer%2C_born_1976%29#Career_statistics,wd:Q655664,Krisztián Lisztes,HUN,,,MF,recorded_career_role,Q655664,604
+1999,VfL Wolfsburg,Markus Feldhoff,1974-08-29,FW,18,2,https://en.wikipedia.org/wiki/Markus_Feldhoff#Career_statistics,wd:Q1901472,Markus Feldhoff,,,,FW,recorded_career_role,Q1901472,654
+1999,VfL Wolfsburg,Dorinel Munteanu,1968-06-25,MF,22,3,https://en.wikipedia.org/wiki/Dorinel_Munteanu#Career_statistics,wd:Q433666,Dorinel Munteanu,,,,MF,recorded_career_role,Q433666,666
+1999,VfL Wolfsburg,Claus Reitmaier,1964-03-17,GK,34,0,https://en.wikipedia.org/wiki/Claus_Reitmaier#Career_statistics,wd:Q461842,Claus Reitmaier,,,,GK,recorded_career_role,Q461842,671
+1999,VfL Wolfsburg,Marcel Maltritz,1978-10-02,DF,23,0,https://en.wikipedia.org/wiki/Marcel_Maltritz#Career_statistics,wd:Q568265,Marcel Maltritz,,,,DF,recorded_career_role,Q568265,663
+1999,Werder Bremen,Torsten Frings,1976-11-22,MF,33,3,https://en.wikipedia.org/wiki/Torsten_Frings#Career_statistics,wd:Q107076,Torsten Frings,GER,,,MF,recorded_career_role,Q107076,528
+1999,Werder Bremen,Claudio Pizarro,1978-10-03,FW,25,10,https://en.wikipedia.org/wiki/Claudio_Pizarro#Career_statistics,wd:Q109397,Claudio Pizarro,,,,FW,recorded_career_role,Q109397,532
+1999,Werder Bremen,Viktor Skrypnyk,1969-11-19,DF,5,0,https://en.wikipedia.org/wiki/Viktor_Skrypnyk#Career_statistics,wd:Q126001,Viktor Skrypnyk,UKR,,,DF,recorded_career_role,Q126001,535
+1999,Werder Bremen,Yuriy Maksymov,1968-12-08,MF,29,3,https://en.wikipedia.org/wiki/Yuriy_Maksymov#Career_statistics,wd:Q1369609,Yuriy Maksymov,UKR,,,MF,recorded_career_role,Q1369609,531
+1999,Werder Bremen,Frank Rost,1973-06-30,GK,34,0,https://en.wikipedia.org/wiki/Frank_Rost#Career_statistics,wd:Q159518,Frank Rost,,,,GK,recorded_career_role,Q159518,533
+1999,Werder Bremen,Frank Baumann,1975-10-29,MF,32,5,https://en.wikipedia.org/wiki/Frank_Baumann_%28footballer%29#Career_statistics,wd:Q159803,Frank Baumann,GER,,,MF,recorded_career_role,Q159803,519
+1999,Werder Bremen,Aílton,1973-07-19,FW,29,12,https://en.wikipedia.org/wiki/A%C3%ADlton_%28footballer%2C_born_1973%29#Career_statistics,wd:Q160363,Aílton,,,,FW,recorded_career_role,Q160363,516
+1999,Werder Bremen,Andi Herzog,1968-09-10,MF,27,6,https://en.wikipedia.org/wiki/Andi_Herzog#Career_statistics,wd:Q160403,Andi Herzog,AUT,,,MF,recorded_career_role,Q160403,530
+1999,Werder Bremen,Dieter Eilts,1964-12-13,MF,29,1,https://en.wikipedia.org/wiki/Dieter_Eilts#Career_statistics,wd:Q247242,Dieter Eilts,GER,,,MF,recorded_career_role,Q247242,525
+1999,Werder Bremen,Marco Bode,1969-07-23,MF,27,13,https://en.wikipedia.org/wiki/Marco_Bode#Career_statistics,wd:Q437274,Marco Bode,GER,,,MF,recorded_career_role,Q437274,520
+1999,Werder Bremen,Rade Bogdanovic,1970-05-21,FW,22,4,https://en.wikipedia.org/wiki/Rade_Bogdanovi%C4%87#Career_statistics,wd:Q493072,Rade Bogdanovic,,,,FW,recorded_career_role,Q493072,521
+1999,Werder Bremen,Christoph Dabrowski,1978-08-01,MF,28,2,https://en.wikipedia.org/wiki/Christoph_Dabrowski#Career_statistics,wd:Q531386,Christoph Dabrowski,,,,MF,recorded_career_role,Q531386,524
+2000,1. FC Kaiserslautern,Roman Weidenfeller,1980-08-06,GK,3,0,https://en.wikipedia.org/wiki/Roman_Weidenfeller#Career_statistics,wd:Q154397,Roman Weidenfeller,GER,,,GK,recorded_career_role,Q154397,26
+2000,1. FC Kaiserslautern,Vratislav Lokvenc,1973-09-27,FW,30,9,https://en.wikipedia.org/wiki/Vratislav_Lokvenc#Career_statistics,wd:Q315791,Vratislav Lokvenc,,,,FW,recorded_career_role,Q315791,14
+2000,1. FC Kaiserslautern,Dimitrios Grammozis,1978-07-08,MF,23,0,https://en.wikipedia.org/wiki/Dimitrios_Grammozis#Career_statistics,wd:Q470558,Dimitrios Grammozis,,,,MF,recorded_career_role,Q470558,7
+2000,1. FC Kaiserslautern,Georg Koch,1972-02-03,GK,31,0,https://en.wikipedia.org/wiki/Georg_Koch#Career_statistics,wd:Q470688,Georg Koch,,,,GK,recorded_career_role,Q470688,11
+2000,1. FC Kaiserslautern,Miroslav Klose,1978-06-09,FW,29,9,https://en.wikipedia.org/wiki/Miroslav_Klose#Career_statistics,wd:Q80471,Miroslav Klose,,,,FW,recorded_career_role,Q80471,10
+2000,1. FC Köln,Alexander Bade,1970-08-25,GK,5,0,https://en.wikipedia.org/wiki/Alexander_Bade#Career_statistics,wd:Q316801,Alexander Bade,,,,GK,recorded_career_role,Q316801,31
+2000,1. FC Köln,Markus Pröll,1979-08-28,GK,29,0,https://en.wikipedia.org/wiki/Markus_Pr%C3%B6ll#Career_statistics,wd:Q704630,Markus Pröll,,,,GK,recorded_career_role,Q704630,29
+2000,Bayer 04 Leverkusen,Michael Ballack,1976-09-26,MF,27,7,https://en.wikipedia.org/wiki/Michael_Ballack#Career_statistics,wd:Q11948,Michael Ballack,,,,MF,recorded_career_role,Q11948,63
+2000,Bayer 04 Leverkusen,Bernd Schneider,1973-11-17,MF,31,2,https://en.wikipedia.org/wiki/Bernd_Schneider_%28footballer%29#Career_statistics,wd:Q152458,Bernd Schneider,,,,MF,recorded_career_role,Q152458,90
+2000,Bayer 04 Leverkusen,Oliver Neuville,1973-05-01,FW,34,15,https://en.wikipedia.org/wiki/Oliver_Neuville#Career_statistics,wd:Q152972,Oliver Neuville,,,,FW,recorded_career_role,Q152972,81
+2000,Bayer 04 Leverkusen,Lúcio,1978-05-08,DF,15,5,https://en.wikipedia.org/wiki/L%C3%BAcio#Career_statistics,wd:Q156822,Lúcio,,,,DF,recorded_career_role,Q156822,77
+2000,Bayer 04 Leverkusen,Jens Nowotny,1974-01-11,DF,28,1,https://en.wikipedia.org/wiki/Jens_Nowotny#Career_statistics,wd:Q159050,Jens Nowotny,,,,DF,recorded_career_role,Q159050,82
+2000,Bayer 04 Leverkusen,Dimitar Berbatov,1981-01-30,FW,6,0,https://en.wikipedia.org/wiki/Dimitar_Berbatov#Career_statistics,wd:Q170235,Dimitar Berbatov,,,,FW,recorded_career_role,Q170235,65
+2000,Bayer 04 Leverkusen,Ulf Kirsten,1965-12-04,FW,29,12,https://en.wikipedia.org/wiki/Ulf_Kirsten#Career_statistics,wd:Q310519,Ulf Kirsten,,,,FW,recorded_career_role,Q310519,74
+2000,Bayer 04 Leverkusen,Jurica Vranješ,1980-01-30,MF,21,0,https://en.wikipedia.org/wiki/Jurica_Vranje%C5%A1#Career_statistics,wd:Q360056,Jurica Vranješ,,,,MF,recorded_career_role,Q360056,92
+2000,Bayer 04 Leverkusen,Frank Jurić,1973-10-28,GK,6,0,https://en.wikipedia.org/wiki/Frank_Juric#Career_statistics,wd:Q783157,Frank Jurić,AUS,,,GK,recorded_career_role,Q783157,73
+2000,Bayer 04 Leverkusen,Robson Ponte,1976-11-06,MF,12,0,https://en.wikipedia.org/wiki/Robson_Ponte#Career_statistics,wd:Q864670,Robson Ponte,BRA,,,MF,recorded_career_role,Q864670,85
+2000,Bayern Munchen,Oliver Kahn,1969-06-15,GK,32,0,https://en.wikipedia.org/wiki/Oliver_Kahn#Career_statistics,wd:Q131261,Oliver Kahn,,,,GK,recorded_career_role,Q131261,206
+2000,Bayern Munchen,Roque Santa Cruz,1981-08-16,FW,19,5,https://en.wikipedia.org/wiki/Roque_Santa_Cruz#Career_statistics,wd:Q152492,Roque Santa Cruz,,,,FW,recorded_career_role,Q152492,215
+2000,Bayern Munchen,Hasan Salihamidžić,1977-01-01,MF,31,4,https://en.wikipedia.org/wiki/Hasan_Salihamid%C5%BEi%C4%87#Career_statistics,wd:Q153387,Hasan Salihamidžić,,,,MF,recorded_career_role,Q153387,214
+2000,Bayern Munchen,Mehmet Scholl,1970-10-16,MF,29,9,https://en.wikipedia.org/wiki/Mehmet_Scholl#Career_statistics,wd:Q154156,Mehmet Scholl,,,,MF,recorded_career_role,Q154156,217
+2000,Bayern Munchen,Thomas Linke,1969-12-26,DF,28,0,https://en.wikipedia.org/wiki/Thomas_Linke#Career_statistics,wd:Q163040,Thomas Linke,,,,DF,recorded_career_role,Q163040,209
+2000,Bayern Munchen,Jens Jeremies,1974-03-05,MF,21,1,https://en.wikipedia.org/wiki/Jens_Jeremies#Career_statistics,wd:Q167962,Jens Jeremies,,,,MF,recorded_career_role,Q167962,204
+2000,Bayern Munchen,Carsten Jancker,1974-08-28,FW,25,12,https://en.wikipedia.org/wiki/Carsten_Jancker#Career_statistics,wd:Q170150,Carsten Jancker,,,,FW,recorded_career_role,Q170150,202
+2000,Bayern Munchen,Patrik Andersson,1971-08-18,DF,20,1,https://en.wikipedia.org/wiki/Patrik_Andersson#Career_statistics,wd:Q312089,Patrik Andersson,SWE,,,DF,recorded_career_role,Q312089,191
+2000,Bayern Munchen,Paulo Sérgio,1969-06-02,FW,26,5,https://en.wikipedia.org/wiki/Paulo_S%C3%A9rgio_%28footballer%2C_born_June_1969%29#Career_statistics,wd:Q316229,Paulo Sérgio,,,,FW,recorded_career_role,Q316229,218
+2000,Bayern Munchen,Owen Hargreaves,1981-01-20,MF,14,0,https://en.wikipedia.org/wiki/Owen_Hargreaves#Career_statistics,wd:Q437545,Owen Hargreaves,,,,MF,recorded_career_role,Q437545,201
+2000,Bayern Munchen,Bixente Lizarazu,1969-12-09,DF,15,0,https://en.wikipedia.org/wiki/Bixente_Lizarazu#Career_statistics,wd:Q44073,Bixente Lizarazu,,,,DF,recorded_career_role,Q44073,210
+2000,Bayern Munchen,Willy Sagnol,1977-03-18,DF,27,0,https://en.wikipedia.org/wiki/Willy_Sagnol#Career_statistics,wd:Q44513,Willy Sagnol,,,,DF,recorded_career_role,Q44513,213
+2000,Bayern Munchen,Stefan Effenberg,1968-08-02,MF,20,4,https://en.wikipedia.org/wiki/Stefan_Effenberg#Career_statistics,wd:Q44522,Stefan Effenberg,,,,MF,recorded_career_role,Q44522,197
+2000,Bayern Munchen,Giovane Élber,1972-07-23,FW,27,15,https://en.wikipedia.org/wiki/Giovane_%C3%89lber#Career_statistics,wd:Q44815,Giovane Élber,,,,FW,recorded_career_role,Q44815,198
+2000,Bayern Munchen,Thorsten Fink,1967-10-29,MF,24,1,https://en.wikipedia.org/wiki/Thorsten_Fink#Career_statistics,wd:Q558041,Thorsten Fink,,,,MF,recorded_career_role,Q558041,199
+2000,Bayern Munchen,Stefan Wessels,1979-02-28,GK,1,0,https://en.wikipedia.org/wiki/Stefan_Wessels#Career_statistics,wd:Q635412,Stefan Wessels,,,,GK,recorded_career_role,Q635412,223
+2000,Borussia Dortmund,Alfred Nijhuis,1966-03-23,DF,14,0,https://en.wikipedia.org/wiki/Alfred_Nijhuis#Career_statistics,wd:Q1365861,Alfred Nijhuis,NED,,,DF,recorded_career_role,Q1365861,126
+2000,Borussia Dortmund,Christoph Metzelder,1980-11-05,DF,19,0,https://en.wikipedia.org/wiki/Christoph_Metzelder#Career_statistics,wd:Q152984,Christoph Metzelder,,,,DF,recorded_career_role,Q152984,123
+2000,Borussia Dortmund,Christian Wörns,1972-05-10,DF,23,3,https://en.wikipedia.org/wiki/Christian_W%C3%B6rns#Career_statistics,wd:Q167241,Christian Wörns,GER,,,DF,recorded_career_role,Q167241,137
+2000,Borussia Dortmund,Philipp Laux,1973-01-25,GK,3,0,https://en.wikipedia.org/wiki/Philipp_Laux#Career_statistics,wd:Q186311,Philipp Laux,,,,GK,recorded_career_role,Q186311,121
+2000,Borussia Dortmund,Tomáš Rosický,1980-10-04,MF,15,0,https://en.wikipedia.org/wiki/Tom%C3%A1%C5%A1_Rosick%C3%BD#Career_statistics,wd:Q29162,Tomáš Rosický,CZE,,,MF,recorded_career_role,Q29162,132
+2000,Borussia Dortmund,Jürgen Kohler,1965-10-06,DF,28,0,https://en.wikipedia.org/wiki/J%C3%BCrgen_Kohler#Career_statistics,wd:Q308925,Jürgen Kohler,GER,,,DF,recorded_career_role,Q308925,119
+2000,Borussia Dortmund,Stefan Reuter,1966-10-16,DF,5,0,https://en.wikipedia.org/wiki/Stefan_Reuter#Career_statistics,wd:Q327285,Stefan Reuter,GER,,,DF,recorded_career_role,Q327285,130
+2000,Borussia Dortmund,Sunday Oliseh,1974-09-14,MF,22,0,https://en.wikipedia.org/wiki/Sunday_Oliseh#Career_statistics,wd:Q434750,Sunday Oliseh,,,,MF,recorded_career_role,Q434750,127
+2000,Borussia Dortmund,Lars Ricken,1976-07-10,MF,29,6,https://en.wikipedia.org/wiki/Lars_Ricken#Career_statistics,wd:Q506919,Lars Ricken,GER,,,MF,recorded_career_role,Q506919,131
+2000,Borussia Dortmund,Jens Lehmann,1969-11-10,GK,31,0,https://en.wikipedia.org/wiki/Jens_Lehmann#Career_statistics,wd:Q57114,Jens Lehmann,GER,,,GK,recorded_career_role,Q57114,122
+2000,Borussia Dortmund,Fredi Bobic,1971-10-30,FW,24,10,https://en.wikipedia.org/wiki/Fredi_Bobic#Career_statistics,wd:Q61219,Fredi Bobic,,,,FW,recorded_career_role,Q61219,104
+2000,Borussia Dortmund,Heiko Herrlich,1971-12-03,FW,10,7,https://en.wikipedia.org/wiki/Heiko_Herrlich#Career_statistics,wd:Q677546,Heiko Herrlich,GER,,,FW,recorded_career_role,Q677546,114
+2000,Eintracht Frankfurt,Jens Rasiejewski,1975-01-01,DF,12,0,https://en.wikipedia.org/wiki/Jens_Rasiejewski#Career_statistics,wd:Q1687342,Jens Rasiejewski,,,,DF,recorded_career_role,Q1687342,449
+2000,Eintracht Frankfurt,Oka Nikolov,1974-05-25,GK,4,0,https://en.wikipedia.org/wiki/Oka_Nikolov#Career_statistics,wd:Q60544,Oka Nikolov,,,,GK,recorded_career_role,Q60544,447
+2000,Eintracht Frankfurt,Dirk Heinen,1970-12-03,GK,30,0,https://en.wikipedia.org/wiki/Dirk_Heinen#Career_statistics,wd:Q69806,Dirk Heinen,,,,GK,recorded_career_role,Q69806,440
+2000,Eintracht Frankfurt,Jan Åge Fjørtoft,1967-01-10,FW,14,3,https://en.wikipedia.org/wiki/Jan_%C3%85ge_Fj%C3%B8rtoft#Career_statistics,wd:Q709585,Jan Åge Fjørtoft,NOR,,,FW,recorded_career_role,Q709585,514
+2000,Energie Cottbus,Rudi Vata,1969-02-13,DF,30,1,https://en.wikipedia.org/wiki/Rudi_Vata#Career_statistics,wd:Q733564,Rudi Vata,ALB,,,DF,recorded_career_role,Q733564,189
+2000,FC Schalke 04,Andreas Möller,1967-09-02,MF,32,1,https://en.wikipedia.org/wiki/Andreas_M%C3%B6ller#Career_statistics,wd:Q155919,Andreas Möller,,,,MF,recorded_career_role,Q155919,124
+2000,FC Schalke 04,Frode Grodås,1964-10-24,GK,1,0,https://en.wikipedia.org/wiki/Frode_Grod%C3%A5s#Career_statistics,wd:Q264613,Frode Grodås,NOR,,,GK,recorded_career_role,Q264613,263
+2000,FC Schalke 04,Ebbe Sand,1972-07-19,FW,33,22,https://en.wikipedia.org/wiki/Ebbe_Sand#Career_statistics,wd:Q313913,Ebbe Sand,,,,FW,recorded_career_role,Q313913,279
+2000,FC Schalke 04,Émile Mpenza,1978-07-04,FW,27,13,https://en.wikipedia.org/wiki/%C3%89mile_Mpenza#Career_statistics,wd:Q346735,Émile Mpenza,,,,FW,recorded_career_role,Q346735,272
+2000,FC Schalke 04,Olaf Thon,1966-05-01,DF,4,0,https://en.wikipedia.org/wiki/Olaf_Thon#Career_statistics,wd:Q366493,Olaf Thon,,,,DF,recorded_career_role,Q366493,282
+2000,FC Schalke 04,Sven Kmetsch,1970-08-13,MF,5,0,https://en.wikipedia.org/wiki/Sven_Kmetsch#Career_statistics,wd:Q464102,Sven Kmetsch,,,,MF,recorded_career_role,Q464102,267
+2000,Hamburger SV,Niko Kovač,1971-10-15,MF,25,4,https://en.wikipedia.org/wiki/Niko_Kova%C4%8D#Career_statistics,wd:Q154305,Niko Kovač,,,,MF,recorded_career_role,Q154305,315
+2000,Hamburger SV,Tomáš Ujfaluši,1978-03-24,DF,19,0,https://en.wikipedia.org/wiki/Tom%C3%A1%C5%A1_Ujfalu%C5%A1i#Career_statistics,wd:Q221129,Tomáš Ujfaluši,,,,DF,recorded_career_role,Q221129,325
+2000,Hamburger SV,Vahid Hashemian,1976-07-21,FW,1,0,https://en.wikipedia.org/wiki/Vahid_Hashemian#Career_statistics,wd:Q276207,Vahid Hashemian,IRN,,,FW,recorded_career_role,Q276207,305
+2000,Hamburger SV,Tony Yeboah,1966-06-06,FW,14,2,https://en.wikipedia.org/wiki/Tony_Yeboah#Career_statistics,wd:Q379603,Tony Yeboah,GHA,,,FW,recorded_career_role,Q379603,328
+2000,Hamburger SV,Andrej Panadić,1969-03-09,DF,24,0,https://en.wikipedia.org/wiki/Andrej_Panadi%C4%87#Career_statistics,wd:Q503002,Andrej Panadić,CRO,,,DF,recorded_career_role,Q503002,319
+2000,Hansa Rostock,Andreas Jakobsson,1972-10-06,DF,34,1,https://en.wikipedia.org/wiki/Andreas_Jakobsson#Career_statistics,wd:Q498468,Andreas Jakobsson,SWE,,,DF,recorded_career_role,Q498468,254
+2000,Hertha BSC,Sebastian Deisler,1980-01-05,MF,25,4,https://en.wikipedia.org/wiki/Sebastian_Deisler#Career_statistics,wd:Q160106,Sebastian Deisler,,,,MF,recorded_career_role,Q160106,337
+2000,Hertha BSC,Josip Šimunić,1978-02-18,DF,14,0,https://en.wikipedia.org/wiki/Josip_%C5%A0imuni%C4%87#Career_statistics,wd:Q295027,Josip Šimunić,,,,DF,recorded_career_role,Q295027,354
+2000,Hertha BSC,Gábor Király,1976-04-01,GK,34,0,https://en.wikipedia.org/wiki/G%C3%A1bor_Kir%C3%A1ly#Career_statistics,wd:Q547455,Gábor Király,HUN,,,GK,recorded_career_role,Q547455,342
+2000,Hertha BSC,Benjamin Köhler,1980-08-04,MF,2,0,https://en.wikipedia.org/wiki/Benjamin_K%C3%B6hler#Career_statistics,wd:Q638959,Benjamin Köhler,,,,MF,recorded_career_role,Q638959,332
+2000,Hertha BSC,Dariusz Wosz,1969-06-08,MF,22,3,https://en.wikipedia.org/wiki/Dariusz_Wosz#Career_statistics,wd:Q644323,Dariusz Wosz,,,,MF,recorded_career_role,Q644323,360
+2000,Hertha BSC,Thorben Marx,1981-06-01,MF,1,0,https://en.wikipedia.org/wiki/Thorben_Marx#Career_statistics,wd:Q704866,Thorben Marx,,,,MF,recorded_career_role,Q704866,837
+2000,Hertha BSC,Pál Dárdai,1976-03-16,MF,24,2,https://en.wikipedia.org/wiki/P%C3%A1l_D%C3%A1rdai#Career_statistics,wd:Q742429,Pál Dárdai,HUN,,,MF,recorded_career_role,Q742429,336
+2000,SC Freiburg,Sebastian Kehl,1980-02-13,MF,25,2,https://en.wikipedia.org/wiki/Sebastian_Kehl#Career_statistics,wd:Q141354,Sebastian Kehl,,,,MF,recorded_career_role,Q141354,410
+2000,SC Freiburg,Alexander Iashvili,1976-10-23,FW,26,4,https://en.wikipedia.org/wiki/Aleksandr_Iashvili#Career_statistics,wd:Q195317,Alexander Iashvili,,,,FW,recorded_career_role,Q195317,408
+2000,SC Freiburg,Ferydoon Zandi,1979-04-26,MF,7,0,https://en.wikipedia.org/wiki/Ferydoon_Zandi#Career_statistics,wd:Q287918,Ferydoon Zandi,IRN,,,MF,recorded_career_role,Q287918,424
+2000,SC Freiburg,Vladimir But,1977-09-07,MF,24,4,https://en.wikipedia.org/wiki/Vladimir_But#Career_statistics,wd:Q941320,Vladimir But,RUS,,,MF,recorded_career_role,Q941320,106
+2000,SpVgg Unterhaching,Gerhard Tremmel,1978-11-16,GK,32,0,https://en.wikipedia.org/wiki/Gerhard_Tremmel#Career_statistics,wd:Q686197,Gerhard Tremmel,,,,GK,recorded_career_role,Q686197,488
+2000,SpVgg Unterhaching,Danny Schwarz,1975-05-11,MF,34,1,https://en.wikipedia.org/wiki/Danny_Schwarz#Career_statistics,wd:Q76047,Danny Schwarz,,,,MF,recorded_career_role,Q76047,481
+2000,VfB Stuttgart,Alexander Hleb,1981-05-01,MF,6,0,https://en.wikipedia.org/wiki/Alexander_Hleb#Career_statistics,wd:Q188542,Alexander Hleb,BLR,,,MF,recorded_career_role,Q188542,597
+2000,VfB Stuttgart,Timo Hildebrand,1979-04-05,GK,32,0,https://en.wikipedia.org/wiki/Timo_Hildebrand#Career_statistics,wd:Q57142,Timo Hildebrand,,,,GK,recorded_career_role,Q57142,598
+2000,VfB Stuttgart,Andreas Hinkel,1982-03-26,DF,10,0,https://en.wikipedia.org/wiki/Andreas_Hinkel#Career_statistics,wd:Q57217,Andreas Hinkel,,,,DF,recorded_career_role,Q57217,599
+2000,VfB Stuttgart,Krisztián Lisztes,1976-07-02,MF,23,3,https://en.wikipedia.org/wiki/Kriszti%C3%A1n_Lisztes_%28footballer%2C_born_1976%29#Career_statistics,wd:Q655664,Krisztián Lisztes,HUN,,,MF,recorded_career_role,Q655664,604
+2000,VfB Stuttgart,Christian Tiffert,1982-02-18,MF,6,0,https://en.wikipedia.org/wiki/Christian_Tiffert#Career_statistics,wd:Q77419,Christian Tiffert,,,,MF,recorded_career_role,Q77419,613
+2000,VfB Stuttgart,Thomas Ernst,1967-12-23,GK,2,0,https://en.wikipedia.org/wiki/Thomas_Ernst#Career_statistics,wd:Q98406,Thomas Ernst,,,,GK,recorded_career_role,Q98406,594
+2000,VfL Bochum,Mirko Dickhaut,1971-01-11,DF,20,0,https://en.wikipedia.org/wiki/Mirko_Dickhaut#Career_statistics,wd:Q1938276,Mirko Dickhaut,GER,,,DF,recorded_career_role,Q1938276,622
+2000,VfL Bochum,Olaf Schreiber,1969-09-12,MF,7,0,https://en.wikipedia.org/wiki/Olaf_Schreiber#Career_statistics,wd:Q2018084,Olaf Schreiber,GER,,,MF,recorded_career_role,Q2018084,638
+2000,VfL Bochum,Thomas Reis,1973-10-04,DF,12,3,https://en.wikipedia.org/wiki/Thomas_Reis#Career_statistics,wd:Q2426747,Thomas Reis,,,,DF,recorded_career_role,Q2426747,634
+2000,VfL Bochum,Rein van Duijnhoven,1967-09-05,GK,33,0,https://en.wikipedia.org/wiki/Rein_van_Duijnhoven#Career_statistics,wd:Q321655,Rein van Duijnhoven,NED,,,GK,recorded_career_role,Q321655,642
+2000,VfL Bochum,Damir Milinović,1972-10-15,DF,20,0,https://en.wikipedia.org/wiki/Damir_Milinovi%C4%87#Career_statistics,wd:Q5212590,Damir Milinović,CRO,,,DF,recorded_career_role,Q5212590,631
+2000,VfL Bochum,Samir Toplak,1970-04-23,DF,10,0,https://en.wikipedia.org/wiki/Samir_Toplak#Career_statistics,wd:Q647269,Samir Toplak,CRO,,,DF,recorded_career_role,Q647269,641
+2000,VfL Bochum,Frank Fahrenhorst,1977-09-24,DF,18,2,https://en.wikipedia.org/wiki/Frank_Fahrenhorst#Career_statistics,wd:Q650123,Frank Fahrenhorst,,,,DF,recorded_career_role,Q650123,626
+2000,VfL Bochum,Peter Peschel,1972-01-26,MF,20,3,https://en.wikipedia.org/wiki/Peter_Peschel#Career_statistics,wd:Q872125,Peter Peschel,,,,MF,recorded_career_role,Q872125,633
+2000,VfL Bochum,Martin Meichelbeck,1976-11-21,DF,19,0,https://en.wikipedia.org/wiki/Martin_Meichelbeck#Career_statistics,wd:Q877486,Martin Meichelbeck,,,,DF,recorded_career_role,Q877486,630
+2000,VfL Bochum,Thomas Ernst,1967-12-23,GK,1,0,https://en.wikipedia.org/wiki/Thomas_Ernst#Career_statistics,wd:Q98406,Thomas Ernst,,,,GK,recorded_career_role,Q98406,594
+2000,VfL Wolfsburg,Tomislav Marić,1973-01-28,FW,30,6,https://en.wikipedia.org/wiki/Tomislav_Mari%C4%87#Career_statistics,wd:Q113351,Tomislav Marić,,,,FW,recorded_career_role,Q113351,664
+2000,VfL Wolfsburg,Joshua Kennedy,1982-08-20,FW,1,0,https://en.wikipedia.org/wiki/Joshua_Kennedy#Career_statistics,wd:Q311559,Joshua Kennedy,,,,FW,recorded_career_role,Q311559,701
+2000,VfL Wolfsburg,Dorinel Munteanu,1968-06-25,MF,24,3,https://en.wikipedia.org/wiki/Dorinel_Munteanu#Career_statistics,wd:Q433666,Dorinel Munteanu,,,,MF,recorded_career_role,Q433666,666
+2000,VfL Wolfsburg,Claus Reitmaier,1964-03-17,GK,34,0,https://en.wikipedia.org/wiki/Claus_Reitmaier#Career_statistics,wd:Q461842,Claus Reitmaier,,,,GK,recorded_career_role,Q461842,671
+2000,VfL Wolfsburg,Marcel Maltritz,1978-10-02,DF,11,0,https://en.wikipedia.org/wiki/Marcel_Maltritz#Career_statistics,wd:Q568265,Marcel Maltritz,,,,DF,recorded_career_role,Q568265,663
+2000,VfL Wolfsburg,Dietmar Kühbauer,1971-04-04,MF,28,7,https://en.wikipedia.org/wiki/Dietmar_K%C3%BChbauer#Career_statistics,wd:Q700139,Dietmar Kühbauer,AUT,,,MF,recorded_career_role,Q700139,661
+2000,Werder Bremen,Torsten Frings,1976-11-22,MF,30,1,https://en.wikipedia.org/wiki/Torsten_Frings#Career_statistics,wd:Q107076,Torsten Frings,GER,,,MF,recorded_career_role,Q107076,528
+2000,Werder Bremen,Claudio Pizarro,1978-10-03,FW,31,19,https://en.wikipedia.org/wiki/Claudio_Pizarro#Career_statistics,wd:Q109397,Claudio Pizarro,,,,FW,recorded_career_role,Q109397,532
+2000,Werder Bremen,Viktor Skrypnyk,1969-11-19,DF,10,0,https://en.wikipedia.org/wiki/Viktor_Skrypnyk#Career_statistics,wd:Q126001,Viktor Skrypnyk,UKR,,,DF,recorded_career_role,Q126001,535
+2000,Werder Bremen,Yuriy Maksymov,1968-12-08,MF,8,0,https://en.wikipedia.org/wiki/Yuriy_Maksymov#Career_statistics,wd:Q1369609,Yuriy Maksymov,UKR,,,MF,recorded_career_role,Q1369609,531
+2000,Werder Bremen,Frank Rost,1973-06-30,GK,34,0,https://en.wikipedia.org/wiki/Frank_Rost#Career_statistics,wd:Q159518,Frank Rost,,,,GK,recorded_career_role,Q159518,533
+2000,Werder Bremen,Frank Baumann,1975-10-29,MF,30,2,https://en.wikipedia.org/wiki/Frank_Baumann_%28footballer%29#Career_statistics,wd:Q159803,Frank Baumann,GER,,,MF,recorded_career_role,Q159803,519
+2000,Werder Bremen,Aílton,1973-07-19,FW,31,14,https://en.wikipedia.org/wiki/A%C3%ADlton_%28footballer%2C_born_1973%29#Career_statistics,wd:Q160363,Aílton,,,,FW,recorded_career_role,Q160363,516
+2000,Werder Bremen,Andi Herzog,1968-09-10,MF,32,2,https://en.wikipedia.org/wiki/Andi_Herzog#Career_statistics,wd:Q160403,Andi Herzog,AUT,,,MF,recorded_career_role,Q160403,530
+2000,Werder Bremen,Mladen Krstajić,1974-03-04,DF,25,2,https://en.wikipedia.org/wiki/Mladen_Krstaji%C4%87#Career_statistics,wd:Q167398,Mladen Krstajić,,,,DF,recorded_career_role,Q167398,540
+2000,Werder Bremen,Dieter Eilts,1964-12-13,MF,30,0,https://en.wikipedia.org/wiki/Dieter_Eilts#Career_statistics,wd:Q247242,Dieter Eilts,GER,,,MF,recorded_career_role,Q247242,525
+2000,Werder Bremen,Lee Dong-Gook,1979-04-29,FW,7,0,https://en.wikipedia.org/wiki/Lee_Dong-gook#Career_statistics,wd:Q347423,Lee Dong-Gook,,,,FW,recorded_career_role,Q347423,688
+2000,Werder Bremen,Marco Bode,1969-07-23,MF,26,5,https://en.wikipedia.org/wiki/Marco_Bode#Career_statistics,wd:Q437274,Marco Bode,GER,,,MF,recorded_career_role,Q437274,520
+2000,Werder Bremen,Rade Bogdanovic,1970-05-21,FW,11,3,https://en.wikipedia.org/wiki/Rade_Bogdanovi%C4%87#Career_statistics,wd:Q493072,Rade Bogdanovic,,,,FW,recorded_career_role,Q493072,521
+2000,Werder Bremen,Christoph Dabrowski,1978-08-01,MF,6,0,https://en.wikipedia.org/wiki/Christoph_Dabrowski#Career_statistics,wd:Q531386,Christoph Dabrowski,,,,MF,recorded_career_role,Q531386,524

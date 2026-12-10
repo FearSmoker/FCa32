@@ -1,0 +1,21 @@
+{
+  "name": "fca32-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env scripts/dev-backend.mjs",
+    "start": "node --env-file-if-exists=.env src/app.mjs",
+    "test": "node --test test/*.test.mjs",
+    "calibrate:engine": "node scripts/engine/calibrate-archive.mjs",
+    "calibrate:leagues": "node scripts/domestic/calibrate-leagues.mjs",
+    "calibrate:history": "node scripts/domestic/calibrate-early-leagues.mjs"
+  },
+  "dependencies": {
+    "@redis/client": "^6.4.0",
+    "mongodb": "^7.10.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,0 +1,450 @@
+year,club,player,birth,role,apps,goals,source,source_id,full,country,starts,assists,raw_position,role_basis,wikidata_id,transfermarkt_id
+1983,Real Madrid,Manolo Sanchís,1965-05-23,DF,18,3,https://en.wikipedia.org/wiki/Manolo_Sanch%C3%ADs#Career_statistics,wd:Q318956,Manolo Sanchís,ESP,,,DF,recorded_career_role,Q318956,120627
+1984,Real Madrid,Manolo Sanchís,1965-05-23,DF,30,4,https://en.wikipedia.org/wiki/Manolo_Sanch%C3%ADs#Career_statistics,wd:Q318956,Manolo Sanchís,ESP,,,DF,recorded_career_role,Q318956,120627
+1985,Real Madrid,Manolo Sanchís,1965-05-23,DF,28,1,https://en.wikipedia.org/wiki/Manolo_Sanch%C3%ADs#Career_statistics,wd:Q318956,Manolo Sanchís,ESP,,,DF,recorded_career_role,Q318956,120627
+1986,FC Barcelona,Mark Hughes,1963-11-01,FW,28,4,https://en.wikipedia.org/wiki/Mark_Hughes#Career_statistics,wd:Q214513,Mark Hughes,WAL,,,FW,recorded_career_role,Q214513,8022
+1986,Real Madrid,Manolo Sanchís,1965-05-23,DF,36,2,https://en.wikipedia.org/wiki/Manolo_Sanch%C3%ADs#Career_statistics,wd:Q318956,Manolo Sanchís,ESP,,,DF,recorded_career_role,Q318956,120627
+1987,Real Madrid,Manolo Sanchís,1965-05-23,DF,33,9,https://en.wikipedia.org/wiki/Manolo_Sanch%C3%ADs#Career_statistics,wd:Q318956,Manolo Sanchís,ESP,,,DF,recorded_career_role,Q318956,120627
+1987,Real Valladolid,Fernando Hierro,1968-03-23,DF,29,1,https://en.wikipedia.org/wiki/Fernando_Hierro#Career_statistics,wd:Q205499,Fernando Hierro,,,,DF,recorded_career_role,Q205499,7513
+1988,Real Madrid,Manolo Sanchís,1965-05-23,DF,33,3,https://en.wikipedia.org/wiki/Manolo_Sanch%C3%ADs#Career_statistics,wd:Q318956,Manolo Sanchís,ESP,,,DF,recorded_career_role,Q318956,120627
+1988,Real Valladolid,Fernando Hierro,1968-03-23,DF,29,2,https://en.wikipedia.org/wiki/Fernando_Hierro#Career_statistics,wd:Q205499,Fernando Hierro,,,,DF,recorded_career_role,Q205499,7513
+1988,Real Zaragoza,José Luis Chilavert,1965-07-27,GK,37,0,https://en.wikipedia.org/wiki/Jos%C3%A9_Luis_Chilavert#Career_statistics,wd:Q216312,José Luis Chilavert,PAR,,,GK,recorded_career_role,Q216312,5604
+1989,Real Madrid,Fernando Hierro,1968-03-23,DF,37,7,https://en.wikipedia.org/wiki/Fernando_Hierro#Career_statistics,wd:Q205499,Fernando Hierro,,,,DF,recorded_career_role,Q205499,7513
+1989,Real Madrid,Manolo Sanchís,1965-05-23,DF,34,3,https://en.wikipedia.org/wiki/Manolo_Sanch%C3%ADs#Career_statistics,wd:Q318956,Manolo Sanchís,ESP,,,DF,recorded_career_role,Q318956,120627
+1989,Real Zaragoza,José Luis Chilavert,1965-07-27,GK,34,1,https://en.wikipedia.org/wiki/Jos%C3%A9_Luis_Chilavert#Career_statistics,wd:Q216312,José Luis Chilavert,PAR,,,GK,recorded_career_role,Q216312,5604
+1989,Sporting Gijon,Luis Enrique,1970-05-08,MF,1,0,https://en.wikipedia.org/wiki/Luis_Enrique#Career_statistics,wd:Q222789,Luis Enrique,ESP,,,MF,recorded_career_role,Q222789,7601
+1990,Athletic Club,Kike,1971-01-20,GK,1,0,https://en.wikipedia.org/wiki/Kike_Burgos#Career_statistics,wd:Q2398131,Kike,ESP,,,GK,recorded_career_role,Q2398131,51451
+1990,Real Madrid,Gheorghe Hagi,1965-02-05,MF,29,4,https://en.wikipedia.org/wiki/Gheorghe_Hagi#Career_statistics,wd:Q189892,Gheorghe Hagi,ROM,,,MF,recorded_career_role,Q189892,7939
+1990,Real Madrid,Fernando Hierro,1968-03-23,DF,35,7,https://en.wikipedia.org/wiki/Fernando_Hierro#Career_statistics,wd:Q205499,Fernando Hierro,,,,DF,recorded_career_role,Q205499,7513
+1990,Real Madrid,Manolo Sanchís,1965-05-23,DF,31,2,https://en.wikipedia.org/wiki/Manolo_Sanch%C3%ADs#Career_statistics,wd:Q318956,Manolo Sanchís,ESP,,,DF,recorded_career_role,Q318956,120627
+1990,Real Zaragoza,José Luis Chilavert,1965-07-27,GK,8,0,https://en.wikipedia.org/wiki/Jos%C3%A9_Luis_Chilavert#Career_statistics,wd:Q216312,José Luis Chilavert,PAR,,,GK,recorded_career_role,Q216312,5604
+1990,Real Zaragoza,Gustavo Poyet,1967-11-15,MF,31,7,https://en.wikipedia.org/wiki/Gus_Poyet#Career_statistics,wd:Q338595,Gustavo Poyet,URU,,,MF,recorded_career_role,Q338595,3361
+1990,Sporting Gijon,Luis Enrique,1970-05-08,MF,35,15,https://en.wikipedia.org/wiki/Luis_Enrique#Career_statistics,wd:Q222789,Luis Enrique,ESP,,,MF,recorded_career_role,Q222789,7601
+1991,Athletic Club,Kike,1971-01-20,GK,22,0,https://en.wikipedia.org/wiki/Kike_Burgos#Career_statistics,wd:Q2398131,Kike,ESP,,,GK,recorded_career_role,Q2398131,51451
+1991,Espanyol,Igor Korneev,1967-09-04,FW,14,6,https://en.wikipedia.org/wiki/Igor_Korneev#Career_statistics,wd:Q509505,Igor Korneev,RUS,,,FW,recorded_career_role,Q509505,8011
+1991,FC Barcelona,Richard Witschge,1969-09-20,MF,23,0,https://en.wikipedia.org/wiki/Richard_Witschge#Career_statistics,wd:Q531135,Richard Witschge,NED,,,MF,recorded_career_role,Q531135,4325
+1991,RCD Mallorca,Bogdan Stelea,1967-12-05,GK,27,0,https://en.wikipedia.org/wiki/Bogdan_Stelea#Career_statistics,wd:Q372939,Bogdan Stelea,Romania,,,GK,recorded_career_role,Q372939,32185
+1991,Real Madrid,Gheorghe Hagi,1965-02-05,MF,35,12,https://en.wikipedia.org/wiki/Gheorghe_Hagi#Career_statistics,wd:Q189892,Gheorghe Hagi,ROM,,,MF,recorded_career_role,Q189892,7939
+1991,Real Madrid,Fernando Hierro,1968-03-23,DF,37,21,https://en.wikipedia.org/wiki/Fernando_Hierro#Career_statistics,wd:Q205499,Fernando Hierro,,,,DF,recorded_career_role,Q205499,7513
+1991,Real Madrid,Luis Enrique,1970-05-08,MF,29,4,https://en.wikipedia.org/wiki/Luis_Enrique#Career_statistics,wd:Q222789,Luis Enrique,ESP,,,MF,recorded_career_role,Q222789,7601
+1991,Real Madrid,Manolo Sanchís,1965-05-23,DF,37,1,https://en.wikipedia.org/wiki/Manolo_Sanch%C3%ADs#Career_statistics,wd:Q318956,Manolo Sanchís,ESP,,,DF,recorded_career_role,Q318956,120627
+1991,Real Valladolid,César Sánchez,1971-09-02,GK,1,0,https://en.wikipedia.org/wiki/C%C3%A9sar_S%C3%A1nchez#Career_statistics,wd:Q315043,César Sánchez,,,,GK,recorded_career_role,Q315043,7510
+1991,Real Zaragoza,Gustavo Poyet,1967-11-15,MF,33,3,https://en.wikipedia.org/wiki/Gus_Poyet#Career_statistics,wd:Q338595,Gustavo Poyet,URU,,,MF,recorded_career_role,Q338595,3361
+1991,Sevilla FC,Davor Šuker,1968-01-01,FW,22,6,https://en.wikipedia.org/wiki/Davor_%C5%A0uker#Career_statistics,wd:Q189217,Davor Šuker,,,,FW,recorded_career_role,Q189217,1407
+1992,Albacete,Antônio Carlos Zago,1969-03-14,DF,12,1,https://en.wikipedia.org/wiki/Ant%C3%B4nio_Carlos_Zago#Career_statistics,wd:Q2070423,Antônio Carlos Zago,,,,DF,recorded_career_role,Q2070423,6913
+1992,Albacete,Santi Denia,1974-03-09,DF,31,0,https://en.wikipedia.org/wiki/Santi_Denia#Career_statistics,wd:Q2112743,Santi Denia,ESP,,,DF,recorded_career_role,Q2112743,10010
+1992,Espanyol,Igor Korneev,1967-09-04,FW,32,7,https://en.wikipedia.org/wiki/Igor_Korneev#Career_statistics,wd:Q509505,Igor Korneev,RUS,,,FW,recorded_career_role,Q509505,8011
+1992,FC Barcelona,Richard Witschge,1969-09-20,MF,17,2,https://en.wikipedia.org/wiki/Richard_Witschge#Career_statistics,wd:Q531135,Richard Witschge,NED,,,MF,recorded_career_role,Q531135,4325
+1992,Rayo Vallecano,Toni Jiménez,1970-10-12,GK,13,0,https://en.wikipedia.org/wiki/Toni_Jim%C3%A9nez#Career_statistics,wd:Q2144303,Toni Jiménez,ESP,,,GK,recorded_career_role,Q2144303,15767
+1992,Real Madrid,Fernando Hierro,1968-03-23,DF,33,13,https://en.wikipedia.org/wiki/Fernando_Hierro#Career_statistics,wd:Q205499,Fernando Hierro,,,,DF,recorded_career_role,Q205499,7513
+1992,Real Madrid,Luis Enrique,1970-05-08,MF,34,2,https://en.wikipedia.org/wiki/Luis_Enrique#Career_statistics,wd:Q222789,Luis Enrique,ESP,,,MF,recorded_career_role,Q222789,7601
+1992,Real Madrid,Manolo Sanchís,1965-05-23,DF,37,1,https://en.wikipedia.org/wiki/Manolo_Sanch%C3%ADs#Career_statistics,wd:Q318956,Manolo Sanchís,ESP,,,DF,recorded_career_role,Q318956,120627
+1992,Real Sociedad,Alberto,1969-05-20,GK,4,0,https://en.wikipedia.org/wiki/Alberto_L%C3%B3pez_%28footballer%2C_born_1969%29#Career_statistics,wd:Q1381315,Alberto,ESP,,,GK,recorded_career_role,Q1381315,
+1992,Real Zaragoza,Gustavo Poyet,1967-11-15,MF,33,6,https://en.wikipedia.org/wiki/Gus_Poyet#Career_statistics,wd:Q338595,Gustavo Poyet,URU,,,MF,recorded_career_role,Q338595,3361
+1992,Sevilla FC,Davor Šuker,1968-01-01,FW,33,13,https://en.wikipedia.org/wiki/Davor_%C5%A0uker#Career_statistics,wd:Q189217,Davor Šuker,,,,FW,recorded_career_role,Q189217,1407
+1992,Valencia CF,Gaizka Mendieta,1974-03-27,MF,2,0,https://en.wikipedia.org/wiki/Gaizka_Mendieta#Career_statistics,wd:Q295410,Gaizka Mendieta,,,,MF,recorded_career_role,Q295410,7603
+1993,Albacete,Santi Denia,1974-03-09,DF,34,0,https://en.wikipedia.org/wiki/Santi_Denia#Career_statistics,wd:Q2112743,Santi Denia,ESP,,,DF,recorded_career_role,Q2112743,10010
+1993,Albacete,Fernando Morientes,1976-04-05,FW,2,0,https://en.wikipedia.org/wiki/Fernando_Morientes#Career_statistics,wd:Q45567,Fernando Morientes,,,,FW,recorded_career_role,Q45567,7531
+1993,Athletic Club,Kike,1971-01-20,GK,1,0,https://en.wikipedia.org/wiki/Kike_Burgos#Career_statistics,wd:Q2398131,Kike,ESP,,,GK,recorded_career_role,Q2398131,51451
+1993,Athletic Club,Aitor Karanka,1973-09-18,DF,18,0,https://en.wikipedia.org/wiki/Aitor_Karanka#Career_statistics,wd:Q373064,Aitor Karanka,,,,DF,recorded_career_role,Q373064,7619
+1993,CA Osasuna,Javier López Vallejo,1975-09-22,GK,1,0,https://en.wikipedia.org/wiki/Javier_L%C3%B3pez_Vallejo#Career_statistics,wd:Q727388,Javier López Vallejo,ESP,,,GK,recorded_career_role,Q727388,7824
+1993,FC Barcelona,Sergi Barjuán,1971-12-28,DF,23,0,https://en.wikipedia.org/wiki/Sergi_Barju%C3%A1n#Career_statistics,wd:Q342223,Sergi Barjuán,ESP,,,DF,recorded_career_role,Q342223,8063
+1993,Rayo Vallecano,Ismael Urzaiz,1971-10-07,FW,20,1,https://en.wikipedia.org/wiki/Ismael_Urzaiz#Career_statistics,wd:Q360177,Ismael Urzaiz,ESP,,,FW,recorded_career_role,Q360177,7641
+1993,Real Madrid,Fernando Hierro,1968-03-23,DF,34,10,https://en.wikipedia.org/wiki/Fernando_Hierro#Career_statistics,wd:Q205499,Fernando Hierro,,,,DF,recorded_career_role,Q205499,7513
+1993,Real Madrid,Luis Enrique,1970-05-08,MF,28,2,https://en.wikipedia.org/wiki/Luis_Enrique#Career_statistics,wd:Q222789,Luis Enrique,ESP,,,MF,recorded_career_role,Q222789,7601
+1993,Real Madrid,Manolo Sanchís,1965-05-23,DF,32,1,https://en.wikipedia.org/wiki/Manolo_Sanch%C3%ADs#Career_statistics,wd:Q318956,Manolo Sanchís,ESP,,,DF,recorded_career_role,Q318956,120627
+1993,Real Oviedo,Juan Mora,1973-07-12,GK,5,0,https://en.wikipedia.org/wiki/Juan_Luis_Mora_%28footballer%2C_born_1973%29#Career_statistics,wd:Q532971,Juan Mora,ESP,,,GK,recorded_career_role,Q532971,23269
+1993,Real Sociedad,Alberto,1969-05-20,GK,34,0,https://en.wikipedia.org/wiki/Alberto_L%C3%B3pez_%28footballer%2C_born_1969%29#Career_statistics,wd:Q1381315,Alberto,ESP,,,GK,recorded_career_role,Q1381315,
+1993,Real Valladolid,Rubén Baraja,1975-07-11,MF,5,1,https://en.wikipedia.org/wiki/Rub%C3%A9n_Baraja#Career_statistics,wd:Q299488,Rubén Baraja,,,,MF,recorded_career_role,Q299488,4191
+1993,Real Valladolid,César Sánchez,1971-09-02,GK,3,0,https://en.wikipedia.org/wiki/C%C3%A9sar_S%C3%A1nchez#Career_statistics,wd:Q315043,César Sánchez,,,,GK,recorded_career_role,Q315043,7510
+1993,Real Zaragoza,Gustavo Poyet,1967-11-15,MF,34,11,https://en.wikipedia.org/wiki/Gus_Poyet#Career_statistics,wd:Q338595,Gustavo Poyet,URU,,,MF,recorded_career_role,Q338595,3361
+1993,Real Zaragoza,Juanmi,1971-03-09,GK,15,0,https://en.wikipedia.org/wiki/Juanmi_%28footballer%2C_born_1971%29#Career_statistics,wd:Q3392804,Juanmi,ESP,,,GK,recorded_career_role,Q3392804,7484
+1993,Sevilla FC,Davor Šuker,1968-01-01,FW,34,24,https://en.wikipedia.org/wiki/Davor_%C5%A0uker#Career_statistics,wd:Q189217,Davor Šuker,,,,FW,recorded_career_role,Q189217,1407
+1993,Valencia CF,Predrag Mijatović,1969-01-19,FW,35,16,https://en.wikipedia.org/wiki/Predrag_Mijatovi%C4%87#Career_statistics,wd:Q237964,Predrag Mijatović,FRY,,,FW,recorded_career_role,Q237964,24481
+1993,Valencia CF,Gaizka Mendieta,1974-03-27,MF,20,2,https://en.wikipedia.org/wiki/Gaizka_Mendieta#Career_statistics,wd:Q295410,Gaizka Mendieta,,,,MF,recorded_career_role,Q295410,7603
+1994,Albacete,Santi Denia,1974-03-09,DF,33,2,https://en.wikipedia.org/wiki/Santi_Denia#Career_statistics,wd:Q2112743,Santi Denia,ESP,,,DF,recorded_career_role,Q2112743,10010
+1994,Albacete,José Francisco Molina,1970-08-08,GK,23,0,https://en.wikipedia.org/wiki/Jos%C3%A9_Francisco_Molina#Career_statistics,wd:Q448451,José Francisco Molina,ESP,,,GK,recorded_career_role,Q448451,7485
+1994,Albacete,Fernando Morientes,1976-04-05,FW,20,5,https://en.wikipedia.org/wiki/Fernando_Morientes#Career_statistics,wd:Q45567,Fernando Morientes,,,,FW,recorded_career_role,Q45567,7531
+1994,Athletic Club,Aitor Karanka,1973-09-18,DF,32,1,https://en.wikipedia.org/wiki/Aitor_Karanka#Career_statistics,wd:Q373064,Aitor Karanka,,,,DF,recorded_career_role,Q373064,7619
+1994,Espanyol,Toni Jiménez,1970-10-12,GK,38,0,https://en.wikipedia.org/wiki/Toni_Jim%C3%A9nez#Career_statistics,wd:Q2144303,Toni Jiménez,ESP,,,GK,recorded_career_role,Q2144303,15767
+1994,Espanyol,Mauricio Pochettino,1972-03-02,DF,34,0,https://en.wikipedia.org/wiki/Mauricio_Pochettino#Career_statistics,wd:Q313000,Mauricio Pochettino,,,,DF,recorded_career_role,Q313000,4767
+1994,FC Barcelona,Gheorghe Hagi,1965-02-05,MF,17,4,https://en.wikipedia.org/wiki/Gheorghe_Hagi#Career_statistics,wd:Q189892,Gheorghe Hagi,ROM,,,MF,recorded_career_role,Q189892,7939
+1994,FC Barcelona,Jordi Cruyff,1974-02-09,MF,28,9,https://en.wikipedia.org/wiki/Jordi_Cruyff#Career_statistics,wd:Q294593,Jordi Cruyff,NED,,,MF,recorded_career_role,Q294593,7436
+1994,FC Barcelona,Sergi Barjuán,1971-12-28,DF,34,1,https://en.wikipedia.org/wiki/Sergi_Barju%C3%A1n#Career_statistics,wd:Q342223,Sergi Barjuán,ESP,,,DF,recorded_career_role,Q342223,8063
+1994,FC Barcelona,Igor Korneev,1967-09-04,FW,12,0,https://en.wikipedia.org/wiki/Igor_Korneev#Career_statistics,wd:Q509505,Igor Korneev,RUS,,,FW,recorded_career_role,Q509505,8011
+1994,Real Madrid,Raúl,1977-06-27,FW,28,9,https://en.wikipedia.org/wiki/Ra%C3%BAl_Gonz%C3%A1lez#Career_statistics,wd:Q11576,Raúl,,,,FW,recorded_career_role,Q11576,7349
+1994,Real Madrid,Fernando Hierro,1968-03-23,DF,33,7,https://en.wikipedia.org/wiki/Fernando_Hierro#Career_statistics,wd:Q205499,Fernando Hierro,,,,DF,recorded_career_role,Q205499,7513
+1994,Real Madrid,Luis Enrique,1970-05-08,MF,35,4,https://en.wikipedia.org/wiki/Luis_Enrique#Career_statistics,wd:Q222789,Luis Enrique,ESP,,,MF,recorded_career_role,Q222789,7601
+1994,Real Madrid,Santiago Cañizares,1969-12-18,GK,1,0,https://en.wikipedia.org/wiki/Santiago_Ca%C3%B1izares#Career_statistics,wd:Q270311,Santiago Cañizares,ESP,,,GK,recorded_career_role,Q270311,7562
+1994,Real Madrid,Manolo Sanchís,1965-05-23,DF,37,1,https://en.wikipedia.org/wiki/Manolo_Sanch%C3%ADs#Career_statistics,wd:Q318956,Manolo Sanchís,ESP,,,DF,recorded_career_role,Q318956,120627
+1994,Real Oviedo,Juan Mora,1973-07-12,GK,37,0,https://en.wikipedia.org/wiki/Juan_Luis_Mora_%28footballer%2C_born_1973%29#Career_statistics,wd:Q532971,Juan Mora,ESP,,,GK,recorded_career_role,Q532971,23269
+1994,Real Sociedad,Alberto,1969-05-20,GK,38,0,https://en.wikipedia.org/wiki/Alberto_L%C3%B3pez_%28footballer%2C_born_1969%29#Career_statistics,wd:Q1381315,Alberto,ESP,,,GK,recorded_career_role,Q1381315,
+1994,Real Sociedad,Joseba Etxeberria,1977-09-05,FW,7,2,https://en.wikipedia.org/wiki/Joseba_Etxeberria#Career_statistics,wd:Q310354,Joseba Etxeberria,ESP,,,FW,recorded_career_role,Q310354,7640
+1994,Real Sociedad,Valery Karpin,1969-02-02,MF,35,3,https://en.wikipedia.org/wiki/Valery_Karpin#Career_statistics,wd:Q310571,Valery Karpin,RUS,,,MF,recorded_career_role,Q310571,7472
+1994,Real Valladolid,Rubén Baraja,1975-07-11,MF,9,0,https://en.wikipedia.org/wiki/Rub%C3%A9n_Baraja#Career_statistics,wd:Q299488,Rubén Baraja,,,,MF,recorded_career_role,Q299488,4191
+1994,Real Valladolid,César Sánchez,1971-09-02,GK,10,0,https://en.wikipedia.org/wiki/C%C3%A9sar_S%C3%A1nchez#Career_statistics,wd:Q315043,César Sánchez,,,,GK,recorded_career_role,Q315043,7510
+1994,Real Zaragoza,Gustavo Poyet,1967-11-15,MF,34,11,https://en.wikipedia.org/wiki/Gus_Poyet#Career_statistics,wd:Q338595,Gustavo Poyet,URU,,,MF,recorded_career_role,Q338595,3361
+1994,Real Zaragoza,Juanmi,1971-03-09,GK,12,0,https://en.wikipedia.org/wiki/Juanmi_%28footballer%2C_born_1971%29#Career_statistics,wd:Q3392804,Juanmi,ESP,,,GK,recorded_career_role,Q3392804,7484
+1994,Sevilla FC,Davor Šuker,1968-01-01,FW,32,17,https://en.wikipedia.org/wiki/Davor_%C5%A0uker#Career_statistics,wd:Q189217,Davor Šuker,,,,FW,recorded_career_role,Q189217,1407
+1994,Sporting Gijon,Igor Lediakhov,1968-05-22,MF,23,2,https://en.wikipedia.org/wiki/Igor_Lediakhov#Career_statistics,wd:Q458493,Igor Lediakhov,RUS,,,MF,recorded_career_role,Q458493,102594
+1994,Valencia CF,Predrag Mijatović,1969-01-19,FW,29,12,https://en.wikipedia.org/wiki/Predrag_Mijatovi%C4%87#Career_statistics,wd:Q237964,Predrag Mijatović,FRY,,,FW,recorded_career_role,Q237964,24481
+1994,Valencia CF,Gaizka Mendieta,1974-03-27,MF,13,1,https://en.wikipedia.org/wiki/Gaizka_Mendieta#Career_statistics,wd:Q295410,Gaizka Mendieta,,,,MF,recorded_career_role,Q295410,7603
+1995,Athletic Club,Joseba Etxeberria,1977-09-05,FW,33,7,https://en.wikipedia.org/wiki/Joseba_Etxeberria#Career_statistics,wd:Q310354,Joseba Etxeberria,ESP,,,FW,recorded_career_role,Q310354,7640
+1995,Athletic Club,Aitor Karanka,1973-09-18,DF,31,0,https://en.wikipedia.org/wiki/Aitor_Karanka#Career_statistics,wd:Q373064,Aitor Karanka,,,,DF,recorded_career_role,Q373064,7619
+1995,Atlético de Madrid,Santi Denia,1974-03-09,DF,37,0,https://en.wikipedia.org/wiki/Santi_Denia#Career_statistics,wd:Q2112743,Santi Denia,ESP,,,DF,recorded_career_role,Q2112743,10010
+1995,Atlético de Madrid,José Francisco Molina,1970-08-08,GK,42,0,https://en.wikipedia.org/wiki/Jos%C3%A9_Francisco_Molina#Career_statistics,wd:Q448451,José Francisco Molina,ESP,,,GK,recorded_career_role,Q448451,7485
+1995,Espanyol,Toni Jiménez,1970-10-12,GK,40,0,https://en.wikipedia.org/wiki/Toni_Jim%C3%A9nez#Career_statistics,wd:Q2144303,Toni Jiménez,ESP,,,GK,recorded_career_role,Q2144303,15767
+1995,Espanyol,Mauricio Pochettino,1972-03-02,DF,39,3,https://en.wikipedia.org/wiki/Mauricio_Pochettino#Career_statistics,wd:Q313000,Mauricio Pochettino,,,,DF,recorded_career_role,Q313000,4767
+1995,Espanyol,Ismael Urzaiz,1971-10-07,FW,41,13,https://en.wikipedia.org/wiki/Ismael_Urzaiz#Career_statistics,wd:Q360177,Ismael Urzaiz,ESP,,,FW,recorded_career_role,Q360177,7641
+1995,FC Barcelona,Gheorghe Hagi,1965-02-05,MF,19,3,https://en.wikipedia.org/wiki/Gheorghe_Hagi#Career_statistics,wd:Q189892,Gheorghe Hagi,ROM,,,MF,recorded_career_role,Q189892,7939
+1995,FC Barcelona,Jordi Cruyff,1974-02-09,MF,13,2,https://en.wikipedia.org/wiki/Jordi_Cruyff#Career_statistics,wd:Q294593,Jordi Cruyff,NED,,,MF,recorded_career_role,Q294593,7436
+1995,FC Barcelona,Iván de la Peña,1976-05-06,MF,31,7,https://en.wikipedia.org/wiki/Iv%C3%A1n_de_la_Pe%C3%B1a#Career_statistics,wd:Q317004,Iván de la Peña,ESP,,,MF,recorded_career_role,Q317004,8037
+1995,FC Barcelona,Sergi Barjuán,1971-12-28,DF,40,0,https://en.wikipedia.org/wiki/Sergi_Barju%C3%A1n#Career_statistics,wd:Q342223,Sergi Barjuán,ESP,,,DF,recorded_career_role,Q342223,8063
+1995,Real Betis,Robert Jarni,1968-10-26,DF,34,8,https://en.wikipedia.org/wiki/Robert_Jarni#Career_statistics,wd:Q311898,Robert Jarni,CRO,,,DF,recorded_career_role,Q311898,29556
+1995,Real Madrid,Raúl,1977-06-27,FW,40,19,https://en.wikipedia.org/wiki/Ra%C3%BAl_Gonz%C3%A1lez#Career_statistics,wd:Q11576,Raúl,,,,FW,recorded_career_role,Q11576,7349
+1995,Real Madrid,Dejan Petković,1972-09-10,MF,3,0,https://en.wikipedia.org/wiki/Dejan_Petkovi%C4%87#Career_statistics,wd:Q2015351,Dejan Petković,Serbia,,,MF,recorded_career_role,Q2015351,54056
+1995,Real Madrid,Fernando Hierro,1968-03-23,DF,31,7,https://en.wikipedia.org/wiki/Fernando_Hierro#Career_statistics,wd:Q205499,Fernando Hierro,,,,DF,recorded_career_role,Q205499,7513
+1995,Real Madrid,Luis Enrique,1970-05-08,MF,31,3,https://en.wikipedia.org/wiki/Luis_Enrique#Career_statistics,wd:Q222789,Luis Enrique,ESP,,,MF,recorded_career_role,Q222789,7601
+1995,Real Madrid,Santiago Cañizares,1969-12-18,GK,12,0,https://en.wikipedia.org/wiki/Santiago_Ca%C3%B1izares#Career_statistics,wd:Q270311,Santiago Cañizares,ESP,,,GK,recorded_career_role,Q270311,7562
+1995,Real Madrid,Manolo Sanchís,1965-05-23,DF,32,1,https://en.wikipedia.org/wiki/Manolo_Sanch%C3%ADs#Career_statistics,wd:Q318956,Manolo Sanchís,ESP,,,DF,recorded_career_role,Q318956,120627
+1995,Real Oviedo,Juan Mora,1973-07-12,GK,38,0,https://en.wikipedia.org/wiki/Juan_Luis_Mora_%28footballer%2C_born_1973%29#Career_statistics,wd:Q532971,Juan Mora,ESP,,,GK,recorded_career_role,Q532971,23269
+1995,Real Sociedad,Alberto,1969-05-20,GK,41,0,https://en.wikipedia.org/wiki/Alberto_L%C3%B3pez_%28footballer%2C_born_1969%29#Career_statistics,wd:Q1381315,Alberto,ESP,,,GK,recorded_career_role,Q1381315,
+1995,Real Sociedad,Valery Karpin,1969-02-02,MF,37,13,https://en.wikipedia.org/wiki/Valery_Karpin#Career_statistics,wd:Q310571,Valery Karpin,RUS,,,MF,recorded_career_role,Q310571,7472
+1995,Real Valladolid,Rubén Baraja,1975-07-11,MF,27,1,https://en.wikipedia.org/wiki/Rub%C3%A9n_Baraja#Career_statistics,wd:Q299488,Rubén Baraja,,,,MF,recorded_career_role,Q299488,4191
+1995,Real Valladolid,César Sánchez,1971-09-02,GK,40,0,https://en.wikipedia.org/wiki/C%C3%A9sar_S%C3%A1nchez#Career_statistics,wd:Q315043,César Sánchez,,,,GK,recorded_career_role,Q315043,7510
+1995,Real Zaragoza,Gustavo Poyet,1967-11-15,MF,36,11,https://en.wikipedia.org/wiki/Gus_Poyet#Career_statistics,wd:Q338595,Gustavo Poyet,URU,,,MF,recorded_career_role,Q338595,3361
+1995,Real Zaragoza,Juanmi,1971-03-09,GK,31,0,https://en.wikipedia.org/wiki/Juanmi_%28footballer%2C_born_1971%29#Career_statistics,wd:Q3392804,Juanmi,ESP,,,GK,recorded_career_role,Q3392804,7484
+1995,Real Zaragoza,Fernando Morientes,1976-04-05,FW,29,13,https://en.wikipedia.org/wiki/Fernando_Morientes#Career_statistics,wd:Q45567,Fernando Morientes,,,,FW,recorded_career_role,Q45567,7531
+1995,Sevilla FC,Davor Šuker,1968-01-01,FW,32,16,https://en.wikipedia.org/wiki/Davor_%C5%A0uker#Career_statistics,wd:Q189217,Davor Šuker,,,,FW,recorded_career_role,Q189217,1407
+1995,Sevilla FC,Dejan Petković,1972-09-10,MF,8,1,https://en.wikipedia.org/wiki/Dejan_Petkovi%C4%87#Career_statistics,wd:Q2015351,Dejan Petković,Serbia,,,MF,recorded_career_role,Q2015351,54056
+1995,Sporting Gijon,Igor Lediakhov,1968-05-22,MF,30,8,https://en.wikipedia.org/wiki/Igor_Lediakhov#Career_statistics,wd:Q458493,Igor Lediakhov,RUS,,,MF,recorded_career_role,Q458493,102594
+1995,Valencia CF,Predrag Mijatović,1969-01-19,FW,40,28,https://en.wikipedia.org/wiki/Predrag_Mijatovi%C4%87#Career_statistics,wd:Q237964,Predrag Mijatović,FRY,,,FW,recorded_career_role,Q237964,24481
+1995,Valencia CF,Gaizka Mendieta,1974-03-27,MF,34,0,https://en.wikipedia.org/wiki/Gaizka_Mendieta#Career_statistics,wd:Q295410,Gaizka Mendieta,,,,MF,recorded_career_role,Q295410,7603
+1996,Athletic Club,Imanol Etxeberria,1973-03-27,GK,19,0,https://en.wikipedia.org/wiki/Imanol_Etxeberria#Career_statistics,wd:Q1648792,Imanol Etxeberria,ESP,,,GK,recorded_career_role,Q1648792,154586
+1996,Athletic Club,Joseba Etxeberria,1977-09-05,FW,35,6,https://en.wikipedia.org/wiki/Joseba_Etxeberria#Career_statistics,wd:Q310354,Joseba Etxeberria,ESP,,,FW,recorded_career_role,Q310354,7640
+1996,Athletic Club,Ismael Urzaiz,1971-10-07,FW,38,16,https://en.wikipedia.org/wiki/Ismael_Urzaiz#Career_statistics,wd:Q360177,Ismael Urzaiz,ESP,,,FW,recorded_career_role,Q360177,7641
+1996,Athletic Club,Aitor Karanka,1973-09-18,DF,37,1,https://en.wikipedia.org/wiki/Aitor_Karanka#Career_statistics,wd:Q373064,Aitor Karanka,,,,DF,recorded_career_role,Q373064,7619
+1996,Athletic Club,Bixente Lizarazu,1969-12-09,DF,16,0,https://en.wikipedia.org/wiki/Bixente_Lizarazu#Career_statistics,wd:Q44073,Bixente Lizarazu,,,,DF,recorded_career_role,Q44073,210
+1996,Atlético de Madrid,Santi Denia,1974-03-09,DF,37,2,https://en.wikipedia.org/wiki/Santi_Denia#Career_statistics,wd:Q2112743,Santi Denia,ESP,,,DF,recorded_career_role,Q2112743,10010
+1996,Atlético de Madrid,Ricardo,1971-12-30,GK,1,0,https://en.wikipedia.org/wiki/Ricardo_%28footballer%2C_born_1971%29#Career_statistics,wd:Q442911,Ricardo,ESP,,,GK,recorded_career_role,Q442911,3535
+1996,Atlético de Madrid,José Francisco Molina,1970-08-08,GK,41,0,https://en.wikipedia.org/wiki/Jos%C3%A9_Francisco_Molina#Career_statistics,wd:Q448451,José Francisco Molina,ESP,,,GK,recorded_career_role,Q448451,7485
+1996,CD Tenerife,Oliver Neuville,1973-05-01,FW,33,5,https://en.wikipedia.org/wiki/Oliver_Neuville#Career_statistics,wd:Q152972,Oliver Neuville,,,,FW,recorded_career_role,Q152972,81
+1996,Espanyol,Toni Jiménez,1970-10-12,GK,34,0,https://en.wikipedia.org/wiki/Toni_Jim%C3%A9nez#Career_statistics,wd:Q2144303,Toni Jiménez,ESP,,,GK,recorded_career_role,Q2144303,15767
+1996,Espanyol,Raúl Tamudo,1977-10-19,FW,10,2,https://en.wikipedia.org/wiki/Ra%C3%BAl_Tamudo#Career_statistics,wd:Q312946,Raúl Tamudo,,,,FW,recorded_career_role,Q312946,7899
+1996,Espanyol,Mauricio Pochettino,1972-03-02,DF,37,3,https://en.wikipedia.org/wiki/Mauricio_Pochettino#Career_statistics,wd:Q313000,Mauricio Pochettino,,,,DF,recorded_career_role,Q313000,4767
+1996,FC Barcelona,Laurent Blanc,1965-11-19,DF,28,1,https://en.wikipedia.org/wiki/Laurent_Blanc#Career_statistics,wd:Q1839,Laurent Blanc,FRA,,,DF,recorded_career_role,Q1839,3113
+1996,FC Barcelona,Francesc Arnau,1975-03-23,GK,1,0,https://en.wikipedia.org/wiki/Francesc_Arnau#Career_statistics,wd:Q204640,Francesc Arnau,ESP,,,GK,recorded_career_role,Q204640,7770
+1996,FC Barcelona,Luis Enrique,1970-05-08,MF,35,17,https://en.wikipedia.org/wiki/Luis_Enrique#Career_statistics,wd:Q222789,Luis Enrique,ESP,,,MF,recorded_career_role,Q222789,7601
+1996,FC Barcelona,Vítor Baía,1969-10-15,GK,37,0,https://en.wikipedia.org/wiki/V%C3%ADtor_Ba%C3%ADa#Career_statistics,wd:Q295887,Vítor Baía,POR,,,GK,recorded_career_role,Q295887,8016
+1996,FC Barcelona,Iván de la Peña,1976-05-06,MF,33,2,https://en.wikipedia.org/wiki/Iv%C3%A1n_de_la_Pe%C3%B1a#Career_statistics,wd:Q317004,Iván de la Peña,ESP,,,MF,recorded_career_role,Q317004,8037
+1996,FC Barcelona,Sergi Barjuán,1971-12-28,DF,34,1,https://en.wikipedia.org/wiki/Sergi_Barju%C3%A1n#Career_statistics,wd:Q342223,Sergi Barjuán,ESP,,,DF,recorded_career_role,Q342223,8063
+1996,FC Barcelona,Giovanni,1972-02-04,FW,30,7,https://en.wikipedia.org/wiki/Giovanni_%28footballer%2C_born_1972%29#Career_statistics,wd:Q382069,Giovanni,,,,FW,recorded_career_role,Q382069,8014
+1996,Rayo Vallecano,Diego Klimowicz,1974-07-06,FW,34,11,https://en.wikipedia.org/wiki/Diego_Klimowicz#Career_statistics,wd:Q47029,Diego Klimowicz,ARG,,,FW,recorded_career_role,Q47029,1424
+1996,Real Betis,Toni Prats,1971-09-09,GK,40,0,https://en.wikipedia.org/wiki/Toni_Prats#Career_statistics,wd:Q1783639,Toni Prats,ESP,,,GK,recorded_career_role,Q1783639,7644
+1996,Real Betis,Robert Jarni,1968-10-26,DF,36,5,https://en.wikipedia.org/wiki/Robert_Jarni#Career_statistics,wd:Q311898,Robert Jarni,CRO,,,DF,recorded_career_role,Q311898,29556
+1996,Real Madrid,Raúl,1977-06-27,FW,42,21,https://en.wikipedia.org/wiki/Ra%C3%BAl_Gonz%C3%A1lez#Career_statistics,wd:Q11576,Raúl,,,,FW,recorded_career_role,Q11576,7349
+1996,Real Madrid,Davor Šuker,1968-01-01,FW,38,24,https://en.wikipedia.org/wiki/Davor_%C5%A0uker#Career_statistics,wd:Q189217,Davor Šuker,,,,FW,recorded_career_role,Q189217,1407
+1996,Real Madrid,Dejan Petković,1972-09-10,MF,2,0,https://en.wikipedia.org/wiki/Dejan_Petkovi%C4%87#Career_statistics,wd:Q2015351,Dejan Petković,Serbia,,,MF,recorded_career_role,Q2015351,54056
+1996,Real Madrid,Fernando Hierro,1968-03-23,DF,39,6,https://en.wikipedia.org/wiki/Fernando_Hierro#Career_statistics,wd:Q205499,Fernando Hierro,,,,DF,recorded_career_role,Q205499,7513
+1996,Real Madrid,Predrag Mijatović,1969-01-19,FW,38,14,https://en.wikipedia.org/wiki/Predrag_Mijatovi%C4%87#Career_statistics,wd:Q237964,Predrag Mijatović,FRY,,,FW,recorded_career_role,Q237964,24481
+1996,Real Madrid,Santiago Cañizares,1969-12-18,GK,2,0,https://en.wikipedia.org/wiki/Santiago_Ca%C3%B1izares#Career_statistics,wd:Q270311,Santiago Cañizares,ESP,,,GK,recorded_career_role,Q270311,7562
+1996,Real Madrid,Manolo Sanchís,1965-05-23,DF,22,0,https://en.wikipedia.org/wiki/Manolo_Sanch%C3%ADs#Career_statistics,wd:Q318956,Manolo Sanchís,ESP,,,DF,recorded_career_role,Q318956,120627
+1996,Real Madrid,Roberto Carlos,1973-04-10,DF,37,5,https://en.wikipedia.org/wiki/Roberto_Carlos#Career_statistics,wd:Q429039,Roberto Carlos,,,,DF,recorded_career_role,Q429039,7518
+1996,Real Madrid,Bodo Illgner,1967-04-07,GK,40,0,https://en.wikipedia.org/wiki/Bodo_Illgner#Career_statistics,wd:Q833002,Bodo Illgner,GER,,,GK,recorded_career_role,Q833002,24474
+1996,Real Oviedo,Juan Mora,1973-07-12,GK,38,0,https://en.wikipedia.org/wiki/Juan_Luis_Mora_%28footballer%2C_born_1973%29#Career_statistics,wd:Q532971,Juan Mora,ESP,,,GK,recorded_career_role,Q532971,23269
+1996,Real Sociedad,Alberto,1969-05-20,GK,42,0,https://en.wikipedia.org/wiki/Alberto_L%C3%B3pez_%28footballer%2C_born_1969%29#Career_statistics,wd:Q1381315,Alberto,ESP,,,GK,recorded_career_role,Q1381315,
+1996,Real Sociedad,Darko Kovačević,1973-11-18,FW,35,8,https://en.wikipedia.org/wiki/Darko_Kova%C4%8Devi%C4%87#Career_statistics,wd:Q313050,Darko Kovačević,,,,FW,recorded_career_role,Q313050,7479
+1996,Real Sociedad,Håkan Mild,1971-06-14,MF,25,1,https://en.wikipedia.org/wiki/H%C3%A5kan_Mild#Career_statistics,wd:Q521803,Håkan Mild,SWE,,,MF,recorded_career_role,Q521803,19252
+1996,Real Valladolid,César Sánchez,1971-09-02,GK,40,0,https://en.wikipedia.org/wiki/C%C3%A9sar_S%C3%A1nchez#Career_statistics,wd:Q315043,César Sánchez,,,,GK,recorded_career_role,Q315043,7510
+1996,Real Zaragoza,Gustavo Poyet,1967-11-15,MF,38,14,https://en.wikipedia.org/wiki/Gus_Poyet#Career_statistics,wd:Q338595,Gustavo Poyet,URU,,,MF,recorded_career_role,Q338595,3361
+1996,Real Zaragoza,Juanmi,1971-03-09,GK,27,0,https://en.wikipedia.org/wiki/Juanmi_%28footballer%2C_born_1971%29#Career_statistics,wd:Q3392804,Juanmi,ESP,,,GK,recorded_career_role,Q3392804,7484
+1996,Real Zaragoza,Fernando Morientes,1976-04-05,FW,37,15,https://en.wikipedia.org/wiki/Fernando_Morientes#Career_statistics,wd:Q45567,Fernando Morientes,,,,FW,recorded_career_role,Q45567,7531
+1996,Sporting Gijon,Igor Lediakhov,1968-05-22,MF,36,3,https://en.wikipedia.org/wiki/Igor_Lediakhov#Career_statistics,wd:Q458493,Igor Lediakhov,RUS,,,MF,recorded_career_role,Q458493,102594
+1996,Sporting Gijon,Dmitri Cheryshev,1969-05-11,FW,28,8,https://en.wikipedia.org/wiki/Dmitri_Cheryshev#Career_statistics,wd:Q609998,Dmitri Cheryshev,RUS,,,FW,recorded_career_role,Q609998,92764
+1996,Valencia CF,Gaizka Mendieta,1974-03-27,MF,30,1,https://en.wikipedia.org/wiki/Gaizka_Mendieta#Career_statistics,wd:Q295410,Gaizka Mendieta,,,,MF,recorded_career_role,Q295410,7603
+1996,Valencia CF,Claudio López,1974-07-17,FW,32,3,https://en.wikipedia.org/wiki/Claudio_L%C3%B3pez_%28footballer%29#Career_statistics,wd:Q295883,Claudio López,ARG,,,FW,recorded_career_role,Q295883,3418
+1996,Valencia CF,Valery Karpin,1969-02-02,MF,36,6,https://en.wikipedia.org/wiki/Valery_Karpin#Career_statistics,wd:Q310571,Valery Karpin,RUS,,,MF,recorded_career_role,Q310571,7472
+1996,Valencia CF,Goran Vlaović,1972-08-07,FW,24,8,https://en.wikipedia.org/wiki/Goran_Vlaovi%C4%87#Career_statistics,wd:Q444323,Goran Vlaović,,,,FW,recorded_career_role,Q444323,9766
+1997,Athletic Club,Imanol Etxeberria,1973-03-27,GK,38,0,https://en.wikipedia.org/wiki/Imanol_Etxeberria#Career_statistics,wd:Q1648792,Imanol Etxeberria,ESP,,,GK,recorded_career_role,Q1648792,154586
+1997,Athletic Club,Joseba Etxeberria,1977-09-05,FW,36,11,https://en.wikipedia.org/wiki/Joseba_Etxeberria#Career_statistics,wd:Q310354,Joseba Etxeberria,ESP,,,FW,recorded_career_role,Q310354,7640
+1997,Athletic Club,Ismael Urzaiz,1971-10-07,FW,32,8,https://en.wikipedia.org/wiki/Ismael_Urzaiz#Career_statistics,wd:Q360177,Ismael Urzaiz,ESP,,,FW,recorded_career_role,Q360177,7641
+1997,Atlético de Madrid,Santi Denia,1974-03-09,DF,33,3,https://en.wikipedia.org/wiki/Santi_Denia#Career_statistics,wd:Q2112743,Santi Denia,ESP,,,DF,recorded_career_role,Q2112743,10010
+1997,Atlético de Madrid,Juninho,1973-02-22,MF,23,6,https://en.wikipedia.org/wiki/Juninho_Paulista#Career_statistics,wd:Q318184,Juninho,,,,MF,recorded_career_role,Q318184,3505
+1997,Atlético de Madrid,José Francisco Molina,1970-08-08,GK,37,0,https://en.wikipedia.org/wiki/Jos%C3%A9_Francisco_Molina#Career_statistics,wd:Q448451,José Francisco Molina,ESP,,,GK,recorded_career_role,Q448451,7485
+1997,Atlético de Madrid,Rade Bogdanovic,1970-05-21,FW,14,6,https://en.wikipedia.org/wiki/Rade_Bogdanovi%C4%87#Career_statistics,wd:Q493072,Rade Bogdanovic,,,,FW,recorded_career_role,Q493072,521
+1997,CD Tenerife,Roy Makaay,1975-02-24,FW,36,7,https://en.wikipedia.org/wiki/Roy_Makaay#Career_statistics,wd:Q152725,Roy Makaay,,,,FW,recorded_career_role,Q152725,3994
+1997,Celta Vigo,Valery Karpin,1969-02-02,MF,37,4,https://en.wikipedia.org/wiki/Valery_Karpin#Career_statistics,wd:Q310571,Valery Karpin,RUS,,,MF,recorded_career_role,Q310571,7472
+1997,Deportivo La Coruna,Luizão,1975-11-14,FW,13,4,https://en.wikipedia.org/wiki/Luiz%C3%A3o_%28footballer%2C_born_1975%29#Career_statistics,wd:Q350756,Luizão,BRA,,,FW,recorded_career_role,Q350756,1727
+1997,Espanyol,Sergio,1976-11-10,MF,6,1,https://en.wikipedia.org/wiki/Sergio_Gonz%C3%A1lez_%28footballer%2C_born_1976%29#Career_statistics,wd:Q145808,Sergio,ESP,,,MF,recorded_career_role,Q145808,7500
+1997,Espanyol,Toni Jiménez,1970-10-12,GK,37,0,https://en.wikipedia.org/wiki/Toni_Jim%C3%A9nez#Career_statistics,wd:Q2144303,Toni Jiménez,ESP,,,GK,recorded_career_role,Q2144303,15767
+1997,Espanyol,Raúl Tamudo,1977-10-19,FW,4,0,https://en.wikipedia.org/wiki/Ra%C3%BAl_Tamudo#Career_statistics,wd:Q312946,Raúl Tamudo,,,,FW,recorded_career_role,Q312946,7899
+1997,Espanyol,Mauricio Pochettino,1972-03-02,DF,35,2,https://en.wikipedia.org/wiki/Mauricio_Pochettino#Career_statistics,wd:Q313000,Mauricio Pochettino,,,,DF,recorded_career_role,Q313000,4767
+1997,FC Barcelona,Jofre Mateu,1980-01-24,MF,1,1,https://en.wikipedia.org/wiki/Jofre_Mateu#Career_statistics,wd:Q1379134,Jofre Mateu,ESP,,,MF,recorded_career_role,Q1379134,8134
+1997,FC Barcelona,Christophe Dugarry,1972-03-24,FW,7,0,https://en.wikipedia.org/wiki/Christophe_Dugarry#Career_statistics,wd:Q176755,Christophe Dugarry,FRA,,,FW,recorded_career_role,Q176755,3237
+1997,FC Barcelona,Luis Enrique,1970-05-08,MF,34,18,https://en.wikipedia.org/wiki/Luis_Enrique#Career_statistics,wd:Q222789,Luis Enrique,ESP,,,MF,recorded_career_role,Q222789,7601
+1997,FC Barcelona,Vítor Baía,1969-10-15,GK,2,0,https://en.wikipedia.org/wiki/V%C3%ADtor_Ba%C3%ADa#Career_statistics,wd:Q295887,Vítor Baía,POR,,,GK,recorded_career_role,Q295887,8016
+1997,FC Barcelona,Sonny Anderson,1970-09-19,FW,23,10,https://en.wikipedia.org/wiki/Sonny_Anderson#Career_statistics,wd:Q313861,Sonny Anderson,BRA,,,FW,recorded_career_role,Q313861,3500
+1997,FC Barcelona,Iván de la Peña,1976-05-06,MF,17,2,https://en.wikipedia.org/wiki/Iv%C3%A1n_de_la_Pe%C3%B1a#Career_statistics,wd:Q317004,Iván de la Peña,ESP,,,MF,recorded_career_role,Q317004,8037
+1997,FC Barcelona,Sergi Barjuán,1971-12-28,DF,31,2,https://en.wikipedia.org/wiki/Sergi_Barju%C3%A1n#Career_statistics,wd:Q342223,Sergi Barjuán,ESP,,,DF,recorded_career_role,Q342223,8063
+1997,FC Barcelona,Michael Reiziger,1973-05-03,DF,29,0,https://en.wikipedia.org/wiki/Michael_Reiziger#Career_statistics,wd:Q34658,Michael Reiziger,,,,DF,recorded_career_role,Q34658,4375
+1997,FC Barcelona,Giovanni,1972-02-04,FW,27,9,https://en.wikipedia.org/wiki/Giovanni_%28footballer%2C_born_1972%29#Career_statistics,wd:Q382069,Giovanni,,,,FW,recorded_career_role,Q382069,8014
+1997,RCD Mallorca,Kike,1971-01-20,GK,14,0,https://en.wikipedia.org/wiki/Kike_Burgos#Career_statistics,wd:Q2398131,Kike,ESP,,,GK,recorded_career_role,Q2398131,51451
+1997,RCD Mallorca,Juan Carlos Valerón,1975-06-17,MF,36,3,https://en.wikipedia.org/wiki/Juan_Carlos_Valer%C3%B3n#Career_statistics,wd:Q311089,Juan Carlos Valerón,ESP,,,MF,recorded_career_role,Q311089,7501
+1997,RCD Mallorca,Carlos Roa,1969-08-15,GK,25,0,https://en.wikipedia.org/wiki/Carlos_Roa#Career_statistics,wd:Q444039,Carlos Roa,ARG,,,GK,recorded_career_role,Q444039,8137
+1997,Real Betis,José Manuel Pinto,1975-11-08,GK,1,0,https://en.wikipedia.org/wiki/Jos%C3%A9_Manuel_Pinto#Career_statistics,wd:Q17508,José Manuel Pinto,ESP,,,GK,recorded_career_role,Q17508,7537
+1997,Real Betis,Toni Prats,1971-09-09,GK,36,0,https://en.wikipedia.org/wiki/Toni_Prats#Career_statistics,wd:Q1783639,Toni Prats,ESP,,,GK,recorded_career_role,Q1783639,7644
+1997,Real Betis,Robert Jarni,1968-10-26,DF,28,6,https://en.wikipedia.org/wiki/Robert_Jarni#Career_statistics,wd:Q311898,Robert Jarni,CRO,,,DF,recorded_career_role,Q311898,29556
+1997,Real Madrid,Raúl,1977-06-27,FW,35,10,https://en.wikipedia.org/wiki/Ra%C3%BAl_Gonz%C3%A1lez#Career_statistics,wd:Q11576,Raúl,,,,FW,recorded_career_role,Q11576,7349
+1997,Real Madrid,Davor Šuker,1968-01-01,FW,29,10,https://en.wikipedia.org/wiki/Davor_%C5%A0uker#Career_statistics,wd:Q189217,Davor Šuker,,,,FW,recorded_career_role,Q189217,1407
+1997,Real Madrid,Fernando Hierro,1968-03-23,DF,28,3,https://en.wikipedia.org/wiki/Fernando_Hierro#Career_statistics,wd:Q205499,Fernando Hierro,,,,DF,recorded_career_role,Q205499,7513
+1997,Real Madrid,Predrag Mijatović,1969-01-19,FW,24,10,https://en.wikipedia.org/wiki/Predrag_Mijatovi%C4%87#Career_statistics,wd:Q237964,Predrag Mijatović,FRY,,,FW,recorded_career_role,Q237964,24481
+1997,Real Madrid,Santiago Cañizares,1969-12-18,GK,26,0,https://en.wikipedia.org/wiki/Santiago_Ca%C3%B1izares#Career_statistics,wd:Q270311,Santiago Cañizares,ESP,,,GK,recorded_career_role,Q270311,7562
+1997,Real Madrid,Manolo Sanchís,1965-05-23,DF,31,1,https://en.wikipedia.org/wiki/Manolo_Sanch%C3%ADs#Career_statistics,wd:Q318956,Manolo Sanchís,ESP,,,DF,recorded_career_role,Q318956,120627
+1997,Real Madrid,Sávio,1974-01-09,MF,12,3,https://en.wikipedia.org/wiki/S%C3%A1vio_%28footballer%2C_born_1974%29#Career_statistics,wd:Q372451,Sávio,,,,MF,recorded_career_role,Q372451,7976
+1997,Real Madrid,Aitor Karanka,1973-09-18,DF,18,0,https://en.wikipedia.org/wiki/Aitor_Karanka#Career_statistics,wd:Q373064,Aitor Karanka,,,,DF,recorded_career_role,Q373064,7619
+1997,Real Madrid,Roberto Carlos,1973-04-10,DF,35,4,https://en.wikipedia.org/wiki/Roberto_Carlos#Career_statistics,wd:Q429039,Roberto Carlos,,,,DF,recorded_career_role,Q429039,7518
+1997,Real Madrid,Fernando Morientes,1976-04-05,FW,33,12,https://en.wikipedia.org/wiki/Fernando_Morientes#Career_statistics,wd:Q45567,Fernando Morientes,,,,FW,recorded_career_role,Q45567,7531
+1997,Real Madrid,Bodo Illgner,1967-04-07,GK,12,0,https://en.wikipedia.org/wiki/Bodo_Illgner#Career_statistics,wd:Q833002,Bodo Illgner,GER,,,GK,recorded_career_role,Q833002,24474
+1997,Real Oviedo,Juan Mora,1973-07-12,GK,7,0,https://en.wikipedia.org/wiki/Juan_Luis_Mora_%28footballer%2C_born_1973%29#Career_statistics,wd:Q532971,Juan Mora,ESP,,,GK,recorded_career_role,Q532971,23269
+1997,Real Oviedo,Esteban,1975-06-27,GK,28,0,https://en.wikipedia.org/wiki/Esteban_%28footballer%29#Career_statistics,wd:Q921882,Esteban,,,,GK,recorded_career_role,Q921882,15974
+1997,Real Sociedad,Alberto,1969-05-20,GK,38,0,https://en.wikipedia.org/wiki/Alberto_L%C3%B3pez_%28footballer%2C_born_1969%29#Career_statistics,wd:Q1381315,Alberto,ESP,,,GK,recorded_career_role,Q1381315,
+1997,Real Sociedad,Darko Kovačević,1973-11-18,FW,33,17,https://en.wikipedia.org/wiki/Darko_Kova%C4%8Devi%C4%87#Career_statistics,wd:Q313050,Darko Kovačević,,,,FW,recorded_career_role,Q313050,7479
+1997,Real Sociedad,Håkan Mild,1971-06-14,MF,24,0,https://en.wikipedia.org/wiki/H%C3%A5kan_Mild#Career_statistics,wd:Q521803,Håkan Mild,SWE,,,MF,recorded_career_role,Q521803,19252
+1997,Real Sociedad,Dietmar Kühbauer,1971-04-04,MF,20,2,https://en.wikipedia.org/wiki/Dietmar_K%C3%BChbauer#Career_statistics,wd:Q700139,Dietmar Kühbauer,AUT,,,MF,recorded_career_role,Q700139,661
+1997,Real Valladolid,César Sánchez,1971-09-02,GK,38,0,https://en.wikipedia.org/wiki/C%C3%A9sar_S%C3%A1nchez#Career_statistics,wd:Q315043,César Sánchez,,,,GK,recorded_career_role,Q315043,7510
+1997,Real Valladolid,Diego Klimowicz,1974-07-06,FW,20,3,https://en.wikipedia.org/wiki/Diego_Klimowicz#Career_statistics,wd:Q47029,Diego Klimowicz,ARG,,,FW,recorded_career_role,Q47029,1424
+1997,Real Zaragoza,Juanmi,1971-03-09,GK,31,0,https://en.wikipedia.org/wiki/Juanmi_%28footballer%2C_born_1971%29#Career_statistics,wd:Q3392804,Juanmi,ESP,,,GK,recorded_career_role,Q3392804,7484
+1997,Sporting Gijon,Igor Lediakhov,1968-05-22,MF,17,4,https://en.wikipedia.org/wiki/Igor_Lediakhov#Career_statistics,wd:Q458493,Igor Lediakhov,RUS,,,MF,recorded_career_role,Q458493,102594
+1997,Sporting Gijon,Dmitri Cheryshev,1969-05-11,FW,27,6,https://en.wikipedia.org/wiki/Dmitri_Cheryshev#Career_statistics,wd:Q609998,Dmitri Cheryshev,RUS,,,FW,recorded_career_role,Q609998,92764
+1997,Valencia CF,David Albelda,1977-09-01,MF,5,0,https://en.wikipedia.org/wiki/David_Albelda#Career_statistics,wd:Q294852,David Albelda,,,,MF,recorded_career_role,Q294852,7575
+1997,Valencia CF,Gaizka Mendieta,1974-03-27,MF,30,10,https://en.wikipedia.org/wiki/Gaizka_Mendieta#Career_statistics,wd:Q295410,Gaizka Mendieta,,,,MF,recorded_career_role,Q295410,7603
+1997,Valencia CF,Claudio López,1974-07-17,FW,32,12,https://en.wikipedia.org/wiki/Claudio_L%C3%B3pez_%28footballer%29#Career_statistics,wd:Q295883,Claudio López,ARG,,,FW,recorded_career_role,Q295883,3418
+1997,Valencia CF,Adrian Ilie,1974-04-20,FW,17,12,https://en.wikipedia.org/wiki/Adrian_Ilie#Career_statistics,wd:Q359484,Adrian Ilie,,,,FW,recorded_career_role,Q359484,9536
+1997,Valencia CF,Goran Vlaović,1972-08-07,FW,26,7,https://en.wikipedia.org/wiki/Goran_Vlaovi%C4%87#Career_statistics,wd:Q444323,Goran Vlaović,,,,FW,recorded_career_role,Q444323,9766
+1997,Valencia CF,Jocelyn Angloma,1965-08-07,DF,32,3,https://en.wikipedia.org/wiki/Jocelyn_Angloma#Career_statistics,wd:Q460700,Jocelyn Angloma,FRA,,,DF,recorded_career_role,Q460700,51776
+1998,Athletic Club,Imanol Etxeberria,1973-03-27,GK,37,0,https://en.wikipedia.org/wiki/Imanol_Etxeberria#Career_statistics,wd:Q1648792,Imanol Etxeberria,ESP,,,GK,recorded_career_role,Q1648792,154586
+1998,Athletic Club,Joseba Etxeberria,1977-09-05,FW,36,5,https://en.wikipedia.org/wiki/Joseba_Etxeberria#Career_statistics,wd:Q310354,Joseba Etxeberria,ESP,,,FW,recorded_career_role,Q310354,7640
+1998,Athletic Club,Ismael Urzaiz,1971-10-07,FW,36,16,https://en.wikipedia.org/wiki/Ismael_Urzaiz#Career_statistics,wd:Q360177,Ismael Urzaiz,ESP,,,FW,recorded_career_role,Q360177,7641
+1998,Atlético de Madrid,Santi Denia,1974-03-09,DF,30,0,https://en.wikipedia.org/wiki/Santi_Denia#Career_statistics,wd:Q2112743,Santi Denia,ESP,,,DF,recorded_career_role,Q2112743,10010
+1998,Atlético de Madrid,Rubén Baraja,1975-07-11,MF,8,1,https://en.wikipedia.org/wiki/Rub%C3%A9n_Baraja#Career_statistics,wd:Q299488,Rubén Baraja,,,,MF,recorded_career_role,Q299488,4191
+1998,Atlético de Madrid,Juan Carlos Valerón,1975-06-17,MF,30,3,https://en.wikipedia.org/wiki/Juan_Carlos_Valer%C3%B3n#Career_statistics,wd:Q311089,Juan Carlos Valerón,ESP,,,MF,recorded_career_role,Q311089,7501
+1998,Atlético de Madrid,Santiago Solari,1976-10-07,MF,12,1,https://en.wikipedia.org/wiki/Santiago_Solari#Career_statistics,wd:Q315471,Santiago Solari,,,,MF,recorded_career_role,Q315471,7527
+1998,Atlético de Madrid,Juninho,1973-02-22,MF,32,8,https://en.wikipedia.org/wiki/Juninho_Paulista#Career_statistics,wd:Q318184,Juninho,,,,MF,recorded_career_role,Q318184,3505
+1998,Atlético de Madrid,José Francisco Molina,1970-08-08,GK,38,0,https://en.wikipedia.org/wiki/Jos%C3%A9_Francisco_Molina#Career_statistics,wd:Q448451,José Francisco Molina,ESP,,,GK,recorded_career_role,Q448451,7485
+1998,CD Alaves,Kike,1971-01-20,GK,20,0,https://en.wikipedia.org/wiki/Kike_Burgos#Career_statistics,wd:Q2398131,Kike,ESP,,,GK,recorded_career_role,Q2398131,51451
+1998,CD Tenerife,Roy Makaay,1975-02-24,FW,36,14,https://en.wikipedia.org/wiki/Roy_Makaay#Career_statistics,wd:Q152725,Roy Makaay,,,,FW,recorded_career_role,Q152725,3994
+1998,Celta Vigo,Valery Karpin,1969-02-02,MF,34,8,https://en.wikipedia.org/wiki/Valery_Karpin#Career_statistics,wd:Q310571,Valery Karpin,RUS,,,MF,recorded_career_role,Q310571,7472
+1998,Espanyol,Sergio,1976-11-10,MF,34,0,https://en.wikipedia.org/wiki/Sergio_Gonz%C3%A1lez_%28footballer%2C_born_1976%29#Career_statistics,wd:Q145808,Sergio,ESP,,,MF,recorded_career_role,Q145808,7500
+1998,Espanyol,Joan Capdevila,1978-02-03,DF,29,4,https://en.wikipedia.org/wiki/Joan_Capdevila#Career_statistics,wd:Q188793,Joan Capdevila,,,,DF,recorded_career_role,Q188793,7486
+1998,Espanyol,Toni Jiménez,1970-10-12,GK,38,0,https://en.wikipedia.org/wiki/Toni_Jim%C3%A9nez#Career_statistics,wd:Q2144303,Toni Jiménez,ESP,,,GK,recorded_career_role,Q2144303,15767
+1998,Espanyol,Raúl Tamudo,1977-10-19,FW,19,8,https://en.wikipedia.org/wiki/Ra%C3%BAl_Tamudo#Career_statistics,wd:Q312946,Raúl Tamudo,,,,FW,recorded_career_role,Q312946,7899
+1998,Espanyol,Mauricio Pochettino,1972-03-02,DF,26,0,https://en.wikipedia.org/wiki/Mauricio_Pochettino#Career_statistics,wd:Q313000,Mauricio Pochettino,,,,DF,recorded_career_role,Q313000,4767
+1998,FC Barcelona,Phillip Cocu,1970-10-29,MF,36,12,https://en.wikipedia.org/wiki/Phillip_Cocu#Career_statistics,wd:Q11958,Phillip Cocu,NED,,,MF,recorded_career_role,Q11958,5198
+1998,FC Barcelona,Xavi,1980-01-25,MF,17,1,https://en.wikipedia.org/wiki/Xavi_%28footballer%2C_born_1980%29#Career_statistics,wd:Q17500,Xavi,ESP,,,MF,recorded_career_role,Q17500,7607
+1998,FC Barcelona,Patrick Kluivert,1976-07-01,FW,35,15,https://en.wikipedia.org/wiki/Patrick_Kluivert#Career_statistics,wd:Q189686,Patrick Kluivert,,,,FW,recorded_career_role,Q189686,4385
+1998,FC Barcelona,Francesc Arnau,1975-03-23,GK,1,0,https://en.wikipedia.org/wiki/Francesc_Arnau#Career_statistics,wd:Q204640,Francesc Arnau,ESP,,,GK,recorded_career_role,Q204640,7770
+1998,FC Barcelona,Frank de Boer,1970-05-15,DF,19,2,https://en.wikipedia.org/wiki/Frank_de_Boer#Career_statistics,wd:Q219657,Frank de Boer,NED,,,DF,recorded_career_role,Q219657,3518
+1998,FC Barcelona,Luis Enrique,1970-05-08,MF,26,11,https://en.wikipedia.org/wiki/Luis_Enrique#Career_statistics,wd:Q222789,Luis Enrique,ESP,,,MF,recorded_career_role,Q222789,7601
+1998,FC Barcelona,Ronald de Boer,1970-05-15,MF,13,0,https://en.wikipedia.org/wiki/Ronald_de_Boer#Career_statistics,wd:Q270075,Ronald de Boer,,,,MF,recorded_career_role,Q270075,3519
+1998,FC Barcelona,Boudewijn Zenden,1976-08-15,MF,25,0,https://en.wikipedia.org/wiki/Boudewijn_Zenden#Career_statistics,wd:Q271615,Boudewijn Zenden,,,,MF,recorded_career_role,Q271615,3173
+1998,FC Barcelona,Sonny Anderson,1970-09-19,FW,24,6,https://en.wikipedia.org/wiki/Sonny_Anderson#Career_statistics,wd:Q313861,Sonny Anderson,BRA,,,FW,recorded_career_role,Q313861,3500
+1998,FC Barcelona,Sergi Barjuán,1971-12-28,DF,35,0,https://en.wikipedia.org/wiki/Sergi_Barju%C3%A1n#Career_statistics,wd:Q342223,Sergi Barjuán,ESP,,,DF,recorded_career_role,Q342223,8063
+1998,FC Barcelona,Michael Reiziger,1973-05-03,DF,26,0,https://en.wikipedia.org/wiki/Michael_Reiziger#Career_statistics,wd:Q34658,Michael Reiziger,,,,DF,recorded_career_role,Q34658,4375
+1998,FC Barcelona,Giovanni,1972-02-04,FW,14,2,https://en.wikipedia.org/wiki/Giovanni_%28footballer%2C_born_1972%29#Career_statistics,wd:Q382069,Giovanni,,,,FW,recorded_career_role,Q382069,8014
+1998,RCD Mallorca,Lauren,1977-01-19,DF,33,1,https://en.wikipedia.org/wiki/Lauren_%28Cameroonian_footballer%29#Career_statistics,wd:Q314755,Lauren,CMR,,,DF,recorded_career_role,Q314755,3189
+1998,RCD Mallorca,Carlos Roa,1969-08-15,GK,35,0,https://en.wikipedia.org/wiki/Carlos_Roa#Career_statistics,wd:Q444039,Carlos Roa,ARG,,,GK,recorded_career_role,Q444039,8137
+1998,Racing Santander,Olof Mellberg,1977-09-03,DF,25,0,https://en.wikipedia.org/wiki/Olof_Mellberg#Career_statistics,wd:Q192491,Olof Mellberg,,,,DF,recorded_career_role,Q192491,3098
+1998,Real Betis,Toni Prats,1971-09-09,GK,32,0,https://en.wikipedia.org/wiki/Toni_Prats#Career_statistics,wd:Q1783639,Toni Prats,ESP,,,GK,recorded_career_role,Q1783639,7644
+1998,Real Betis,Denílson,1977-08-24,MF,35,2,https://en.wikipedia.org/wiki/Den%C3%ADlson_%28footballer%2C_born_1977%29#Career_statistics,wd:Q311641,Denílson,,,,MF,recorded_career_role,Q311641,7660
+1998,Real Madrid,Raúl,1977-06-27,FW,37,25,https://en.wikipedia.org/wiki/Ra%C3%BAl_Gonz%C3%A1lez#Career_statistics,wd:Q11576,Raúl,,,,FW,recorded_career_role,Q11576,7349
+1998,Real Madrid,Samuel Eto'o,1981-03-10,FW,1,0,https://en.wikipedia.org/wiki/Samuel_Eto%27o#Career_statistics,wd:Q1255625,Samuel Eto'o,,,,FW,recorded_career_role,Q1255625,4257
+1998,Real Madrid,Davor Šuker,1968-01-01,FW,19,4,https://en.wikipedia.org/wiki/Davor_%C5%A0uker#Career_statistics,wd:Q189217,Davor Šuker,,,,FW,recorded_career_role,Q189217,1407
+1998,Real Madrid,Fernando Hierro,1968-03-23,DF,28,6,https://en.wikipedia.org/wiki/Fernando_Hierro#Career_statistics,wd:Q205499,Fernando Hierro,,,,DF,recorded_career_role,Q205499,7513
+1998,Real Madrid,Predrag Mijatović,1969-01-19,FW,28,5,https://en.wikipedia.org/wiki/Predrag_Mijatovi%C4%87#Career_statistics,wd:Q237964,Predrag Mijatović,FRY,,,FW,recorded_career_role,Q237964,24481
+1998,Real Madrid,Robert Jarni,1968-10-26,DF,27,1,https://en.wikipedia.org/wiki/Robert_Jarni#Career_statistics,wd:Q311898,Robert Jarni,CRO,,,DF,recorded_career_role,Q311898,29556
+1998,Real Madrid,Manolo Sanchís,1965-05-23,DF,33,0,https://en.wikipedia.org/wiki/Manolo_Sanch%C3%ADs#Career_statistics,wd:Q318956,Manolo Sanchís,ESP,,,DF,recorded_career_role,Q318956,120627
+1998,Real Madrid,Sávio,1974-01-09,MF,34,6,https://en.wikipedia.org/wiki/S%C3%A1vio_%28footballer%2C_born_1974%29#Career_statistics,wd:Q372451,Sávio,,,,MF,recorded_career_role,Q372451,7976
+1998,Real Madrid,Aitor Karanka,1973-09-18,DF,4,0,https://en.wikipedia.org/wiki/Aitor_Karanka#Career_statistics,wd:Q373064,Aitor Karanka,,,,DF,recorded_career_role,Q373064,7619
+1998,Real Madrid,Roberto Carlos,1973-04-10,DF,35,5,https://en.wikipedia.org/wiki/Roberto_Carlos#Career_statistics,wd:Q429039,Roberto Carlos,,,,DF,recorded_career_role,Q429039,7518
+1998,Real Madrid,Fernando Morientes,1976-04-05,FW,33,19,https://en.wikipedia.org/wiki/Fernando_Morientes#Career_statistics,wd:Q45567,Fernando Morientes,,,,FW,recorded_career_role,Q45567,7531
+1998,Real Madrid,Pedro Contreras,1972-01-07,GK,4,0,https://en.wikipedia.org/wiki/Pedro_Contreras#Career_statistics,wd:Q705432,Pedro Contreras,ESP,,,GK,recorded_career_role,Q705432,7771
+1998,Real Madrid,Bodo Illgner,1967-04-07,GK,34,0,https://en.wikipedia.org/wiki/Bodo_Illgner#Career_statistics,wd:Q833002,Bodo Illgner,GER,,,GK,recorded_career_role,Q833002,24474
+1998,Real Oviedo,Juan Mora,1973-07-12,GK,1,0,https://en.wikipedia.org/wiki/Juan_Luis_Mora_%28footballer%2C_born_1973%29#Career_statistics,wd:Q532971,Juan Mora,ESP,,,GK,recorded_career_role,Q532971,23269
+1998,Real Oviedo,Esteban,1975-06-27,GK,37,0,https://en.wikipedia.org/wiki/Esteban_%28footballer%29#Career_statistics,wd:Q921882,Esteban,,,,GK,recorded_career_role,Q921882,15974
+1998,Real Sociedad,Alberto,1969-05-20,GK,37,0,https://en.wikipedia.org/wiki/Alberto_L%C3%B3pez_%28footballer%2C_born_1969%29#Career_statistics,wd:Q1381315,Alberto,ESP,,,GK,recorded_career_role,Q1381315,
+1998,Real Sociedad,Darko Kovačević,1973-11-18,FW,30,16,https://en.wikipedia.org/wiki/Darko_Kova%C4%8Devi%C4%87#Career_statistics,wd:Q313050,Darko Kovačević,,,,FW,recorded_career_role,Q313050,7479
+1998,Real Sociedad,Dietmar Kühbauer,1971-04-04,MF,16,0,https://en.wikipedia.org/wiki/Dietmar_K%C3%BChbauer#Career_statistics,wd:Q700139,Dietmar Kühbauer,AUT,,,MF,recorded_career_role,Q700139,661
+1998,Real Valladolid,César Sánchez,1971-09-02,GK,38,0,https://en.wikipedia.org/wiki/C%C3%A9sar_S%C3%A1nchez#Career_statistics,wd:Q315043,César Sánchez,,,,GK,recorded_career_role,Q315043,7510
+1998,Real Valladolid,Diego Klimowicz,1974-07-06,FW,21,1,https://en.wikipedia.org/wiki/Diego_Klimowicz#Career_statistics,wd:Q47029,Diego Klimowicz,ARG,,,FW,recorded_career_role,Q47029,1424
+1998,Real Zaragoza,Savo Milošević,1973-09-02,FW,35,17,https://en.wikipedia.org/wiki/Savo_Milo%C5%A1evi%C4%87#Career_statistics,wd:Q240456,Savo Milošević,,,,FW,recorded_career_role,Q240456,7896
+1998,Real Zaragoza,Juanmi,1971-03-09,GK,25,0,https://en.wikipedia.org/wiki/Juanmi_%28footballer%2C_born_1971%29#Career_statistics,wd:Q3392804,Juanmi,ESP,,,GK,recorded_career_role,Q3392804,7484
+1998,Real Zaragoza,Faryd Mondragón,1971-06-21,GK,13,0,https://en.wikipedia.org/wiki/Faryd_Mondrag%C3%B3n#Career_statistics,wd:Q352215,Faryd Mondragón,,,,GK,recorded_career_role,Q352215,6100
+1998,Valencia CF,Santiago Cañizares,1969-12-18,GK,38,0,https://en.wikipedia.org/wiki/Santiago_Ca%C3%B1izares#Career_statistics,wd:Q270311,Santiago Cañizares,ESP,,,GK,recorded_career_role,Q270311,7562
+1998,Valencia CF,Gaizka Mendieta,1974-03-27,MF,37,7,https://en.wikipedia.org/wiki/Gaizka_Mendieta#Career_statistics,wd:Q295410,Gaizka Mendieta,,,,MF,recorded_career_role,Q295410,7603
+1998,Valencia CF,Claudio López,1974-07-17,FW,32,21,https://en.wikipedia.org/wiki/Claudio_L%C3%B3pez_%28footballer%29#Career_statistics,wd:Q295883,Claudio López,ARG,,,FW,recorded_career_role,Q295883,3418
+1998,Valencia CF,Cristiano Lucarelli,1975-10-04,FW,13,1,https://en.wikipedia.org/wiki/Cristiano_Lucarelli#Career_statistics,wd:Q310034,Cristiano Lucarelli,ITA,,,FW,recorded_career_role,Q310034,21408
+1998,Valencia CF,Adrian Ilie,1974-04-20,FW,24,10,https://en.wikipedia.org/wiki/Adrian_Ilie#Career_statistics,wd:Q359484,Adrian Ilie,,,,FW,recorded_career_role,Q359484,9536
+1998,Valencia CF,Goran Vlaović,1972-08-07,FW,20,2,https://en.wikipedia.org/wiki/Goran_Vlaovi%C4%87#Career_statistics,wd:Q444323,Goran Vlaović,,,,FW,recorded_career_role,Q444323,9766
+1998,Valencia CF,Jocelyn Angloma,1965-08-07,DF,29,1,https://en.wikipedia.org/wiki/Jocelyn_Angloma#Career_statistics,wd:Q460700,Jocelyn Angloma,FRA,,,DF,recorded_career_role,Q460700,51776
+1998,Villarreal CF,Andrés Palop,1973-10-22,GK,35,0,https://en.wikipedia.org/wiki/Andr%C3%A9s_Palop#Career_statistics,wd:Q212223,Andrés Palop,,,,GK,recorded_career_role,Q212223,7563
+1998,Villarreal CF,David Albelda,1977-09-01,MF,35,2,https://en.wikipedia.org/wiki/David_Albelda#Career_statistics,wd:Q294852,David Albelda,,,,MF,recorded_career_role,Q294852,7575
+1999,Athletic Club,Imanol Etxeberria,1973-03-27,GK,26,0,https://en.wikipedia.org/wiki/Imanol_Etxeberria#Career_statistics,wd:Q1648792,Imanol Etxeberria,ESP,,,GK,recorded_career_role,Q1648792,154586
+1999,Athletic Club,Joseba Etxeberria,1977-09-05,FW,35,10,https://en.wikipedia.org/wiki/Joseba_Etxeberria#Career_statistics,wd:Q310354,Joseba Etxeberria,ESP,,,FW,recorded_career_role,Q310354,7640
+1999,Athletic Club,Ismael Urzaiz,1971-10-07,FW,33,5,https://en.wikipedia.org/wiki/Ismael_Urzaiz#Career_statistics,wd:Q360177,Ismael Urzaiz,ESP,,,FW,recorded_career_role,Q360177,7641
+1999,Athletic Club,Iñaki Lafuente,1976-01-24,GK,14,0,https://en.wikipedia.org/wiki/I%C3%B1aki_Lafuente#Career_statistics,wd:Q518991,Iñaki Lafuente,ESP,,,GK,recorded_career_role,Q518991,7614
+1999,Atlético de Madrid,Hugo Leal,1980-05-21,MF,23,1,https://en.wikipedia.org/wiki/Hugo_Leal_%28footballer%29#Career_statistics,wd:Q172149,Hugo Leal,,,,MF,recorded_career_role,Q172149,5562
+1999,Atlético de Madrid,Joan Capdevila,1978-02-03,DF,31,2,https://en.wikipedia.org/wiki/Joan_Capdevila#Career_statistics,wd:Q188793,Joan Capdevila,,,,DF,recorded_career_role,Q188793,7486
+1999,Atlético de Madrid,Santi Denia,1974-03-09,DF,28,0,https://en.wikipedia.org/wiki/Santi_Denia#Career_statistics,wd:Q2112743,Santi Denia,ESP,,,DF,recorded_career_role,Q2112743,10010
+1999,Atlético de Madrid,Toni Jiménez,1970-10-12,GK,7,0,https://en.wikipedia.org/wiki/Toni_Jim%C3%A9nez#Career_statistics,wd:Q2144303,Toni Jiménez,ESP,,,GK,recorded_career_role,Q2144303,15767
+1999,Atlético de Madrid,Jimmy Floyd Hasselbaink,1972-03-27,FW,34,24,https://en.wikipedia.org/wiki/Jimmy_Floyd_Hasselbaink#Career_statistics,wd:Q223176,Jimmy Floyd Hasselbaink,,,,FW,recorded_career_role,Q223176,3175
+1999,Atlético de Madrid,Rubén Baraja,1975-07-11,MF,26,3,https://en.wikipedia.org/wiki/Rub%C3%A9n_Baraja#Career_statistics,wd:Q299488,Rubén Baraja,,,,MF,recorded_career_role,Q299488,4191
+1999,Atlético de Madrid,Juan Carlos Valerón,1975-06-17,MF,35,4,https://en.wikipedia.org/wiki/Juan_Carlos_Valer%C3%B3n#Career_statistics,wd:Q311089,Juan Carlos Valerón,ESP,,,MF,recorded_career_role,Q311089,7501
+1999,Atlético de Madrid,Santiago Solari,1976-10-07,MF,34,6,https://en.wikipedia.org/wiki/Santiago_Solari#Career_statistics,wd:Q315471,Santiago Solari,,,,MF,recorded_career_role,Q315471,7527
+1999,Atlético de Madrid,José Francisco Molina,1970-08-08,GK,31,0,https://en.wikipedia.org/wiki/Jos%C3%A9_Francisco_Molina#Career_statistics,wd:Q448451,José Francisco Molina,ESP,,,GK,recorded_career_role,Q448451,7485
+1999,CD Alaves,Cosmin Contra,1975-12-15,DF,33,2,https://en.wikipedia.org/wiki/Cosmin_Contra#Career_statistics,wd:Q296215,Cosmin Contra,,,,DF,recorded_career_role,Q296215,5808
+1999,Celta Vigo,Valery Karpin,1969-02-02,MF,34,6,https://en.wikipedia.org/wiki/Valery_Karpin#Career_statistics,wd:Q310571,Valery Karpin,RUS,,,MF,recorded_career_role,Q310571,7472
+1999,Deportivo La Coruna,Roy Makaay,1975-02-24,FW,36,22,https://en.wikipedia.org/wiki/Roy_Makaay#Career_statistics,wd:Q152725,Roy Makaay,,,,FW,recorded_career_role,Q152725,3994
+1999,Espanyol,Sergio,1976-11-10,MF,32,0,https://en.wikipedia.org/wiki/Sergio_Gonz%C3%A1lez_%28footballer%2C_born_1976%29#Career_statistics,wd:Q145808,Sergio,ESP,,,MF,recorded_career_role,Q145808,7500
+1999,Espanyol,Raúl Tamudo,1977-10-19,FW,34,10,https://en.wikipedia.org/wiki/Ra%C3%BAl_Tamudo#Career_statistics,wd:Q312946,Raúl Tamudo,,,,FW,recorded_career_role,Q312946,7899
+1999,Espanyol,Mauricio Pochettino,1972-03-02,DF,29,1,https://en.wikipedia.org/wiki/Mauricio_Pochettino#Career_statistics,wd:Q313000,Mauricio Pochettino,,,,DF,recorded_career_role,Q313000,4767
+1999,Espanyol,Pablo Cavallero,1974-04-13,GK,26,0,https://en.wikipedia.org/wiki/Pablo_Cavallero#Career_statistics,wd:Q316614,Pablo Cavallero,ARG,,,GK,recorded_career_role,Q316614,7536
+1999,Espanyol,Juan Mora,1973-07-12,GK,13,0,https://en.wikipedia.org/wiki/Juan_Luis_Mora_%28footballer%2C_born_1973%29#Career_statistics,wd:Q532971,Juan Mora,ESP,,,GK,recorded_career_role,Q532971,23269
+1999,FC Barcelona,Phillip Cocu,1970-10-29,MF,35,6,https://en.wikipedia.org/wiki/Phillip_Cocu#Career_statistics,wd:Q11958,Phillip Cocu,NED,,,MF,recorded_career_role,Q11958,5198
+1999,FC Barcelona,Carles Puyol,1978-04-13,DF,24,0,https://en.wikipedia.org/wiki/Carles_Puyol#Career_statistics,wd:Q17158,Carles Puyol,ESP,,,DF,recorded_career_role,Q17158,7594
+1999,FC Barcelona,Xavi,1980-01-25,MF,24,0,https://en.wikipedia.org/wiki/Xavi_%28footballer%2C_born_1980%29#Career_statistics,wd:Q17500,Xavi,ESP,,,MF,recorded_career_role,Q17500,7607
+1999,FC Barcelona,Patrick Kluivert,1976-07-01,FW,26,15,https://en.wikipedia.org/wiki/Patrick_Kluivert#Career_statistics,wd:Q189686,Patrick Kluivert,,,,FW,recorded_career_role,Q189686,4385
+1999,FC Barcelona,Francesc Arnau,1975-03-23,GK,16,0,https://en.wikipedia.org/wiki/Francesc_Arnau#Career_statistics,wd:Q204640,Francesc Arnau,ESP,,,GK,recorded_career_role,Q204640,7770
+1999,FC Barcelona,Frank de Boer,1970-05-15,DF,22,0,https://en.wikipedia.org/wiki/Frank_de_Boer#Career_statistics,wd:Q219657,Frank de Boer,NED,,,DF,recorded_career_role,Q219657,3518
+1999,FC Barcelona,Luis Enrique,1970-05-08,MF,19,3,https://en.wikipedia.org/wiki/Luis_Enrique#Career_statistics,wd:Q222789,Luis Enrique,ESP,,,MF,recorded_career_role,Q222789,7601
+1999,FC Barcelona,Ronald de Boer,1970-05-15,MF,20,1,https://en.wikipedia.org/wiki/Ronald_de_Boer#Career_statistics,wd:Q270075,Ronald de Boer,,,,MF,recorded_career_role,Q270075,3519
+1999,FC Barcelona,Boudewijn Zenden,1976-08-15,MF,29,2,https://en.wikipedia.org/wiki/Boudewijn_Zenden#Career_statistics,wd:Q271615,Boudewijn Zenden,,,,MF,recorded_career_role,Q271615,3173
+1999,FC Barcelona,Sergi Barjuán,1971-12-28,DF,19,1,https://en.wikipedia.org/wiki/Sergi_Barju%C3%A1n#Career_statistics,wd:Q342223,Sergi Barjuán,ESP,,,DF,recorded_career_role,Q342223,8063
+1999,FC Barcelona,Michael Reiziger,1973-05-03,DF,29,0,https://en.wikipedia.org/wiki/Michael_Reiziger#Career_statistics,wd:Q34658,Michael Reiziger,,,,DF,recorded_career_role,Q34658,4375
+1999,Malaga CF,Pedro Contreras,1972-01-07,GK,37,0,https://en.wikipedia.org/wiki/Pedro_Contreras#Career_statistics,wd:Q705432,Pedro Contreras,ESP,,,GK,recorded_career_role,Q705432,7771
+1999,RCD Mallorca,Diego Tristan,1976-01-05,FW,35,18,https://en.wikipedia.org/wiki/Diego_Trist%C3%A1n#Career_statistics,wd:Q12278088,Diego Tristan,,,,FW,recorded_career_role,Q12278088,7504
+1999,RCD Mallorca,Samuel Eto'o,1981-03-10,FW,13,6,https://en.wikipedia.org/wiki/Samuel_Eto%27o#Career_statistics,wd:Q1255625,Samuel Eto'o,,,,FW,recorded_career_role,Q1255625,4257
+1999,RCD Mallorca,Dani Güiza,1980-08-17,FW,1,0,https://en.wikipedia.org/wiki/Dani_G%C3%BCiza#Career_statistics,wd:Q19041,Dani Güiza,,,,FW,recorded_career_role,Q19041,8186
+1999,RCD Mallorca,Lauren,1977-01-19,DF,30,3,https://en.wikipedia.org/wiki/Lauren_%28Cameroonian_footballer%29#Career_statistics,wd:Q314755,Lauren,CMR,,,DF,recorded_career_role,Q314755,3189
+1999,RCD Mallorca,Leo Franco,1977-05-20,GK,30,0,https://en.wikipedia.org/wiki/Leo_Franco#Career_statistics,wd:Q47503,Leo Franco,,,,GK,recorded_career_role,Q47503,7669
+1999,Racing Santander,Erwin Lemmens,1976-05-12,GK,17,0,https://en.wikipedia.org/wiki/Erwin_Lemmens#Career_statistics,wd:Q1363217,Erwin Lemmens,,,,GK,recorded_career_role,Q1363217,7849
+1999,Racing Santander,Olof Mellberg,1977-09-03,DF,37,0,https://en.wikipedia.org/wiki/Olof_Mellberg#Career_statistics,wd:Q192491,Olof Mellberg,,,,DF,recorded_career_role,Q192491,3098
+1999,Rayo Vallecano,Mark Draper,1970-11-11,MF,4,0,https://en.wikipedia.org/wiki/Mark_Draper#Career_statistics,wd:Q3307261,Mark Draper,ENG,,,MF,recorded_career_role,Q3307261,3681
+1999,Rayo Vallecano,Kasey Keller,1969-11-29,GK,28,0,https://en.wikipedia.org/wiki/Kasey_Keller#Career_statistics,wd:Q356814,Kasey Keller,USA,,,GK,recorded_career_role,Q356814,3608
+1999,Real Betis,Toni Prats,1971-09-09,GK,37,2,https://en.wikipedia.org/wiki/Toni_Prats#Career_statistics,wd:Q1783639,Toni Prats,ESP,,,GK,recorded_career_role,Q1783639,7644
+1999,Real Betis,Denílson,1977-08-24,MF,32,3,https://en.wikipedia.org/wiki/Den%C3%ADlson_%28footballer%2C_born_1977%29#Career_statistics,wd:Q311641,Denílson,,,,MF,recorded_career_role,Q311641,7660
+1999,Real Madrid,Raúl,1977-06-27,FW,34,17,https://en.wikipedia.org/wiki/Ra%C3%BAl_Gonz%C3%A1lez#Career_statistics,wd:Q11576,Raúl,,,,FW,recorded_career_role,Q11576,7349
+1999,Real Madrid,Iker Casillas,1981-05-20,GK,27,0,https://en.wikipedia.org/wiki/Iker_Casillas#Career_statistics,wd:Q11584,Iker Casillas,,,,GK,recorded_career_role,Q11584,3979
+1999,Real Madrid,Samuel Eto'o,1981-03-10,FW,2,0,https://en.wikipedia.org/wiki/Samuel_Eto%27o#Career_statistics,wd:Q1255625,Samuel Eto'o,,,,FW,recorded_career_role,Q1255625,4257
+1999,Real Madrid,Fernando Hierro,1968-03-23,DF,20,5,https://en.wikipedia.org/wiki/Fernando_Hierro#Career_statistics,wd:Q205499,Fernando Hierro,,,,DF,recorded_career_role,Q205499,7513
+1999,Real Madrid,Steve McManaman,1972-02-11,MF,28,3,https://en.wikipedia.org/wiki/Steve_McManaman#Career_statistics,wd:Q294501,Steve McManaman,,,,MF,recorded_career_role,Q294501,3980
+1999,Real Madrid,Manolo Sanchís,1965-05-23,DF,14,0,https://en.wikipedia.org/wiki/Manolo_Sanch%C3%ADs#Career_statistics,wd:Q318956,Manolo Sanchís,ESP,,,DF,recorded_career_role,Q318956,120627
+1999,Real Madrid,Sávio,1974-01-09,MF,25,4,https://en.wikipedia.org/wiki/S%C3%A1vio_%28footballer%2C_born_1974%29#Career_statistics,wd:Q372451,Sávio,,,,MF,recorded_career_role,Q372451,7976
+1999,Real Madrid,Aitor Karanka,1973-09-18,DF,22,0,https://en.wikipedia.org/wiki/Aitor_Karanka#Career_statistics,wd:Q373064,Aitor Karanka,,,,DF,recorded_career_role,Q373064,7619
+1999,Real Madrid,Roberto Carlos,1973-04-10,DF,35,4,https://en.wikipedia.org/wiki/Roberto_Carlos#Career_statistics,wd:Q429039,Roberto Carlos,,,,DF,recorded_career_role,Q429039,7518
+1999,Real Madrid,Fernando Morientes,1976-04-05,FW,29,12,https://en.wikipedia.org/wiki/Fernando_Morientes#Career_statistics,wd:Q45567,Fernando Morientes,,,,FW,recorded_career_role,Q45567,7531
+1999,Real Madrid,Albano Bizzarri,1977-11-09,GK,7,0,https://en.wikipedia.org/wiki/Albano_Bizzarri#Career_statistics,wd:Q531342,Albano Bizzarri,ARG,,,GK,recorded_career_role,Q531342,7797
+1999,Real Madrid,Bodo Illgner,1967-04-07,GK,5,0,https://en.wikipedia.org/wiki/Bodo_Illgner#Career_statistics,wd:Q833002,Bodo Illgner,GER,,,GK,recorded_career_role,Q833002,24474
+1999,Real Oviedo,Stan Collymore,1971-01-22,FW,3,0,https://en.wikipedia.org/wiki/Stan_Collymore#Career_statistics,wd:Q444975,Stan Collymore,ENG,,,FW,recorded_career_role,Q444975,106811
+1999,Real Oviedo,Esteban,1975-06-27,GK,38,0,https://en.wikipedia.org/wiki/Esteban_%28footballer%29#Career_statistics,wd:Q921882,Esteban,,,,GK,recorded_career_role,Q921882,15974
+1999,Real Sociedad,Alberto,1969-05-20,GK,37,0,https://en.wikipedia.org/wiki/Alberto_L%C3%B3pez_%28footballer%2C_born_1969%29#Career_statistics,wd:Q1381315,Alberto,ESP,,,GK,recorded_career_role,Q1381315,
+1999,Real Sociedad,Joseba Llorente,1979-11-24,FW,8,1,https://en.wikipedia.org/wiki/Joseba_Llorente#Career_statistics,wd:Q219048,Joseba Llorente,,,,FW,recorded_career_role,Q219048,7480
+1999,Real Sociedad,Dmitri Khokhlov,1975-12-22,MF,21,3,https://en.wikipedia.org/wiki/Dmitri_Khokhlov#Career_statistics,wd:Q476684,Dmitri Khokhlov,,,,MF,recorded_career_role,Q476684,9637
+1999,Real Sociedad,Dietmar Kühbauer,1971-04-04,MF,12,0,https://en.wikipedia.org/wiki/Dietmar_K%C3%BChbauer#Career_statistics,wd:Q700139,Dietmar Kühbauer,AUT,,,MF,recorded_career_role,Q700139,661
+1999,Real Valladolid,César Sánchez,1971-09-02,GK,36,0,https://en.wikipedia.org/wiki/C%C3%A9sar_S%C3%A1nchez#Career_statistics,wd:Q315043,César Sánchez,,,,GK,recorded_career_role,Q315043,7510
+1999,Real Valladolid,Ricardo,1971-12-30,GK,3,0,https://en.wikipedia.org/wiki/Ricardo_%28footballer%2C_born_1971%29#Career_statistics,wd:Q442911,Ricardo,ESP,,,GK,recorded_career_role,Q442911,3535
+1999,Real Valladolid,Gabriel Heinze,1978-04-19,DF,18,0,https://en.wikipedia.org/wiki/Gabriel_Heinze#Career_statistics,wd:Q63659,Gabriel Heinze,,,,DF,recorded_career_role,Q63659,5555
+1999,Real Zaragoza,Savo Milošević,1973-09-02,FW,37,21,https://en.wikipedia.org/wiki/Savo_Milo%C5%A1evi%C4%87#Career_statistics,wd:Q240456,Savo Milošević,,,,FW,recorded_career_role,Q240456,7896
+1999,Real Zaragoza,Juanmi,1971-03-09,GK,37,0,https://en.wikipedia.org/wiki/Juanmi_%28footballer%2C_born_1971%29#Career_statistics,wd:Q3392804,Juanmi,ESP,,,GK,recorded_career_role,Q3392804,7484
+1999,Sevilla FC,Carlos Marchena,1979-07-31,DF,33,0,https://en.wikipedia.org/wiki/Carlos_Marchena#Career_statistics,wd:Q186415,Carlos Marchena,,,,DF,recorded_career_role,Q186415,7572
+1999,Valencia CF,Andrés Palop,1973-10-22,GK,15,0,https://en.wikipedia.org/wiki/Andr%C3%A9s_Palop#Career_statistics,wd:Q212223,Andrés Palop,,,,GK,recorded_career_role,Q212223,7563
+1999,Valencia CF,Santiago Cañizares,1969-12-18,GK,23,0,https://en.wikipedia.org/wiki/Santiago_Ca%C3%B1izares#Career_statistics,wd:Q270311,Santiago Cañizares,ESP,,,GK,recorded_career_role,Q270311,7562
+1999,Valencia CF,David Albelda,1977-09-01,MF,21,0,https://en.wikipedia.org/wiki/David_Albelda#Career_statistics,wd:Q294852,David Albelda,,,,MF,recorded_career_role,Q294852,7575
+1999,Valencia CF,Gaizka Mendieta,1974-03-27,MF,33,13,https://en.wikipedia.org/wiki/Gaizka_Mendieta#Career_statistics,wd:Q295410,Gaizka Mendieta,,,,MF,recorded_career_role,Q295410,7603
+1999,Valencia CF,Claudio López,1974-07-17,FW,34,11,https://en.wikipedia.org/wiki/Claudio_L%C3%B3pez_%28footballer%29#Career_statistics,wd:Q295883,Claudio López,ARG,,,FW,recorded_career_role,Q295883,3418
+1999,Valencia CF,Adrian Ilie,1974-04-20,FW,22,5,https://en.wikipedia.org/wiki/Adrian_Ilie#Career_statistics,wd:Q359484,Adrian Ilie,,,,FW,recorded_career_role,Q359484,9536
+1999,Valencia CF,Goran Vlaović,1972-08-07,FW,4,0,https://en.wikipedia.org/wiki/Goran_Vlaovi%C4%87#Career_statistics,wd:Q444323,Goran Vlaović,,,,FW,recorded_career_role,Q444323,9766
+1999,Valencia CF,Jocelyn Angloma,1965-08-07,DF,30,1,https://en.wikipedia.org/wiki/Jocelyn_Angloma#Career_statistics,wd:Q460700,Jocelyn Angloma,FRA,,,DF,recorded_career_role,Q460700,51776
+2000,Athletic Club,Joseba Etxeberria,1977-09-05,FW,28,5,https://en.wikipedia.org/wiki/Joseba_Etxeberria#Career_statistics,wd:Q310354,Joseba Etxeberria,ESP,,,FW,recorded_career_role,Q310354,7640
+2000,Athletic Club,Daniel Aranzubia,1979-09-18,GK,2,0,https://en.wikipedia.org/wiki/Dani_Aranzubia#Career_statistics,wd:Q311938,Daniel Aranzubia,ESP,,,GK,recorded_career_role,Q311938,7612
+2000,Athletic Club,Asier del Horno,1981-01-19,DF,14,0,https://en.wikipedia.org/wiki/Asier_del_Horno#Career_statistics,wd:Q312120,Asier del Horno,,,,DF,recorded_career_role,Q312120,7617
+2000,Athletic Club,Ismael Urzaiz,1971-10-07,FW,34,10,https://en.wikipedia.org/wiki/Ismael_Urzaiz#Career_statistics,wd:Q360177,Ismael Urzaiz,ESP,,,FW,recorded_career_role,Q360177,7641
+2000,Athletic Club,Iñaki Lafuente,1976-01-24,GK,36,0,https://en.wikipedia.org/wiki/I%C3%B1aki_Lafuente#Career_statistics,wd:Q518991,Iñaki Lafuente,ESP,,,GK,recorded_career_role,Q518991,7614
+2000,CA Osasuna,Sanzol,1976-04-08,GK,6,0,https://en.wikipedia.org/wiki/Ricardo_Sanzol#Career_statistics,wd:Q5848836,Sanzol,Spain,,,GK,recorded_career_role,Q5848836,7721
+2000,CD Alaves,Kike,1971-01-20,GK,3,0,https://en.wikipedia.org/wiki/Kike_Burgos#Career_statistics,wd:Q2398131,Kike,ESP,,,GK,recorded_career_role,Q2398131,51451
+2000,CD Alaves,Jordi Cruyff,1974-02-09,MF,35,3,https://en.wikipedia.org/wiki/Jordi_Cruyff#Career_statistics,wd:Q294593,Jordi Cruyff,NED,,,MF,recorded_career_role,Q294593,7436
+2000,CD Alaves,Cosmin Contra,1975-12-15,DF,33,3,https://en.wikipedia.org/wiki/Cosmin_Contra#Career_statistics,wd:Q296215,Cosmin Contra,,,,DF,recorded_career_role,Q296215,5808
+2000,CD Alaves,Iván Alonso,1979-04-10,FW,32,8,https://en.wikipedia.org/wiki/Iv%C3%A1n_Alonso#Career_statistics,wd:Q562663,Iván Alonso,URU,,,FW,recorded_career_role,Q562663,51583
+2000,Celta Vigo,Valery Karpin,1969-02-02,MF,30,5,https://en.wikipedia.org/wiki/Valery_Karpin#Career_statistics,wd:Q310571,Valery Karpin,RUS,,,MF,recorded_career_role,Q310571,7472
+2000,Deportivo La Coruna,Roy Makaay,1975-02-24,FW,29,16,https://en.wikipedia.org/wiki/Roy_Makaay#Career_statistics,wd:Q152725,Roy Makaay,,,,FW,recorded_career_role,Q152725,3994
+2000,Deportivo La Coruna,César Sampaio,1968-03-31,MF,10,0,https://en.wikipedia.org/wiki/C%C3%A9sar_Sampaio#Career_statistics,wd:Q316436,César Sampaio,BRA,,,MF,recorded_career_role,Q316436,103560
+2000,Deportivo La Coruna,José Francisco Molina,1970-08-08,GK,32,0,https://en.wikipedia.org/wiki/Jos%C3%A9_Francisco_Molina#Career_statistics,wd:Q448451,José Francisco Molina,ESP,,,GK,recorded_career_role,Q448451,7485
+2000,Espanyol,Sergio,1976-11-10,MF,38,4,https://en.wikipedia.org/wiki/Sergio_Gonz%C3%A1lez_%28footballer%2C_born_1976%29#Career_statistics,wd:Q145808,Sergio,ESP,,,MF,recorded_career_role,Q145808,7500
+2000,Espanyol,Raúl Tamudo,1977-10-19,FW,30,11,https://en.wikipedia.org/wiki/Ra%C3%BAl_Tamudo#Career_statistics,wd:Q312946,Raúl Tamudo,,,,FW,recorded_career_role,Q312946,7899
+2000,Espanyol,Mauricio Pochettino,1972-03-02,DF,16,2,https://en.wikipedia.org/wiki/Mauricio_Pochettino#Career_statistics,wd:Q313000,Mauricio Pochettino,,,,DF,recorded_career_role,Q313000,4767
+2000,Espanyol,Juan Mora,1973-07-12,GK,35,0,https://en.wikipedia.org/wiki/Juan_Luis_Mora_%28footballer%2C_born_1973%29#Career_statistics,wd:Q532971,Juan Mora,ESP,,,GK,recorded_career_role,Q532971,23269
+2000,Espanyol,Akinori Nishizawa,1976-06-18,FW,6,0,https://en.wikipedia.org/wiki/Akinori_Nishizawa#Career_statistics,wd:Q678173,Akinori Nishizawa,JPN,,,FW,recorded_career_role,Q678173,3337
+2000,FC Barcelona,Phillip Cocu,1970-10-29,MF,35,3,https://en.wikipedia.org/wiki/Phillip_Cocu#Career_statistics,wd:Q11958,Phillip Cocu,NED,,,MF,recorded_career_role,Q11958,5198
+2000,FC Barcelona,Pepe Reina,1982-08-31,GK,19,0,https://en.wikipedia.org/wiki/Pepe_Reina#Career_statistics,wd:Q163666,Pepe Reina,,,,GK,recorded_career_role,Q163666,7825
+2000,FC Barcelona,Carles Puyol,1978-04-13,DF,17,0,https://en.wikipedia.org/wiki/Carles_Puyol#Career_statistics,wd:Q17158,Carles Puyol,ESP,,,DF,recorded_career_role,Q17158,7594
+2000,FC Barcelona,Xavi,1980-01-25,MF,20,2,https://en.wikipedia.org/wiki/Xavi_%28footballer%2C_born_1980%29#Career_statistics,wd:Q17500,Xavi,ESP,,,MF,recorded_career_role,Q17500,7607
+2000,FC Barcelona,Patrick Kluivert,1976-07-01,FW,31,18,https://en.wikipedia.org/wiki/Patrick_Kluivert#Career_statistics,wd:Q189686,Patrick Kluivert,,,,FW,recorded_career_role,Q189686,4385
+2000,FC Barcelona,Francesc Arnau,1975-03-23,GK,6,0,https://en.wikipedia.org/wiki/Francesc_Arnau#Career_statistics,wd:Q204640,Francesc Arnau,ESP,,,GK,recorded_career_role,Q204640,7770
+2000,FC Barcelona,Marc Overmars,1973-03-29,MF,31,8,https://en.wikipedia.org/wiki/Marc_Overmars#Career_statistics,wd:Q219248,Marc Overmars,NED,,,MF,recorded_career_role,Q219248,3513
+2000,FC Barcelona,Frank de Boer,1970-05-15,DF,34,3,https://en.wikipedia.org/wiki/Frank_de_Boer#Career_statistics,wd:Q219657,Frank de Boer,NED,,,DF,recorded_career_role,Q219657,3518
+2000,FC Barcelona,Luis Enrique,1970-05-08,MF,28,9,https://en.wikipedia.org/wiki/Luis_Enrique#Career_statistics,wd:Q222789,Luis Enrique,ESP,,,MF,recorded_career_role,Q222789,7601
+2000,FC Barcelona,Emmanuel Petit,1970-09-22,MF,23,1,https://en.wikipedia.org/wiki/Emmanuel_Petit#Career_statistics,wd:Q269883,Emmanuel Petit,FRA,,,MF,recorded_career_role,Q269883,3166
+2000,FC Barcelona,Boudewijn Zenden,1976-08-15,MF,10,0,https://en.wikipedia.org/wiki/Boudewijn_Zenden#Career_statistics,wd:Q271615,Boudewijn Zenden,,,,MF,recorded_career_role,Q271615,3173
+2000,FC Barcelona,Iván de la Peña,1976-05-06,MF,9,0,https://en.wikipedia.org/wiki/Iv%C3%A1n_de_la_Pe%C3%B1a#Career_statistics,wd:Q317004,Iván de la Peña,ESP,,,MF,recorded_career_role,Q317004,8037
+2000,FC Barcelona,Sergi Barjuán,1971-12-28,DF,33,1,https://en.wikipedia.org/wiki/Sergi_Barju%C3%A1n#Career_statistics,wd:Q342223,Sergi Barjuán,ESP,,,DF,recorded_career_role,Q342223,8063
+2000,FC Barcelona,Michael Reiziger,1973-05-03,DF,25,0,https://en.wikipedia.org/wiki/Michael_Reiziger#Career_statistics,wd:Q34658,Michael Reiziger,,,,DF,recorded_career_role,Q34658,4375
+2000,Malaga CF,Josemi,1979-11-15,DF,1,0,https://en.wikipedia.org/wiki/Josemi#Career_statistics,wd:Q358214,Josemi,,,,DF,recorded_career_role,Q358214,7776
+2000,Malaga CF,Pedro Contreras,1972-01-07,GK,36,0,https://en.wikipedia.org/wiki/Pedro_Contreras#Career_statistics,wd:Q705432,Pedro Contreras,ESP,,,GK,recorded_career_role,Q705432,7771
+2000,RCD Mallorca,Miki,1975-09-20,GK,7,0,https://en.wikipedia.org/wiki/Miki_Garro#Career_statistics,wd:Q11936915,Miki,ESP,,,GK,recorded_career_role,Q11936915,
+2000,RCD Mallorca,Samuel Eto'o,1981-03-10,FW,28,11,https://en.wikipedia.org/wiki/Samuel_Eto%27o#Career_statistics,wd:Q1255625,Samuel Eto'o,,,,FW,recorded_career_role,Q1255625,4257
+2000,RCD Mallorca,Dani Güiza,1980-08-17,FW,5,1,https://en.wikipedia.org/wiki/Dani_G%C3%BCiza#Career_statistics,wd:Q19041,Dani Güiza,,,,FW,recorded_career_role,Q19041,8186
+2000,RCD Mallorca,Carlos Roa,1969-08-15,GK,4,0,https://en.wikipedia.org/wiki/Carlos_Roa#Career_statistics,wd:Q444039,Carlos Roa,ARG,,,GK,recorded_career_role,Q444039,8137
+2000,RCD Mallorca,Leo Franco,1977-05-20,GK,27,0,https://en.wikipedia.org/wiki/Leo_Franco#Career_statistics,wd:Q47503,Leo Franco,,,,GK,recorded_career_role,Q47503,7669
+2000,Racing Santander,Erwin Lemmens,1976-05-12,GK,5,0,https://en.wikipedia.org/wiki/Erwin_Lemmens#Career_statistics,wd:Q1363217,Erwin Lemmens,,,,GK,recorded_career_role,Q1363217,7849
+2000,Racing Santander,Olof Mellberg,1977-09-03,DF,36,0,https://en.wikipedia.org/wiki/Olof_Mellberg#Career_statistics,wd:Q192491,Olof Mellberg,,,,DF,recorded_career_role,Q192491,3098
+2000,Racing Santander,Mehdi Nafti,1978-11-28,MF,3,0,https://en.wikipedia.org/wiki/Mehdi_Nafti#Career_statistics,wd:Q380173,Mehdi Nafti,TUN,,,MF,recorded_career_role,Q380173,7862
+2000,Rayo Vallecano,Kasey Keller,1969-11-29,GK,23,0,https://en.wikipedia.org/wiki/Kasey_Keller#Career_statistics,wd:Q356814,Kasey Keller,USA,,,GK,recorded_career_role,Q356814,3608
+2000,Real Madrid,Raúl,1977-06-27,FW,36,24,https://en.wikipedia.org/wiki/Ra%C3%BAl_Gonz%C3%A1lez#Career_statistics,wd:Q11576,Raúl,,,,FW,recorded_career_role,Q11576,7349
+2000,Real Madrid,Iker Casillas,1981-05-20,GK,34,0,https://en.wikipedia.org/wiki/Iker_Casillas#Career_statistics,wd:Q11584,Iker Casillas,,,,GK,recorded_career_role,Q11584,3979
+2000,Real Madrid,Fernando Hierro,1968-03-23,DF,29,5,https://en.wikipedia.org/wiki/Fernando_Hierro#Career_statistics,wd:Q205499,Fernando Hierro,,,,DF,recorded_career_role,Q205499,7513
+2000,Real Madrid,Steve McManaman,1972-02-11,MF,28,2,https://en.wikipedia.org/wiki/Steve_McManaman#Career_statistics,wd:Q294501,Steve McManaman,,,,MF,recorded_career_role,Q294501,3980
+2000,Real Madrid,César Sánchez,1971-09-02,GK,5,0,https://en.wikipedia.org/wiki/C%C3%A9sar_S%C3%A1nchez#Career_statistics,wd:Q315043,César Sánchez,,,,GK,recorded_career_role,Q315043,7510
+2000,Real Madrid,Santiago Solari,1976-10-07,MF,14,1,https://en.wikipedia.org/wiki/Santiago_Solari#Career_statistics,wd:Q315471,Santiago Solari,,,,MF,recorded_career_role,Q315471,7527
+2000,Real Madrid,Manolo Sanchís,1965-05-23,DF,5,0,https://en.wikipedia.org/wiki/Manolo_Sanch%C3%ADs#Career_statistics,wd:Q318956,Manolo Sanchís,ESP,,,DF,recorded_career_role,Q318956,120627
+2000,Real Madrid,Sávio,1974-01-09,MF,26,3,https://en.wikipedia.org/wiki/S%C3%A1vio_%28footballer%2C_born_1974%29#Career_statistics,wd:Q372451,Sávio,,,,MF,recorded_career_role,Q372451,7976
+2000,Real Madrid,Aitor Karanka,1973-09-18,DF,35,0,https://en.wikipedia.org/wiki/Aitor_Karanka#Career_statistics,wd:Q373064,Aitor Karanka,,,,DF,recorded_career_role,Q373064,7619
+2000,Real Madrid,Roberto Carlos,1973-04-10,DF,36,5,https://en.wikipedia.org/wiki/Roberto_Carlos#Career_statistics,wd:Q429039,Roberto Carlos,,,,DF,recorded_career_role,Q429039,7518
+2000,Real Madrid,Fernando Morientes,1976-04-05,FW,22,6,https://en.wikipedia.org/wiki/Fernando_Morientes#Career_statistics,wd:Q45567,Fernando Morientes,,,,FW,recorded_career_role,Q45567,7531
+2000,Real Oviedo,Esteban,1975-06-27,GK,38,0,https://en.wikipedia.org/wiki/Esteban_%28footballer%29#Career_statistics,wd:Q921882,Esteban,,,,GK,recorded_career_role,Q921882,15974
+2000,Real Sociedad,Alberto,1969-05-20,GK,28,0,https://en.wikipedia.org/wiki/Alberto_L%C3%B3pez_%28footballer%2C_born_1969%29#Career_statistics,wd:Q1381315,Alberto,ESP,,,GK,recorded_career_role,Q1381315,
+2000,Real Sociedad,Xabi Alonso,1981-11-25,MF,18,0,https://en.wikipedia.org/wiki/Xabi_Alonso#Career_statistics,wd:Q208104,Xabi Alonso,,,,MF,recorded_career_role,Q208104,7476
+2000,Real Sociedad,Joseba Llorente,1979-11-24,FW,9,2,https://en.wikipedia.org/wiki/Joseba_Llorente#Career_statistics,wd:Q219048,Joseba Llorente,,,,FW,recorded_career_role,Q219048,7480
+2000,Real Sociedad,Dmitri Khokhlov,1975-12-22,MF,37,4,https://en.wikipedia.org/wiki/Dmitri_Khokhlov#Career_statistics,wd:Q476684,Dmitri Khokhlov,,,,MF,recorded_career_role,Q476684,9637
+2000,Real Valladolid,Cuauhtémoc Blanco,1973-01-17,FW,3,0,https://en.wikipedia.org/wiki/Cuauht%C3%A9moc_Blanco#Career_statistics,wd:Q207644,Cuauhtémoc Blanco,MEX,,,FW,recorded_career_role,Q207644,28066
+2000,Real Valladolid,Ricardo,1971-12-30,GK,12,0,https://en.wikipedia.org/wiki/Ricardo_%28footballer%2C_born_1971%29#Career_statistics,wd:Q442911,Ricardo,ESP,,,GK,recorded_career_role,Q442911,3535
+2000,Real Valladolid,Albano Bizzarri,1977-11-09,GK,26,0,https://en.wikipedia.org/wiki/Albano_Bizzarri#Career_statistics,wd:Q531342,Albano Bizzarri,ARG,,,GK,recorded_career_role,Q531342,7797
+2000,Real Valladolid,Gabriel Heinze,1978-04-19,DF,36,1,https://en.wikipedia.org/wiki/Gabriel_Heinze#Career_statistics,wd:Q63659,Gabriel Heinze,,,,DF,recorded_career_role,Q63659,5555
+2000,Real Zaragoza,Juanmi,1971-03-09,GK,35,0,https://en.wikipedia.org/wiki/Juanmi_%28footballer%2C_born_1971%29#Career_statistics,wd:Q3392804,Juanmi,ESP,,,GK,recorded_career_role,Q3392804,7484
+2000,Real Zaragoza,Corona,1981-02-12,MF,2,0,https://en.wikipedia.org/wiki/Corona_%28footballer%29#Career_statistics,wd:Q936583,Corona,,,,MF,recorded_career_role,Q936583,7945
+2000,UD Las Palmas,Robert Jarni,1968-10-26,DF,26,2,https://en.wikipedia.org/wiki/Robert_Jarni#Career_statistics,wd:Q311898,Robert Jarni,CRO,,,DF,recorded_career_role,Q311898,29556
+2000,UD Las Palmas,Rubén Castro,1981-06-27,FW,3,0,https://en.wikipedia.org/wiki/Rub%C3%A9n_Castro#Career_statistics,wd:Q631157,Rubén Castro,,,,FW,recorded_career_role,Q631157,25316
+2000,Valencia CF,Pablo Aimar,1979-11-03,MF,10,2,https://en.wikipedia.org/wiki/Pablo_Aimar#Career_statistics,wd:Q130215,Pablo Aimar,ARG,,,MF,recorded_career_role,Q130215,3411
+2000,Valencia CF,Roberto Ayala,1973-04-14,DF,28,1,https://en.wikipedia.org/wiki/Roberto_Ayala#Career_statistics,wd:Q189535,Roberto Ayala,,,,DF,recorded_career_role,Q189535,7565
+2000,Valencia CF,John Carew,1979-09-05,FW,37,11,https://en.wikipedia.org/wiki/John_Carew#Career_statistics,wd:Q192986,John Carew,,,,FW,recorded_career_role,Q192986,3570
+2000,Valencia CF,Zlatko Zahovic,1971-02-01,MF,20,3,https://en.wikipedia.org/wiki/Zlatko_Zahovi%C4%8D#Career_statistics,wd:Q207186,Zlatko Zahovic,SLO,,,MF,recorded_career_role,Q207186,13234
+2000,Valencia CF,Andrés Palop,1973-10-22,GK,1,0,https://en.wikipedia.org/wiki/Andr%C3%A9s_Palop#Career_statistics,wd:Q212223,Andrés Palop,,,,GK,recorded_career_role,Q212223,7563
+2000,Valencia CF,Santiago Cañizares,1969-12-18,GK,37,0,https://en.wikipedia.org/wiki/Santiago_Ca%C3%B1izares#Career_statistics,wd:Q270311,Santiago Cañizares,ESP,,,GK,recorded_career_role,Q270311,7562
+2000,Valencia CF,David Albelda,1977-09-01,MF,21,0,https://en.wikipedia.org/wiki/David_Albelda#Career_statistics,wd:Q294852,David Albelda,,,,MF,recorded_career_role,Q294852,7575
+2000,Valencia CF,Gaizka Mendieta,1974-03-27,MF,31,10,https://en.wikipedia.org/wiki/Gaizka_Mendieta#Career_statistics,wd:Q295410,Gaizka Mendieta,,,,MF,recorded_career_role,Q295410,7603
+2000,Valencia CF,Vicente,1981-07-16,MF,33,5,https://en.wikipedia.org/wiki/Vicente_Rodr%C3%ADguez#Career_statistics,wd:Q296180,Vicente,,,,MF,recorded_career_role,Q296180,7582
+2000,Valencia CF,Rubén Baraja,1975-07-11,MF,35,4,https://en.wikipedia.org/wiki/Rub%C3%A9n_Baraja#Career_statistics,wd:Q299488,Rubén Baraja,,,,MF,recorded_career_role,Q299488,4191
+2000,Valencia CF,Adrian Ilie,1974-04-20,FW,10,0,https://en.wikipedia.org/wiki/Adrian_Ilie#Career_statistics,wd:Q359484,Adrian Ilie,,,,FW,recorded_career_role,Q359484,9536
+2000,Valencia CF,Jocelyn Angloma,1965-08-07,DF,27,0,https://en.wikipedia.org/wiki/Jocelyn_Angloma#Career_statistics,wd:Q460700,Jocelyn Angloma,FRA,,,DF,recorded_career_role,Q460700,51776
+2000,Valencia CF,Didier Deschamps,1968-10-15,MF,13,0,https://en.wikipedia.org/wiki/Didier_Deschamps#Career_statistics,wd:Q508711,Didier Deschamps,FRA,,,MF,recorded_career_role,Q508711,75553
+2000,Villarreal CF,Martín Palermo,1973-11-07,FW,17,6,https://en.wikipedia.org/wiki/Mart%C3%ADn_Palermo#Career_statistics,wd:Q208436,Martín Palermo,ARG,,,FW,recorded_career_role,Q208436,3412
+2000,Villarreal CF,Rodolfo Arruabarrena,1975-07-20,DF,37,2,https://en.wikipedia.org/wiki/Rodolfo_Arruabarrena#Career_statistics,wd:Q371806,Rodolfo Arruabarrena,,,,DF,recorded_career_role,Q371806,7827
+2000,Villarreal CF,Javier López Vallejo,1975-09-22,GK,36,0,https://en.wikipedia.org/wiki/Javier_L%C3%B3pez_Vallejo#Career_statistics,wd:Q727388,Javier López Vallejo,ESP,,,GK,recorded_career_role,Q727388,7824

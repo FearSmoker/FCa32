@@ -1,0 +1,2697 @@
+{
+  "premierLeague": {
+    "editions": {
+      "2013": {
+        "competition": {
+          "goals": 1.2206,
+          "home": 1.0998,
+          "away": 0.9002
+        },
+        "match": {
+          "kAttackDefence": 0.0366,
+          "kMidfield": 0.0166,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.7392,
+          "shotConversion": 0.104,
+          "shotOnTarget": 0.46
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.7974,
+          "draws": 0.2842,
+          "homeShare": 0.5569,
+          "shots": 25.1368,
+          "onTarget": 14.2368,
+          "pointSpread": 1.6842
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.8623,
+          "draws": 0.2531,
+          "homeShare": 0.5498,
+          "shots": 25.4184,
+          "onTarget": 11.864,
+          "historicalChampionShare": 0.3333,
+          "pointSpread": 1.693
+        }
+      },
+      "2014": {
+        "competition": {
+          "goals": 1.2161,
+          "home": 1.1355,
+          "away": 0.8645
+        },
+        "match": {
+          "kAttackDefence": 0.0326,
+          "kMidfield": 0.0153,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 1.0435,
+          "shotConversion": 0.0961,
+          "shotOnTarget": 0.3266
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.7684,
+          "draws": 0.2053,
+          "homeShare": 0.5684,
+          "shots": 26.8789,
+          "onTarget": 8.9237,
+          "pointSpread": 1.4737
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.8461,
+          "draws": 0.2289,
+          "homeShare": 0.5646,
+          "shots": 27.1096,
+          "onTarget": 9.0132,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.864
+        }
+      },
+      "2015": {
+        "competition": {
+          "goals": 1.058,
+          "home": 1.1713,
+          "away": 0.8287
+        },
+        "match": {
+          "kAttackDefence": 0.0308,
+          "kMidfield": 0.0147,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8663,
+          "shotConversion": 0.0918,
+          "shotOnTarget": 0.3187
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.5658,
+          "draws": 0.2447,
+          "homeShare": 0.5744,
+          "shots": 25.9105,
+          "onTarget": 8.4053,
+          "pointSpread": 1.5
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.5588,
+          "draws": 0.264,
+          "homeShare": 0.5768,
+          "shots": 25.768,
+          "onTarget": 8.3649,
+          "historicalChampionShare": 0.8333,
+          "pointSpread": 1.5833
+        }
+      },
+      "2016": {
+        "competition": {
+          "goals": 1.205,
+          "home": 1.1128,
+          "away": 0.8872
+        },
+        "match": {
+          "kAttackDefence": 0.0381,
+          "kMidfield": 0.017,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.7949,
+          "shotConversion": 0.0978,
+          "shotOnTarget": 0.3254
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.7,
+          "draws": 0.2816,
+          "homeShare": 0.5526,
+          "shots": 25.7079,
+          "onTarget": 8.5105,
+          "pointSpread": 1.6842
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.6667,
+          "draws": 0.2535,
+          "homeShare": 0.5622,
+          "shots": 25.2342,
+          "onTarget": 8.3991,
+          "historicalChampionShare": 0.3333,
+          "pointSpread": 1.5921
+        }
+      },
+      "2017": {
+        "competition": {
+          "goals": 1.1154,
+          "home": 1.1546,
+          "away": 0.8454
+        },
+        "match": {
+          "kAttackDefence": 0.037,
+          "kMidfield": 0.0167,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.9027,
+          "shotConversion": 0.1026,
+          "shotOnTarget": 0.3344
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.8,
+          "draws": 0.2211,
+          "homeShare": 0.5705,
+          "shots": 25.4974,
+          "onTarget": 8.6684,
+          "pointSpread": 1.8158
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.8167,
+          "draws": 0.2377,
+          "homeShare": 0.5712,
+          "shots": 25.407,
+          "onTarget": 8.6649,
+          "historicalChampionShare": 0.5,
+          "pointSpread": 1.8947
+        }
+      },
+      "2018": {
+        "competition": {
+          "goals": 1.0795,
+          "home": 1.1548,
+          "away": 0.8452
+        },
+        "match": {
+          "kAttackDefence": 0.0368,
+          "kMidfield": 0.0166,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.7359,
+          "shotConversion": 0.1021,
+          "shotOnTarget": 0.3376
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.6789,
+          "draws": 0.2605,
+          "homeShare": 0.5717,
+          "shots": 24.4474,
+          "onTarget": 8.3947,
+          "pointSpread": 1.8158
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.6763,
+          "draws": 0.2667,
+          "homeShare": 0.5652,
+          "shots": 24.2654,
+          "onTarget": 8.3193,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.8816
+        }
+      },
+      "2019": {
+        "competition": {
+          "goals": 1.206,
+          "home": 1.1118,
+          "away": 0.8882
+        },
+        "match": {
+          "kAttackDefence": 0.0383,
+          "kMidfield": 0.0171,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 1.0351,
+          "shotConversion": 0.1044,
+          "shotOnTarget": 0.3389
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.8211,
+          "draws": 0.1868,
+          "homeShare": 0.556,
+          "shots": 25.2789,
+          "onTarget": 8.7079,
+          "pointSpread": 2.1579
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.9022,
+          "draws": 0.2211,
+          "homeShare": 0.5584,
+          "shots": 25.6684,
+          "onTarget": 8.8662,
+          "historicalChampionShare": 0.8333,
+          "pointSpread": 2.057
+        }
+      },
+      "2020": {
+        "competition": {
+          "goals": 1.0974,
+          "home": 1.1293,
+          "away": 0.8707
+        },
+        "match": {
+          "kAttackDefence": 0.0392,
+          "kMidfield": 0.0174,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8254,
+          "shotConversion": 0.1026,
+          "shotOnTarget": 0.3401
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.7211,
+          "draws": 0.2421,
+          "homeShare": 0.5571,
+          "shots": 24.7237,
+          "onTarget": 8.55,
+          "pointSpread": 2.0526
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.7561,
+          "draws": 0.25,
+          "homeShare": 0.5765,
+          "shots": 24.7513,
+          "onTarget": 8.5921,
+          "historicalChampionShare": 0.5,
+          "pointSpread": 1.9825
+        }
+      },
+      "2021": {
+        "competition": {
+          "goals": 1.1956,
+          "home": 1.0121,
+          "away": 0.9879
+        },
+        "match": {
+          "kAttackDefence": 0.0342,
+          "kMidfield": 0.0158,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.9733,
+          "shotConversion": 0.1039,
+          "shotOnTarget": 0.3511
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.6947,
+          "draws": 0.2184,
+          "homeShare": 0.502,
+          "shots": 24.1789,
+          "onTarget": 8.6289,
+          "pointSpread": 1.6579
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.7794,
+          "draws": 0.2368,
+          "homeShare": 0.5053,
+          "shots": 24.6044,
+          "onTarget": 8.7654,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.8421
+        }
+      },
+      "2022": {
+        "competition": {
+          "goals": 1.1859,
+          "home": 1.0891,
+          "away": 0.9109
+        },
+        "match": {
+          "kAttackDefence": 0.0359,
+          "kMidfield": 0.0164,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.9173,
+          "shotConversion": 0.103,
+          "shotOnTarget": 0.3392
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.8184,
+          "draws": 0.2316,
+          "homeShare": 0.5369,
+          "shots": 25.5842,
+          "onTarget": 8.8211,
+          "pointSpread": 1.8684
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.8219,
+          "draws": 0.2254,
+          "homeShare": 0.5514,
+          "shots": 25.2671,
+          "onTarget": 8.8092,
+          "historicalChampionShare": 0.3333,
+          "pointSpread": 1.8202
+        }
+      },
+      "2023": {
+        "competition": {
+          "goals": 1.1937,
+          "home": 1.1619,
+          "away": 0.8381
+        },
+        "match": {
+          "kAttackDefence": 0.0335,
+          "kMidfield": 0.0156,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.9212,
+          "shotConversion": 0.1057,
+          "shotOnTarget": 0.3429
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.8526,
+          "draws": 0.2289,
+          "homeShare": 0.5729,
+          "shots": 25.2632,
+          "onTarget": 8.8026,
+          "pointSpread": 1.6842
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.8719,
+          "draws": 0.2447,
+          "homeShare": 0.5678,
+          "shots": 24.7351,
+          "onTarget": 8.7412,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.807
+        }
+      },
+      "2024": {
+        "competition": {
+          "goals": 1.3884,
+          "home": 1.1048,
+          "away": 0.8952
+        },
+        "match": {
+          "kAttackDefence": 0.0396,
+          "kMidfield": 0.0175,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.9655,
+          "shotConversion": 0.1123,
+          "shotOnTarget": 0.3527
+        },
+        "historical": {
+          "games": 380,
+          "goals": 3.2789,
+          "draws": 0.2158,
+          "homeShare": 0.549,
+          "shots": 27.5842,
+          "onTarget": 9.8684,
+          "pointSpread": 1.9737
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 3.2338,
+          "draws": 0.2259,
+          "homeShare": 0.5459,
+          "shots": 26.439,
+          "onTarget": 9.5132,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.9605
+        }
+      },
+      "2025": {
+        "competition": {
+          "goals": 1.295,
+          "home": 1.019,
+          "away": 0.981
+        },
+        "match": {
+          "kAttackDefence": 0.0357,
+          "kMidfield": 0.0163,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8549,
+          "shotConversion": 0.1062,
+          "shotOnTarget": 0.3457
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.9342,
+          "draws": 0.2447,
+          "homeShare": 0.5157,
+          "shots": 25.9184,
+          "onTarget": 9.1,
+          "pointSpread": 1.8947
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.8939,
+          "draws": 0.2443,
+          "homeShare": 0.5018,
+          "shots": 25.6776,
+          "onTarget": 8.9776,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.9825
+        }
+      },
+      "2026": {
+        "competition": {
+          "goals": 1.2866,
+          "home": 1.117,
+          "away": 0.883
+        },
+        "match": {
+          "kAttackDefence": 0.0354,
+          "kMidfield": 0.0162,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8447,
+          "shotConversion": 0.1027,
+          "shotOnTarget": 0.3292
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.75,
+          "draws": 0.2737,
+          "homeShare": 0.555,
+          "shots": 24.9974,
+          "onTarget": 8.3737,
+          "pointSpread": 1.7105
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.7741,
+          "draws": 0.2557,
+          "homeShare": 0.5632,
+          "shots": 24.8596,
+          "onTarget": 8.2974,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.6447
+        }
+      }
+    },
+    "chemNeutral": 38.6,
+    "styleBase": {
+      "ultraLowBlock": 0.63,
+      "catenaccio": 0.87,
+      "lowBlock": 0.81,
+      "longBallCounter": 0.84,
+      "adaptiveMidBlock": 0.97,
+      "shortBallCounter": 0.94,
+      "wideBuildUp": 0.83,
+      "tikiTaka": 0.57,
+      "verticalPossession": 0.96,
+      "wingPlay": 0.65,
+      "highLine": 0.76,
+      "gegenpress": 0.62,
+      "allOutAttack": 0.95
+    },
+    "drafts": 560
+  },
+  "laLiga": {
+    "editions": {
+      "2013": {
+        "competition": {
+          "goals": 1.3142,
+          "home": 1.1637,
+          "away": 0.8363
+        },
+        "match": {
+          "kAttackDefence": 0.0336,
+          "kMidfield": 0.0156,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 1.0134,
+          "shotConversion": 0.1035,
+          "shotOnTarget": 0.3516
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.8711,
+          "draws": 0.2211,
+          "homeShare": 0.5875,
+          "shots": 25.9789,
+          "onTarget": 9.2737,
+          "pointSpread": 1.7368
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.8794,
+          "draws": 0.2193,
+          "homeShare": 0.5814,
+          "shots": 25.7605,
+          "onTarget": 9.2447,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.8289
+        }
+      },
+      "2014": {
+        "competition": {
+          "goals": 1.2172,
+          "home": 1.1675,
+          "away": 0.8325
+        },
+        "match": {
+          "kAttackDefence": 0.0354,
+          "kMidfield": 0.0162,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.9745,
+          "shotConversion": 0.1015,
+          "shotOnTarget": 0.3447
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.75,
+          "draws": 0.2263,
+          "homeShare": 0.5933,
+          "shots": 25.2947,
+          "onTarget": 8.8605,
+          "pointSpread": 1.7105
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.7548,
+          "draws": 0.2294,
+          "homeShare": 0.5708,
+          "shots": 25.2246,
+          "onTarget": 8.8154,
+          "historicalChampionShare": 0,
+          "pointSpread": 1.7719
+        }
+      },
+      "2015": {
+        "competition": {
+          "goals": 1.1481,
+          "home": 1.1482,
+          "away": 0.8518
+        },
+        "match": {
+          "kAttackDefence": 0.0375,
+          "kMidfield": 0.0168,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8708,
+          "shotConversion": 0.1041,
+          "shotOnTarget": 0.3464
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.6553,
+          "draws": 0.2395,
+          "homeShare": 0.5788,
+          "shots": 23.7553,
+          "onTarget": 8.3684,
+          "pointSpread": 1.9474
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.7395,
+          "draws": 0.239,
+          "homeShare": 0.5695,
+          "shots": 24.4447,
+          "onTarget": 8.6254,
+          "historicalChampionShare": 0.5,
+          "pointSpread": 2.0921
+        }
+      },
+      "2016": {
+        "competition": {
+          "goals": 1.1665,
+          "home": 1.2051,
+          "away": 0.7949
+        },
+        "match": {
+          "kAttackDefence": 0.0315,
+          "kMidfield": 0.015,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8775,
+          "shotConversion": 0.1078,
+          "shotOnTarget": 0.357
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.7447,
+          "draws": 0.2421,
+          "homeShare": 0.5896,
+          "shots": 23.7632,
+          "onTarget": 8.6211,
+          "pointSpread": 1.5526
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.6829,
+          "draws": 0.2491,
+          "homeShare": 0.597,
+          "shots": 22.8465,
+          "onTarget": 8.3509,
+          "historicalChampionShare": 0.6667,
+          "pointSpread": 1.7939
+        }
+      },
+      "2017": {
+        "competition": {
+          "goals": 1.2276,
+          "home": 1.1227,
+          "away": 0.8773
+        },
+        "match": {
+          "kAttackDefence": 0.037,
+          "kMidfield": 0.0167,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8841,
+          "shotConversion": 0.1153,
+          "shotOnTarget": 0.3663
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.9421,
+          "draws": 0.2342,
+          "homeShare": 0.5653,
+          "shots": 23.9632,
+          "onTarget": 8.9132,
+          "pointSpread": 1.9211
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.9346,
+          "draws": 0.2333,
+          "homeShare": 0.556,
+          "shots": 23.5197,
+          "onTarget": 8.7754,
+          "historicalChampionShare": 0.6667,
+          "pointSpread": 2.0482
+        }
+      },
+      "2018": {
+        "competition": {
+          "goals": 1.1196,
+          "home": 1.153,
+          "away": 0.847
+        },
+        "match": {
+          "kAttackDefence": 0.035,
+          "kMidfield": 0.0161,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.9604,
+          "shotConversion": 0.1047,
+          "shotOnTarget": 0.3511
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.6947,
+          "draws": 0.2263,
+          "homeShare": 0.5742,
+          "shots": 23.9974,
+          "onTarget": 8.5632,
+          "pointSpread": 1.9211
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.6675,
+          "draws": 0.2461,
+          "homeShare": 0.5819,
+          "shots": 23.7794,
+          "onTarget": 8.464,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.9693
+        }
+      },
+      "2019": {
+        "competition": {
+          "goals": 1.1659,
+          "home": 1.1209,
+          "away": 0.8791
+        },
+        "match": {
+          "kAttackDefence": 0.0342,
+          "kMidfield": 0.0158,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.7641,
+          "shotConversion": 0.0988,
+          "shotOnTarget": 0.3407
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.5868,
+          "draws": 0.2895,
+          "homeShare": 0.5615,
+          "shots": 24.3079,
+          "onTarget": 8.4237,
+          "pointSpread": 1.4474
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.5338,
+          "draws": 0.286,
+          "homeShare": 0.5667,
+          "shots": 23.6846,
+          "onTarget": 8.1864,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.5307
+        }
+      },
+      "2020": {
+        "competition": {
+          "goals": 1.0918,
+          "home": 1.1645,
+          "away": 0.8355
+        },
+        "match": {
+          "kAttackDefence": 0.0327,
+          "kMidfield": 0.0153,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.786,
+          "shotConversion": 0.1016,
+          "shotOnTarget": 0.341
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.4789,
+          "draws": 0.2763,
+          "homeShare": 0.5796,
+          "shots": 22.6,
+          "onTarget": 7.8474,
+          "pointSpread": 1.6316
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.4136,
+          "draws": 0.2917,
+          "homeShare": 0.5788,
+          "shots": 22.1066,
+          "onTarget": 7.6943,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.5658
+        }
+      },
+      "2021": {
+        "competition": {
+          "goals": 1.1181,
+          "home": 1.0881,
+          "away": 0.9119
+        },
+        "match": {
+          "kAttackDefence": 0.0368,
+          "kMidfield": 0.0166,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.7726,
+          "shotConversion": 0.109,
+          "shotOnTarget": 0.3403
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.5079,
+          "draws": 0.2868,
+          "homeShare": 0.5456,
+          "shots": 21.3474,
+          "onTarget": 7.4053,
+          "pointSpread": 1.4737
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.5456,
+          "draws": 0.2868,
+          "homeShare": 0.5479,
+          "shots": 21.5053,
+          "onTarget": 7.4189,
+          "historicalChampionShare": 0.8333,
+          "pointSpread": 1.6228
+        }
+      },
+      "2022": {
+        "competition": {
+          "goals": 1.136,
+          "home": 1.1468,
+          "away": 0.8532
+        },
+        "match": {
+          "kAttackDefence": 0.0322,
+          "kMidfield": 0.0152,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.7586,
+          "shotConversion": 0.0984,
+          "shotOnTarget": 0.3317
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.5026,
+          "draws": 0.2921,
+          "homeShare": 0.5678,
+          "shots": 23.55,
+          "onTarget": 7.9553,
+          "pointSpread": 1.4474
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.532,
+          "draws": 0.2882,
+          "homeShare": 0.5753,
+          "shots": 23.5987,
+          "onTarget": 7.9579,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.4956
+        }
+      },
+      "2023": {
+        "competition": {
+          "goals": 1.0792,
+          "home": 1.1692,
+          "away": 0.8308
+        },
+        "match": {
+          "kAttackDefence": 0.0375,
+          "kMidfield": 0.0168,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.9391,
+          "shotConversion": 0.0945,
+          "shotOnTarget": 0.335
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.5132,
+          "draws": 0.2342,
+          "homeShare": 0.5791,
+          "shots": 24.6237,
+          "onTarget": 8.3921,
+          "pointSpread": 1.6579
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.5772,
+          "draws": 0.2491,
+          "homeShare": 0.5708,
+          "shots": 25.0732,
+          "onTarget": 8.5561,
+          "historicalChampionShare": 0.6667,
+          "pointSpread": 1.7544
+        }
+      },
+      "2024": {
+        "competition": {
+          "goals": 1.1316,
+          "home": 1.1314,
+          "away": 0.8686
+        },
+        "match": {
+          "kAttackDefence": 0.0376,
+          "kMidfield": 0.0169,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.7626,
+          "shotConversion": 0.1006,
+          "shotOnTarget": 0.3466
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.6447,
+          "draws": 0.2816,
+          "homeShare": 0.5612,
+          "shots": 24.4632,
+          "onTarget": 8.6184,
+          "pointSpread": 1.9474
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.6329,
+          "draws": 0.275,
+          "homeShare": 0.5634,
+          "shots": 24.5803,
+          "onTarget": 8.6197,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.8333
+        }
+      },
+      "2025": {
+        "competition": {
+          "goals": 1.1743,
+          "home": 1.1302,
+          "away": 0.8698
+        },
+        "match": {
+          "kAttackDefence": 0.035,
+          "kMidfield": 0.0161,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8507,
+          "shotConversion": 0.1028,
+          "shotOnTarget": 0.3374
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.6184,
+          "draws": 0.2553,
+          "homeShare": 0.5548,
+          "shots": 23.6921,
+          "onTarget": 8.1368,
+          "pointSpread": 1.8947
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.5662,
+          "draws": 0.264,
+          "homeShare": 0.5626,
+          "shots": 23.0482,
+          "onTarget": 7.8425,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.8816
+        }
+      },
+      "2026": {
+        "competition": {
+          "goals": 1.1662,
+          "home": 1.1797,
+          "away": 0.8203
+        },
+        "match": {
+          "kAttackDefence": 0.04,
+          "kMidfield": 0.0176,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.9285,
+          "shotConversion": 0.1005,
+          "shotOnTarget": 0.3415
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.6947,
+          "draws": 0.2447,
+          "homeShare": 0.584,
+          "shots": 24.9789,
+          "onTarget": 8.6711,
+          "pointSpread": 1.7105
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.5719,
+          "draws": 0.257,
+          "homeShare": 0.5851,
+          "shots": 24.2654,
+          "onTarget": 8.45,
+          "historicalChampionShare": 0.8333,
+          "pointSpread": 1.807
+        }
+      }
+    },
+    "chemNeutral": 43,
+    "styleBase": {
+      "ultraLowBlock": 0.6,
+      "catenaccio": 0.85,
+      "lowBlock": 0.78,
+      "longBallCounter": 0.82,
+      "adaptiveMidBlock": 0.97,
+      "shortBallCounter": 0.94,
+      "wideBuildUp": 0.83,
+      "tikiTaka": 0.63,
+      "verticalPossession": 0.97,
+      "wingPlay": 0.65,
+      "highLine": 0.76,
+      "gegenpress": 0.6,
+      "allOutAttack": 0.94
+    },
+    "drafts": 560
+  },
+  "ligue1": {
+    "editions": {
+      "2013": {
+        "competition": {
+          "goals": 1.2458,
+          "home": 1.1419,
+          "away": 0.8581
+        },
+        "match": {
+          "kAttackDefence": 0.0352,
+          "kMidfield": 0.0161,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8267,
+          "shotConversion": 0.1001,
+          "shotOnTarget": 0.354
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.5447,
+          "draws": 0.2842,
+          "homeShare": 0.577,
+          "shots": 23.5842,
+          "onTarget": 8.4868,
+          "pointSpread": 1.4211
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.6487,
+          "draws": 0.2732,
+          "homeShare": 0.5665,
+          "shots": 23.8724,
+          "onTarget": 8.6193,
+          "historicalChampionShare": 0.8333,
+          "pointSpread": 1.5482
+        }
+      },
+      "2014": {
+        "competition": {
+          "goals": 1.0817,
+          "home": 1.1526,
+          "away": 0.8474
+        },
+        "match": {
+          "kAttackDefence": 0.0364,
+          "kMidfield": 0.0165,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.7515,
+          "shotConversion": 0.0966,
+          "shotOnTarget": 0.3455
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.4553,
+          "draws": 0.2842,
+          "homeShare": 0.5766,
+          "shots": 23.5053,
+          "onTarget": 8.2605,
+          "pointSpread": 1.7368
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.4947,
+          "draws": 0.2833,
+          "homeShare": 0.5731,
+          "shots": 23.6368,
+          "onTarget": 8.3583,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.693
+        }
+      },
+      "2015": {
+        "competition": {
+          "goals": 1.1203,
+          "home": 1.128,
+          "away": 0.872
+        },
+        "match": {
+          "kAttackDefence": 0.032,
+          "kMidfield": 0.0151,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.9318,
+          "shotConversion": 0.1012,
+          "shotOnTarget": 0.3435
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.4921,
+          "draws": 0.2316,
+          "homeShare": 0.566,
+          "shots": 22.8158,
+          "onTarget": 7.9789,
+          "pointSpread": 1.4211
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.4259,
+          "draws": 0.2632,
+          "homeShare": 0.5764,
+          "shots": 22.1711,
+          "onTarget": 7.7702,
+          "historicalChampionShare": 0.8333,
+          "pointSpread": 1.4254
+        }
+      },
+      "2016": {
+        "competition": {
+          "goals": 1.1814,
+          "home": 1.1681,
+          "away": 0.8319
+        },
+        "match": {
+          "kAttackDefence": 0.0392,
+          "kMidfield": 0.0174,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.7754,
+          "shotConversion": 0.1017,
+          "shotOnTarget": 0.3512
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.5263,
+          "draws": 0.2842,
+          "homeShare": 0.5688,
+          "shots": 23.0316,
+          "onTarget": 8.2263,
+          "pointSpread": 2.0526
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.5219,
+          "draws": 0.2684,
+          "homeShare": 0.5767,
+          "shots": 23.3013,
+          "onTarget": 8.3101,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.8772
+        }
+      },
+      "2017": {
+        "competition": {
+          "goals": 1.1498,
+          "home": 1.2021,
+          "away": 0.7979
+        },
+        "match": {
+          "kAttackDefence": 0.0323,
+          "kMidfield": 0.0152,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8685,
+          "shotConversion": 0.1012,
+          "shotOnTarget": 0.3386
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.6079,
+          "draws": 0.25,
+          "homeShare": 0.5933,
+          "shots": 24.0343,
+          "onTarget": 8.2797,
+          "pointSpread": 1.5789
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.6254,
+          "draws": 0.2689,
+          "homeShare": 0.5887,
+          "shots": 23.8246,
+          "onTarget": 8.1662,
+          "historicalChampionShare": 0.8333,
+          "pointSpread": 1.8026
+        }
+      },
+      "2018": {
+        "competition": {
+          "goals": 1.2312,
+          "home": 1.1439,
+          "away": 0.8561
+        },
+        "match": {
+          "kAttackDefence": 0.0352,
+          "kMidfield": 0.0161,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8745,
+          "shotConversion": 0.1022,
+          "shotOnTarget": 0.3407
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.7184,
+          "draws": 0.2526,
+          "homeShare": 0.5624,
+          "shots": 24.8158,
+          "onTarget": 8.5974,
+          "pointSpread": 1.7632
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.6969,
+          "draws": 0.2496,
+          "homeShare": 0.5721,
+          "shots": 24.4693,
+          "onTarget": 8.4364,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.8333
+        }
+      },
+      "2019": {
+        "competition": {
+          "goals": 1.1626,
+          "home": 1.1638,
+          "away": 0.8362
+        },
+        "match": {
+          "kAttackDefence": 0.0347,
+          "kMidfield": 0.016,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.7807,
+          "shotConversion": 0.0962,
+          "shotOnTarget": 0.3319
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.5579,
+          "draws": 0.2895,
+          "homeShare": 0.5751,
+          "shots": 24.6711,
+          "onTarget": 8.3316,
+          "pointSpread": 1.6842
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.5057,
+          "draws": 0.2697,
+          "homeShare": 0.5617,
+          "shots": 24.4618,
+          "onTarget": 8.1996,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.6667
+        }
+      },
+      "2020": {
+        "competition": {
+          "goals": 1.1702,
+          "home": 1.1967,
+          "away": 0.8033
+        },
+        "match": {
+          "kAttackDefence": 0.0433,
+          "kMidfield": 0.0186,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.9281,
+          "shotConversion": 0.0961,
+          "shotOnTarget": 0.3368
+        },
+        "historical": {
+          "games": 279,
+          "goals": 2.5233,
+          "draws": 0.2509,
+          "homeShare": 0.5923,
+          "shots": 24.3333,
+          "onTarget": 8.3369,
+          "pointSpread": 2.0542
+        },
+        "holdout": {
+          "games": 1674,
+          "goals": 2.6016,
+          "draws": 0.2521,
+          "homeShare": 0.6014,
+          "shots": 24.9432,
+          "onTarget": 8.5251,
+          "historicalChampionShare": 0.8333,
+          "pointSpread": 1.9032
+        }
+      },
+      "2021": {
+        "competition": {
+          "goals": 1.1598,
+          "home": 1.0021,
+          "away": 0.9979
+        },
+        "match": {
+          "kAttackDefence": 0.0334,
+          "kMidfield": 0.0156,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.877,
+          "shotConversion": 0.1101,
+          "shotOnTarget": 0.3415
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.7605,
+          "draws": 0.25,
+          "homeShare": 0.5062,
+          "shots": 23.4211,
+          "onTarget": 8.1395,
+          "pointSpread": 1.6316
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.7417,
+          "draws": 0.2544,
+          "homeShare": 0.4998,
+          "shots": 23.5452,
+          "onTarget": 8.1237,
+          "historicalChampionShare": 0.5,
+          "pointSpread": 1.6491
+        }
+      },
+      "2022": {
+        "competition": {
+          "goals": 1.2183,
+          "home": 1.1345,
+          "away": 0.8655
+        },
+        "match": {
+          "kAttackDefence": 0.0381,
+          "kMidfield": 0.017,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8305,
+          "shotConversion": 0.1095,
+          "shotOnTarget": 0.3454
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.8079,
+          "draws": 0.2684,
+          "homeShare": 0.5633,
+          "shots": 23.9868,
+          "onTarget": 8.4263,
+          "pointSpread": 1.4474
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.7614,
+          "draws": 0.2588,
+          "homeShare": 0.5623,
+          "shots": 23.3671,
+          "onTarget": 8.2329,
+          "historicalChampionShare": 0.8333,
+          "pointSpread": 1.4386
+        }
+      },
+      "2023": {
+        "competition": {
+          "goals": 1.2135,
+          "home": 1.0781,
+          "away": 0.9219
+        },
+        "match": {
+          "kAttackDefence": 0.0346,
+          "kMidfield": 0.0159,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.9127,
+          "shotConversion": 0.1071,
+          "shotOnTarget": 0.3645
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.8079,
+          "draws": 0.2421,
+          "homeShare": 0.5305,
+          "shots": 24.5184,
+          "onTarget": 9.0711,
+          "pointSpread": 1.7632
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.8553,
+          "draws": 0.2316,
+          "homeShare": 0.535,
+          "shots": 24.5496,
+          "onTarget": 9.0851,
+          "historicalChampionShare": 0.5,
+          "pointSpread": 1.8684
+        }
+      },
+      "2024": {
+        "competition": {
+          "goals": 1.1922,
+          "home": 1.0557,
+          "away": 0.9443
+        },
+        "match": {
+          "kAttackDefence": 0.035,
+          "kMidfield": 0.0161,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8509,
+          "shotConversion": 0.0985,
+          "shotOnTarget": 0.3525
+        },
+        "historical": {
+          "games": 306,
+          "goals": 2.6993,
+          "draws": 0.2647,
+          "homeShare": 0.5363,
+          "shots": 25.5294,
+          "onTarget": 9.1373,
+          "pointSpread": 1.5
+        },
+        "holdout": {
+          "games": 1836,
+          "goals": 2.6629,
+          "draws": 0.2696,
+          "homeShare": 0.5214,
+          "shots": 24.7331,
+          "onTarget": 8.8649,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.5686
+        }
+      },
+      "2025": {
+        "competition": {
+          "goals": 1.2371,
+          "home": 1.0856,
+          "away": 0.9144
+        },
+        "match": {
+          "kAttackDefence": 0.0394,
+          "kMidfield": 0.0174,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 1.0382,
+          "shotConversion": 0.1133,
+          "shotOnTarget": 0.3718
+        },
+        "historical": {
+          "games": 306,
+          "goals": 2.9771,
+          "draws": 0.2026,
+          "homeShare": 0.5401,
+          "shots": 24.6928,
+          "onTarget": 9.3137,
+          "pointSpread": 2
+        },
+        "holdout": {
+          "games": 1836,
+          "goals": 3.0882,
+          "draws": 0.1874,
+          "homeShare": 0.5457,
+          "shots": 25.0899,
+          "onTarget": 9.439,
+          "historicalChampionShare": 1,
+          "pointSpread": 2.0539
+        }
+      },
+      "2026": {
+        "competition": {
+          "goals": 1.2051,
+          "home": 1.1317,
+          "away": 0.8683
+        },
+        "match": {
+          "kAttackDefence": 0.0362,
+          "kMidfield": 0.0165,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8217,
+          "shotConversion": 0.1062,
+          "shotOnTarget": 0.3419
+        },
+        "historical": {
+          "games": 306,
+          "goals": 2.8203,
+          "draws": 0.2451,
+          "homeShare": 0.5608,
+          "shots": 24.8464,
+          "onTarget": 8.6373,
+          "pointSpread": 1.7353
+        },
+        "holdout": {
+          "games": 1836,
+          "goals": 2.7309,
+          "draws": 0.2576,
+          "homeShare": 0.566,
+          "shots": 24.4978,
+          "onTarget": 8.4788,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.7647
+        }
+      }
+    },
+    "chemNeutral": 36.9,
+    "styleBase": {
+      "ultraLowBlock": 0.63,
+      "catenaccio": 0.84,
+      "lowBlock": 0.8,
+      "longBallCounter": 0.82,
+      "adaptiveMidBlock": 0.95,
+      "shortBallCounter": 0.94,
+      "wideBuildUp": 0.84,
+      "tikiTaka": 0.6,
+      "verticalPossession": 0.96,
+      "wingPlay": 0.65,
+      "highLine": 0.73,
+      "gegenpress": 0.6,
+      "allOutAttack": 0.95
+    },
+    "drafts": 560
+  },
+  "bundesliga": {
+    "editions": {
+      "2013": {
+        "competition": {
+          "goals": 1.2543,
+          "home": 1.0937,
+          "away": 0.9063
+        },
+        "match": {
+          "kAttackDefence": 0.0359,
+          "kMidfield": 0.0164,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.7212,
+          "shotConversion": 0.1093,
+          "shotOnTarget": 0.365
+        },
+        "historical": {
+          "games": 306,
+          "goals": 2.9346,
+          "draws": 0.2549,
+          "homeShare": 0.5423,
+          "shots": 25.1895,
+          "onTarget": 9.3301,
+          "pointSpread": 2.0588
+        },
+        "holdout": {
+          "games": 1836,
+          "goals": 2.8894,
+          "draws": 0.2582,
+          "homeShare": 0.5431,
+          "shots": 24.9428,
+          "onTarget": 9.2876,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.9853
+        }
+      },
+      "2014": {
+        "competition": {
+          "goals": 1.3252,
+          "home": 1.1012,
+          "away": 0.8988
+        },
+        "match": {
+          "kAttackDefence": 0.0371,
+          "kMidfield": 0.0167,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.9383,
+          "shotConversion": 0.1093,
+          "shotOnTarget": 0.3656
+        },
+        "historical": {
+          "games": 306,
+          "goals": 3.1601,
+          "draws": 0.2092,
+          "homeShare": 0.5533,
+          "shots": 27.2418,
+          "onTarget": 10.0948,
+          "pointSpread": 1.9118
+        },
+        "holdout": {
+          "games": 1836,
+          "goals": 3.2135,
+          "draws": 0.2141,
+          "homeShare": 0.5395,
+          "shots": 27.1955,
+          "onTarget": 10.0556,
+          "historicalChampionShare": 1,
+          "pointSpread": 2.0833
+        }
+      },
+      "2015": {
+        "competition": {
+          "goals": 1.1906,
+          "home": 1.1612,
+          "away": 0.8388
+        },
+        "match": {
+          "kAttackDefence": 0.0302,
+          "kMidfield": 0.0145,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.7256,
+          "shotConversion": 0.0988,
+          "shotOnTarget": 0.3573
+        },
+        "historical": {
+          "games": 306,
+          "goals": 2.7549,
+          "draws": 0.268,
+          "homeShare": 0.5765,
+          "shots": 26.0196,
+          "onTarget": 9.4346,
+          "pointSpread": 1.4118
+        },
+        "holdout": {
+          "games": 1836,
+          "goals": 2.7642,
+          "draws": 0.2734,
+          "homeShare": 0.571,
+          "shots": 25.7342,
+          "onTarget": 9.3813,
+          "historicalChampionShare": 0.8333,
+          "pointSpread": 1.5245
+        }
+      },
+      "2016": {
+        "competition": {
+          "goals": 1.2357,
+          "home": 1.1028,
+          "away": 0.8972
+        },
+        "match": {
+          "kAttackDefence": 0.0372,
+          "kMidfield": 0.0168,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8339,
+          "shotConversion": 0.1033,
+          "shotOnTarget": 0.3656
+        },
+        "historical": {
+          "games": 306,
+          "goals": 2.8301,
+          "draws": 0.232,
+          "homeShare": 0.5531,
+          "shots": 25.634,
+          "onTarget": 9.5065,
+          "pointSpread": 1.8529
+        },
+        "holdout": {
+          "games": 1836,
+          "goals": 2.8284,
+          "draws": 0.2587,
+          "homeShare": 0.5359,
+          "shots": 25.8971,
+          "onTarget": 9.5969,
+          "historicalChampionShare": 0.8333,
+          "pointSpread": 1.902
+        }
+      },
+      "2017": {
+        "competition": {
+          "goals": 1.2468,
+          "home": 1.1666,
+          "away": 0.8334
+        },
+        "match": {
+          "kAttackDefence": 0.033,
+          "kMidfield": 0.0154,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8031,
+          "shotConversion": 0.1078,
+          "shotOnTarget": 0.3496
+        },
+        "historical": {
+          "games": 306,
+          "goals": 2.866,
+          "draws": 0.2418,
+          "homeShare": 0.5781,
+          "shots": 24.8954,
+          "onTarget": 8.8431,
+          "pointSpread": 1.6765
+        },
+        "holdout": {
+          "games": 1836,
+          "goals": 2.8371,
+          "draws": 0.2576,
+          "homeShare": 0.5763,
+          "shots": 24.5381,
+          "onTarget": 8.7456,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.7941
+        }
+      },
+      "2018": {
+        "competition": {
+          "goals": 1.2401,
+          "home": 1.1457,
+          "away": 0.8543
+        },
+        "match": {
+          "kAttackDefence": 0.0369,
+          "kMidfield": 0.0167,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.7708,
+          "shotConversion": 0.1036,
+          "shotOnTarget": 0.352
+        },
+        "historical": {
+          "games": 306,
+          "goals": 2.7941,
+          "draws": 0.2712,
+          "homeShare": 0.5731,
+          "shots": 25.1928,
+          "onTarget": 9.0065,
+          "pointSpread": 1.8235
+        },
+        "holdout": {
+          "games": 1836,
+          "goals": 2.7892,
+          "draws": 0.2794,
+          "homeShare": 0.5768,
+          "shots": 25.238,
+          "onTarget": 8.9984,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.8529
+        }
+      },
+      "2019": {
+        "competition": {
+          "goals": 1.2476,
+          "home": 1.1271,
+          "away": 0.8729
+        },
+        "match": {
+          "kAttackDefence": 0.0321,
+          "kMidfield": 0.0152,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.7626,
+          "shotConversion": 0.1117,
+          "shotOnTarget": 0.3551
+        },
+        "historical": {
+          "games": 306,
+          "goals": 3.1797,
+          "draws": 0.2386,
+          "homeShare": 0.5632,
+          "shots": 26.8497,
+          "onTarget": 9.6732,
+          "pointSpread": 1.7353
+        },
+        "holdout": {
+          "games": 1836,
+          "goals": 3.1961,
+          "draws": 0.2391,
+          "homeShare": 0.5709,
+          "shots": 26.3469,
+          "onTarget": 9.5234,
+          "historicalChampionShare": 0.8333,
+          "pointSpread": 1.8578
+        }
+      },
+      "2020": {
+        "competition": {
+          "goals": 1.3528,
+          "home": 1.0388,
+          "away": 0.9612
+        },
+        "match": {
+          "kAttackDefence": 0.0331,
+          "kMidfield": 0.0155,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8375,
+          "shotConversion": 0.1142,
+          "shotOnTarget": 0.3576
+        },
+        "historical": {
+          "games": 306,
+          "goals": 3.2092,
+          "draws": 0.2222,
+          "homeShare": 0.5173,
+          "shots": 26.5294,
+          "onTarget": 9.6242,
+          "pointSpread": 1.8235
+        },
+        "holdout": {
+          "games": 1836,
+          "goals": 3.274,
+          "draws": 0.22,
+          "homeShare": 0.5129,
+          "shots": 26.4096,
+          "onTarget": 9.5071,
+          "historicalChampionShare": 0.8333,
+          "pointSpread": 1.9902
+        }
+      },
+      "2021": {
+        "competition": {
+          "goals": 1.3165,
+          "home": 1.106,
+          "away": 0.894
+        },
+        "match": {
+          "kAttackDefence": 0.0359,
+          "kMidfield": 0.0164,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.7759,
+          "shotConversion": 0.1157,
+          "shotOnTarget": 0.3715
+        },
+        "historical": {
+          "games": 306,
+          "goals": 3.0327,
+          "draws": 0.2647,
+          "homeShare": 0.5528,
+          "shots": 24.6503,
+          "onTarget": 9.2908,
+          "pointSpread": 1.8235
+        },
+        "holdout": {
+          "games": 1836,
+          "goals": 3.0577,
+          "draws": 0.2544,
+          "homeShare": 0.5415,
+          "shots": 24.6885,
+          "onTarget": 9.342,
+          "historicalChampionShare": 1,
+          "pointSpread": 2.0049
+        }
+      },
+      "2022": {
+        "competition": {
+          "goals": 1.4254,
+          "home": 1.113,
+          "away": 0.887
+        },
+        "match": {
+          "kAttackDefence": 0.0349,
+          "kMidfield": 0.016,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8471,
+          "shotConversion": 0.1142,
+          "shotOnTarget": 0.3639
+        },
+        "historical": {
+          "games": 306,
+          "goals": 3.1176,
+          "draws": 0.2386,
+          "homeShare": 0.565,
+          "shots": 25.719,
+          "onTarget": 9.4935,
+          "pointSpread": 1.7353
+        },
+        "holdout": {
+          "games": 1836,
+          "goals": 3.1765,
+          "draws": 0.2331,
+          "homeShare": 0.5492,
+          "shots": 25.6481,
+          "onTarget": 9.4363,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.9363
+        }
+      },
+      "2023": {
+        "competition": {
+          "goals": 1.347,
+          "home": 1.1578,
+          "away": 0.8422
+        },
+        "match": {
+          "kAttackDefence": 0.0297,
+          "kMidfield": 0.0144,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8335,
+          "shotConversion": 0.1184,
+          "shotOnTarget": 0.3735
+        },
+        "historical": {
+          "games": 306,
+          "goals": 3.1732,
+          "draws": 0.2451,
+          "homeShare": 0.585,
+          "shots": 25.2876,
+          "onTarget": 9.5784,
+          "pointSpread": 1.2353
+        },
+        "holdout": {
+          "games": 1836,
+          "goals": 3.0545,
+          "draws": 0.2386,
+          "homeShare": 0.5761,
+          "shots": 24.3361,
+          "onTarget": 9.2151,
+          "historicalChampionShare": 0.5,
+          "pointSpread": 1.5882
+        }
+      },
+      "2024": {
+        "competition": {
+          "goals": 1.3403,
+          "home": 1.1299,
+          "away": 0.8701
+        },
+        "match": {
+          "kAttackDefence": 0.0373,
+          "kMidfield": 0.0168,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.6545,
+          "shotConversion": 0.1118,
+          "shotOnTarget": 0.3593
+        },
+        "historical": {
+          "games": 306,
+          "goals": 3.219,
+          "draws": 0.2647,
+          "homeShare": 0.5614,
+          "shots": 27.1797,
+          "onTarget": 9.902,
+          "pointSpread": 2.1471
+        },
+        "holdout": {
+          "games": 1836,
+          "goals": 3.1275,
+          "draws": 0.2544,
+          "homeShare": 0.5637,
+          "shots": 26.7369,
+          "onTarget": 9.7092,
+          "historicalChampionShare": 0.6667,
+          "pointSpread": 1.8873
+        }
+      },
+      "2025": {
+        "competition": {
+          "goals": 1.3489,
+          "home": 1.0587,
+          "away": 0.9413
+        },
+        "match": {
+          "kAttackDefence": 0.0338,
+          "kMidfield": 0.0157,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8358,
+          "shotConversion": 0.1146,
+          "shotOnTarget": 0.3528
+        },
+        "historical": {
+          "games": 306,
+          "goals": 3.134,
+          "draws": 0.2549,
+          "homeShare": 0.5214,
+          "shots": 25.7967,
+          "onTarget": 9.2393,
+          "pointSpread": 1.6765
+        },
+        "holdout": {
+          "games": 1836,
+          "goals": 3.006,
+          "draws": 0.2571,
+          "homeShare": 0.5291,
+          "shots": 24.5681,
+          "onTarget": 8.8279,
+          "historicalChampionShare": 0.8333,
+          "pointSpread": 1.848
+        }
+      },
+      "2026": {
+        "competition": {
+          "goals": 1.4245,
+          "home": 1.1181,
+          "away": 0.8819
+        },
+        "match": {
+          "kAttackDefence": 0.0346,
+          "kMidfield": 0.0159,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8011,
+          "shotConversion": 0.1153,
+          "shotOnTarget": 0.3548
+        },
+        "historical": {
+          "games": 306,
+          "goals": 3.2353,
+          "draws": 0.2451,
+          "homeShare": 0.5495,
+          "shots": 26.5065,
+          "onTarget": 9.5425,
+          "pointSpread": 1.8529
+        },
+        "holdout": {
+          "games": 1836,
+          "goals": 3.2941,
+          "draws": 0.2625,
+          "homeShare": 0.5445,
+          "shots": 25.9265,
+          "onTarget": 9.3769,
+          "historicalChampionShare": 1,
+          "pointSpread": 2.1275
+        }
+      }
+    },
+    "chemNeutral": 38.7,
+    "styleBase": {
+      "ultraLowBlock": 0.63,
+      "catenaccio": 0.85,
+      "lowBlock": 0.81,
+      "longBallCounter": 0.8,
+      "adaptiveMidBlock": 0.94,
+      "shortBallCounter": 0.93,
+      "wideBuildUp": 0.84,
+      "tikiTaka": 0.66,
+      "verticalPossession": 0.97,
+      "wingPlay": 0.65,
+      "highLine": 0.72,
+      "gegenpress": 0.56,
+      "allOutAttack": 0.94
+    },
+    "drafts": 560
+  },
+  "serieA": {
+    "editions": {
+      "2013": {
+        "competition": {
+          "goals": 1.1953,
+          "home": 1.1406,
+          "away": 0.8594
+        },
+        "match": {
+          "kAttackDefence": 0.0382,
+          "kMidfield": 0.0171,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.9161,
+          "shotConversion": 0.0934,
+          "shotOnTarget": 0.3315
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.6395,
+          "draws": 0.2526,
+          "homeShare": 0.5663,
+          "shots": 26.2691,
+          "onTarget": 8.8522,
+          "pointSpread": 1.7105
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.6851,
+          "draws": 0.2452,
+          "homeShare": 0.5738,
+          "shots": 25.9241,
+          "onTarget": 8.7083,
+          "historicalChampionShare": 0.5,
+          "pointSpread": 1.8684
+        }
+      },
+      "2014": {
+        "competition": {
+          "goals": 1.191,
+          "home": 1.1326,
+          "away": 0.8674
+        },
+        "match": {
+          "kAttackDefence": 0.0402,
+          "kMidfield": 0.0177,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.9415,
+          "shotConversion": 0.0949,
+          "shotOnTarget": 0.3292
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.7237,
+          "draws": 0.2368,
+          "homeShare": 0.5643,
+          "shots": 26.7553,
+          "onTarget": 8.9526,
+          "pointSpread": 2.0263
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.8276,
+          "draws": 0.2377,
+          "homeShare": 0.5615,
+          "shots": 27.4215,
+          "onTarget": 9.2101,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.9211
+        }
+      },
+      "2015": {
+        "competition": {
+          "goals": 1.1576,
+          "home": 1.1099,
+          "away": 0.8901
+        },
+        "match": {
+          "kAttackDefence": 0.033,
+          "kMidfield": 0.0154,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.6926,
+          "shotConversion": 0.0953,
+          "shotOnTarget": 0.3227
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.6947,
+          "draws": 0.3158,
+          "homeShare": 0.5566,
+          "shots": 26.3447,
+          "onTarget": 8.6474,
+          "pointSpread": 1.6579
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.614,
+          "draws": 0.2939,
+          "homeShare": 0.5631,
+          "shots": 25.5912,
+          "onTarget": 8.3649,
+          "historicalChampionShare": 0.6667,
+          "pointSpread": 1.4561
+        }
+      },
+      "2016": {
+        "competition": {
+          "goals": 1.0587,
+          "home": 1.1398,
+          "away": 0.8602
+        },
+        "match": {
+          "kAttackDefence": 0.0367,
+          "kMidfield": 0.0166,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8519,
+          "shotConversion": 0.0926,
+          "shotOnTarget": 0.317
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.5763,
+          "draws": 0.25,
+          "homeShare": 0.571,
+          "shots": 25.8026,
+          "onTarget": 8.3263,
+          "pointSpread": 1.6579
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.5724,
+          "draws": 0.2553,
+          "homeShare": 0.5565,
+          "shots": 25.5789,
+          "onTarget": 8.2254,
+          "historicalChampionShare": 0.5,
+          "pointSpread": 1.7719
+        }
+      },
+      "2017": {
+        "competition": {
+          "goals": 1.1448,
+          "home": 1.1142,
+          "away": 0.8858
+        },
+        "match": {
+          "kAttackDefence": 0.0382,
+          "kMidfield": 0.0171,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.9531,
+          "shotConversion": 0.1047,
+          "shotOnTarget": 0.3471
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.9553,
+          "draws": 0.2105,
+          "homeShare": 0.5637,
+          "shots": 26.4921,
+          "onTarget": 9.3342,
+          "pointSpread": 1.9211
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.9241,
+          "draws": 0.2412,
+          "homeShare": 0.5575,
+          "shots": 25.6794,
+          "onTarget": 9.1158,
+          "historicalChampionShare": 0.3333,
+          "pointSpread": 2.0088
+        }
+      },
+      "2018": {
+        "competition": {
+          "goals": 1.006,
+          "home": 1.0917,
+          "away": 0.9083
+        },
+        "match": {
+          "kAttackDefence": 0.0371,
+          "kMidfield": 0.0167,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.9352,
+          "shotConversion": 0.0974,
+          "shotOnTarget": 0.3361
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.6763,
+          "draws": 0.2184,
+          "homeShare": 0.5438,
+          "shots": 25.5816,
+          "onTarget": 8.7395,
+          "pointSpread": 1.9474
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.6969,
+          "draws": 0.2338,
+          "homeShare": 0.5534,
+          "shots": 26.1018,
+          "onTarget": 8.8943,
+          "historicalChampionShare": 0.3333,
+          "pointSpread": 1.9386
+        }
+      },
+      "2019": {
+        "competition": {
+          "goals": 1.0953,
+          "home": 1.117,
+          "away": 0.883
+        },
+        "match": {
+          "kAttackDefence": 0.037,
+          "kMidfield": 0.0167,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.7952,
+          "shotConversion": 0.1226,
+          "shotOnTarget": 0.46
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.6816,
+          "draws": 0.2842,
+          "homeShare": 0.5535,
+          "shots": 20.4184,
+          "onTarget": 10.4737,
+          "pointSpread": 1.8421
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.6,
+          "draws": 0.2689,
+          "homeShare": 0.5592,
+          "shots": 19.6522,
+          "onTarget": 9.1127,
+          "historicalChampionShare": 0.8333,
+          "pointSpread": 1.636
+        }
+      },
+      "2020": {
+        "competition": {
+          "goals": 1.2945,
+          "home": 1.0759,
+          "away": 0.9241
+        },
+        "match": {
+          "kAttackDefence": 0.0353,
+          "kMidfield": 0.0162,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.9589,
+          "shotConversion": 0.1353,
+          "shotOnTarget": 0.46
+        },
+        "historical": {
+          "games": 380,
+          "goals": 3.0368,
+          "draws": 0.2237,
+          "homeShare": 0.5338,
+          "shots": 21.1474,
+          "onTarget": 11.4158,
+          "pointSpread": 1.6579
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.9526,
+          "draws": 0.2105,
+          "homeShare": 0.5391,
+          "shots": 20.5912,
+          "onTarget": 9.5605,
+          "historicalChampionShare": 0.3333,
+          "pointSpread": 1.7675
+        }
+      },
+      "2021": {
+        "competition": {
+          "goals": 1.1952,
+          "home": 1.0625,
+          "away": 0.9375
+        },
+        "match": {
+          "kAttackDefence": 0.0371,
+          "kMidfield": 0.0167,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.7896,
+          "shotConversion": 0.1317,
+          "shotOnTarget": 0.46
+        },
+        "historical": {
+          "games": 380,
+          "goals": 3.0605,
+          "draws": 0.2526,
+          "homeShare": 0.534,
+          "shots": 21.8971,
+          "onTarget": 10.5831,
+          "pointSpread": 1.8684
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 3.0096,
+          "draws": 0.2496,
+          "homeShare": 0.536,
+          "shots": 21.2004,
+          "onTarget": 9.8781,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.9474
+        }
+      },
+      "2022": {
+        "competition": {
+          "goals": 1.2008,
+          "home": 1.054,
+          "away": 0.946
+        },
+        "match": {
+          "kAttackDefence": 0.0308,
+          "kMidfield": 0.0147,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8116,
+          "shotConversion": 0.1037,
+          "shotOnTarget": 0.3379
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.8658,
+          "draws": 0.2579,
+          "homeShare": 0.5243,
+          "shots": 25.8816,
+          "onTarget": 8.8868,
+          "pointSpread": 1.5526
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.8237,
+          "draws": 0.2531,
+          "homeShare": 0.5245,
+          "shots": 24.9623,
+          "onTarget": 8.6741,
+          "historicalChampionShare": 0.5,
+          "pointSpread": 1.7895
+        }
+      },
+      "2023": {
+        "competition": {
+          "goals": 1.0483,
+          "home": 1.107,
+          "away": 0.893
+        },
+        "match": {
+          "kAttackDefence": 0.0385,
+          "kMidfield": 0.0172,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8449,
+          "shotConversion": 0.0937,
+          "shotOnTarget": 0.3164
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.5632,
+          "draws": 0.2632,
+          "homeShare": 0.5513,
+          "shots": 25.3842,
+          "onTarget": 8.1789,
+          "pointSpread": 1.8684
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.4965,
+          "draws": 0.2667,
+          "homeShare": 0.549,
+          "shots": 24.8535,
+          "onTarget": 7.95,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.9298
+        }
+      },
+      "2024": {
+        "competition": {
+          "goals": 1.1273,
+          "home": 1.1051,
+          "away": 0.8949
+        },
+        "match": {
+          "kAttackDefence": 0.0395,
+          "kMidfield": 0.0175,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.7847,
+          "shotConversion": 0.0949,
+          "shotOnTarget": 0.3195
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.6105,
+          "draws": 0.2947,
+          "homeShare": 0.5494,
+          "shots": 25.5447,
+          "onTarget": 8.3079,
+          "pointSpread": 2.0263
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.6811,
+          "draws": 0.2544,
+          "homeShare": 0.5541,
+          "shots": 25.9026,
+          "onTarget": 8.4171,
+          "historicalChampionShare": 1,
+          "pointSpread": 1.9737
+        }
+      },
+      "2025": {
+        "competition": {
+          "goals": 1.0502,
+          "home": 1.0485,
+          "away": 0.9515
+        },
+        "match": {
+          "kAttackDefence": 0.0362,
+          "kMidfield": 0.0164,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8145,
+          "shotConversion": 0.0988,
+          "shotOnTarget": 0.3295
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.5605,
+          "draws": 0.2842,
+          "homeShare": 0.5231,
+          "shots": 24.0553,
+          "onTarget": 8.0711,
+          "pointSpread": 1.6842
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.5614,
+          "draws": 0.2719,
+          "homeShare": 0.5305,
+          "shots": 24.0728,
+          "onTarget": 8.0697,
+          "historicalChampionShare": 0.8333,
+          "pointSpread": 1.7368
+        }
+      },
+      "2026": {
+        "competition": {
+          "goals": 0.9671,
+          "home": 1.0505,
+          "away": 0.9495
+        },
+        "match": {
+          "kAttackDefence": 0.0377,
+          "kMidfield": 0.0169,
+          "formSd": 2.5,
+          "wildChance": 0.075,
+          "leading": 0.955,
+          "trailing": 1.135,
+          "tied": 0.8165,
+          "shotConversion": 0.0908,
+          "shotOnTarget": 0.3209
+        },
+        "historical": {
+          "games": 380,
+          "goals": 2.4263,
+          "draws": 0.2605,
+          "homeShare": 0.526,
+          "shots": 24.6605,
+          "onTarget": 8.0605,
+          "pointSpread": 1.8158
+        },
+        "holdout": {
+          "games": 2280,
+          "goals": 2.4741,
+          "draws": 0.2675,
+          "homeShare": 0.5387,
+          "shots": 24.9083,
+          "onTarget": 8.1965,
+          "historicalChampionShare": 0.3333,
+          "pointSpread": 1.7368
+        }
+      }
+    },
+    "chemNeutral": 38.1,
+    "styleBase": {
+      "ultraLowBlock": 0.6,
+      "catenaccio": 0.84,
+      "lowBlock": 0.78,
+      "longBallCounter": 0.82,
+      "adaptiveMidBlock": 0.96,
+      "shortBallCounter": 0.95,
+      "wideBuildUp": 0.85,
+      "tikiTaka": 0.67,
+      "verticalPossession": 0.98,
+      "wingPlay": 0.67,
+      "highLine": 0.74,
+      "gegenpress": 0.6,
+      "allOutAttack": 0.96
+    },
+    "drafts": 560
+  }
+}

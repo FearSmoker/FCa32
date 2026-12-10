@@ -1,0 +1,75 @@
+{
+  "worldCup": {
+    "chemNeutral": 33.3,
+    "styleBase": {
+      "ultraLowBlock": 0.79,
+      "catenaccio": 0.92,
+      "lowBlock": 0.91,
+      "longBallCounter": 0.75,
+      "adaptiveMidBlock": 0.96,
+      "shortBallCounter": 0.87,
+      "wideBuildUp": 0.76,
+      "tikiTaka": 0.47,
+      "verticalPossession": 0.9,
+      "wingPlay": 0.55,
+      "highLine": 0.75,
+      "gegenpress": 0.68,
+      "allOutAttack": 0.87
+    },
+    "goals": 0.926,
+    "match": {
+      "leading": 0.94,
+      "trailing": 1.15
+    }
+  },
+  "ucl": {
+    "chemNeutral": 33.9,
+    "styleBase": {
+      "ultraLowBlock": 0.77,
+      "catenaccio": 0.88,
+      "lowBlock": 0.9,
+      "longBallCounter": 0.7,
+      "adaptiveMidBlock": 0.95,
+      "shortBallCounter": 0.86,
+      "wideBuildUp": 0.72,
+      "tikiTaka": 0.47,
+      "verticalPossession": 0.88,
+      "wingPlay": 0.52,
+      "highLine": 0.72,
+      "gegenpress": 0.63,
+      "allOutAttack": 0.85
+    },
+    "goals": 1.065,
+    "match": {
+      "leading": 0.94,
+      "trailing": 1.15
+    }
+  },
+  "archiveLeague": {
+    "chemNeutral": 33.9,
+    "styleBase": {
+      "ultraLowBlock": 0.77,
+      "catenaccio": 0.88,
+      "lowBlock": 0.9,
+      "longBallCounter": 0.7,
+      "adaptiveMidBlock": 0.95,
+      "shortBallCounter": 0.86,
+      "wideBuildUp": 0.72,
+      "tikiTaka": 0.47,
+      "verticalPossession": 0.88,
+      "wingPlay": 0.52,
+      "highLine": 0.72,
+      "gegenpress": 0.63,
+      "allOutAttack": 0.85
+    },
+    "match": {
+      "leading": 0.95,
+      "trailing": 1.17,
+      "kAttackDefence": 0.036,
+      "kMidfield": 0.016,
+      "formSd": 2.6,
+      "wildChance": 0.075
+    },
+    "goals": 1.256
+  }
+}

@@ -1,0 +1,708 @@
+year,club,player,birth,role,apps,goals,source,source_id,full,country,starts
+1932,Olympique Lillois,Robert Défossé,1909-06-19,Goalkeeper,18,0,https://www.national-football-teams.com/club/9948/1932_1/Olympique_Lillois.html,nft:29254,Robert Défossé,France,18
+1932,Olympique Lillois,Georges Beaucourt,1912-04-15,Defender,18,0,https://www.national-football-teams.com/club/9948/1932_1/Olympique_Lillois.html,nft:29308,Georges Beaucourt,France,18
+1932,Olympique Lillois,Jules Vandooren,1908-12-30,Defender,15,0,https://www.national-football-teams.com/club/9948/1932_1/Olympique_Lillois.html,nft:18824,Jules Vandooren,France,15
+1932,Olympique Lillois,Georges Meuris,1907-03-14,Midfielder,18,1,https://www.national-football-teams.com/club/9948/1932_1/Olympique_Lillois.html,nft:29177,Georges Meuris,France,18
+1932,Olympique Lillois,Jacques Delannoy,1912-08-05,Striker,10,5,https://www.national-football-teams.com/club/9948/1932_1/Olympique_Lillois.html,nft:43770,Jacques Delannoy,France,10
+1932,Olympique Marseille,Charles Allé,1904-07-03,Goalkeeper,13,0,https://www.national-football-teams.com/club/851/1932_1/Olympique_Marseille.html,nft:44175,Charles Allé,France,13
+1932,Olympique Marseille,Laurent Di Lorto,1909-01-01,Goalkeeper,5,0,https://www.national-football-teams.com/club/851/1932_1/Olympique_Marseille.html,nft:18789,Laurent Di Lorto,France,5
+1932,Olympique Marseille,Max Charbit,1908-06-17,Defensive Midfielder,15,0,https://www.national-football-teams.com/club/851/1932_1/Olympique_Marseille.html,nft:43733,Max Charbit,France,15
+1932,Olympique Marseille,Raymond Durand,1908-01-29,Right Winger,18,2,https://www.national-football-teams.com/club/851/1932_1/Olympique_Marseille.html,nft:43778,Raymond Durand,France,18
+1932,Olympique Marseille,Joseph Alcazar,1911-06-15,Centre Forward,16,14,https://www.national-football-teams.com/club/851/1932_1/Olympique_Marseille.html,nft:43732,Joseph Alcazar,France,16
+1932,Olympique Marseille,József Eisenhoffer,1900-11-08,Striker,7,2,https://www.national-football-teams.com/club/851/1932_1/Olympique_Marseille.html,nft:85438,József Eisenhoffer,Hungary,7
+1932,Olympique Marseille,Maurice Gallay,1902-12-25,Striker,7,1,https://www.national-football-teams.com/club/851/1932_1/Olympique_Marseille.html,nft:44182,Maurice Gallay,France,7
+1932,Olympique Marseille,Jean Boyer,1901-02-02,Centre Forward,6,3,https://www.national-football-teams.com/club/851/1932_1/Olympique_Marseille.html,nft:44177,Jean Boyer,France,6
+1932,Racing Club de France,André Tassin,1902-12-24,Goalkeeper,15,0,https://www.national-football-teams.com/club/902/1932_1/Racing_Club_Paris.html,nft:43775,André Tassin,France,15
+1932,Racing Club de France,Marcel Capelle,1904-02-25,Defender,13,0,https://www.national-football-teams.com/club/902/1932_1/Racing_Club_Paris.html,nft:43777,Marcel Capelle,France,13
+1932,Racing Club de France,Aimé Durbec,,Defender,6,0,https://www.national-football-teams.com/club/902/1932_1/Racing_Club_Paris.html,nft:44288,Aimé Durbec,France,6
+1932,Racing Club de France,Émile Scharwath,1904-07-20,Midfielder,18,0,https://www.national-football-teams.com/club/902/1932_1/Racing_Club_Paris.html,nft:43743,Émile Scharwath,France,18
+1932,Racing Club de France,Jean Gautheroux,1909-02-11,Centre Half,17,0,https://www.national-football-teams.com/club/902/1932_1/Racing_Club_Paris.html,nft:43727,Jean Gautheroux,France,17
+1932,Racing Club de France,Edmond Delfour,1907-11-01,Centre Half,15,3,https://www.national-football-teams.com/club/902/1932_1/Racing_Club_Paris.html,nft:18698,Edmond Delfour,France,15
+1932,Racing Club de France,Raoul Diagne,1910-11-10,Midfielder,14,2,https://www.national-football-teams.com/club/902/1932_1/Racing_Club_Paris.html,nft:18841,Raoul Diagne,France,14
+1932,Racing Club de France,Marcel Galey,,Striker,17,9,https://www.national-football-teams.com/club/902/1932_1/Racing_Club_Paris.html,nft:44181,Marcel Galey,France,17
+1932,Racing Club de France,Émile Veinante,1907-06-12,Inside Left,16,8,https://www.national-football-teams.com/club/902/1932_1/Racing_Club_Paris.html,nft:18819,Émile Veinante,France,16
+1932,FC Sète,René Llense,1913-07-14,Goalkeeper,18,0,https://www.national-football-teams.com/club/886/1932_1/Fc_Sete.html,nft:29193,René Llense,France,18
+1932,FC Sète,André Chardar,1906-10-07,Defender,13,0,https://www.national-football-teams.com/club/886/1932_1/Fc_Sete.html,nft:43745,André Chardar,France,13
+1932,FC Sète,Ali Benouna,1908-05-16,Left Winger,18,4,https://www.national-football-teams.com/club/886/1932_1/Fc_Sete.html,nft:29305,Ali Benouna,France,18
+1932,FC Sète,Ivan Bek,1909-10-29,Centre Forward,17,9,https://www.national-football-teams.com/club/886/1932_1/Fc_Sete.html,nft:22863,Ivan Bek,France,17
+1932,FC Sète,Hermann Leitner,1901-12-02,Striker,4,0,https://www.national-football-teams.com/club/886/1932_1/Fc_Sete.html,nft:85430,Hermann Leitner,Hungary,4
+1932,Sporting Club Nîmois,Ljubiša Stefanović,1910-01-04,Defender,7,0,https://www.national-football-teams.com/club/7543/1932_1/Sc_Nimes.html,nft:44426,Ljubiša Stefanović,Yugoslavia,7
+1932,Sporting Club Nîmois,Albert Polge,1909-11-29,Left Half,14,7,https://www.national-football-teams.com/club/7543/1932_1/Sc_Nimes.html,nft:43741,Albert Polge,France,14
+1932,Sporting Club Nîmois,Andrew Wilson,1896-02-14,Centre Forward,18,9,https://www.national-football-teams.com/club/7543/1932_1/Sc_Nimes.html,nft:45825,Andrew Wilson,Scotland,18
+1932,Excelsior Roubaix,Noël Liétaer,1908-11-17,Midfielder,17,2,https://www.national-football-teams.com/club/7149/1932_1/Excelsior_Roubaix.html,nft:29194,Noël Liétaer,France,17
+1932,Excelsior Roubaix,Célestin Delmer,1907-02-15,Midfielder,17,1,https://www.national-football-teams.com/club/7149/1932_1/Excelsior_Roubaix.html,nft:29253,Célestin Delmer,France,17
+1932,Excelsior Roubaix,Marcel Langiller,1908-06-02,Left Winger,17,5,https://www.national-football-teams.com/club/7149/1932_1/Excelsior_Roubaix.html,nft:18790,Marcel Langiller,France,17
+1932,OGC Nice,Raoul Chaisaz,1908-08-09,Goalkeeper,4,0,https://www.national-football-teams.com/club/849/1932_1/Ogc_Nice.html,nft:43769,Raoul Chaisaz,France,4
+1932,Club Français,Maurice Banide,1905-05-19,Centre Half,13,3,https://www.national-football-teams.com/club/7009/1932_1/Club_Francais_Paris.html,nft:43725,Maurice Banide,France,13
+1932,Club Français,Jean Laurent,1906-12-30,Midfielder,12,0,https://www.national-football-teams.com/club/7009/1932_1/Club_Francais_Paris.html,nft:43772,Jean Laurent,France,12
+1932,Club Français,Lucien Laurent,1907-12-10,Right Winger,18,8,https://www.national-football-teams.com/club/7009/1932_1/Club_Francais_Paris.html,nft:24610,Lucien Laurent,France,18
+1932,Club Français,Robert Mercier,1909-10-14,Centre Forward,16,15,https://www.national-football-teams.com/club/7009/1932_1/Club_Francais_Paris.html,nft:29180,Robert Mercier,France,16
+1932,Club Français,Jules Monsallier,1907-01-23,Right Winger,8,5,https://www.national-football-teams.com/club/7009/1932_1/Club_Francais_Paris.html,nft:43730,Jules Monsallier,France,8
+1932,Hyères FC,Rudolf Wetzer,1901-03-17,Striker,13,5,https://www.national-football-teams.com/club/5272/1932_1/Hyeres_Fc.html,nft:36532,Rudolf Wetzer,Romania,13
+1932,FC Mulhouse,Ferenc Plattkó,1898-12-02,Goalkeeper,8,0,https://www.national-football-teams.com/club/896/1932_1/Fc_Mulhouse.html,nft:58563,Ferenc Plattkó,Hungary,8
+1932,FC Mulhouse,Émile Friess,1901-02-24,Goalkeeper,4,0,https://www.national-football-teams.com/club/896/1932_1/Fc_Mulhouse.html,nft:51753,Émile Friess,France,4
+1932,FC Mulhouse,Willy Lieb,1904-02-13,Midfielder,4,0,https://www.national-football-teams.com/club/896/1932_1/Fc_Mulhouse.html,nft:44184,Willy Lieb,France,4
+1932,FC Mulhouse,Marcel Kauffmann,1910-05-22,Striker,12,10,https://www.national-football-teams.com/club/896/1932_1/Fc_Mulhouse.html,nft:43765,Marcel Kauffmann,France,12
+1932,FC Mulhouse,Pierre Korb,1908-04-20,Left Winger,12,1,https://www.national-football-teams.com/club/896/1932_1/Fc_Mulhouse.html,nft:43739,Pierre Korb,France,12
+1932,FC Antibes,Laurent Henric,1905-03-20,Goalkeeper,17,0,https://www.national-football-teams.com/club/7175/1932_1/Olympique_Antibes.html,nft:44183,Laurent Henric,France,17
+1932,FC Antibes,Louis Cazal,1906-10-24,Midfielder,13,5,https://www.national-football-teams.com/club/7175/1932_1/Olympique_Antibes.html,nft:43781,Louis Cazal,France,13
+1932,FC Antibes,Alex Villaplane,,Midfielder,13,1,https://www.national-football-teams.com/club/7175/1932_1/Olympique_Antibes.html,nft:42284,Alex Villaplane,France,13
+1932,FC Antibes,Joseph Rodriguez,1908-05-26,Striker,13,3,https://www.national-football-teams.com/club/7175/1932_1/Olympique_Antibes.html,nft:43774,Joseph Rodriguez,France,13
+1932,AS Cannes,Édouard Crut,1901-04-16,Inside Left,14,6,https://www.national-football-teams.com/club/881/1932_1/As_Cannes.html,nft:40850,Édouard Crut,France,14
+1932,AS Cannes,Charles Bardot,1904-04-07,Centre Forward,14,5,https://www.national-football-teams.com/club/881/1932_1/As_Cannes.html,nft:43768,Charles Bardot,France,14
+1932,AS Cannes,Raoul Dutheil,1899-12-30,Striker,11,0,https://www.national-football-teams.com/club/881/1932_1/As_Cannes.html,nft:44180,Raoul Dutheil,France,11
+1932,FC Sochaux,Antonio Lozès,1905-05-19,Goalkeeper,13,0,https://www.national-football-teams.com/club/846/1932_1/Fc_Sochaux_Montbeliard.html,nft:43783,Antonio Lozès,France,13
+1932,FC Sochaux,Étienne Mattler,1905-12-25,Right Back,18,0,https://www.national-football-teams.com/club/846/1932_1/Fc_Sochaux_Montbeliard.html,nft:18580,Étienne Mattler,France,18
+1932,FC Sochaux,Maxime Lehmann,1906-12-17,Left Half,18,1,https://www.national-football-teams.com/club/846/1932_1/Fc_Sochaux_Montbeliard.html,nft:29195,Maxime Lehmann,France,18
+1932,FC Sochaux,René Kenner,1906-04-21,Midfielder,2,0,https://www.national-football-teams.com/club/846/1932_1/Fc_Sochaux_Montbeliard.html,nft:44280,René Kenner,France,2
+1932,FC Sochaux,André Maschinot,1903-06-28,Striker,18,9,https://www.national-football-teams.com/club/846/1932_1/Fc_Sochaux_Montbeliard.html,nft:43785,André Maschinot,France,18
+1932,SO Montpellier,Roger Rolhion,1909-01-04,Defender,18,1,https://www.national-football-teams.com/club/7524/1932_1/So_Montpellier.html,nft:29163,Roger Rolhion,France,18
+1932,SO Montpellier,Joseph Kaucsar,,Midfielder,18,0,https://www.national-football-teams.com/club/7524/1932_1/So_Montpellier.html,nft:43738,Joseph Kaucsar,France,18
+1932,SO Montpellier,Pierre Hornus,1908-02-01,Midfielder,11,0,https://www.national-football-teams.com/club/7524/1932_1/So_Montpellier.html,nft:43779,Pierre Hornus,France,11
+1932,SO Montpellier,István Závodi,1906-07-27,Striker,16,13,https://www.national-football-teams.com/club/7524/1932_1/So_Montpellier.html,nft:85196,István Závodi,Hungary,16
+1932,CA Paris,Georges Rose,1910-04-30,Left Winger,17,6,https://www.national-football-teams.com/club/4022/1932_1/Ca_Paris.html,nft:43742,Georges Rose,France,17
+1932,CA Paris,Louis Finot,1909-07-08,Right Winger,15,2,https://www.national-football-teams.com/club/4022/1932_1/Ca_Paris.html,nft:43737,Louis Finot,France,15
+1932,Stade Rennais,Jaroslav Bouček,1912-11-13,Midfielder,15,1,https://www.national-football-teams.com/club/857/1932_1/Stade_Rennais.html,nft:20211,Jaroslav Bouček,Czechoslovakia,15
+1932,Stade Rennais,Hervé Marc,1903-10-12,Midfielder,8,0,https://www.national-football-teams.com/club/857/1932_1/Stade_Rennais.html,nft:43784,Hervé Marc,France,8
+1932,Stade Rennais,Adolphe Touffait,1907-03-29,Midfielder,8,0,https://www.national-football-teams.com/club/857/1932_1/Stade_Rennais.html,nft:43776,Adolphe Touffait,France,8
+1932,SC Fives,Ernest Libérati,1906-03-22,Striker,17,11,https://www.national-football-teams.com/club/7201/1932_1/Sc_Fives.html,nft:24603,Ernest Libérati,France,17
+1932,SC Fives,André Cheuva,1908-05-30,Inside Right,13,9,https://www.national-football-teams.com/club/7201/1932_1/Sc_Fives.html,nft:24602,André Cheuva,France,13
+1932,Red Star,Alexis Thépot,1906-07-30,Goalkeeper,16,0,https://www.national-football-teams.com/club/13400/1932_1/Red_Star_Olympique_Audonien.html,nft:43734,Alexis Thépot,France,16
+1932,Red Star,Jacques Mairesse,1905-02-27,Defender,15,0,https://www.national-football-teams.com/club/13400/1932_1/Red_Star_Olympique_Audonien.html,nft:43740,Jacques Mairesse,France,15
+1932,Red Star,Augustin Chantrel,1908-07-08,Right Half,17,0,https://www.national-football-teams.com/club/13400/1932_1/Red_Star_Olympique_Audonien.html,nft:43744,Augustin Chantrel,France,17
+1932,Red Star,Alfred Aston,1912-05-16,Right Winger,14,3,https://www.national-football-teams.com/club/13400/1932_1/Red_Star_Olympique_Audonien.html,nft:18774,Alfred Aston,France,14
+1932,FC Metz,Béla Guttmann,1899-01-27,Defender,1,0,https://www.national-football-teams.com/club/843/1932_1/Fc_Metz.html,nft:45021,Béla Guttmann,Hungary,1
+1932,FC Metz,Charles Fosset,1910-01-25,Midfielder,18,5,https://www.national-football-teams.com/club/843/1932_1/Fc_Metz.html,nft:43720,Charles Fosset,France,18
+1932,FC Metz,Mathieu André,1909-04-08,Midfielder,18,0,https://www.national-football-teams.com/club/843/1932_1/Fc_Metz.html,nft:43716,Mathieu André,France,18
+1932,FC Metz,Aimé Nuic,1912-07-08,Midfielder,5,2,https://www.national-football-teams.com/club/843/1932_1/Fc_Metz.html,nft:43731,Aimé Nuic,France,5
+1932,Olympique Alès,Jean Batmale,,Midfielder,4,0,https://www.national-football-teams.com/club/910/1932_1/Olympique_Ales.html,nft:51717,Jean Batmale,France,4
+1933,FC Sète,René Llense,1913-07-14,Goalkeeper,26,0,https://www.national-football-teams.com/club/886/1933_1/Fc_Sete.html,nft:29193,René Llense,France,26
+1933,FC Sète,Marcel Capelle,1904-02-25,Defender,11,0,https://www.national-football-teams.com/club/886/1933_1/Fc_Sete.html,nft:43777,Marcel Capelle,France,11
+1933,FC Sète,Louis Gabrillargues,1914-06-16,Centre Half,25,0,https://www.national-football-teams.com/club/886/1933_1/Fc_Sete.html,nft:25901,Louis Gabrillargues,France,25
+1933,FC Sète,René Dedieu,1899-08-27,Midfielder,1,0,https://www.national-football-teams.com/club/886/1933_1/Fc_Sete.html,nft:44286,René Dedieu,France,1
+1933,FC Sète,Ivan Bek,1909-10-29,Centre Forward,26,14,https://www.national-football-teams.com/club/886/1933_1/Fc_Sete.html,nft:22863,Ivan Bek,France,26
+1933,FC Sète,Jules Monsallier,1907-01-23,Right Winger,25,9,https://www.national-football-teams.com/club/886/1933_1/Fc_Sete.html,nft:43730,Jules Monsallier,France,25
+1933,FC Sète,Ali Benouna,1908-05-16,Left Winger,24,6,https://www.national-football-teams.com/club/886/1933_1/Fc_Sete.html,nft:29305,Ali Benouna,France,24
+1933,SC Fives,Joseph Gonzales,1907-02-19,Defender,26,0,https://www.national-football-teams.com/club/7201/1933_1/Sc_Fives.html,nft:43728,Joseph Gonzales,France,26
+1933,SC Fives,Franz Czernicky,,Defender,20,0,https://www.national-football-teams.com/club/7201/1933_1/Sc_Fives.html,nft:43304,Franz Czernicky,Austria,20
+1933,SC Fives,André Cheuva,1908-05-30,Inside Right,26,3,https://www.national-football-teams.com/club/7201/1933_1/Sc_Fives.html,nft:24602,André Cheuva,France,26
+1933,SC Fives,Ernest Libérati,1906-03-22,Striker,25,15,https://www.national-football-teams.com/club/7201/1933_1/Sc_Fives.html,nft:24603,Ernest Libérati,France,25
+1933,SC Fives,Václav Bára,1908-06-15,Striker,20,19,https://www.national-football-teams.com/club/7201/1933_1/Sc_Fives.html,nft:43146,Václav Bára,Czechoslovakia,20
+1933,Olympique Marseille,Laurent Di Lorto,1909-01-01,Goalkeeper,24,0,https://www.national-football-teams.com/club/851/1933_1/Olympique_Marseille.html,nft:18789,Laurent Di Lorto,France,24
+1933,Olympique Marseille,Charles Allé,1904-07-03,Goalkeeper,1,0,https://www.national-football-teams.com/club/851/1933_1/Olympique_Marseille.html,nft:44175,Charles Allé,France,1
+1933,Olympique Marseille,Max Charbit,1908-06-17,Defensive Midfielder,25,0,https://www.national-football-teams.com/club/851/1933_1/Olympique_Marseille.html,nft:43733,Max Charbit,France,25
+1933,Olympique Marseille,Leopold Drucker,1903-02-22,Midfielder,16,0,https://www.national-football-teams.com/club/851/1933_1/Olympique_Marseille.html,nft:43261,Leopold Drucker,Austria,16
+1933,Olympique Marseille,Jean Boyer,1901-02-02,Centre Forward,26,15,https://www.national-football-teams.com/club/851/1933_1/Olympique_Marseille.html,nft:44177,Jean Boyer,France,26
+1933,Olympique Marseille,József Eisenhoffer,1900-11-08,Striker,26,6,https://www.national-football-teams.com/club/851/1933_1/Olympique_Marseille.html,nft:85438,József Eisenhoffer,Hungary,26
+1933,Olympique Marseille,Joseph Alcazar,1911-06-15,Centre Forward,23,19,https://www.national-football-teams.com/club/851/1933_1/Olympique_Marseille.html,nft:43732,Joseph Alcazar,France,23
+1933,Olympique Marseille,Vilmos Kohut,1906-07-17,Left Winger,23,16,https://www.national-football-teams.com/club/851/1933_1/Olympique_Marseille.html,nft:29219,Vilmos Kohut,Hungary,23
+1933,Olympique Marseille,Émile Zermani,,Right Winger,18,5,https://www.national-football-teams.com/club/851/1933_1/Olympique_Marseille.html,nft:29138,Émile Zermani,France,18
+1933,Olympique Marseille,Raymond Durand,1908-01-29,Right Winger,8,2,https://www.national-football-teams.com/club/851/1933_1/Olympique_Marseille.html,nft:43778,Raymond Durand,France,8
+1933,Olympique Lillois,Robert Défossé,1909-06-19,Goalkeeper,26,0,https://www.national-football-teams.com/club/9948/1933_1/Olympique_Lillois.html,nft:29254,Robert Défossé,France,26
+1933,Olympique Lillois,Georges Beaucourt,1912-04-15,Defender,25,1,https://www.national-football-teams.com/club/9948/1933_1/Olympique_Lillois.html,nft:29308,Georges Beaucourt,France,25
+1933,Olympique Lillois,Jules Vandooren,1908-12-30,Defender,23,0,https://www.national-football-teams.com/club/9948/1933_1/Olympique_Lillois.html,nft:18824,Jules Vandooren,France,23
+1933,Olympique Lillois,Georges Meuris,1907-03-14,Midfielder,23,3,https://www.national-football-teams.com/club/9948/1933_1/Olympique_Lillois.html,nft:29177,Georges Meuris,France,23
+1933,Olympique Lillois,André Simonyi,1914-03-31,Striker,22,19,https://www.national-football-teams.com/club/9948/1933_1/Olympique_Lillois.html,nft:29153,André Simonyi,France,22
+1933,Olympique Lillois,Jacques Delannoy,1912-08-05,Striker,17,6,https://www.national-football-teams.com/club/9948/1933_1/Olympique_Lillois.html,nft:43770,Jacques Delannoy,France,17
+1933,Olympique Lillois,Jules Bigot,1915-10-22,Centre Forward,2,0,https://www.national-football-teams.com/club/9948/1933_1/Olympique_Lillois.html,nft:29302,Jules Bigot,France,2
+1933,Excelsior Roubaix,Noël Liétaer,1908-11-17,Midfielder,26,3,https://www.national-football-teams.com/club/7149/1933_1/Excelsior_Roubaix.html,nft:29194,Noël Liétaer,France,26
+1933,Excelsior Roubaix,Célestin Delmer,1907-02-15,Midfielder,25,3,https://www.national-football-teams.com/club/7149/1933_1/Excelsior_Roubaix.html,nft:29253,Célestin Delmer,France,25
+1933,Excelsior Roubaix,Jenő Kalmár,1908-03-21,Midfielder,10,1,https://www.national-football-teams.com/club/7149/1933_1/Excelsior_Roubaix.html,nft:85191,Jenő Kalmár,Hungary,10
+1933,Excelsior Roubaix,Marcel Langiller,1908-06-02,Left Winger,22,12,https://www.national-football-teams.com/club/7149/1933_1/Excelsior_Roubaix.html,nft:18790,Marcel Langiller,France,22
+1933,Excelsior Roubaix,Jean Sécember,1911-04-10,Centre Forward,19,9,https://www.national-football-teams.com/club/7149/1933_1/Excelsior_Roubaix.html,nft:29155,Jean Sécember,France,19
+1933,Stade Rennais,Phillip McCloy,1896-04-18,Defender,2,0,https://www.national-football-teams.com/club/857/1933_1/Stade_Rennais.html,nft:45807,Phillip McCloy,Scotland,2
+1933,Stade Rennais,Pepi Schneider,1901-02-03,Midfielder,21,2,https://www.national-football-teams.com/club/857/1933_1/Stade_Rennais.html,nft:22136,Pepi Schneider,Austria,21
+1933,Stade Rennais,Adolphe Touffait,1907-03-29,Midfielder,20,0,https://www.national-football-teams.com/club/857/1933_1/Stade_Rennais.html,nft:43776,Adolphe Touffait,France,20
+1933,Stade Rennais,Georges Rose,1910-04-30,Left Winger,25,4,https://www.national-football-teams.com/club/857/1933_1/Stade_Rennais.html,nft:43742,Georges Rose,France,25
+1933,FC Antibes,Joseph Rodriguez,1908-05-26,Striker,11,4,https://www.national-football-teams.com/club/15274/1933_1/Fc_Antibes.html,nft:43774,Joseph Rodriguez,France,11
+1933,SO Montpellier,Roger Rolhion,1909-01-04,Defender,25,4,https://www.national-football-teams.com/club/7524/1933_1/So_Montpellier.html,nft:29163,Roger Rolhion,France,25
+1933,SO Montpellier,Abdelkader Ben Bouali,1912-10-25,Defender,18,1,https://www.national-football-teams.com/club/7524/1933_1/So_Montpellier.html,nft:43718,Abdelkader Ben Bouali,France,18
+1933,SO Montpellier,Manuel Anatol,1903-05-08,Defender,16,0,https://www.national-football-teams.com/club/7524/1933_1/So_Montpellier.html,nft:43735,Manuel Anatol,France,16
+1933,SO Montpellier,István Závodi,1906-07-27,Striker,17,13,https://www.national-football-teams.com/club/7524/1933_1/So_Montpellier.html,nft:85196,István Závodi,Hungary,17
+1933,Sporting Club Nîmois,André Chardar,1906-10-07,Defender,26,0,https://www.national-football-teams.com/club/7543/1933_1/Sc_Nimes.html,nft:43745,André Chardar,France,26
+1933,Sporting Club Nîmois,Albert Polge,1909-11-29,Left Half,15,3,https://www.national-football-teams.com/club/7543/1933_1/Sc_Nimes.html,nft:43741,Albert Polge,France,15
+1933,AS Cannes,Charles Bardot,1904-04-07,Centre Forward,12,6,https://www.national-football-teams.com/club/881/1933_1/As_Cannes.html,nft:43768,Charles Bardot,France,12
+1933,Racing Club de France,Rudolf Hiden,1909-03-09,Goalkeeper,24,0,https://www.national-football-teams.com/club/902/1933_1/Racing_Club_Paris.html,nft:22009,Rudolf Hiden,Austria,24
+1933,Racing Club de France,Raoul Diagne,1910-11-10,Midfielder,23,0,https://www.national-football-teams.com/club/902/1933_1/Racing_Club_Paris.html,nft:18841,Raoul Diagne,France,23
+1933,Racing Club de France,Edmond Delfour,1907-11-01,Centre Half,22,4,https://www.national-football-teams.com/club/902/1933_1/Racing_Club_Paris.html,nft:18698,Edmond Delfour,France,22
+1933,Racing Club de France,Émile Scharwath,1904-07-20,Midfielder,22,0,https://www.national-football-teams.com/club/902/1933_1/Racing_Club_Paris.html,nft:43743,Émile Scharwath,France,22
+1933,Racing Club de France,Auguste Jordan,1909-02-21,Defensive Midfielder,20,1,https://www.national-football-teams.com/club/902/1933_1/Racing_Club_Paris.html,nft:29223,Auguste Jordan,France,20
+1933,Racing Club de France,Jean Gautheroux,1909-02-11,Centre Half,10,0,https://www.national-football-teams.com/club/902/1933_1/Racing_Club_Paris.html,nft:43727,Jean Gautheroux,France,10
+1933,Racing Club de France,Émile Veinante,1907-06-12,Inside Left,26,14,https://www.national-football-teams.com/club/902/1933_1/Racing_Club_Paris.html,nft:18819,Émile Veinante,France,26
+1933,Racing Club de France,Marcel Galey,,Striker,26,6,https://www.national-football-teams.com/club/902/1933_1/Racing_Club_Paris.html,nft:44181,Marcel Galey,France,26
+1933,FC Sochaux,Étienne Mattler,1905-12-25,Right Back,28,1,https://www.national-football-teams.com/club/846/1933_1/Fc_Sochaux_Montbeliard.html,nft:18580,Étienne Mattler,France,28
+1933,FC Sochaux,Maxime Lehmann,1906-12-17,Left Half,24,2,https://www.national-football-teams.com/club/846/1933_1/Fc_Sochaux_Montbeliard.html,nft:29195,Maxime Lehmann,France,24
+1933,FC Sochaux,André Maschinot,1903-06-28,Striker,26,9,https://www.national-football-teams.com/club/846/1933_1/Fc_Sochaux_Montbeliard.html,nft:43785,André Maschinot,France,26
+1933,FC Sochaux,Roger Courtois,1912-05-30,Centre Forward,23,23,https://www.national-football-teams.com/club/846/1933_1/Fc_Sochaux_Montbeliard.html,nft:18823,Roger Courtois,France,23
+1933,OGC Nice,Edmond Kramer,1906-08-12,Attacking Midfielder,26,6,https://www.national-football-teams.com/club/849/1933_1/Ogc_Nice.html,nft:39512,Edmond Kramer,Switzerland,26
+1933,OGC Nice,Alex Villaplane,,Midfielder,22,8,https://www.national-football-teams.com/club/849/1933_1/Ogc_Nice.html,nft:42284,Alex Villaplane,France,22
+1933,OGC Nice,Raymond Sentubéry,1901-11-22,Midfielder,19,4,https://www.national-football-teams.com/club/849/1933_1/Ogc_Nice.html,nft:51705,Raymond Sentubéry,France,19
+1933,CA Paris,Lucien Laurent,1907-12-10,Right Winger,24,11,https://www.national-football-teams.com/club/4022/1933_1/Ca_Paris.html,nft:24610,Lucien Laurent,France,24
+1933,CA Paris,Louis Finot,1909-07-08,Right Winger,21,1,https://www.national-football-teams.com/club/4022/1933_1/Ca_Paris.html,nft:43737,Louis Finot,France,21
+1957,Stade Reims,Dominique Colonna,,Goalkeeper,32,0,https://www.national-football-teams.com/club/892/1957_1/Stade_Reims.html,nft:29262,Dominique Colonna,France,32
+1957,Stade Reims,Robert Jonquet,1925-05-03,Centre Back,34,0,https://www.national-football-teams.com/club/892/1957_1/Stade_Reims.html,nft:18578,Robert Jonquet,France,34
+1957,Stade Reims,Simon Zimny,1927-05-18,Right Back,29,0,https://www.national-football-teams.com/club/892/1957_1/Stade_Reims.html,nft:29136,Simon Zimny,France,29
+1957,Stade Reims,Bruno Rodzik,1935-05-29,Right Back,5,0,https://www.national-football-teams.com/club/892/1957_1/Stade_Reims.html,nft:18830,Bruno Rodzik,France,5
+1957,Stade Reims,Armand Penverne,1926-11-26,Centre Half,33,1,https://www.national-football-teams.com/club/892/1957_1/Stade_Reims.html,nft:18708,Armand Penverne,France,33
+1957,Stade Reims,Robert Siatka,1934-06-20,Left Midfielder,30,1,https://www.national-football-teams.com/club/892/1957_1/Stade_Reims.html,nft:29154,Robert Siatka,France,30
+1957,Stade Reims,Michel Leblond,1932-05-10,Midfielder,29,3,https://www.national-football-teams.com/club/892/1957_1/Stade_Reims.html,nft:29200,Michel Leblond,France,29
+1957,Stade Reims,Roger Piantoni,1931-12-26,Striker,32,17,https://www.national-football-teams.com/club/892/1957_1/Stade_Reims.html,nft:18743,Roger Piantoni,France,32
+1957,Stade Reims,René Bliard,1932-11-18,Striker,32,15,https://www.national-football-teams.com/club/892/1957_1/Stade_Reims.html,nft:29300,René Bliard,France,32
+1957,Stade Reims,Jean Vincent,1930-11-29,Left Winger,31,8,https://www.national-football-teams.com/club/892/1957_1/Stade_Reims.html,nft:18581,Jean Vincent,France,31
+1957,Stade Reims,Just Fontaine,1933-08-18,Centre Forward,26,34,https://www.national-football-teams.com/club/892/1957_1/Stade_Reims.html,nft:18812,Just Fontaine,France,26
+1957,Nîmes Olympique,Maurice Lafont,,Defender,34,0,https://www.national-football-teams.com/club/889/1957_1/Nimes_Olympique.html,nft:40029,Maurice Lafont,France,34
+1957,Nîmes Olympique,Mustapha Bettache,1931-01-20,Right Back,29,2,https://www.national-football-teams.com/club/889/1957_1/Nimes_Olympique.html,nft:99587,Mustapha Bettache,Morocco,29
+1957,Nîmes Olympique,Salah Djebaïli,1937-04-17,Midfielder,3,0,https://www.national-football-teams.com/club/889/1957_1/Nimes_Olympique.html,nft:51563,Salah Djebaïli,Algeria,3
+1957,Nîmes Olympique,Hassan Akesbi,1934-12-05,Striker,34,15,https://www.national-football-teams.com/club/889/1957_1/Nimes_Olympique.html,nft:21247,Hassan Akesbi,Morocco,34
+1957,Nîmes Olympique,Henri Skiba,1927-07-14,Striker,34,15,https://www.national-football-teams.com/club/889/1957_1/Nimes_Olympique.html,nft:20941,Henri Skiba,France,34
+1957,Nîmes Olympique,Bernard Rahis,1933-02-12,Striker,25,14,https://www.national-football-teams.com/club/889/1957_1/Nimes_Olympique.html,nft:29167,Bernard Rahis,France,25
+1957,AS Monaco,Abderrahmane Boubekeur,1931-03-13,Goalkeeper,5,0,https://www.national-football-teams.com/club/841/1957_1/As_Monaco.html,nft:51565,Abderrahmane Boubekeur,Algeria,5
+1957,AS Monaco,Raymond Kaelbel,1932-01-31,Defender,34,6,https://www.national-football-teams.com/club/841/1957_1/As_Monaco.html,nft:18749,Raymond Kaelbel,France,34
+1957,AS Monaco,Mustapha Zitouni,1928-10-19,Centre Back,26,0,https://www.national-football-teams.com/club/841/1957_1/As_Monaco.html,nft:28606,Mustapha Zitouni,France,26
+1957,AS Monaco,François Ludo,1930-03-04,Midfielder,33,2,https://www.national-football-teams.com/club/841/1957_1/As_Monaco.html,nft:29191,François Ludo,France,33
+1957,AS Monaco,Michel Hidalgo,1933-03-22,Centre Midfielder,30,5,https://www.national-football-teams.com/club/841/1957_1/As_Monaco.html,nft:29237,Michel Hidalgo,France,30
+1957,AS Monaco,Henri Biancheri,1932-07-10,Defensive Midfielder,28,5,https://www.national-football-teams.com/club/841/1957_1/As_Monaco.html,nft:21246,Henri Biancheri,France,28
+1957,AS Monaco,Abdelaziz Ben Tifour,1927-07-25,Midfielder,26,1,https://www.national-football-teams.com/club/841/1957_1/As_Monaco.html,nft:29306,Abdelaziz Ben Tifour,France,26
+1957,AS Monaco,Léon Glovacki,1928-02-19,Striker,30,10,https://www.national-football-teams.com/club/841/1957_1/As_Monaco.html,nft:29241,Léon Glovacki,France,30
+1957,AS Monaco,Serge Roy,1932-11-09,Striker,22,12,https://www.national-football-teams.com/club/841/1957_1/As_Monaco.html,nft:29162,Serge Roy,France,22
+1957,Angers SCO,Marcel Loncle,1936-01-05,Attacking Midfielder,28,9,https://www.national-football-teams.com/club/875/1957_1/Angers_Sco.html,nft:35459,Marcel Loncle,France,28
+1957,Angers SCO,Amar Rouaï,1932-03-09,Left Half,27,7,https://www.national-football-teams.com/club/875/1957_1/Angers_Sco.html,nft:51567,Amar Rouaï,Algeria,27
+1957,Angers SCO,Stéphane Bruey,1932-12-01,Centre Forward,34,15,https://www.national-football-teams.com/club/875/1957_1/Angers_Sco.html,nft:29295,Stéphane Bruey,France,34
+1957,UA Sedan-Torcy,Pierre Bernard,1932-01-27,Goalkeeper,25,0,https://www.national-football-teams.com/club/12226/1957_1/Ua_Sedan_Torcy.html,nft:18827,Pierre Bernard,France,25
+1957,UA Sedan-Torcy,Maryan Synakowski,1936-03-14,Centre Back,24,1,https://www.national-football-teams.com/club/12226/1957_1/Ua_Sedan_Torcy.html,nft:18870,Maryan Synakowski,France,24
+1957,UA Sedan-Torcy,Zacharie Noah,1937-02-02,Defender,9,0,https://www.national-football-teams.com/club/12226/1957_1/Ua_Sedan_Torcy.html,nft:40643,Zacharie Noah,Cameroon,9
+1957,UA Sedan-Torcy,Max Fulgenzy,1934-06-26,Midfielder,29,1,https://www.national-football-teams.com/club/12226/1957_1/Ua_Sedan_Torcy.html,nft:18828,Max Fulgenzy,France,29
+1957,UA Sedan-Torcy,Célestin Oliver,1930-07-12,Striker,32,14,https://www.national-football-teams.com/club/12226/1957_1/Ua_Sedan_Torcy.html,nft:40030,Célestin Oliver,France,32
+1957,LOSC Lille,Guillaume Bieganski,1932-11-03,Defender,26,0,https://www.national-football-teams.com/club/852/1957_1/Lille_Osc.html,nft:29303,Guillaume Bieganski,France,26
+1957,LOSC Lille,Antoine Pazur,1931-01-03,Defender,20,0,https://www.national-football-teams.com/club/852/1957_1/Lille_Osc.html,nft:51830,Antoine Pazur,France,20
+1957,LOSC Lille,François Heutte,1938-02-21,Centre Forward,31,12,https://www.national-football-teams.com/club/852/1957_1/Lille_Osc.html,nft:29238,François Heutte,France,31
+1957,LOSC Lille,André Strappe,1928-02-23,Striker,31,3,https://www.national-football-teams.com/club/852/1957_1/Lille_Osc.html,nft:18822,André Strappe,France,31
+1957,LOSC Lille,Yvon Douis,1935-05-16,Right Winger,30,13,https://www.national-football-teams.com/club/852/1957_1/Lille_Osc.html,nft:18834,Yvon Douis,France,30
+1957,AS Saint-Etienne,Claude Abbes,1927-05-24,Goalkeeper,26,0,https://www.national-football-teams.com/club/861/1957_1/As_Saint_Etienne.html,nft:29343,Claude Abbes,France,26
+1957,AS Saint-Etienne,Richard Tylinski,,Centre Back,27,1,https://www.national-football-teams.com/club/861/1957_1/As_Saint_Etienne.html,nft:29147,Richard Tylinski,France,27
+1957,AS Saint-Etienne,René Domingo,1928-12-28,Midfielder,34,6,https://www.national-football-teams.com/club/861/1957_1/As_Saint_Etienne.html,nft:25902,René Domingo,France,34
+1957,AS Saint-Etienne,Yvon Goujon,1937-01-21,Midfielder,29,7,https://www.national-football-teams.com/club/861/1957_1/As_Saint_Etienne.html,nft:18945,Yvon Goujon,France,29
+1957,AS Saint-Etienne,René Ferrier,1936-12-07,Attacking Midfielder,26,6,https://www.national-football-teams.com/club/861/1957_1/As_Saint_Etienne.html,nft:18817,René Ferrier,France,26
+1957,AS Saint-Etienne,Rachid Mekhloufi,1936-08-12,Attacking Midfielder,25,4,https://www.national-football-teams.com/club/861/1957_1/As_Saint_Etienne.html,nft:21561,Rachid Mekhloufi,France,25
+1957,AS Saint-Etienne,Robert Herbin,1939-03-30,Defensive Midfielder,24,2,https://www.national-football-teams.com/club/861/1957_1/As_Saint_Etienne.html,nft:18821,Robert Herbin,France,24
+1957,AS Saint-Etienne,Georges Peyroche,1937-01-27,Midfielder,16,1,https://www.national-football-teams.com/club/861/1957_1/As_Saint_Etienne.html,nft:29173,Georges Peyroche,France,16
+1957,Olympique Lyon,André Lerond,1930-12-06,Centre Back,27,0,https://www.national-football-teams.com/club/850/1957_1/Olympique_Lyonnais.html,nft:18777,André Lerond,France,27
+1957,Olympique Lyon,Lucien Cossou,1936-01-29,Attacking Midfielder,29,10,https://www.national-football-teams.com/club/850/1957_1/Olympique_Lyonnais.html,nft:18953,Lucien Cossou,France,29
+1957,Olympique Lyon,Abdelhamid Kermali,1931-04-24,Midfielder,25,9,https://www.national-football-teams.com/club/850/1957_1/Olympique_Lyonnais.html,nft:51570,Abdelhamid Kermali,Algeria,25
+1957,Racing Club de France,Jean Taillandier,1938-01-22,Goalkeeper,18,0,https://www.national-football-teams.com/club/902/1957_1/Racing_Club_Paris.html,nft:35546,Jean Taillandier,France,18
+1957,Racing Club de France,Bruno Bollini,,Centre Back,33,6,https://www.national-football-teams.com/club/902/1957_1/Racing_Club_Paris.html,nft:29299,Bruno Bollini,France,33
+1957,Racing Club de France,Roger Marche,1924-03-05,Left Back,31,0,https://www.national-football-teams.com/club/902/1957_1/Racing_Club_Paris.html,nft:18577,Roger Marche,France,31
+1957,Racing Club de France,Carlos Sosa,1919-07-22,Defender,29,0,https://www.national-football-teams.com/club/902/1957_1/Racing_Club_Paris.html,nft:49820,Carlos Sosa,Argentina,29
+1957,Racing Club de France,Guy Sénac,1932-03-13,Defensive Midfielder,23,3,https://www.national-football-teams.com/club/902/1957_1/Racing_Club_Paris.html,nft:35467,Guy Sénac,France,23
+1957,Racing Club de France,Abderrahman Mahjoub,1929-04-25,Midfielder,13,2,https://www.national-football-teams.com/club/902/1957_1/Racing_Club_Paris.html,nft:40041,Abderrahman Mahjoub,Morocco,13
+1957,Racing Club de France,Ahmed Tibari,1934-11-30,Defensive Midfielder,6,0,https://www.national-football-teams.com/club/902/1957_1/Racing_Club_Paris.html,nft:99582,Ahmed Tibari,Morocco,6
+1957,Racing Club de France,Pierre Grillet,1932-03-21,Striker,26,4,https://www.national-football-teams.com/club/902/1957_1/Racing_Club_Paris.html,nft:29240,Pierre Grillet,France,26
+1957,Racing Club de France,Thadée Cisowski,1927-02-16,Centre Forward,14,9,https://www.national-football-teams.com/club/902/1957_1/Racing_Club_Paris.html,nft:18858,Thadée Cisowski,France,14
+1957,Racing Club de France,Brahim Zahar,1935-03-25,Striker,7,2,https://www.national-football-teams.com/club/902/1957_1/Racing_Club_Paris.html,nft:99586,Brahim Zahar,Morocco,7
+1957,Toulouse FC (1937–1967),Jean Wendling,1934-08-23,Right Back,34,0,https://www.national-football-teams.com/club/847/1957_1/Toulouse_Fc.html,nft:18804,Jean Wendling,France,34
+1957,Toulouse FC (1937–1967),Marius Bruat,1930-06-27,Defender,31,1,https://www.national-football-teams.com/club/847/1957_1/Toulouse_Fc.html,nft:29296,Marius Bruat,France,31
+1957,Toulouse FC (1937–1967),Richard Boucher,1932-03-01,Defender,30,1,https://www.national-football-teams.com/club/847/1957_1/Toulouse_Fc.html,nft:24605,Richard Boucher,France,30
+1957,Toulouse FC (1937–1967),Lucien Muller,,Attacking Midfielder,32,6,https://www.national-football-teams.com/club/847/1957_1/Toulouse_Fc.html,nft:18853,Lucien Muller,France,32
+1957,Toulouse FC (1937–1967),Pierre Cahuzac,1927-07-03,Midfielder,30,2,https://www.national-football-teams.com/club/847/1957_1/Toulouse_Fc.html,nft:24607,Pierre Cahuzac,France,30
+1957,Toulouse FC (1937–1967),Saïd Brahimi,1931-03-14,Midfielder,22,3,https://www.national-football-teams.com/club/847/1957_1/Toulouse_Fc.html,nft:24606,Saïd Brahimi,France,22
+1957,Toulouse FC (1937–1967),Aulis Rytkönen,1929-01-05,Attacking Midfielder,16,0,https://www.national-football-teams.com/club/847/1957_1/Toulouse_Fc.html,nft:46387,Aulis Rytkönen,Finland,16
+1957,Toulouse FC (1937–1967),Ernest Schultz,1931-01-29,Striker,34,21,https://www.national-football-teams.com/club/847/1957_1/Toulouse_Fc.html,nft:29157,Ernest Schultz,France,34
+1957,RC Lens,Théo Szkudlapski,1935-11-17,Midfielder,31,9,https://www.national-football-teams.com/club/854/1957_1/Rc_Lens.html,nft:29148,Théo Szkudlapski,France,31
+1957,RC Lens,René Dereuddre,1930-06-26,Midfielder,30,6,https://www.national-football-teams.com/club/854/1957_1/Rc_Lens.html,nft:24608,René Dereuddre,France,30
+1957,RC Lens,Roger Boury,1925-12-30,Midfielder,5,0,https://www.national-football-teams.com/club/854/1957_1/Rc_Lens.html,nft:29298,Roger Boury,France,5
+1957,RC Lens,Michel Stievenard,,Striker,32,10,https://www.national-football-teams.com/club/854/1957_1/Rc_Lens.html,nft:29150,Michel Stievenard,France,32
+1957,RC Lens,Maryan Wisniewski,1937-02-01,Right Winger,28,9,https://www.national-football-teams.com/club/854/1957_1/Rc_Lens.html,nft:18773,Maryan Wisniewski,France,28
+1957,RC Lens,Casimir Koza,1935-01-25,Striker,1,0,https://www.national-football-teams.com/club/854/1957_1/Rc_Lens.html,nft:20940,Casimir Koza,France,1
+1957,FC Sochaux,Joseph Tellechéa,1926-11-27,Midfielder,33,0,https://www.national-football-teams.com/club/846/1957_1/Fc_Sochaux_Montbeliard.html,nft:35552,Joseph Tellechéa,France,33
+1957,FC Sochaux,Julien Stopyra,1933-01-10,Striker,33,6,https://www.national-football-teams.com/club/846/1957_1/Fc_Sochaux_Montbeliard.html,nft:35469,Julien Stopyra,France,33
+1957,FC Sochaux,René Gardien,1928-02-10,Striker,32,12,https://www.national-football-teams.com/club/846/1957_1/Fc_Sochaux_Montbeliard.html,nft:29243,René Gardien,France,32
+1957,FC Sochaux,Yngve Brodd,1930-06-09,Striker,31,18,https://www.national-football-teams.com/club/846/1957_1/Fc_Sochaux_Montbeliard.html,nft:29297,Yngve Brodd,Sweden,31
+1957,OGC Nice,Georges Lamia,1933-03-14,Goalkeeper,34,0,https://www.national-football-teams.com/club/849/1957_1/Ogc_Nice.html,nft:29208,Georges Lamia,France,34
+1957,OGC Nice,André Chorda,1938-02-20,Left Back,24,0,https://www.national-football-teams.com/club/849/1957_1/Ogc_Nice.html,nft:18816,André Chorda,France,24
+1957,OGC Nice,Alain Cornu,1936-12-12,Defender,9,0,https://www.national-football-teams.com/club/849/1957_1/Ogc_Nice.html,nft:29258,Alain Cornu,France,9
+1957,OGC Nice,Ferry Koczur,,Midfielder,30,4,https://www.national-football-teams.com/club/849/1957_1/Ogc_Nice.html,nft:29245,Ferry Koczur,France,30
+1957,OGC Nice,Vic Nurenberg,1930-11-20,Striker,33,10,https://www.national-football-teams.com/club/849/1957_1/Ogc_Nice.html,nft:60958,Vic Nurenberg,Luxembourg,33
+1957,OGC Nice,Jacques Foix,1930-11-26,Striker,33,8,https://www.national-football-teams.com/club/849/1957_1/Ogc_Nice.html,nft:18776,Jacques Foix,France,33
+1957,OGC Nice,Joseph Ujlaki,1929-08-10,Striker,33,8,https://www.national-football-teams.com/club/849/1957_1/Ogc_Nice.html,nft:18831,Joseph Ujlaki,France,33
+1957,OGC Nice,Jacques Faivre,1932-11-25,Left Winger,10,0,https://www.national-football-teams.com/club/849/1957_1/Ogc_Nice.html,nft:25903,Jacques Faivre,France,10
+1957,Olympique Ales,Dahmane Defnoun,1935-05-08,Centre Back,12,1,https://www.national-football-teams.com/club/910/1957_1/Olympique_Ales.html,nft:46507,Dahmane Defnoun,Algeria,12
+1957,Valenciennes FC,Louis Provelli,1939-04-21,Centre Back,2,0,https://www.national-football-teams.com/club/888/1957_1/Us_Valenciennes_Anzin.html,nft:35463,Louis Provelli,France,2
+1957,Valenciennes FC,Édouard Stako,1934-01-11,Attacking Midfielder,31,6,https://www.national-football-teams.com/club/888/1957_1/Us_Valenciennes_Anzin.html,nft:35468,Édouard Stako,France,31
+1957,Valenciennes FC,Bernard Chiarelli,1934-02-24,Midfielder,26,5,https://www.national-football-teams.com/club/888/1957_1/Us_Valenciennes_Anzin.html,nft:40031,Bernard Chiarelli,France,26
+1957,Olympique Marseille,Marcel Domingo,1924-01-15,Goalkeeper,18,0,https://www.national-football-teams.com/club/851/1957_1/Olympique_Marseille.html,nft:18829,Marcel Domingo,France,18
+1957,Olympique Marseille,Gunnar Johansson,1924-02-29,Centre Back,15,0,https://www.national-football-teams.com/club/851/1957_1/Olympique_Marseille.html,nft:18732,Gunnar Johansson,Sweden,15
+1957,Olympique Marseille,Jean-Jacques Marcel,1931-06-13,Defensive Midfielder,32,4,https://www.national-football-teams.com/club/851/1957_1/Olympique_Marseille.html,nft:18584,Jean-Jacques Marcel,France,32
+1957,Olympique Marseille,Roger Scotti,1925-07-25,Attacking Midfielder,19,3,https://www.national-football-teams.com/club/851/1957_1/Olympique_Marseille.html,nft:29156,Roger Scotti,France,19
+1957,Olympique Marseille,Stanislas Curyl,1929-04-24,Striker,28,6,https://www.national-football-teams.com/club/851/1957_1/Olympique_Marseille.html,nft:51833,Stanislas Curyl,France,28
+1957,Olympique Marseille,Erik Kuld Jensen,1925-06-10,Striker,26,6,https://www.national-football-teams.com/club/851/1957_1/Olympique_Marseille.html,nft:70470,Erik Kuld Jensen,Denmark,26
+1957,FC Metz,Marcel Adamczyk,1935-01-05,Right Back,18,0,https://www.national-football-teams.com/club/843/1957_1/Fc_Metz.html,nft:15449,Marcel Adamczyk,France,18
+1957,AS Beziers,Saïd Amara,1933-03-11,Midfielder,18,5,https://www.national-football-teams.com/club/6601/1957_1/As_Beziers.html,nft:20919,Saïd Amara,Algeria,18
+1957,AS Beziers,Ernst Stojaspal,1925-01-14,Striker,23,5,https://www.national-football-teams.com/club/6601/1957_1/As_Beziers.html,nft:20923,Ernst Stojaspal,Austria,23
+1957,AS Beziers,Leongino Unzaim,1925-05-16,Striker,8,2,https://www.national-football-teams.com/club/6601/1957_1/As_Beziers.html,nft:63262,Leongino Unzaim,Paraguay,8
+1970,Olympique Marseille,Ilija Pantelić,1942-08-02,Goalkeeper,2,0,https://www.national-football-teams.com/club/851/1970_1/Olympique_Marseille.html,nft:20060,Ilija Pantelić,Yugoslavia,
+1970,Olympique Marseille,Jacky Novi,1946-07-18,Centre Back,38,1,https://www.national-football-teams.com/club/851/1970_1/Olympique_Marseille.html,nft:18835,Jacky Novi,France,
+1970,Olympique Marseille,Joseph Bonnel,1939-01-04,Attacking Midfielder,37,12,https://www.national-football-teams.com/club/851/1970_1/Olympique_Marseille.html,nft:18805,Joseph Bonnel,France,
+1970,Olympique Marseille,Roger Magnusson,1945-03-20,Right Midfielder,35,2,https://www.national-football-teams.com/club/851/1970_1/Olympique_Marseille.html,nft:21415,Roger Magnusson,Sweden,
+1970,Olympique Marseille,Gilbert Gress,1941-12-17,Attacking Midfielder,19,4,https://www.national-football-teams.com/club/851/1970_1/Olympique_Marseille.html,nft:18943,Gilbert Gress,France,
+1970,Olympique Marseille,Josip Skoblar,1941-03-12,Centre Forward,36,44,https://www.national-football-teams.com/club/851/1970_1/Olympique_Marseille.html,nft:19958,Josip Skoblar,Yugoslavia,
+1970,Olympique Marseille,Charly Loubet,1946-01-26,Left Winger,32,14,https://www.national-football-teams.com/club/851/1970_1/Olympique_Marseille.html,nft:18745,Charly Loubet,France,
+1970,Olympique Marseille,Didier Couécou,1944-07-25,Centre Forward,28,8,https://www.national-football-teams.com/club/851/1970_1/Olympique_Marseille.html,nft:29257,Didier Couécou,France,
+1970,AS Saint-Etienne,Georges Carnus,1940-08-13,Goalkeeper,30,0,https://www.national-football-teams.com/club/861/1970_1/As_Saint_Etienne.html,nft:18744,Georges Carnus,France,
+1970,AS Saint-Etienne,Francis Camérini,1948-01-25,Defender,36,0,https://www.national-football-teams.com/club/861/1970_1/As_Saint_Etienne.html,nft:18956,Francis Camérini,France,
+1970,AS Saint-Etienne,Gérard Farison,1944-03-15,Defender,35,0,https://www.national-football-teams.com/club/861/1970_1/As_Saint_Etienne.html,nft:18950,Gérard Farison,France,
+1970,AS Saint-Etienne,Vladimir Durković,1938-11-06,Right Back,29,0,https://www.national-football-teams.com/club/861/1970_1/As_Saint_Etienne.html,nft:19930,Vladimir Durković,Yugoslavia,
+1970,AS Saint-Etienne,Bernard Bosquier,1942-06-19,Centre Back,27,3,https://www.national-football-teams.com/club/861/1970_1/As_Saint_Etienne.html,nft:18585,Bernard Bosquier,France,
+1970,AS Saint-Etienne,Pierre Repellini,1950-10-27,Defender,9,0,https://www.national-football-teams.com/club/861/1970_1/As_Saint_Etienne.html,nft:18925,Pierre Repellini,France,
+1970,AS Saint-Etienne,Alain Merchadier,1952-03-13,Defender,2,0,https://www.national-football-teams.com/club/861/1970_1/As_Saint_Etienne.html,nft:18935,Alain Merchadier,France,
+1970,AS Saint-Etienne,Robert Herbin,1939-03-30,Defensive Midfielder,35,5,https://www.national-football-teams.com/club/861/1970_1/As_Saint_Etienne.html,nft:18821,Robert Herbin,France,
+1970,AS Saint-Etienne,Georges Bereta,1946-05-11,Attacking Midfielder,34,8,https://www.national-football-teams.com/club/861/1970_1/As_Saint_Etienne.html,nft:18583,Georges Bereta,France,
+1970,AS Saint-Etienne,Jean-Michel Larqué,,Attacking Midfielder,33,7,https://www.national-football-teams.com/club/861/1970_1/As_Saint_Etienne.html,nft:18859,Jean-Michel Larqué,France,
+1970,AS Saint-Etienne,Patrick Parizon,1950-06-03,Midfielder,28,2,https://www.national-football-teams.com/club/861/1970_1/As_Saint_Etienne.html,nft:18931,Patrick Parizon,France,
+1970,AS Saint-Etienne,José Broissart,1947-02-20,Defensive Midfielder,19,1,https://www.national-football-teams.com/club/861/1970_1/As_Saint_Etienne.html,nft:18958,José Broissart,France,
+1970,AS Saint-Etienne,Spasoje Samardžić,1942-05-20,Midfielder,16,1,https://www.national-football-teams.com/club/861/1970_1/As_Saint_Etienne.html,nft:19974,Spasoje Samardžić,Yugoslavia,
+1970,AS Saint-Etienne,Christian Sarramagna,1951-12-29,Midfielder,7,3,https://www.national-football-teams.com/club/861/1970_1/As_Saint_Etienne.html,nft:18912,Christian Sarramagna,France,
+1970,AS Saint-Etienne,Christian Synaeghel,1951-01-28,Midfielder,2,0,https://www.national-football-teams.com/club/861/1970_1/As_Saint_Etienne.html,nft:18924,Christian Synaeghel,France,
+1970,AS Saint-Etienne,Salif Kéïta,1946-12-06,Centre Forward,38,42,https://www.national-football-teams.com/club/861/1970_1/As_Saint_Etienne.html,nft:20965,Salif Kéïta,Mali,
+1970,AS Saint-Etienne,Hervé Revelli,1946-05-05,Centre Forward,36,10,https://www.national-football-teams.com/club/861/1970_1/As_Saint_Etienne.html,nft:18791,Hervé Revelli,France,
+1970,AS Saint-Etienne,Patrick Revelli,1951-06-22,Left Winger,1,0,https://www.national-football-teams.com/club/861/1970_1/As_Saint_Etienne.html,nft:18909,Patrick Revelli,France,
+1970,FC Nantes,Roger Lemerre,1941-06-18,Centre Back,37,0,https://www.national-football-teams.com/club/844/1970_1/Fc_Nantes.html,nft:18918,Roger Lemerre,France,
+1970,FC Nantes,Gabriel De Michèle,1941-03-06,Left Back,35,0,https://www.national-football-teams.com/club/844/1970_1/Fc_Nantes.html,nft:29255,Gabriel De Michèle,France,
+1970,FC Nantes,Jean-Claude Osman,1947-03-06,Defender,32,1,https://www.national-football-teams.com/club/844/1970_1/Fc_Nantes.html,nft:18932,Jean-Claude Osman,France,
+1970,FC Nantes,Patrice Rio,1948-08-15,Defender,32,0,https://www.national-football-teams.com/club/844/1970_1/Fc_Nantes.html,nft:18848,Patrice Rio,France,
+1970,FC Nantes,Bernard Gardon,1951-12-02,Defender,9,0,https://www.national-football-teams.com/club/844/1970_1/Fc_Nantes.html,nft:18948,Bernard Gardon,France,
+1970,FC Nantes,Henri Michel,1947-10-28,Defensive Midfielder,38,4,https://www.national-football-teams.com/club/844/1970_1/Fc_Nantes.html,nft:18055,Henri Michel,France,
+1970,FC Nantes,Allan Michaelsen,1947-11-02,Midfielder,29,3,https://www.national-football-teams.com/club/844/1970_1/Fc_Nantes.html,nft:41347,Allan Michaelsen,Denmark,
+1970,FC Nantes,Bernard Blanchet,1943-12-01,Right Winger,39,15,https://www.national-football-teams.com/club/844/1970_1/Fc_Nantes.html,nft:18843,Bernard Blanchet,France,
+1970,FC Nantes,Erich Maas,1940-12-24,Left Winger,25,6,https://www.national-football-teams.com/club/844/1970_1/Fc_Nantes.html,nft:17832,Erich Maas,Germany,
+1970,FC Nantes,Philippe Gondet,1942-05-17,Centre Forward,18,8,https://www.national-football-teams.com/club/844/1970_1/Fc_Nantes.html,nft:18946,Philippe Gondet,France,
+1970,FC Nantes,Paul Courtin,1942-03-27,Centre Forward,14,3,https://www.national-football-teams.com/club/844/1970_1/Fc_Nantes.html,nft:35444,Paul Courtin,France,
+1970,Nîmes Olympique,Jean-Pierre Adams,1948-03-10,Centre Back,10,1,https://www.national-football-teams.com/club/889/1970_1/Nimes_Olympique.html,nft:17188,Jean-Pierre Adams,France,
+1970,Nîmes Olympique,Michel Mézy,1948-08-15,Midfielder,34,5,https://www.national-football-teams.com/club/889/1970_1/Nimes_Olympique.html,nft:18847,Michel Mézy,France,
+1970,Nîmes Olympique,Jacky Vergnes,1948-07-21,Striker,34,27,https://www.national-football-teams.com/club/889/1970_1/Nimes_Olympique.html,nft:18921,Jacky Vergnes,France,
+1970,Nîmes Olympique,Adolf Scherer,1938-05-05,Centre Forward,31,19,https://www.national-football-teams.com/club/889/1970_1/Nimes_Olympique.html,nft:20167,Adolf Scherer,Czechoslovakia,
+1970,Nîmes Olympique,Ion Pârcălab,1941-11-05,Right Winger,26,6,https://www.national-football-teams.com/club/889/1970_1/Nimes_Olympique.html,nft:17920,Ion Pârcălab,Romania,
+1970,Nîmes Olympique,Florea Voinea,1941-04-21,Centre Forward,21,7,https://www.national-football-teams.com/club/889/1970_1/Nimes_Olympique.html,nft:37679,Florea Voinea,Romania,
+1970,Nîmes Olympique,Mohamed Doudou Diongue,1946-03-30,Striker,2,0,https://www.national-football-teams.com/club/889/1970_1/Nimes_Olympique.html,nft:97221,Mohamed Doudou Diongue,Senegal,
+1970,Girondins Bordeaux,Jean-Paul Rostagni,1948-01-14,Left Back,33,0,https://www.national-football-teams.com/club/848/1970_1/Girondins_Bordeaux.html,nft:18814,Jean-Paul Rostagni,France,
+1970,Girondins Bordeaux,Alain Giresse,1952-08-02,Attacking Midfielder,24,3,https://www.national-football-teams.com/club/848/1970_1/Girondins_Bordeaux.html,nft:17444,Alain Giresse,France,
+1970,Girondins Bordeaux,Bent Jensen,1947-06-06,Striker,38,13,https://www.national-football-teams.com/club/848/1970_1/Girondins_Bordeaux.html,nft:21793,Bent Jensen,Denmark,
+1970,AC Ajaccio,Dominique Baratelli,1947-12-26,Goalkeeper,38,0,https://www.national-football-teams.com/club/839/1970_1/Ac_Ajaccio.html,nft:17383,Dominique Baratelli,France,
+1970,AC Ajaccio,Albert Vanucci,,Defender,38,2,https://www.national-football-teams.com/club/839/1970_1/Ac_Ajaccio.html,nft:18922,Albert Vanucci,France,
+1970,AC Ajaccio,Marius Trésor,1949-01-15,Centre Back,34,0,https://www.national-football-teams.com/club/839/1970_1/Ac_Ajaccio.html,nft:16059,Marius Trésor,France,
+1970,AC Ajaccio,Jean-Bertrand Balékita,1948-01-06,Right Midfielder,1,0,https://www.national-football-teams.com/club/839/1970_1/Ac_Ajaccio.html,nft:77380,Jean-Bertrand Balékita,Congo,
+1970,AC Ajaccio,François Mpelé,1947-07-13,Striker,28,13,https://www.national-football-teams.com/club/839/1970_1/Ac_Ajaccio.html,nft:20964,François Mpelé,Congo,
+1970,Olympique Lyon,Yves Chauveau,1945-04-14,Goalkeeper,38,0,https://www.national-football-teams.com/club/850/1970_1/Olympique_Lyonnais.html,nft:18954,Yves Chauveau,France,
+1970,Olympique Lyon,Jean Baeza,1942-08-20,Left Back,37,3,https://www.national-football-teams.com/club/850/1970_1/Olympique_Lyonnais.html,nft:5807,Jean Baeza,France,
+1970,Olympique Lyon,Raymond Domenech,1952-01-20,Right Back,37,2,https://www.national-football-teams.com/club/850/1970_1/Olympique_Lyonnais.html,nft:18904,Raymond Domenech,France,
+1970,Olympique Lyon,Ljubomir Mihajlović,,Centre Back,35,0,https://www.national-football-teams.com/club/850/1970_1/Olympique_Lyonnais.html,nft:26410,Ljubomir Mihajlović,Yugoslavia,
+1970,Olympique Lyon,Serge Chiesa,1950-12-25,Attacking Midfielder,33,6,https://www.national-football-teams.com/club/850/1970_1/Olympique_Lyonnais.html,nft:18884,Serge Chiesa,France,
+1970,Olympique Lyon,Daniel Ravier,1948-03-17,Left Midfielder,33,4,https://www.national-football-teams.com/club/850/1970_1/Olympique_Lyonnais.html,nft:18926,Daniel Ravier,France,
+1970,Olympique Lyon,Mário Coluna,1935-08-06,Left Midfielder,19,2,https://www.national-football-teams.com/club/850/1970_1/Olympique_Lyonnais.html,nft:17506,Mário Coluna,Portugal,
+1970,Olympique Lyon,Fleury Di Nallo,1943-04-20,Centre Forward,36,21,https://www.national-football-teams.com/club/850/1970_1/Olympique_Lyonnais.html,nft:18839,Fleury Di Nallo,France,
+1970,Olympique Lyon,André Guy,1941-03-03,Centre Forward,18,6,https://www.national-football-teams.com/club/850/1970_1/Olympique_Lyonnais.html,nft:18941,André Guy,France,
+1970,Olympique Lyon,Bernard Lacombe,1952-08-15,Centre Forward,3,0,https://www.national-football-teams.com/club/850/1970_1/Olympique_Lyonnais.html,nft:18709,Bernard Lacombe,France,
+1970,FC Metz,Fernand Jeitz,,Sweeper,37,1,https://www.national-football-teams.com/club/843/1970_1/Fc_Metz.html,nft:19578,Fernand Jeitz,Luxembourg,
+1970,FC Metz,Victor Zvunka,1951-11-15,Defender,9,0,https://www.national-football-teams.com/club/843/1970_1/Fc_Metz.html,nft:18919,Victor Zvunka,France,
+1970,FC Metz,Francis Piasecki,1951-07-28,Attacking Midfielder,11,2,https://www.national-football-teams.com/club/843/1970_1/Fc_Metz.html,nft:18930,Francis Piasecki,France,
+1970,FC Metz,Gérard Hausser,1941-10-28,Left Winger,34,6,https://www.national-football-teams.com/club/843/1970_1/Fc_Metz.html,nft:18878,Gérard Hausser,France,
+1970,FC Metz,Tom Søndergaard,1944-01-02,Striker,19,4,https://www.national-football-teams.com/club/843/1970_1/Fc_Metz.html,nft:41422,Tom Søndergaard,Denmark,
+1970,FC Metz,Rachid Natouri,1946-02-16,Striker,10,2,https://www.national-football-teams.com/club/843/1970_1/Fc_Metz.html,nft:51477,Rachid Natouri,Algeria,
+1970,Stade Reims,Richard Krawczyk,1947-05-24,Centre Back,35,2,https://www.national-football-teams.com/club/892/1970_1/Stade_Reims.html,nft:29210,Richard Krawczyk,France,
+1970,Stade Reims,Jean-François Jodar,1949-12-02,Defender,21,5,https://www.national-football-teams.com/club/892/1970_1/Stade_Reims.html,nft:18937,Jean-François Jodar,France,
+1970,Stade Reims,Yves Herbet,1945-08-18,Attacking Midfielder,38,4,https://www.national-football-teams.com/club/892/1970_1/Stade_Reims.html,nft:18852,Yves Herbet,France,
+1970,Stade Reims,Milan Galić,1938-03-08,Striker,36,14,https://www.national-football-teams.com/club/892/1970_1/Stade_Reims.html,nft:19929,Milan Galić,Yugoslavia,
+1970,FC Sochaux,Michel Watteau,1945-10-11,Centre Back,37,3,https://www.national-football-teams.com/club/846/1970_1/Fc_Sochaux_Montbeliard.html,nft:29753,Michel Watteau,France,
+1970,FC Sochaux,Vojislav Melić,1940-01-05,Midfielder,37,8,https://www.national-football-teams.com/club/846/1970_1/Fc_Sochaux_Montbeliard.html,nft:19972,Vojislav Melić,Yugoslavia,
+1970,FC Sochaux,Georges Lech,1945-06-02,Attacking Midfielder,33,11,https://www.national-football-teams.com/club/846/1970_1/Fc_Sochaux_Montbeliard.html,nft:18751,Georges Lech,France,
+1970,Stade Rennais,Marcel Aubour,1940-06-17,Goalkeeper,37,0,https://www.national-football-teams.com/club/857/1970_1/Stade_Rennais.html,nft:17379,Marcel Aubour,France,
+1970,Stade Rennais,Louis Cardiet,1943-01-20,Left Back,30,1,https://www.national-football-teams.com/club/857/1970_1/Stade_Rennais.html,nft:29272,Louis Cardiet,France,
+1970,Stade Rennais,Robert Rico,1945-03-10,Attacking Midfielder,37,11,https://www.national-football-teams.com/club/857/1970_1/Stade_Rennais.html,nft:35465,Robert Rico,France,
+1970,Stade Rennais,André Betta,1944-03-04,Attacking Midfielder,36,8,https://www.national-football-teams.com/club/857/1970_1/Stade_Rennais.html,nft:29304,André Betta,France,
+1970,Stade Rennais,Raymond Kéruzoré,1949-06-17,Midfielder,21,1,https://www.national-football-teams.com/club/857/1970_1/Stade_Rennais.html,nft:18936,Raymond Kéruzoré,France,
+1970,Stade Rennais,Velimir Naumović,1936-03-19,Striker,19,0,https://www.national-football-teams.com/club/857/1970_1/Stade_Rennais.html,nft:26428,Velimir Naumović,Yugoslavia,
+1970,Stade Rennais,André Guy,1941-03-03,Centre Forward,14,5,https://www.national-football-teams.com/club/857/1970_1/Stade_Rennais.html,nft:18941,André Guy,France,
+1970,Stade Rennais,Daniel Rodighiero,,Centre Forward,9,1,https://www.national-football-teams.com/club/857/1970_1/Stade_Rennais.html,nft:29165,Daniel Rodighiero,France,
+1970,Angers SCO,Jean-Marc Guillou,1945-12-20,Midfielder,37,0,https://www.national-football-teams.com/club/875/1970_1/Angers_Sco.html,nft:18836,Jean-Marc Guillou,France,
+1970,Angers SCO,Jean-Pierre Dogliani,1942-10-17,Attacking Midfielder,7,3,https://www.national-football-teams.com/club/875/1970_1/Angers_Sco.html,nft:18815,Jean-Pierre Dogliani,France,
+1970,Angers SCO,Vladica Kovačević,1940-01-07,Secondary striker,34,20,https://www.national-football-teams.com/club/875/1970_1/Angers_Sco.html,nft:20032,Vladica Kovačević,Yugoslavia,
+1970,Angers SCO,Marc Berdoll,1953-04-06,Striker,8,2,https://www.national-football-teams.com/club/875/1970_1/Angers_Sco.html,nft:18850,Marc Berdoll,France,
+1970,AS Nancy,Milan Čop,1938-10-05,Defender,12,1,https://www.national-football-teams.com/club/860/1970_1/As_Nancy_Lorraine.html,nft:20003,Milan Čop,Yugoslavia,
+1970,AS Nancy,Yves Mariot,1948-07-05,Midfielder,30,3,https://www.national-football-teams.com/club/860/1970_1/As_Nancy_Lorraine.html,nft:16229,Yves Mariot,France,
+1970,AS Nancy,Edy Dublin,1943-02-09,Midfielder,18,3,https://www.national-football-teams.com/club/860/1970_1/As_Nancy_Lorraine.html,nft:19579,Edy Dublin,Luxembourg,
+1970,AS Nancy,Finn Wiberg,1943-05-07,Striker,36,13,https://www.national-football-teams.com/club/860/1970_1/As_Nancy_Lorraine.html,nft:41375,Finn Wiberg,Denmark,
+1970,AS Nancy,Vojin Lazarević,1942-02-22,Striker,19,8,https://www.national-football-teams.com/club/860/1970_1/As_Nancy_Lorraine.html,nft:26408,Vojin Lazarević,Yugoslavia,
+1970,OGC Nice,André Chorda,1938-02-20,Left Back,38,1,https://www.national-football-teams.com/club/849/1970_1/Ogc_Nice.html,nft:18816,André Chorda,France,
+1970,OGC Nice,Claude Quittet,1941-03-12,Centre Back,27,6,https://www.national-football-teams.com/club/849/1970_1/Ogc_Nice.html,nft:18854,Claude Quittet,France,
+1970,OGC Nice,Roger Jouve,1949-03-11,Midfielder,22,1,https://www.national-football-teams.com/club/849/1970_1/Ogc_Nice.html,nft:18877,Roger Jouve,France,
+1970,OGC Nice,Fernand Goyvaerts,1938-10-24,Attacking Midfielder,15,1,https://www.national-football-teams.com/club/849/1970_1/Ogc_Nice.html,nft:25803,Fernand Goyvaerts,Belgium,
+1970,OGC Nice,Helmut Metzler,1945-03-05,Midfielder,1,1,https://www.national-football-teams.com/club/849/1970_1/Ogc_Nice.html,nft:25516,Helmut Metzler,Austria,
+1970,OGC Nice,Günter Kaltenbrunner,1943-07-28,Striker,27,9,https://www.national-football-teams.com/club/849/1970_1/Ogc_Nice.html,nft:25522,Günter Kaltenbrunner,Austria,
+1970,OGC Nice,Leif Eriksson,1942-03-20,Striker,16,3,https://www.national-football-teams.com/club/849/1970_1/Ogc_Nice.html,nft:18442,Leif Eriksson,Sweden,
+1970,Red Star FC,Carlos Monín,1939-06-18,Centre Back,38,0,https://www.national-football-teams.com/club/911/1970_1/Red_Star_Fc_Saint_Ouen.html,nft:69653,Carlos Monín,Paraguay,
+1970,Red Star FC,Jacky Simon,1941-03-25,Right Winger,34,5,https://www.national-football-teams.com/club/911/1970_1/Red_Star_Fc_Saint_Ouen.html,nft:18856,Jacky Simon,France,
+1970,Red Star FC,Robert Pintenat,1948-05-01,Striker,22,6,https://www.national-football-teams.com/club/911/1970_1/Red_Star_Fc_Saint_Ouen.html,nft:18929,Robert Pintenat,France,
+1970,AS Angouleme,Pavel Kouba,,Goalkeeper,38,0,https://www.national-football-teams.com/club/879/1970_1/As_Angouleme.html,nft:38840,Pavel Kouba,Czechoslovakia,
+1970,AS Angouleme,Robert Péri,1941-01-29,Centre Back,35,3,https://www.national-football-teams.com/club/879/1970_1/As_Angouleme.html,nft:35461,Robert Péri,France,
+1970,AS Angouleme,Gilbert Le Chenadec,1938-07-13,Centre Back,31,0,https://www.national-football-teams.com/club/879/1970_1/As_Angouleme.html,nft:29201,Gilbert Le Chenadec,France,
+1970,AS Angouleme,Jean Gallice,1949-05-13,Midfielder,34,10,https://www.national-football-teams.com/club/879/1970_1/As_Angouleme.html,nft:18949,Jean Gallice,France,
+1970,AS Angouleme,Jean Deloffre,1939-10-05,Attacking Midfielder,30,1,https://www.national-football-teams.com/club/879/1970_1/As_Angouleme.html,nft:29252,Jean Deloffre,France,
+1970,SC Bastia,Charles Orlanducci,1951-10-28,Defender,7,0,https://www.national-football-teams.com/club/6809/1970_1/Sec_Bastia_1.html,nft:18933,Charles Orlanducci,France,
+1970,SC Bastia,Claude Papi,1949-04-16,Midfielder,26,5,https://www.national-football-teams.com/club/6809/1970_1/Sec_Bastia_1.html,nft:18865,Claude Papi,France,
+1970,SC Bastia,Jean-Pierre Dogliani,1942-10-17,Attacking Midfielder,19,5,https://www.national-football-teams.com/club/6809/1970_1/Sec_Bastia_1.html,nft:18815,Jean-Pierre Dogliani,France,
+1970,SC Bastia,Marc-Kanyan Case,,Striker,37,13,https://www.national-football-teams.com/club/6809/1970_1/Sec_Bastia_1.html,nft:89688,Marc-Kanyan Case,New Caledonia,
+1970,RC Strasbourg,André Rey,1948-01-22,Goalkeeper,4,0,https://www.national-football-teams.com/club/18304/1970_1/Rp_Strasbourg_Meinau.html,nft:18862,André Rey,France,
+1970,RC Strasbourg,Dario Grava,1948-12-11,Defender,33,1,https://www.national-football-teams.com/club/18304/1970_1/Rp_Strasbourg_Meinau.html,nft:18944,Dario Grava,France,
+1970,RC Strasbourg,Jean-Noël Huck,1948-12-20,Midfielder,38,5,https://www.national-football-teams.com/club/18304/1970_1/Rp_Strasbourg_Meinau.html,nft:18845,Jean-Noël Huck,France,
+1970,RC Strasbourg,Ivica Osim,1941-05-06,Attacking Midfielder,29,4,https://www.national-football-teams.com/club/18304/1970_1/Rp_Strasbourg_Meinau.html,nft:20058,Ivica Osim,Yugoslavia,
+1970,RC Strasbourg,Marc Molitor,,Striker,36,17,https://www.national-football-teams.com/club/18304/1970_1/Rp_Strasbourg_Meinau.html,nft:18867,Marc Molitor,France,
+1970,Valenciennes FC,Francis Piasecki,1951-07-28,Attacking Midfielder,2,0,https://www.national-football-teams.com/club/888/1970_1/Us_Valenciennes_Anzin.html,nft:18930,Francis Piasecki,France,
+1970,Valenciennes FC,Joseph Yegba Maya,1944-04-08,Centre Forward,38,22,https://www.national-football-teams.com/club/888/1970_1/Us_Valenciennes_Anzin.html,nft:20983,Joseph Yegba Maya,Cameroon,
+1970,Valenciennes FC,Daniel Rodighiero,,Centre Forward,21,0,https://www.national-football-teams.com/club/888/1970_1/Us_Valenciennes_Anzin.html,nft:29165,Daniel Rodighiero,France,
+1970,CS Sedan,Maryan Synakowski,1936-03-14,Centre Back,18,0,https://www.national-football-teams.com/club/864/1970_1/Cs_Sedan_Ardennes.html,nft:18870,Maryan Synakowski,France,
+1970,CS Sedan,Mustapha Dahleb,1952-02-08,Attacking Midfielder,1,0,https://www.national-football-teams.com/club/864/1970_1/Cs_Sedan_Ardennes.html,nft:20967,Mustapha Dahleb,Algeria,
+1970,CS Sedan,Mohamed Salem,1940-05-24,Striker,36,3,https://www.national-football-teams.com/club/864/1970_1/Cs_Sedan_Ardennes.html,nft:51551,Mohamed Salem,Algeria,
+1992,Olympique Marseille,Fabien Barthez,1971-06-28,Goalkeeper,30,0,https://www.national-football-teams.com/club/851/1992_1/Olympique_Marseille.html,nft:2445,Fabien Barthez,France,
+1992,Olympique Marseille,Basile Boli,1967-01-02,Centre Back,32,4,https://www.national-football-teams.com/club/851/1992_1/Olympique_Marseille.html,nft:14200,Basile Boli,France,
+1992,Olympique Marseille,Jocelyn Angloma,1965-08-07,Right Back,31,1,https://www.national-football-teams.com/club/851/1992_1/Olympique_Marseille.html,nft:13952,Jocelyn Angloma,France,
+1992,Olympique Marseille,Marcel Desailly,,Centre Back,31,1,https://www.national-football-teams.com/club/851/1992_1/Olympique_Marseille.html,nft:13954,Marcel Desailly,France,
+1992,Olympique Marseille,Éric Di Meco,,Left Back,31,0,https://www.national-football-teams.com/club/851/1992_1/Olympique_Marseille.html,nft:14202,Éric Di Meco,France,
+1992,Olympique Marseille,Bernard Casoni,,Centre Back,24,0,https://www.national-football-teams.com/club/851/1992_1/Olympique_Marseille.html,nft:14254,Bernard Casoni,France,
+1992,Olympique Marseille,Manuel Amoros,1962-02-01,Right Back,12,0,https://www.national-football-teams.com/club/851/1992_1/Olympique_Marseille.html,nft:14201,Manuel Amoros,France,
+1992,Olympique Marseille,Didier Deschamps,1968-10-15,Defensive Midfielder,36,1,https://www.national-football-teams.com/club/851/1992_1/Olympique_Marseille.html,nft:13953,Didier Deschamps,France,
+1992,Olympique Marseille,Franck Sauzée,1965-10-28,Centre Midfielder,35,12,https://www.national-football-teams.com/club/851/1992_1/Olympique_Marseille.html,nft:13980,Franck Sauzée,France,
+1992,Olympique Marseille,Abedi Pelé Ayew,1964-11-05,Attacking Midfielder,35,6,https://www.national-football-teams.com/club/851/1992_1/Olympique_Marseille.html,nft:13901,Abedi Pelé Ayew,Ghana,
+1992,Olympique Marseille,Jean-Philippe Durand,1960-11-11,Defensive Midfielder,30,0,https://www.national-football-teams.com/club/851/1992_1/Olympique_Marseille.html,nft:14255,Jean-Philippe Durand,France,
+1992,Olympique Marseille,Jean-Marc Ferreri,1962-12-26,Attacking Midfielder,19,2,https://www.national-football-teams.com/club/851/1992_1/Olympique_Marseille.html,nft:14252,Jean-Marc Ferreri,France,
+1992,Olympique Marseille,Igor Dobrovolski,1967-08-27,Attacking Midfielder,8,1,https://www.national-football-teams.com/club/851/1992_1/Olympique_Marseille.html,nft:15105,Igor Dobrovolski,Russia,
+1992,Olympique Marseille,Rafael Martín Vázquez,,Centre Midfielder,7,1,https://www.national-football-teams.com/club/851/1992_1/Olympique_Marseille.html,nft:14179,Rafael Martín Vázquez,Spain,
+1992,Olympique Marseille,Alen Bokšić,1970-01-21,Centre Forward,37,23,https://www.national-football-teams.com/club/851/1992_1/Olympique_Marseille.html,nft:13712,Alen Bokšić,Croatia,
+1992,Olympique Marseille,Rudi Völler,1960-04-13,Centre Forward,33,18,https://www.national-football-teams.com/club/851/1992_1/Olympique_Marseille.html,nft:14101,Rudi Völler,Germany,
+1992,Olympique Marseille,François Omam-Biyik,1966-05-21,Centre Forward,2,0,https://www.national-football-teams.com/club/851/1992_1/Olympique_Marseille.html,nft:13921,François Omam-Biyik,Cameroon,
+1992,Paris Saint-Germain,Bernard Lama,1963-04-07,Goalkeeper,38,0,https://www.national-football-teams.com/club/845/1992_1/Paris_Saint_Germain.html,nft:13973,Bernard Lama,France,
+1992,Paris Saint-Germain,Ricardo Gomes,1964-12-13,Centre Back,36,5,https://www.national-football-teams.com/club/845/1992_1/Paris_Saint_Germain.html,nft:15919,Ricardo Gomes,Brazil,
+1992,Paris Saint-Germain,Alain Roche,1967-10-14,Centre Back,34,4,https://www.national-football-teams.com/club/845/1992_1/Paris_Saint_Germain.html,nft:13979,Alain Roche,France,
+1992,Paris Saint-Germain,Jean-Luc Sassus,1962-10-04,Right Back,28,2,https://www.national-football-teams.com/club/845/1992_1/Paris_Saint_Germain.html,nft:14844,Jean-Luc Sassus,France,
+1992,Paris Saint-Germain,Paul Le Guen,1964-03-01,Defensive Midfielder,38,1,https://www.national-football-teams.com/club/845/1992_1/Paris_Saint_Germain.html,nft:14258,Paul Le Guen,France,
+1992,Paris Saint-Germain,Laurent Fournier,,Defensive Midfielder,33,6,https://www.national-football-teams.com/club/845/1992_1/Paris_Saint_Germain.html,nft:14838,Laurent Fournier,France,
+1992,Paris Saint-Germain,Vincent Guérin,1965-11-22,Defensive Midfielder,31,4,https://www.national-football-teams.com/club/845/1992_1/Paris_Saint_Germain.html,nft:13967,Vincent Guérin,France,
+1992,Paris Saint-Germain,Daniel Bravo,1963-02-09,Defensive Midfielder,30,3,https://www.national-football-teams.com/club/845/1992_1/Paris_Saint_Germain.html,nft:13970,Daniel Bravo,France,
+1992,Paris Saint-Germain,Valdo,1964-01-12,Attacking Midfielder,28,3,https://www.national-football-teams.com/club/845/1992_1/Paris_Saint_Germain.html,nft:10121,Valdo,Brazil,
+1992,Paris Saint-Germain,Bruno Germain,1960-04-28,Defensive Midfielder,9,1,https://www.national-football-teams.com/club/845/1992_1/Paris_Saint_Germain.html,nft:18886,Bruno Germain,France,
+1992,Paris Saint-Germain,David Ginola,1967-01-25,Left Winger,34,6,https://www.national-football-teams.com/club/845/1992_1/Paris_Saint_Germain.html,nft:13969,David Ginola,France,
+1992,Paris Saint-Germain,George Weah,1966-10-01,Centre Forward,30,14,https://www.national-football-teams.com/club/845/1992_1/Paris_Saint_Germain.html,nft:13844,George Weah,Liberia,
+1992,Paris Saint-Germain,Amara Simba,1961-12-23,Centre Forward,13,4,https://www.national-football-teams.com/club/845/1992_1/Paris_Saint_Germain.html,nft:14845,Amara Simba,France,
+1992,AS Monaco,Jean-Luc Ettori,1955-07-29,Goalkeeper,37,0,https://www.national-football-teams.com/club/841/1992_1/As_Monaco.html,nft:18879,Jean-Luc Ettori,France,
+1992,AS Monaco,Lilian Thuram,1972-01-01,Right Back,37,0,https://www.national-football-teams.com/club/841/1992_1/As_Monaco.html,nft:2438,Lilian Thuram,France,
+1992,AS Monaco,Luc Sonor,,Centre Back,30,0,https://www.national-football-teams.com/club/841/1992_1/As_Monaco.html,nft:17822,Luc Sonor,France,
+1992,AS Monaco,Patrick Blondeau,1968-01-27,Right Back,15,0,https://www.national-football-teams.com/club/841/1992_1/As_Monaco.html,nft:10422,Patrick Blondeau,France,
+1992,AS Monaco,Jérôme Gnako,1968-02-17,Midfielder,33,9,https://www.national-football-teams.com/club/841/1992_1/As_Monaco.html,nft:14840,Jérôme Gnako,France,
+1992,AS Monaco,Youri Djorkaeff,1968-03-09,Attacking Midfielder,32,12,https://www.national-football-teams.com/club/841/1992_1/As_Monaco.html,nft:11445,Youri Djorkaeff,France,
+1992,AS Monaco,Luis Henrique,1968-08-20,Centre Midfielder,32,2,https://www.national-football-teams.com/club/841/1992_1/As_Monaco.html,nft:15999,Luis Henrique,Brazil,
+1992,AS Monaco,Christian Pérez,1963-05-13,Attacking Midfielder,31,6,https://www.national-football-teams.com/club/841/1992_1/As_Monaco.html,nft:14256,Christian Pérez,France,
+1992,AS Monaco,Marcel Dib,1960-08-10,Centre Midfielder,28,0,https://www.national-football-teams.com/club/841/1992_1/As_Monaco.html,nft:14836,Marcel Dib,France,
+1992,AS Monaco,Emmanuel Petit,,Defensive Midfielder,25,1,https://www.national-football-teams.com/club/841/1992_1/As_Monaco.html,nft:13956,Emmanuel Petit,France,
+1992,AS Monaco,Rui Barros,1965-11-24,Attacking Midfielder,13,1,https://www.national-football-teams.com/club/841/1992_1/As_Monaco.html,nft:14187,Rui Barros,Portugal,
+1992,AS Monaco,Youssouf Fofana,1966-07-26,Midfielder,12,1,https://www.national-football-teams.com/club/841/1992_1/As_Monaco.html,nft:14883,Youssouf Fofana,Ivory Coast,
+1992,AS Monaco,Stjepan Andrijašević,1967-02-07,Midfielder,7,1,https://www.national-football-teams.com/club/841/1992_1/As_Monaco.html,nft:19836,Stjepan Andrijašević,Croatia,
+1992,AS Monaco,Jürgen Klinsmann,1964-07-30,Centre Forward,35,19,https://www.national-football-teams.com/club/841/1992_1/As_Monaco.html,nft:14094,Jürgen Klinsmann,Germany,
+1992,Girondins Bordeaux,Márcio Santos,,Centre Back,36,2,https://www.national-football-teams.com/club/848/1992_1/Girondins_Bordeaux.html,nft:13650,Márcio Santos,Brazil,
+1992,Girondins Bordeaux,Bixente Lizarazu,1969-12-09,Left Back,35,4,https://www.national-football-teams.com/club/848/1992_1/Girondins_Bordeaux.html,nft:2433,Bixente Lizarazu,France,
+1992,Girondins Bordeaux,Didier Sénac,1958-10-02,Centre Back,33,1,https://www.national-football-teams.com/club/848/1992_1/Girondins_Bordeaux.html,nft:18887,Didier Sénac,France,
+1992,Girondins Bordeaux,Jean-Luc Dogon,1967-10-13,Defender,30,4,https://www.national-football-teams.com/club/848/1992_1/Girondins_Bordeaux.html,nft:13963,Jean-Luc Dogon,France,
+1992,Girondins Bordeaux,Zinedine Zidane,1972-06-23,Attacking Midfielder,35,10,https://www.national-football-teams.com/club/848/1992_1/Girondins_Bordeaux.html,nft:2456,Zinedine Zidane,France,
+1992,Girondins Bordeaux,Christophe Dugarry,1972-03-24,Centre Forward,35,6,https://www.national-football-teams.com/club/848/1992_1/Girondins_Bordeaux.html,nft:13964,Christophe Dugarry,France,
+1992,Girondins Bordeaux,Valdeir,1967-12-31,Secondary striker,33,5,https://www.national-football-teams.com/club/848/1992_1/Girondins_Bordeaux.html,nft:15993,Valdeir,Brazil,
+1992,FC Nantes,Zoran Vulić,1961-10-04,Centre Back,31,7,https://www.national-football-teams.com/club/844/1992_1/Fc_Nantes.html,nft:16000,Zoran Vulić,Croatia,
+1992,FC Nantes,Reynald Pedros,1971-10-10,Left Midfielder,37,5,https://www.national-football-teams.com/club/844/1992_1/Fc_Nantes.html,nft:13977,Reynald Pedros,France,
+1992,FC Nantes,Christian Karembeu,1970-12-03,Defensive Midfielder,35,2,https://www.national-football-teams.com/club/844/1992_1/Fc_Nantes.html,nft:10436,Christian Karembeu,France,
+1992,FC Nantes,Jean-Michel Ferri,1969-02-07,Defensive Midfielder,34,4,https://www.national-football-teams.com/club/844/1992_1/Fc_Nantes.html,nft:14837,Jean-Michel Ferri,France,
+1992,FC Nantes,Claude Makélélé,1973-02-18,Defensive Midfielder,34,1,https://www.national-football-teams.com/club/844/1992_1/Fc_Nantes.html,nft:2451,Claude Makélélé,France,
+1992,FC Nantes,Nicolas Ouédec,1971-10-28,Centre Forward,36,13,https://www.national-football-teams.com/club/844/1992_1/Fc_Nantes.html,nft:12730,Nicolas Ouédec,France,
+1992,FC Nantes,Patrice Loko,1970-02-06,Centre Forward,35,6,https://www.national-football-teams.com/club/844/1992_1/Fc_Nantes.html,nft:13974,Patrice Loko,France,
+1992,FC Nantes,Japhet N'Doram,1966-02-27,Centre Forward,31,10,https://www.national-football-teams.com/club/844/1992_1/Fc_Nantes.html,nft:13851,Japhet N'Doram,Chad,
+1992,AJ Auxerre,Bruno Martini,1962-01-25,Goalkeeper,30,0,https://www.national-football-teams.com/club/840/1992_1/Aj_Auxerre.html,nft:14253,Bruno Martini,France,
+1992,AJ Auxerre,Lionel Charbonnier,1966-10-25,Goalkeeper,9,0,https://www.national-football-teams.com/club/840/1992_1/Aj_Auxerre.html,nft:13960,Lionel Charbonnier,France,
+1992,AJ Auxerre,Frank Verlaat,1968-03-05,Libero,37,3,https://www.national-football-teams.com/club/840/1992_1/Aj_Auxerre.html,nft:10072,Frank Verlaat,Netherlands,
+1992,AJ Auxerre,William Prunier,1967-08-14,Centre Back,33,8,https://www.national-football-teams.com/club/840/1992_1/Aj_Auxerre.html,nft:12744,William Prunier,France,
+1992,AJ Auxerre,Alain Goma,1972-10-05,Right Back,15,1,https://www.national-football-teams.com/club/840/1992_1/Aj_Auxerre.html,nft:10365,Alain Goma,France,
+1992,AJ Auxerre,Franck Rabarivony,1970-11-15,Defender,10,0,https://www.national-football-teams.com/club/840/1992_1/Aj_Auxerre.html,nft:4057,Franck Rabarivony,Madagascar,
+1992,AJ Auxerre,Corentin Martins,1969-07-11,Attacking Midfielder,38,6,https://www.national-football-teams.com/club/840/1992_1/Aj_Auxerre.html,nft:10425,Corentin Martins,France,
+1992,AJ Auxerre,Christophe Cocard,1967-11-23,Right Midfielder,35,5,https://www.national-football-teams.com/club/840/1992_1/Aj_Auxerre.html,nft:13961,Christophe Cocard,France,
+1992,AJ Auxerre,Didier Otokoré,1969-03-26,Midfielder,18,0,https://www.national-football-teams.com/club/840/1992_1/Aj_Auxerre.html,nft:12352,Didier Otokoré,Ivory Coast,
+1992,AJ Auxerre,Moussa Saïb,1969-03-05,Attacking Midfielder,8,1,https://www.national-football-teams.com/club/840/1992_1/Aj_Auxerre.html,nft:13926,Moussa Saïb,Algeria,
+1992,AJ Auxerre,Pascal Vahirua,1966-03-09,Left Winger,32,5,https://www.national-football-teams.com/club/840/1992_1/Aj_Auxerre.html,nft:14257,Pascal Vahirua,France,
+1992,AJ Auxerre,Lilian Laslandes,,Centre Forward,19,9,https://www.national-football-teams.com/club/840/1992_1/Aj_Auxerre.html,nft:10450,Lilian Laslandes,France,
+1992,AJ Auxerre,Bernard Diomède,1974-01-23,Left Winger,7,0,https://www.national-football-teams.com/club/840/1992_1/Aj_Auxerre.html,nft:10423,Bernard Diomède,France,
+1992,AJ Auxerre,Guy-Roger Nzamba,1970-07-13,Striker,1,0,https://www.national-football-teams.com/club/840/1992_1/Aj_Auxerre.html,nft:14164,Guy-Roger Nzamba,Gabon,
+1992,AS Saint-Etienne,Joseph-Antoine Bell,1954-10-08,Goalkeeper,38,0,https://www.national-football-teams.com/club/861/1992_1/As_Saint_Etienne.html,nft:14809,Joseph-Antoine Bell,Cameroon,
+1992,AS Saint-Etienne,Sylvain Kastendeuch,1963-08-31,Centre Back,38,5,https://www.national-football-teams.com/club/861/1992_1/As_Saint_Etienne.html,nft:14426,Sylvain Kastendeuch,France,
+1992,AS Saint-Etienne,Jean-Pierre Cyprien,1969-02-12,Defender,37,0,https://www.national-football-teams.com/club/861/1992_1/As_Saint_Etienne.html,nft:13962,Jean-Pierre Cyprien,France,
+1992,AS Saint-Etienne,Jean-Claude Pagal,,Defender,15,2,https://www.national-football-teams.com/club/861/1992_1/As_Saint_Etienne.html,nft:16003,Jean-Claude Pagal,Cameroon,
+1992,AS Saint-Etienne,Gérald Passi,1964-01-21,Attacking Midfielder,36,5,https://www.national-football-teams.com/club/861/1992_1/As_Saint_Etienne.html,nft:18017,Gérald Passi,France,
+1992,AS Saint-Etienne,Ľubomír Moravčík,1965-06-22,Attacking Midfielder,34,5,https://www.national-football-teams.com/club/861/1992_1/As_Saint_Etienne.html,nft:14211,Ľubomír Moravčík,Czechoslovakia,
+1992,AS Saint-Etienne,Pascal Despeyroux,1965-06-17,Defensive Midfielder,25,0,https://www.national-football-teams.com/club/861/1992_1/As_Saint_Etienne.html,nft:18018,Pascal Despeyroux,France,
+1992,AS Saint-Etienne,Miklós Molnár,1970-04-10,Centre Forward,17,2,https://www.national-football-teams.com/club/861/1992_1/As_Saint_Etienne.html,nft:16002,Miklós Molnár,Denmark,
+1992,AS Saint-Etienne,Titi Camara,1972-11-17,Centre Forward,16,2,https://www.national-football-teams.com/club/861/1992_1/As_Saint_Etienne.html,nft:2785,Titi Camara,Guinea,
+1992,AS Saint-Etienne,Milan Luhový,1963-01-01,Centre Forward,15,2,https://www.national-football-teams.com/club/861/1992_1/As_Saint_Etienne.html,nft:20208,Milan Luhový,Czechoslovakia,
+1992,RC Strasbourg,Frank Leboeuf,1968-01-22,Centre Back,36,12,https://www.national-football-teams.com/club/853/1992_1/Rc_Strasbourg.html,nft:13957,Frank Leboeuf,France,
+1992,RC Strasbourg,Pascal Baills,1964-12-30,Defender,35,1,https://www.national-football-teams.com/club/853/1992_1/Rc_Strasbourg.html,nft:14835,Pascal Baills,France,
+1992,RC Strasbourg,Stephen Keshi,1962-01-23,Centre Back,30,3,https://www.national-football-teams.com/club/853/1992_1/Rc_Strasbourg.html,nft:14804,Stephen Keshi,Nigeria,
+1992,RC Strasbourg,Michael Hughes,1971-08-02,Attacking Midfielder,36,2,https://www.national-football-teams.com/club/853/1992_1/Rc_Strasbourg.html,nft:4900,Michael Hughes,Northern Ireland,
+1992,RC Strasbourg,Marc Keller,1968-01-14,Attacking Midfielder,34,8,https://www.national-football-teams.com/club/853/1992_1/Rc_Strasbourg.html,nft:13971,Marc Keller,France,
+1992,RC Strasbourg,Martin Djetou,1974-12-15,Defensive Midfielder,28,0,https://www.national-football-teams.com/club/853/1992_1/Rc_Strasbourg.html,nft:10445,Martin Djetou,France,
+1992,RC Strasbourg,Jean-Jacques Étamé,1966-11-23,Midfielder,22,3,https://www.national-football-teams.com/club/853/1992_1/Rc_Strasbourg.html,nft:20927,Jean-Jacques Étamé,Cameroon,
+1992,RC Strasbourg,Ivan Hašek,,Centre Midfielder,12,3,https://www.national-football-teams.com/club/853/1992_1/Rc_Strasbourg.html,nft:20141,Ivan Hašek,Czechoslovakia,
+1992,RC Strasbourg,Olivier Dacourt,,Defensive Midfielder,6,0,https://www.national-football-teams.com/club/853/1992_1/Rc_Strasbourg.html,nft:2450,Olivier Dacourt,France,
+1992,RC Strasbourg,Ali Bouafia,1964-08-05,Left Winger,37,5,https://www.national-football-teams.com/club/853/1992_1/Rc_Strasbourg.html,nft:15787,Ali Bouafia,Algeria,
+1992,RC Strasbourg,Frank Farina,,Centre Forward,24,8,https://www.national-football-teams.com/club/853/1992_1/Rc_Strasbourg.html,nft:12837,Frank Farina,Australia,
+1992,RC Lens,Jean-Marc Adjovi-Boco,1963-12-22,Defender,33,0,https://www.national-football-teams.com/club/854/1992_1/Rc_Lens.html,nft:40736,Jean-Marc Adjovi-Boco,Benin,
+1992,RC Lens,Hervé Arsène,1963-10-30,Defender,31,0,https://www.national-football-teams.com/club/854/1992_1/Rc_Lens.html,nft:52822,Hervé Arsène,Madagascar,
+1992,RC Lens,Frédéric Déhu,1972-10-24,Centre Back,22,2,https://www.national-football-teams.com/club/854/1992_1/Rc_Lens.html,nft:10451,Frédéric Déhu,France,
+1992,RC Lens,Philippe Durpes,1974-03-06,Centre Back,1,0,https://www.national-football-teams.com/club/854/1992_1/Rc_Lens.html,nft:22896,Philippe Durpes,Guadeloupe,
+1992,RC Lens,Pierre Laigle,,Left Midfielder,33,5,https://www.national-football-teams.com/club/854/1992_1/Rc_Lens.html,nft:13972,Pierre Laigle,France,
+1992,RC Lens,Mustapha El Haddaoui,1961-07-28,Centre Midfielder,33,3,https://www.national-football-teams.com/club/854/1992_1/Rc_Lens.html,nft:15102,Mustapha El Haddaoui,Morocco,
+1992,RC Lens,Robbie Slater,1964-11-22,Centre Midfielder,25,0,https://www.national-football-teams.com/club/854/1992_1/Rc_Lens.html,nft:12867,Robbie Slater,Australia,
+1992,RC Lens,Nasko Sirakov,1962-04-26,Attacking Midfielder,11,3,https://www.national-football-teams.com/club/854/1992_1/Rc_Lens.html,nft:13661,Nasko Sirakov,Bulgaria,
+1992,RC Lens,François Omam-Biyik,1966-05-21,Centre Forward,26,11,https://www.national-football-teams.com/club/854/1992_1/Rc_Lens.html,nft:13921,François Omam-Biyik,Cameroon,
+1992,RC Lens,Robert Malm,1973-08-21,Centre Forward,1,0,https://www.national-football-teams.com/club/854/1992_1/Rc_Lens.html,nft:13047,Robert Malm,Togo,
+1992,Montpellier HSC,Thierry Laurey,1964-02-17,Centre Back,35,3,https://www.national-football-teams.com/club/856/1992_1/Montpellier_Hsc.html,nft:17977,Thierry Laurey,France,
+1992,Montpellier HSC,Michel Der Zakarian,1963-02-18,Centre Back,32,2,https://www.national-football-teams.com/club/856/1992_1/Montpellier_Hsc.html,nft:15998,Michel Der Zakarian,Armenia,
+1992,Montpellier HSC,Kader Ferhaoui,1965-03-29,Left Midfielder,32,3,https://www.national-football-teams.com/club/856/1992_1/Montpellier_Hsc.html,nft:15699,Kader Ferhaoui,Algeria,
+1992,Montpellier HSC,Aljoša Asanović,1965-12-14,Attacking Midfielder,13,2,https://www.national-football-teams.com/club/856/1992_1/Montpellier_Hsc.html,nft:12697,Aljoša Asanović,Croatia,
+1992,Montpellier HSC,Wilbert Suvrijn,1962-10-26,Defensive Midfielder,9,0,https://www.national-football-teams.com/club/856/1992_1/Montpellier_Hsc.html,nft:20387,Wilbert Suvrijn,Netherlands,
+1992,Montpellier HSC,Fabrice Divert,,Centre Forward,35,7,https://www.national-football-teams.com/club/856/1992_1/Montpellier_Hsc.html,nft:14841,Fabrice Divert,France,
+1992,Montpellier HSC,Jacek Ziober,1965-11-18,Left Winger,26,4,https://www.national-football-teams.com/club/856/1992_1/Montpellier_Hsc.html,nft:15146,Jacek Ziober,Poland,
+1992,Montpellier HSC,Laurent D'Jaffo,1970-11-05,Striker,5,0,https://www.national-football-teams.com/club/856/1992_1/Montpellier_Hsc.html,nft:761,Laurent D'Jaffo,Benin,
+1992,SM Caen,Gabriel Calderón,1960-02-07,Attacking Midfielder,36,2,https://www.national-football-teams.com/club/876/1992_1/Stade_Malherbe_Caen.html,nft:14498,Gabriel Calderón,Argentina,
+1992,SM Caen,Xavier Gravelaine,1968-10-05,Attacking Midfielder,35,20,https://www.national-football-teams.com/club/876/1992_1/Stade_Malherbe_Caen.html,nft:13966,Xavier Gravelaine,France,
+1992,SM Caen,Stéphane Paille,1965-06-27,Centre Forward,33,9,https://www.national-football-teams.com/club/876/1992_1/Stade_Malherbe_Caen.html,nft:15994,Stéphane Paille,France,
+1992,SM Caen,Faouzi Rouissi,1971-03-20,Centre Forward,27,4,https://www.national-football-teams.com/club/876/1992_1/Stade_Malherbe_Caen.html,nft:13855,Faouzi Rouissi,Tunisia,
+1992,FC Metz,Luboš Kubík,1964-01-20,Libero,34,11,https://www.national-football-teams.com/club/843/1992_1/Fc_Metz.html,nft:13767,Luboš Kubík,Czechoslovakia,
+1992,FC Metz,Anthony Baffoe,1965-05-25,Defender,31,0,https://www.national-football-teams.com/club/843/1992_1/Fc_Metz.html,nft:14320,Anthony Baffoe,Ghana,
+1992,FC Metz,Mohamed Chaouch,1966-12-12,Attacking Midfielder,25,6,https://www.national-football-teams.com/club/843/1992_1/Fc_Metz.html,nft:15981,Mohamed Chaouch,Morocco,
+1992,FC Metz,Robert Pires,1973-10-29,Attacking Midfielder,2,0,https://www.national-football-teams.com/club/843/1992_1/Fc_Metz.html,nft:2447,Robert Pires,France,
+1992,Toulouse FC,Vincent Candela,1973-10-24,Left Back,3,0,https://www.national-football-teams.com/club/847/1992_1/Toulouse_Fc.html,nft:2432,Vincent Candela,France,
+1992,Toulouse FC,Václav Němeček,1967-01-25,Centre Midfielder,32,4,https://www.national-football-teams.com/club/847/1992_1/Toulouse_Fc.html,nft:13766,Václav Němeček,Czechoslovakia,
+1992,Olympique Lyon,Gilles Rousset,1963-08-22,Goalkeeper,29,0,https://www.national-football-teams.com/club/850/1992_1/Olympique_Lyonnais.html,nft:14843,Gilles Rousset,France,
+1992,Olympique Lyon,Bruno N'Gotty,1971-06-10,Centre Back,36,3,https://www.national-football-teams.com/club/850/1992_1/Olympique_Lyonnais.html,nft:10384,Bruno N'Gotty,France,
+1992,Olympique Lyon,Romarin Billong,1970-06-11,Left Back,26,2,https://www.national-football-teams.com/club/850/1992_1/Olympique_Lyonnais.html,nft:13900,Romarin Billong,Cameroon,
+1992,Olympique Lyon,Franck Gava,1970-02-03,Left Midfielder,37,8,https://www.national-football-teams.com/club/850/1992_1/Olympique_Lyonnais.html,nft:13965,Franck Gava,France,
+1992,Olympique Lyon,Rémi Garde,1966-04-03,Defensive Midfielder,33,9,https://www.national-football-teams.com/club/850/1992_1/Olympique_Lyonnais.html,nft:14839,Rémi Garde,France,
+1992,Olympique Lyon,James Debbah,1969-12-14,Centre Forward,29,8,https://www.national-football-teams.com/club/850/1992_1/Olympique_Lyonnais.html,nft:7762,James Debbah,Liberia,
+1992,Olympique Lyon,Florian Maurice,1974-01-20,Centre Forward,13,1,https://www.national-football-teams.com/club/850/1992_1/Olympique_Lyonnais.html,nft:10430,Florian Maurice,France,
+1992,Le Havre AC,Pierre Aubameyang,1965-05-29,Defender,32,1,https://www.national-football-teams.com/club/859/1992_1/Le_Havre_Ac.html,nft:14163,Pierre Aubameyang,Gabon,
+1992,Le Havre AC,Philippe Mahut,1956-03-04,Centre Back,30,1,https://www.national-football-teams.com/club/859/1992_1/Le_Havre_Ac.html,nft:18871,Philippe Mahut,France,
+1992,Le Havre AC,Jean-Christophe Thouvenel,1958-10-08,Right Back,25,0,https://www.national-football-teams.com/club/859/1992_1/Le_Havre_Ac.html,nft:18888,Jean-Christophe Thouvenel,France,
+1992,Le Havre AC,Ibrahim Ba,1973-11-12,Right Midfielder,28,0,https://www.national-football-teams.com/club/859/1992_1/Le_Havre_Ac.html,nft:11351,Ibrahim Ba,France,
+1992,Le Havre AC,André Kana-Biyik,,Defensive Midfielder,19,1,https://www.national-football-teams.com/club/859/1992_1/Le_Havre_Ac.html,nft:15996,André Kana-Biyik,Cameroon,
+1992,Le Havre AC,Gia Guruli,1964-05-20,Striker,30,9,https://www.national-football-teams.com/club/859/1992_1/Le_Havre_Ac.html,nft:15995,Gia Guruli,Georgia,
+1992,Le Havre AC,Joël Tiéhi,1964-06-12,Centre Forward,29,14,https://www.national-football-teams.com/club/859/1992_1/Le_Havre_Ac.html,nft:12900,Joël Tiéhi,Ivory Coast,
+1992,FC Sochaux,Faruk Hadžibegić,1957-10-07,Libero,37,1,https://www.national-football-teams.com/club/846/1992_1/Fc_Sochaux_Montbeliard.html,nft:19913,Faruk Hadžibegić,Yugoslavia,
+1992,FC Sochaux,Franck Silvestre,1967-04-05,Centre Back,34,2,https://www.national-football-teams.com/club/846/1992_1/Fc_Sochaux_Montbeliard.html,nft:10073,Franck Silvestre,France,
+1992,FC Sochaux,Mehmed Baždarević,,Defensive Midfielder,34,1,https://www.national-football-teams.com/club/846/1992_1/Fc_Sochaux_Montbeliard.html,nft:14418,Mehmed Baždarević,Yugoslavia,
+1992,FC Sochaux,Pavlo Yakovenko,1964-12-19,Defensive Midfielder,3,0,https://www.national-football-teams.com/club/846/1992_1/Fc_Sochaux_Montbeliard.html,nft:24422,Pavlo Yakovenko,Soviet Union,
+1992,FC Sochaux,Patrice Garande,1960-11-27,Centre Forward,27,2,https://www.national-football-teams.com/club/846/1992_1/Fc_Sochaux_Montbeliard.html,nft:18077,Patrice Garande,France,
+1992,LOSC Lille,Jakob Friis-Hansen,1967-03-06,Centre Back,32,0,https://www.national-football-teams.com/club/852/1992_1/Lille_Osc.html,nft:15997,Jakob Friis-Hansen,Denmark,
+1992,LOSC Lille,Per Frandsen,1970-02-06,Right Midfielder,32,3,https://www.national-football-teams.com/club/852/1992_1/Lille_Osc.html,nft:1889,Per Frandsen,Denmark,
+1992,LOSC Lille,François Brisson,1958-04-09,Midfielder,22,2,https://www.national-football-teams.com/club/852/1992_1/Lille_Osc.html,nft:18907,François Brisson,France,
+1992,LOSC Lille,Edgar Borges,1969-07-15,Attacking Midfielder,17,1,https://www.national-football-teams.com/club/852/1992_1/Lille_Osc.html,nft:15907,Edgar Borges,Uruguay,
+1992,LOSC Lille,Éric Assadourian,1966-06-24,Left Winger,38,6,https://www.national-football-teams.com/club/852/1992_1/Lille_Osc.html,nft:13497,Éric Assadourian,Armenia,
+1992,Valenciennes FC,David Régis,1969-12-02,Centre Back,33,0,https://www.national-football-teams.com/club/888/1992_1/Us_Valenciennes_Anzin.html,nft:16004,David Régis,USA,
+1992,Valenciennes FC,Jorge Burruchaga,1962-10-09,Attacking Midfielder,32,10,https://www.national-football-teams.com/club/888/1992_1/Us_Valenciennes_Anzin.html,nft:14893,Jorge Burruchaga,Argentina,
+1992,Valenciennes FC,Kálmán Kovács,,Centre Forward,32,8,https://www.national-football-teams.com/club/888/1992_1/Us_Valenciennes_Anzin.html,nft:14544,Kálmán Kovács,Hungary,
+1992,Sporting Toulon Var,Stéphane Porato,,Goalkeeper,2,0,https://www.national-football-teams.com/club/897/1992_1/Sc_Toulon.html,nft:10439,Stéphane Porato,France,
+1992,Sporting Toulon Var,Philippe Anziani,,Centre Forward,36,3,https://www.national-football-teams.com/club/897/1992_1/Sc_Toulon.html,nft:17226,Philippe Anziani,France,
+1992,Sporting Toulon Var,Daniel Xuereb,1959-05-22,Right Winger,20,1,https://www.national-football-teams.com/club/897/1992_1/Sc_Toulon.html,nft:17054,Daniel Xuereb,France,
+1992,Nîmes Olympique,José Luis Cuciuffo,1961-02-01,Centre Back,29,2,https://www.national-football-teams.com/club/889/1992_1/Nimes_Olympique.html,nft:21652,José Luis Cuciuffo,Argentina,
+1992,Nîmes Olympique,Laurent Blanc,1965-11-19,Centre Back,29,1,https://www.national-football-teams.com/club/889/1992_1/Nimes_Olympique.html,nft:13955,Laurent Blanc,France,
+1992,Nîmes Olympique,Dušan Tittel,1966-12-17,Centre Back,10,0,https://www.national-football-teams.com/club/889/1992_1/Nimes_Olympique.html,nft:16001,Dušan Tittel,Slovakia,
+1992,Nîmes Olympique,Philippe Vercruysse,1962-01-28,Attacking Midfielder,33,8,https://www.national-football-teams.com/club/889/1992_1/Nimes_Olympique.html,nft:15871,Philippe Vercruysse,France,
+1992,Nîmes Olympique,Hassan Kachloul,1973-02-19,Midfielder,17,1,https://www.national-football-teams.com/club/889/1992_1/Nimes_Olympique.html,nft:11422,Hassan Kachloul,Morocco,
+1992,Nîmes Olympique,Aziz El Ouali,1970-10-01,Attacking Midfielder,11,0,https://www.national-football-teams.com/club/889/1992_1/Nimes_Olympique.html,nft:39145,Aziz El Ouali,Morocco,
+1992,Nîmes Olympique,Jean-Claude Lemoult,1960-08-28,Midfielder,7,1,https://www.national-football-teams.com/club/889/1992_1/Nimes_Olympique.html,nft:18900,Jean-Claude Lemoult,France,
+1998,Girondins Bordeaux,Ulrich Ramé,,Goalkeeper,32,0,https://www.national-football-teams.com/club/848/1998_1/Girondins_Bordeaux.html,nft:2443,Ulrich Ramé,France,
+1998,Girondins Bordeaux,David Jemmali,1974-12-13,Right Back,13,1,https://www.national-football-teams.com/club/848/1998_1/Girondins_Bordeaux.html,nft:13286,David Jemmali,Tunisia,
+1998,Girondins Bordeaux,Niša Saveljić,1970-03-27,Centre Back,8,0,https://www.national-football-teams.com/club/848/1998_1/Girondins_Bordeaux.html,nft:10434,Niša Saveljić,Yugoslavia,
+1998,Girondins Bordeaux,Johan Micoud,1973-07-24,Attacking Midfielder,31,9,https://www.national-football-teams.com/club/848/1998_1/Girondins_Bordeaux.html,nft:2457,Johan Micoud,France,
+1998,Girondins Bordeaux,Lassina Diabaté,,Defensive Midfielder,30,1,https://www.national-football-teams.com/club/848/1998_1/Girondins_Bordeaux.html,nft:1675,Lassina Diabaté,Ivory Coast,
+1998,Girondins Bordeaux,Ali Benarbia,1968-10-08,Centre Midfielder,25,3,https://www.national-football-teams.com/club/848/1998_1/Girondins_Bordeaux.html,nft:6493,Ali Benarbia,Algeria,
+1998,Girondins Bordeaux,Pascal Feindouno,1981-02-27,Attacking Midfielder,3,1,https://www.national-football-teams.com/club/848/1998_1/Girondins_Bordeaux.html,nft:2809,Pascal Feindouno,Guinea,
+1998,Girondins Bordeaux,Sylvain Wiltord,1974-05-10,Right Winger,33,22,https://www.national-football-teams.com/club/848/1998_1/Girondins_Bordeaux.html,nft:2421,Sylvain Wiltord,France,
+1998,Girondins Bordeaux,Lilian Laslandes,,Centre Forward,33,15,https://www.national-football-teams.com/club/848/1998_1/Girondins_Bordeaux.html,nft:10450,Lilian Laslandes,France,
+1998,Girondins Bordeaux,Kaba Diawara,1975-12-16,Centre Forward,17,5,https://www.national-football-teams.com/club/848/1998_1/Girondins_Bordeaux.html,nft:2784,Kaba Diawara,Guinea,
+1998,Olympique Marseille,Stéphane Porato,,Goalkeeper,30,0,https://www.national-football-teams.com/club/851/1998_1/Olympique_Marseille.html,nft:10439,Stéphane Porato,France,
+1998,Olympique Marseille,Andreas Köpke,1962-03-12,Goalkeeper,4,0,https://www.national-football-teams.com/club/851/1998_1/Olympique_Marseille.html,nft:14103,Andreas Köpke,Germany,
+1998,Olympique Marseille,Laurent Blanc,1965-11-19,Centre Back,32,2,https://www.national-football-teams.com/club/851/1998_1/Olympique_Marseille.html,nft:13955,Laurent Blanc,France,
+1998,Olympique Marseille,William Gallas,1977-08-17,Centre Back,30,0,https://www.national-football-teams.com/club/851/1998_1/Olympique_Marseille.html,nft:2435,William Gallas,France,
+1998,Olympique Marseille,Cyrille Domoraud,1971-07-22,Centre Back,28,0,https://www.national-football-teams.com/club/851/1998_1/Olympique_Marseille.html,nft:1662,Cyrille Domoraud,Ivory Coast,
+1998,Olympique Marseille,Patrick Blondeau,1968-01-27,Right Back,23,0,https://www.national-football-teams.com/club/851/1998_1/Olympique_Marseille.html,nft:10422,Patrick Blondeau,France,
+1998,Olympique Marseille,Pierre Issa,,Centre Back,16,0,https://www.national-football-teams.com/club/851/1998_1/Olympique_Marseille.html,nft:10532,Pierre Issa,South Africa,
+1998,Olympique Marseille,Hamada Jambay,1975-04-25,Right Back,3,0,https://www.national-football-teams.com/club/851/1998_1/Olympique_Marseille.html,nft:4046,Hamada Jambay,Madagascar,
+1998,Olympique Marseille,Robert Pires,1973-10-29,Attacking Midfielder,34,6,https://www.national-football-teams.com/club/851/1998_1/Olympique_Marseille.html,nft:2447,Robert Pires,France,
+1998,Olympique Marseille,Daniel Bravo,1963-02-09,Defensive Midfielder,20,1,https://www.national-football-teams.com/club/851/1998_1/Olympique_Marseille.html,nft:13970,Daniel Bravo,France,
+1998,Olympique Marseille,Tchiressoua Guel,1975-12-27,Attacking Midfielder,2,0,https://www.national-football-teams.com/club/851/1998_1/Olympique_Marseille.html,nft:1679,Tchiressoua Guel,Ivory Coast,
+1998,Olympique Marseille,Florian Maurice,1974-01-20,Centre Forward,32,14,https://www.national-football-teams.com/club/851/1998_1/Olympique_Marseille.html,nft:10430,Florian Maurice,France,
+1998,Olympique Marseille,Titi Camara,1972-11-17,Centre Forward,30,6,https://www.national-football-teams.com/club/851/1998_1/Olympique_Marseille.html,nft:2785,Titi Camara,Guinea,
+1998,Olympique Marseille,Fabrizio Ravanelli,1968-12-11,Centre Forward,29,13,https://www.national-football-teams.com/club/851/1998_1/Olympique_Marseille.html,nft:10682,Fabrizio Ravanelli,Italy,
+1998,Olympique Marseille,Christophe Dugarry,1972-03-24,Centre Forward,28,4,https://www.national-football-teams.com/club/851/1998_1/Olympique_Marseille.html,nft:13964,Christophe Dugarry,France,
+1998,Olympique Marseille,Arthur Moses,1973-03-03,Centre Forward,3,0,https://www.national-football-teams.com/club/851/1998_1/Olympique_Marseille.html,nft:14328,Arthur Moses,Ghana,
+1998,Olympique Lyon,Grégory Coupet,1972-12-31,Goalkeeper,34,0,https://www.national-football-teams.com/club/850/1998_1/Olympique_Lyonnais.html,nft:2444,Grégory Coupet,France,
+1998,Olympique Lyon,Jacek Bąk,1973-03-24,Centre Back,25,2,https://www.national-football-teams.com/club/850/1998_1/Olympique_Lyonnais.html,nft:5239,Jacek Bąk,Poland,
+1998,Olympique Lyon,Jérémie Bréchet,1979-08-14,Left Back,15,0,https://www.national-football-teams.com/club/850/1998_1/Olympique_Lyonnais.html,nft:2437,Jérémie Bréchet,France,
+1998,Olympique Lyon,Vikash Dhorasoo,1973-10-10,Centre Midfielder,34,2,https://www.national-football-teams.com/club/850/1998_1/Olympique_Lyonnais.html,nft:8422,Vikash Dhorasoo,France,
+1998,Olympique Lyon,Christophe Cocard,1967-11-23,Right Midfielder,26,4,https://www.national-football-teams.com/club/850/1998_1/Olympique_Lyonnais.html,nft:13961,Christophe Cocard,France,
+1998,Olympique Lyon,Marco Grassi,1968-08-08,Centre Forward,23,6,https://www.national-football-teams.com/club/850/1998_1/Olympique_Lyonnais.html,nft:14810,Marco Grassi,Switzerland,
+1998,Olympique Lyon,Joseph-Désiré Job,1977-12-01,Left Winger,19,6,https://www.national-football-teams.com/club/850/1998_1/Olympique_Lyonnais.html,nft:1224,Joseph-Désiré Job,Cameroon,
+1998,Olympique Lyon,Frédéric Kanouté,,Centre Forward,9,2,https://www.national-football-teams.com/club/850/1998_1/Olympique_Lyonnais.html,nft:4194,Frédéric Kanouté,Mali,
+1998,AS Monaco,Fabien Barthez,1971-06-28,Goalkeeper,32,0,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:2445,Fabien Barthez,France,
+1998,AS Monaco,Philippe Christanval,1978-08-31,Centre Back,23,1,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:2441,Philippe Christanval,France,
+1998,AS Monaco,Willy Sagnol,1977-03-18,Right Back,20,0,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:2434,Willy Sagnol,France,
+1998,AS Monaco,Muhamed Konjić,1970-05-14,Centre Back,18,2,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:901,Muhamed Konjić,Bosnia & Herzegovina,
+1998,AS Monaco,Philippe Léonard,1974-02-12,Left Back,16,1,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:10110,Philippe Léonard,Belgium,
+1998,AS Monaco,John Arne Riise,,Left Back,7,0,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:4951,John Arne Riise,Norway,
+1998,AS Monaco,Ludovic Giuly,1976-07-10,Attacking Midfielder,32,8,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:2449,Ludovic Giuly,France,
+1998,AS Monaco,Franck Gava,1970-02-03,Left Midfielder,27,2,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:13965,Franck Gava,France,
+1998,AS Monaco,Sabri Lamouchi,1971-11-09,Centre Midfielder,24,2,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:10687,Sabri Lamouchi,France,
+1998,AS Monaco,Costinha,1974-12-01,Defensive Midfielder,21,2,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:5305,Costinha,Portugal,
+1998,AS Monaco,Martin Djetou,1974-12-15,Defensive Midfielder,15,0,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:10445,Martin Djetou,France,
+1998,AS Monaco,Salif Diao,1977-02-10,Defensive Midfielder,14,0,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:5820,Salif Diao,Senegal,
+1998,AS Monaco,Sylvain N'Diaye,1976-06-25,Defensive Midfielder,11,2,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:5824,Sylvain N'Diaye,Senegal,
+1998,AS Monaco,Pontus Farnerud,1980-06-04,Centre Midfielder,4,0,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:6409,Pontus Farnerud,Sweden,
+1998,AS Monaco,Victor Ikpeba,1973-06-12,Centre Forward,32,11,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:12743,Victor Ikpeba,Nigeria,
+1998,AS Monaco,David Trezeguet,1977-10-15,Centre Forward,27,12,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:2422,David Trezeguet,France,
+1998,AS Monaco,Robert Špehar,1970-05-13,Centre Forward,14,3,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:10241,Robert Špehar,Croatia,
+1998,AS Monaco,Thierry Henry,1977-08-17,Centre Forward,13,1,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:2420,Thierry Henry,France,
+1998,AS Monaco,Moussa N'Diaye,1979-02-22,Right Winger,11,2,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:5794,Moussa N'Diaye,Senegal,
+1998,AS Monaco,Wagneau Eloi,,Centre Forward,10,1,https://www.national-football-teams.com/club/841/1998_1/As_Monaco.html,nft:53546,Wagneau Eloi,,
+1998,Stade Rennais,David Sommeil,1974-08-10,Centre Back,33,0,https://www.national-football-teams.com/club/857/1998_1/Stade_Rennais.html,nft:20251,David Sommeil,Guadeloupe,
+1998,Stade Rennais,Anthony Réveillère,1979-11-10,Right Back,32,0,https://www.national-football-teams.com/club/857/1998_1/Stade_Rennais.html,nft:2440,Anthony Réveillère,France,
+1998,Stade Rennais,Jean-Luc Dogon,1967-10-13,Defender,20,1,https://www.national-football-teams.com/club/857/1998_1/Stade_Rennais.html,nft:13963,Jean-Luc Dogon,France,
+1998,Stade Rennais,Youssef Rossi,1973-06-28,Centre Back,19,0,https://www.national-football-teams.com/club/857/1998_1/Stade_Rennais.html,nft:15121,Youssef Rossi,Morocco,
+1998,Stade Rennais,Shabani Nonda,1977-03-06,Centre Forward,32,15,https://www.national-football-teams.com/club/857/1998_1/Stade_Rennais.html,nft:1978,Shabani Nonda,DR Congo,
+1998,RC Lens,Frédéric Déhu,1972-10-24,Centre Back,32,0,https://www.national-football-teams.com/club/854/1998_1/Rc_Lens.html,nft:10451,Frédéric Déhu,France,
+1998,RC Lens,Alex Nyarko,1973-10-15,Centre Back,24,3,https://www.national-football-teams.com/club/854/1998_1/Rc_Lens.html,nft:8199,Alex Nyarko,Ghana,
+1998,RC Lens,Ernest Etchi,1975-06-04,Centre Back,5,0,https://www.national-football-teams.com/club/854/1998_1/Rc_Lens.html,nft:10652,Ernest Etchi,Cameroon,
+1998,RC Lens,Vladimír Šmicer,1973-05-24,Attacking Midfielder,30,4,https://www.national-football-teams.com/club/854/1998_1/Rc_Lens.html,nft:1849,Vladimír Šmicer,Czechia,
+1998,RC Lens,Marc-Vivien Foé,1975-05-01,Centre Midfielder,5,2,https://www.national-football-teams.com/club/854/1998_1/Rc_Lens.html,nft:13922,Marc-Vivien Foé,Cameroon,
+1998,RC Lens,Pape Seydou Diop,1979-01-12,Midfielder,1,0,https://www.national-football-teams.com/club/854/1998_1/Rc_Lens.html,nft:32700,Pape Seydou Diop,Senegal,
+1998,RC Lens,Daniel Moreira,1977-08-08,Centre Forward,31,4,https://www.national-football-teams.com/club/854/1998_1/Rc_Lens.html,nft:2428,Daniel Moreira,France,
+1998,RC Lens,Tony Vairelles,1973-04-10,Centre Forward,30,8,https://www.national-football-teams.com/club/854/1998_1/Rc_Lens.html,nft:10438,Tony Vairelles,France,
+1998,RC Lens,Wagneau Eloi,,Centre Forward,17,7,https://www.national-football-teams.com/club/854/1998_1/Rc_Lens.html,nft:53546,Wagneau Eloi,,
+1998,FC Nantes,Mickaël Landreau,1979-05-14,Goalkeeper,31,0,https://www.national-football-teams.com/club/844/1998_1/Fc_Nantes.html,nft:2442,Mickaël Landreau,France,
+1998,FC Nantes,Néstor Fabbri,1968-04-29,Centre Back,31,4,https://www.national-football-teams.com/club/844/1998_1/Fc_Nantes.html,nft:12576,Néstor Fabbri,Argentina,
+1998,FC Nantes,Nicolas Gillet,1976-11-08,Centre Back,17,1,https://www.national-football-teams.com/club/844/1998_1/Fc_Nantes.html,nft:10449,Nicolas Gillet,France,
+1998,FC Nantes,Éric Carrière,1973-05-24,Attacking Midfielder,33,1,https://www.national-football-teams.com/club/844/1998_1/Fc_Nantes.html,nft:2455,Éric Carrière,France,
+1998,FC Nantes,Salomon Olembé,1980-12-08,Left Midfielder,29,1,https://www.national-football-teams.com/club/844/1998_1/Fc_Nantes.html,nft:1253,Salomon Olembé,Cameroon,
+1998,FC Nantes,Patrick Suffo,1978-01-17,Centre Forward,21,4,https://www.national-football-teams.com/club/844/1998_1/Fc_Nantes.html,nft:1223,Patrick Suffo,Cameroon,
+1998,FC Nantes,Marama Vahirua,1980-05-12,Right Winger,1,0,https://www.national-football-teams.com/club/844/1998_1/Fc_Nantes.html,nft:52209,Marama Vahirua,Tahiti,
+1998,Montpellier HSC,Bruno Martini,1962-01-25,Goalkeeper,10,0,https://www.national-football-teams.com/club/856/1998_1/Montpellier_Hsc.html,nft:14253,Bruno Martini,France,
+1998,Montpellier HSC,Franck Silvestre,1967-04-05,Centre Back,33,6,https://www.national-football-teams.com/club/856/1998_1/Montpellier_Hsc.html,nft:10073,Franck Silvestre,France,
+1998,Montpellier HSC,Pascal Baills,1964-12-30,Defender,24,0,https://www.national-football-teams.com/club/856/1998_1/Montpellier_Hsc.html,nft:14835,Pascal Baills,France,
+1998,Montpellier HSC,Nenad Džodić,1977-01-04,Centre Back,16,1,https://www.national-football-teams.com/club/856/1998_1/Montpellier_Hsc.html,nft:5853,Nenad Džodić,Yugoslavia,
+1998,Montpellier HSC,Laurent Robert,1975-05-21,Attacking Midfielder,32,11,https://www.national-football-teams.com/club/856/1998_1/Montpellier_Hsc.html,nft:10372,Laurent Robert,France,
+1998,Montpellier HSC,Marcel Mahouvé,1973-01-16,Defensive Midfielder,25,0,https://www.national-football-teams.com/club/856/1998_1/Montpellier_Hsc.html,nft:11038,Marcel Mahouvé,Cameroon,
+1998,Montpellier HSC,Xavier Gravelaine,1968-10-05,Attacking Midfielder,18,3,https://www.national-football-teams.com/club/856/1998_1/Montpellier_Hsc.html,nft:13966,Xavier Gravelaine,France,
+1998,Montpellier HSC,Franck Sauzée,1965-10-28,Centre Midfielder,10,2,https://www.national-football-teams.com/club/856/1998_1/Montpellier_Hsc.html,nft:13980,Franck Sauzée,France,
+1998,Montpellier HSC,Toifilou Maoulida,1979-06-08,Centre Forward,28,2,https://www.national-football-teams.com/club/856/1998_1/Montpellier_Hsc.html,nft:58529,Toifilou Maoulida,Mayotte,
+1998,Montpellier HSC,Nicolas Ouédec,1971-10-28,Centre Forward,14,2,https://www.national-football-teams.com/club/856/1998_1/Montpellier_Hsc.html,nft:12730,Nicolas Ouédec,France,
+1998,Montpellier HSC,Ibrahima Bakayoko,1976-12-31,Centre Forward,7,4,https://www.national-football-teams.com/club/856/1998_1/Montpellier_Hsc.html,nft:1644,Ibrahima Bakayoko,Ivory Coast,
+1998,Montpellier HSC,Marc-Éric Gueï,1980-07-28,Centre Forward,4,0,https://www.national-football-teams.com/club/856/1998_1/Montpellier_Hsc.html,nft:1468,Marc-Éric Gueï,Ivory Coast,
+1998,Paris Saint-Germain,Bernard Lama,1963-04-07,Goalkeeper,32,0,https://www.national-football-teams.com/club/845/1998_1/Paris_Saint_Germain.html,nft:13973,Bernard Lama,France,
+1998,Paris Saint-Germain,Alain Goma,1972-10-05,Right Back,30,0,https://www.national-football-teams.com/club/845/1998_1/Paris_Saint_Germain.html,nft:10365,Alain Goma,France,
+1998,Paris Saint-Germain,Christian Wörns,1972-05-10,Centre Back,28,2,https://www.national-football-teams.com/club/845/1998_1/Paris_Saint_Germain.html,nft:2567,Christian Wörns,Germany,
+1998,Paris Saint-Germain,Igor Yanovski,1974-08-03,Defensive Midfielder,31,0,https://www.national-football-teams.com/club/845/1998_1/Paris_Saint_Germain.html,nft:5458,Igor Yanovski,Russia,
+1998,Paris Saint-Germain,Jay-Jay Okocha,1973-08-14,Attacking Midfielder,25,4,https://www.national-football-teams.com/club/845/1998_1/Paris_Saint_Germain.html,nft:4844,Jay-Jay Okocha,Nigeria,
+1998,Paris Saint-Germain,Aliou Cissé,1976-03-24,Defensive Midfielder,8,0,https://www.national-football-teams.com/club/845/1998_1/Paris_Saint_Germain.html,nft:5818,Aliou Cissé,Senegal,
+1998,Paris Saint-Germain,Xavier Gravelaine,1968-10-05,Attacking Midfielder,7,0,https://www.national-football-teams.com/club/845/1998_1/Paris_Saint_Germain.html,nft:13966,Xavier Gravelaine,France,
+1998,Paris Saint-Germain,Marco Simone,1969-01-07,Centre Forward,31,9,https://www.national-football-teams.com/club/845/1998_1/Paris_Saint_Germain.html,nft:14486,Marco Simone,Italy,
+1998,Paris Saint-Germain,Nicolas Ouédec,1971-10-28,Centre Forward,12,0,https://www.national-football-teams.com/club/845/1998_1/Paris_Saint_Germain.html,nft:12730,Nicolas Ouédec,France,
+1998,Paris Saint-Germain,Mickaël Madar,1968-05-08,Centre Forward,11,3,https://www.national-football-teams.com/club/845/1998_1/Paris_Saint_Germain.html,nft:13975,Mickaël Madar,France,
+1998,Paris Saint-Germain,Patrice Loko,1970-02-06,Centre Forward,9,0,https://www.national-football-teams.com/club/845/1998_1/Paris_Saint_Germain.html,nft:13974,Patrice Loko,France,
+1998,FC Metz,Lionel Létizi,1973-05-28,Goalkeeper,34,0,https://www.national-football-teams.com/club/843/1998_1/Fc_Metz.html,nft:10446,Lionel Létizi,France,
+1998,FC Metz,Sylvain Kastendeuch,1963-08-31,Centre Back,34,0,https://www.national-football-teams.com/club/843/1998_1/Fc_Metz.html,nft:14426,Sylvain Kastendeuch,France,
+1998,FC Metz,Jeff Strasser,1974-10-05,Centre Back,30,0,https://www.national-football-teams.com/club/843/1998_1/Fc_Metz.html,nft:3953,Jeff Strasser,Luxembourg,
+1998,FC Metz,David Régis,1969-12-02,Centre Back,21,0,https://www.national-football-teams.com/club/843/1998_1/Fc_Metz.html,nft:16004,David Régis,USA,
+1998,FC Metz,Danny Boffin,1965-07-10,Left Midfielder,31,3,https://www.national-football-teams.com/club/843/1998_1/Fc_Metz.html,nft:12769,Danny Boffin,Belgium,
+1998,FC Metz,Nasreddine Kraouche,1979-08-27,Attacking Midfielder,9,0,https://www.national-football-teams.com/club/843/1998_1/Fc_Metz.html,nft:117,Nasreddine Kraouche,Algeria,
+1998,FC Metz,Nenad Jestrović,1976-05-09,Centre Forward,24,5,https://www.national-football-teams.com/club/843/1998_1/Fc_Metz.html,nft:5840,Nenad Jestrović,Serbia & Montenegro,
+1998,FC Metz,Vladan Lukić,1970-02-16,Centre Forward,20,4,https://www.national-football-teams.com/club/843/1998_1/Fc_Metz.html,nft:21313,Vladan Lukić,Yugoslavia,
+1998,FC Metz,Djima Oyawolé,1976-10-18,Striker,7,0,https://www.national-football-teams.com/club/843/1998_1/Fc_Metz.html,nft:6627,Djima Oyawolé,Togo,
+1998,FC Metz,Louis Saha,1978-08-08,Centre Forward,3,0,https://www.national-football-teams.com/club/843/1998_1/Fc_Metz.html,nft:2424,Louis Saha,France,
+1998,FC Metz,Mihály Tóth,1974-12-27,Centre Forward,2,0,https://www.national-football-teams.com/club/843/1998_1/Fc_Metz.html,nft:10566,Mihály Tóth,Hungary,
+1998,AS Nancy,Mehdi Meniri,1977-06-29,Centre Back,29,2,https://www.national-football-teams.com/club/860/1998_1/As_Nancy_Lorraine.html,nft:99,Mehdi Meniri,Algeria,
+1998,AS Nancy,Abdelnasser Ouadah,,Centre Midfielder,19,0,https://www.national-football-teams.com/club/860/1998_1/As_Nancy_Lorraine.html,nft:119,Abdelnasser Ouadah,Algeria,
+1998,AS Nancy,Tony Cascarino,,Centre Forward,32,12,https://www.national-football-teams.com/club/860/1998_1/As_Nancy_Lorraine.html,nft:14079,Tony Cascarino,Ireland,
+1998,AS Nancy,Jinyu Li,1977-07-06,Centre Forward,6,0,https://www.national-football-teams.com/club/860/1998_1/As_Nancy_Lorraine.html,nft:1445,Jinyu Li,China,
+1998,AS Nancy,Youssouf Hadji,1980-02-25,Centre Forward,1,0,https://www.national-football-teams.com/club/860/1998_1/As_Nancy_Lorraine.html,nft:4516,Youssouf Hadji,Morocco,
+1998,RC Strasbourg,Alexander Vencel,1967-03-02,Goalkeeper,30,0,https://www.national-football-teams.com/club/853/1998_1/Rc_Strasbourg.html,nft:10427,Alexander Vencel,Slovakia,
+1998,RC Strasbourg,Godwin Okpara,,Centre Back,32,0,https://www.national-football-teams.com/club/853/1998_1/Rc_Strasbourg.html,nft:10443,Godwin Okpara,Nigeria,
+1998,RC Strasbourg,Jan Suchopárek,,Libero,29,0,https://www.national-football-teams.com/club/853/1998_1/Rc_Strasbourg.html,nft:13765,Jan Suchopárek,Czechia,
+1998,RC Strasbourg,Habib Beye,1977-10-19,Right Back,23,0,https://www.national-football-teams.com/club/853/1998_1/Rc_Strasbourg.html,nft:5812,Habib Beye,Senegal,
+1998,RC Strasbourg,Peter Frank,1970-05-26,Centre Back,2,0,https://www.national-football-teams.com/club/853/1998_1/Rc_Strasbourg.html,nft:77777,Peter Frank,Denmark,
+1998,RC Strasbourg,Corentin Martins,1969-07-11,Attacking Midfielder,33,4,https://www.national-football-teams.com/club/853/1998_1/Rc_Strasbourg.html,nft:10425,Corentin Martins,France,
+1998,RC Strasbourg,Stéphane Collet,1972-06-13,Midfielder,33,1,https://www.national-football-teams.com/club/853/1998_1/Rc_Strasbourg.html,nft:16019,Stéphane Collet,Madagascar,
+1998,RC Strasbourg,Gharib Amzine,1973-05-03,Left Midfielder,18,0,https://www.national-football-teams.com/club/853/1998_1/Rc_Strasbourg.html,nft:10431,Gharib Amzine,Morocco,
+1998,RC Strasbourg,Brahim Hemdani,1978-03-15,Defensive Midfielder,12,0,https://www.national-football-teams.com/club/853/1998_1/Rc_Strasbourg.html,nft:26083,Brahim Hemdani,Algeria,
+1998,RC Strasbourg,Jung-Won Seo,1970-12-17,Right Midfielder,4,0,https://www.national-football-teams.com/club/853/1998_1/Rc_Strasbourg.html,nft:10064,Jung-Won Seo,South Korea,
+1998,RC Strasbourg,Rafik Mezriche,1978-03-06,Defensive Midfielder,3,0,https://www.national-football-teams.com/club/853/1998_1/Rc_Strasbourg.html,nft:15756,Rafik Mezriche,Algeria,
+1998,RC Strasbourg,Péguy Luyindula,1979-05-25,Secondary striker,18,0,https://www.national-football-teams.com/club/853/1998_1/Rc_Strasbourg.html,nft:2425,Péguy Luyindula,France,
+1998,RC Strasbourg,Per Pedersen,1969-03-30,Centre Forward,7,0,https://www.national-football-teams.com/club/853/1998_1/Rc_Strasbourg.html,nft:15864,Per Pedersen,Denmark,
+1998,SC Bastia,Ali Boumnijel,1966-04-13,Goalkeeper,5,0,https://www.national-football-teams.com/club/855/1998_1/Sc_Bastia.html,nft:6745,Ali Boumnijel,Tunisia,
+1998,SC Bastia,Morlaye Soumah,1971-11-04,Centre Back,30,0,https://www.national-football-teams.com/club/855/1998_1/Sc_Bastia.html,nft:2793,Morlaye Soumah,Guinea,
+1998,SC Bastia,Franck Jurietti,1975-03-30,Left Back,25,2,https://www.national-football-teams.com/club/855/1998_1/Sc_Bastia.html,nft:12466,Franck Jurietti,France,
+1998,SC Bastia,José Clayton Ribeiro,1974-03-21,Left Back,22,1,https://www.national-football-teams.com/club/855/1998_1/Sc_Bastia.html,nft:6736,José Clayton Ribeiro,Tunisia,
+1998,SC Bastia,Piotr Świerczewski,1972-04-08,Defensive Midfielder,20,1,https://www.national-football-teams.com/club/855/1998_1/Sc_Bastia.html,nft:5265,Piotr Świerczewski,Poland,
+1998,SC Bastia,Prince Daye,1978-04-11,Midfielder,15,1,https://www.national-football-teams.com/club/855/1998_1/Sc_Bastia.html,nft:3816,Prince Daye,Liberia,
+1998,SC Bastia,Franck Matingou,1979-12-04,Defensive Midfielder,13,0,https://www.national-football-teams.com/club/855/1998_1/Sc_Bastia.html,nft:2009,Franck Matingou,DR Congo,
+1998,SC Bastia,Mariusz Piekarski,1975-03-22,Midfielder,13,0,https://www.national-football-teams.com/club/855/1998_1/Sc_Bastia.html,nft:28191,Mariusz Piekarski,Poland,
+1998,SC Bastia,Laurent Fournier,,Defensive Midfielder,5,0,https://www.national-football-teams.com/club/855/1998_1/Sc_Bastia.html,nft:14838,Laurent Fournier,France,
+1998,SC Bastia,Frédéric Née,1975-04-18,Centre Forward,27,11,https://www.national-football-teams.com/club/855/1998_1/Sc_Bastia.html,nft:10437,Frédéric Née,France,
+1998,SC Bastia,Paulo Alves,1969-12-10,Centre Forward,19,3,https://www.national-football-teams.com/club/855/1998_1/Sc_Bastia.html,nft:10935,Paulo Alves,Portugal,
+1998,SC Bastia,Ousmane Soumah,1973-10-06,Striker,1,0,https://www.national-football-teams.com/club/855/1998_1/Sc_Bastia.html,nft:14420,Ousmane Soumah,Guinea,
+1998,AJ Auxerre,Tomasz Kłos,1973-02-07,Centre Back,30,4,https://www.national-football-teams.com/club/840/1998_1/Aj_Auxerre.html,nft:5242,Tomasz Kłos,Poland,
+1998,AJ Auxerre,Éric Assati,,Defender,20,0,https://www.national-football-teams.com/club/840/1998_1/Aj_Auxerre.html,nft:35999,Éric Assati,Réunion,
+1998,AJ Auxerre,Pedro Reyes,1972-11-13,Centre Back,10,1,https://www.national-football-teams.com/club/840/1998_1/Aj_Auxerre.html,nft:10191,Pedro Reyes,Chile,
+1998,AJ Auxerre,Kuami Agboh,1977-12-28,Defensive Midfielder,24,0,https://www.national-football-teams.com/club/840/1998_1/Aj_Auxerre.html,nft:9504,Kuami Agboh,Togo,
+1998,AJ Auxerre,Teemu Tainio,1979-11-27,Centre Midfielder,13,1,https://www.national-football-teams.com/club/840/1998_1/Aj_Auxerre.html,nft:2402,Teemu Tainio,Finland,
+1998,AJ Auxerre,Olivier Kapo,,Attacking Midfielder,1,0,https://www.national-football-teams.com/club/840/1998_1/Aj_Auxerre.html,nft:2418,Olivier Kapo,France,
+1998,AJ Auxerre,Steve Marlet,1974-01-10,Centre Forward,32,7,https://www.national-football-teams.com/club/840/1998_1/Aj_Auxerre.html,nft:2427,Steve Marlet,France,
+1998,AJ Auxerre,Bernard Diomède,1974-01-23,Left Winger,27,5,https://www.national-football-teams.com/club/840/1998_1/Aj_Auxerre.html,nft:10423,Bernard Diomède,France,
+1998,AJ Auxerre,Marcin Kuźba,1977-04-15,Centre Forward,5,0,https://www.national-football-teams.com/club/840/1998_1/Aj_Auxerre.html,nft:5225,Marcin Kuźba,Poland,
+1998,AJ Auxerre,Tarik Sektioui,1977-05-13,Right Winger,2,0,https://www.national-football-teams.com/club/840/1998_1/Aj_Auxerre.html,nft:4518,Tarik Sektioui,Morocco,
+1998,AJ Auxerre,Djibril Cissé,1981-08-12,Centre Forward,1,0,https://www.national-football-teams.com/club/840/1998_1/Aj_Auxerre.html,nft:2419,Djibril Cissé,France,
+1998,Le Havre AC,Marinos Ouzounidis,1968-10-10,Centre Back,24,0,https://www.national-football-teams.com/club/859/1998_1/Le_Havre_Ac.html,nft:14085,Marinos Ouzounidis,Greece,
+1998,Le Havre AC,Jean-Alain Boumsong,1979-12-14,Centre Back,18,1,https://www.national-football-teams.com/club/859/1998_1/Le_Havre_Ac.html,nft:2429,Jean-Alain Boumsong,France,
+1998,Le Havre AC,Souleymane Diawara,1978-12-24,Centre Back,3,0,https://www.national-football-teams.com/club/859/1998_1/Le_Havre_Ac.html,nft:5810,Souleymane Diawara,Senegal,
+1998,Le Havre AC,Thierry de Neef,1966-10-27,Midfielder,32,0,https://www.national-football-teams.com/club/859/1998_1/Le_Havre_Ac.html,nft:9679,Thierry de Neef,French Guiana,
+1998,Le Havre AC,Džoni Novak,,Left Midfielder,21,0,https://www.national-football-teams.com/club/859/1998_1/Le_Havre_Ac.html,nft:14813,Džoni Novak,Slovenia,
+1998,Le Havre AC,Milinko Pantić,,Attacking Midfielder,19,2,https://www.national-football-teams.com/club/859/1998_1/Le_Havre_Ac.html,nft:14814,Milinko Pantić,Yugoslavia,
+1998,Le Havre AC,Yazid Mansouri,1978-02-25,Centre Midfielder,17,0,https://www.national-football-teams.com/club/859/1998_1/Le_Havre_Ac.html,nft:120,Yazid Mansouri,Algeria,
+1998,Le Havre AC,Oumar Sané,1975-08-31,Midfielder,15,0,https://www.national-football-teams.com/club/859/1998_1/Le_Havre_Ac.html,nft:23730,Oumar Sané,Senegal,
+1998,Le Havre AC,Maamar Mamouni,1976-02-28,Defensive Midfielder,13,2,https://www.national-football-teams.com/club/859/1998_1/Le_Havre_Ac.html,nft:118,Maamar Mamouni,Algeria,
+1998,Le Havre AC,Karim Kerkar,1977-01-25,Attacking Midfielder,4,0,https://www.national-football-teams.com/club/859/1998_1/Le_Havre_Ac.html,nft:7750,Karim Kerkar,Algeria,
+1998,Le Havre AC,Cyrille Pouget,1972-12-06,Centre Forward,15,4,https://www.national-football-teams.com/club/859/1998_1/Le_Havre_Ac.html,nft:13978,Cyrille Pouget,France,
+1998,Le Havre AC,Adnan Čustović,1978-04-14,Right Winger,9,0,https://www.national-football-teams.com/club/859/1998_1/Le_Havre_Ac.html,nft:21387,Adnan Čustović,Bosnia & Herzegovina,
+1998,Le Havre AC,Momo Sylla,1977-03-13,Right Winger,7,0,https://www.national-football-teams.com/club/859/1998_1/Le_Havre_Ac.html,nft:2805,Momo Sylla,Guinea,
+1998,FC Lorient,Eben Dugbatey,1973-07-31,Defender,22,0,https://www.national-football-teams.com/club/869/1998_1/Fc_Lorient.html,nft:12726,Eben Dugbatey,Ghana,
+1998,FC Lorient,Smahi Triki,1967-08-01,Centre Back,17,0,https://www.national-football-teams.com/club/869/1998_1/Fc_Lorient.html,nft:14811,Smahi Triki,Morocco,
+1998,FC Lorient,Ross Aloisi,1973-04-17,Centre Midfielder,1,0,https://www.national-football-teams.com/club/869/1998_1/Fc_Lorient.html,nft:12249,Ross Aloisi,Australia,
+1998,FC Lorient,Ali Bouafia,1964-08-05,Left Winger,25,8,https://www.national-football-teams.com/club/869/1998_1/Fc_Lorient.html,nft:15787,Ali Bouafia,Algeria,
+1998,FC Lorient,Patrice Loko,1970-02-06,Centre Forward,20,9,https://www.national-football-teams.com/club/869/1998_1/Fc_Lorient.html,nft:13974,Patrice Loko,France,
+1998,FC Lorient,Ousmane Soumah,1973-10-06,Striker,13,2,https://www.national-football-teams.com/club/869/1998_1/Fc_Lorient.html,nft:14420,Ousmane Soumah,Guinea,
+1998,FC Lorient,Sang-Yoon Lee,1969-04-10,Centre Forward,4,0,https://www.national-football-teams.com/club/869/1998_1/Fc_Lorient.html,nft:20903,Sang-Yoon Lee,South Korea,
+1998,FC Sochaux,Omar Daf,1977-02-12,Right Back,13,0,https://www.national-football-teams.com/club/846/1998_1/Fc_Sochaux_Montbeliard.html,nft:5809,Omar Daf,Senegal,
+1998,FC Sochaux,Camel Meriem,1979-10-18,Attacking Midfielder,18,1,https://www.national-football-teams.com/club/846/1998_1/Fc_Sochaux_Montbeliard.html,nft:9632,Camel Meriem,France,
+1998,FC Sochaux,Adel Chedli,,Centre Midfielder,13,0,https://www.national-football-teams.com/club/846/1998_1/Fc_Sochaux_Montbeliard.html,nft:6753,Adel Chedli,Tunisia,
+1998,FC Sochaux,Danijel Ljuboja,,Centre Forward,26,4,https://www.national-football-teams.com/club/846/1998_1/Fc_Sochaux_Montbeliard.html,nft:5836,Danijel Ljuboja,Serbia,
+1998,FC Sochaux,Koffi Fiawoo,1969-10-03,Striker,17,2,https://www.national-football-teams.com/club/846/1998_1/Fc_Sochaux_Montbeliard.html,nft:13835,Koffi Fiawoo,Togo,
+1998,FC Sochaux,El-Hadji Diouf,1981-01-15,Right Winger,15,0,https://www.national-football-teams.com/club/846/1998_1/Fc_Sochaux_Montbeliard.html,nft:5796,El-Hadji Diouf,Senegal,
+1998,FC Sochaux,László Klausz,1971-06-24,Centre Forward,14,0,https://www.national-football-teams.com/club/846/1998_1/Fc_Sochaux_Montbeliard.html,nft:22308,László Klausz,Hungary,
+1998,Toulouse FC,Alain Gouaméné,1966-06-15,Goalkeeper,8,0,https://www.national-football-teams.com/club/847/1998_1/Toulouse_Fc.html,nft:13914,Alain Gouaméné,Ivory Coast,
+1998,Toulouse FC,Lamine Diatta,1975-07-02,Centre Back,25,0,https://www.national-football-teams.com/club/847/1998_1/Toulouse_Fc.html,nft:5813,Lamine Diatta,Senegal,
+1998,Toulouse FC,Oceano,1962-07-29,Defensive Midfielder,30,3,https://www.national-football-teams.com/club/847/1998_1/Toulouse_Fc.html,nft:14189,Oceano,Portugal,
+1998,Toulouse FC,Mehdi Nafti,1978-11-28,Defensive Midfielder,11,0,https://www.national-football-teams.com/club/847/1998_1/Toulouse_Fc.html,nft:6755,Mehdi Nafti,Tunisia,
+1998,Toulouse FC,Donald-Olivier Sié,1970-04-03,Attacking Midfielder,10,1,https://www.national-football-teams.com/club/847/1998_1/Toulouse_Fc.html,nft:13917,Donald-Olivier Sié,Ivory Coast,
+1998,Toulouse FC,Ernest Mtawali,1966-10-10,Defensive Midfielder,2,0,https://www.national-football-teams.com/club/847/1998_1/Toulouse_Fc.html,nft:13841,Ernest Mtawali,Malawi,
+1998,Toulouse FC,Robert Malm,1973-08-21,Centre Forward,29,2,https://www.national-football-teams.com/club/847/1998_1/Toulouse_Fc.html,nft:13047,Robert Malm,Togo,
+1998,Toulouse FC,Samuel Ipoua,1973-03-01,Centre Forward,9,1,https://www.national-football-teams.com/club/847/1998_1/Toulouse_Fc.html,nft:10095,Samuel Ipoua,Cameroon,
+1998,Toulouse FC,Christophe Lauwers,,Centre Forward,7,1,https://www.national-football-teams.com/club/847/1998_1/Toulouse_Fc.html,nft:12685,Christophe Lauwers,Belgium,

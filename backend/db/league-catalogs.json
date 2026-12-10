@@ -1,0 +1,7 @@
+[
+  {"id":"premier-league","name":"Premier League","competition":"premierLeague","filename":"premier-league.sqlite","editionYear":2027,"teamCount":20},
+  {"id":"la-liga","name":"La Liga","competition":"laLiga","filename":"la-liga.sqlite","editionYear":2027,"teamCount":20},
+  {"id":"ligue-1","name":"Ligue 1","competition":"ligue1","filename":"ligue-1.sqlite","editionYear":2027,"teamCount":18},
+  {"id":"bundesliga","name":"Bundesliga","competition":"bundesliga","filename":"bundesliga.sqlite","editionYear":2027,"teamCount":18},
+  {"id":"serie-a","name":"Serie A","competition":"serieA","filename":"serie-a.sqlite","editionYear":2027,"teamCount":20}
+]
