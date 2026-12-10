@@ -1,48 +1,121 @@
 # FCa32
 
-FCa32 is a football draft and simulation game you can play solo or with friends. Build a starting XI from historical squads, choose how they play, and see how they fare in a tournament or a full league season.
+FCa32 is a football draft and simulation game you can play solo or with friends. Build a starting XI from historical squads, choose a tactical identity, and see how your team fares across a World Cup, a Champions League campaign, or a full domestic league season.
 
-## How to play
+## Playing FCa32
 
-1. **Pick a competition.** Choose the World Cup, the Champions League, or a domestic league. Leagues include the Premier League, La Liga, Bundesliga, Serie A, and Ligue 1.
-2. **Build your XI.** Choose a formation, mindset, and playstyle. Roll historical squads and sign one player from each draw, or use **Free Mode** to choose squads directly. In leagues, select a season and draft your own XI or manage an available club from that season.
-3. **Play solo or with friends.** Start a solo run, or use **With Friends** to create a room and invite other managers by link or room code.
-4. **Simulate and review.** Lock in your lineup, watch the fixtures at your own pace, and review the standings or knockout bracket. The final sticker records your campaign and lineup.
+| Mode | How it works |
+| --- | --- |
+| **Solo draft** | Choose a competition, formation, mindset, and playstyle. Roll a historical squad, pick an eligible player, and repeat until your XI is full. |
+| **Free Mode** | Browse the archive and select the squads you want to draft from. Keep your existing picks as you move between squads. |
+| **With Friends** | Create a room, share the invite, and compete in a timed draft and shared campaign. Rooms support up to eight human managers, subject to the competition format. |
+| **Manage a club** | Choose an available club and season in a domestic league. Play that edition’s schedule and, after finishing, run the season again with your XI’s accumulated familiarity. |
 
-## How the simulation works
+The domestic competitions are the **Premier League, La Liga, Bundesliga, Serie A, and Ligue 1**. Historical squad coverage varies by edition, so the league setup shows which seasons support a custom draft and which clubs have usable rosters. The World Cup and Champions League also offer a daily draft. Classic shows player ratings while you pick. From Memory hides the ratings until the lineup is locked.
 
-- **Drafting.** A seeded draw selects a squad from the competition or season you chose. The game checks position eligibility and prevents the same player from occupying two slots, even when they have cards from different years.
-- **Chemistry.** Players gain familiarity from recorded time together at clubs or national teams and from matches played together in a run. The engine combines this with role compatibility and weights links between positions on the pitch. Additional time together has diminishing returns.
-- **Matches.** Player quality, position fit, formation, chemistry, and tactical fit determine attack, midfield, and defence ratings. The engine turns the matchup into expected scoring rates and uses a seeded, minute-by-minute simulation for shots, goals, penalties, and cards. Score changes and dismissals affect the remaining minutes.
-- **Competitions.** The scheduler advances winners or updates the league table using the selected format’s rules. Domestic seasons use historical fixtures where available. A given seed and the same simulation inputs reproduce the result.
-
-Historical coverage varies by competition and season. Some player positions and ratings are modeled where records are incomplete.
+Before kickoff, check the pitch for eligible positions and chemistry links. After kickoff, watch fixtures at **Slow**, **Normal**, **Fast**, or **Ultra** speed and open the full standings, knockout bracket, or match replays. Your final sticker records the XI, results, standout scorers, and league position where applicable. Completed stickers contribute to your album and scorer totals.
 
 ## Run locally
 
-You’ll need **Node.js 24 or newer**, npm, and `redis-server` on your `PATH` for the development launcher.
+Install **Node.js 24 or newer**, **Git LFS**, and **Redis**. The development launcher uses `redis-server` from your `PATH`. On macOS, Homebrew provides both Git LFS and Redis.
 
 ```sh
+git lfs install
 git clone https://github.com/FearSmoker/FCa32.git
 cd FCa32
-gzip -dk backend/db/UCL_Player_Dataset.sqlite.gz
-npm install
+git lfs pull
+npm ci
 npm run dev
 ```
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173). The development launcher starts the frontend and backend together. The Champions League catalog is compressed in Git to fit GitHub’s file limit. Unpack it once in each fresh checkout.
+Open [FCa32 at localhost:5173](http://127.0.0.1:5173). Vite serves the frontend and proxies `/api` to the Node backend on port `8000`. The launcher starts its own Redis instance on port `6380`. Use a second browser profile or an incognito window to join a local room as a different manager.
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Start the frontend and backend for local development |
-| `npm test` | Run the backend tests |
-| `npm run typecheck` | Check the frontend TypeScript types |
-| `npm run build` | Build the frontend into `frontend/dist` |
-| `npm start` | Serve the production frontend and API after a build |
+| `npm run dev` | Start the frontend and backend together |
+| `npm run dev:frontend` / `npm run dev:backend` | Run each service in its own terminal |
+| `npm test` | Run the backend test suite |
+| `npm run typecheck` | Check frontend TypeScript types |
+| `npm run build` | Produce the frontend build in `frontend/dist` |
+| `npm start` | Serve the frontend build and API on the same origin |
 
-## Project structure
+For a production-style run, build the frontend and then run `npm start`. The server binds to `127.0.0.1:8000` by default. `/api/v1/health` provides a readiness check. Set `FCA_STATE_FILE` to a persistent, writable path for deployed game state. Redis and MongoDB are optional for `npm start` and support the recent-cup recap feed. See the [API contract](API_CONTRACT.md) for environment variables, request and response behavior, and data import notes.
 
-- [`frontend/`](frontend/) — React, TypeScript, and Vite. Contains the draft board, historical squad browser, match playback, and multiplayer interface.
-- [`backend/src/`](backend/src/) — Node.js API, match engine, competition scheduler, and room logic.
-- [`backend/db/`](backend/db/) — Read-only SQLite catalogs and reference data. The backend stores sessions and room state in a separate SQLite database. Set `FCA_STATE_FILE` to choose where that database lives.
-- [`backend/test/`](backend/test/) — Tests for the engine, competitions, and API.
+## How the algorithms work
+
+### 1. Historical squads and draft eligibility
+
+Each card represents a player at a specific club or national team in a specific season or edition. The card carries that edition’s rating, positions, and evidence available from the archive. The simulation adapter can link careers across catalogs using stable source IDs or an unambiguous name or alias with an exact birth date. This allows a club partnership and a national-team partnership to contribute to chemistry across competitions.
+
+The draft uses a seeded shuffle derived from the session seed, draw number, and reroll action. Before accepting a draw, the backend checks that the squad can supply at least one player for an open role the manager can still fill. It validates each pick against the current draw, the formation slot, and identities already selected. The same player can have several era cards, but can occupy only one slot in an XI. Rerolls are limited per pick, and league draws use the selected season. In Free Mode, managers can select the source squad directly.
+
+The same position rules drive the pitch, eligible-slot highlights, and server validation. Standard picks advance to the next draw. Free Mode keeps the current roster available until you choose a different one. Each accepted pick updates the draft revision and the lineup’s ratings and chemistry. [Draft routes](backend/src/routes/game.mjs) · [Position rules](frontend/src/config/positionRules.ts) · [Archive adapter](backend/src/game/engine/adapter.mjs)
+
+### 2. Chemistry and familiarity
+
+Chemistry is calculated in pairs. The engine looks for shared club seasons and national-team editions, giving stronger weight to observed time together on the pitch. Unresolved overlap and roster-only records contribute weaker evidence. If two sources describe the same season, the adapter uses the stronger evidence once. It also discounts seasons far from the two selected card editions.
+
+At pair level, familiarity follows a saturation curve. In the formulas below, `shared` is the weighted historical overlap, `played` is the number of matches logged together during the campaign, and `matchesPerSeason` and `saturation` are engine parameters.
+
+```text
+experience  = shared + played / matchesPerSeason
+familiarity = 1 − exp(−experience / saturation)
+link        = clamp(1 − (1 − roleFit) × (1 − 0.9 × familiarity) × (1 − affinity)
+                    + partnershipBonus, 0, 1)
+```
+
+`roleFit` accounts for complementary roles and the engine’s player attributes. `affinity` provides a smaller national or language contribution. To rate the XI, the engine weakens links for positional mismatches, prioritizes nearby roles and the central spine, and blends a weighted pitch score with a smaller average across all pairs. It measures and subtracts the formation’s structural bias against a reference 4-3-3. Attack, midfield, and defence therefore receive their own chemistry contribution.
+
+The display maps the calibrated neutral point to **50**, strong familiarity to roughly **90**, and exceptional familiarity to **100**. The simulation uses the raw chemistry against the calibrated neutral point with a capped effect on each team line. Championship results and the on-pitch familiarity evidence serve different parts of the model. [Chemistry engine](backend/src/game/engine/football-engine.mjs) · [Evidence weighting](backend/src/game/engine/adapter.mjs)
+
+### 3. Team ratings and tactics
+
+The engine starts with the players’ edition ratings adjusted for position. It aggregates them into **attack**, **midfield**, and **defence**, with goalkeeper ability contributing to defence. Each line combines player quality, formation presence, chemistry, and playstyle fit. Playstyle fit evaluates both the shape and the roles available to execute the chosen style. The engine weights attack, midfield, and defence into an overall strength score for comparisons and cup seeding.
+
+Mindset and playstyle also affect the fixture itself through factors such as attacking commitment, tempo, and the matchup between styles. Historical club results supply a baseline when lineups are incomplete, while the available players still inform the XI. In some sparse historical fixtures, the engine can generate a team event without guessing the player responsible. [Team ratings](backend/src/game/engine/football-engine.mjs) · [Historical club models](backend/src/game/historical-clubs.mjs)
+
+### 4. Match simulation and probability
+
+The match engine converts both teams’ ratings into regulation-time scoring rates. It applies an exponential adjustment for the attack-versus-defence and midfield gaps, then factors in the competition’s scoring baseline, the tactical matchup, both teams’ tempo and mindset, and venue. Seeded form and goalkeeper form add match-to-match variation. The base rate for each side is bounded between `0.15` and `5` expected goals per 90 minutes.
+
+Live match results come from a **minute-by-minute event simulator**. Each minute uses the current rate and match state to sample shots, penalty incidents, and bookings. It assigns scorers and assists using weighted football roles, adjusts rates as teams lead or trail and when a player is sent off, and records the events that drive the replay. Decisive matches can go to extra time and then a shootout. In two-legged ties, the second leg starts with the first leg’s aggregate margin. The tactics lab applies halftime changes to the remaining minutes of a separate practice fixture.
+
+The separate **pre-match probability model** uses independent Poisson goal distributions to calculate regulation win, draw, and loss probabilities. These estimates summarize a matchup. The event engine generates the actual result and its timeline. The same seed, inputs, and engine configuration reproduce the same simulation. [Match engine](backend/src/game/engine/football-engine.mjs) · [Fixture integration](backend/src/game/simulation.mjs)
+
+**Realistic**, **Skillful**, **Arcade**, and **Mastermind** tune the influence of team strength, tactics, and match-to-match form. The engine loads stored calibration profiles by competition and, for domestic leagues, by edition where available. Those profiles let league scoring rates, draws, and home advantage vary across eras. [Engine profiles](backend/db/reference/engine-calibration.json) · [League calibration](backend/db/reference/league-era-calibration.json) · [Earlier era calibration](backend/db/reference/early-league-calibration.json)
+
+### 5. Schedules, qualification, and replay
+
+- **World Cup.** Full campaigns use 48 teams in 12 groups of four. The top two of each group and the eight best third-placed teams advance. The scheduler uses the stored third-place allocation table to build the Round of 32, then runs a single-legged bracket and a third-place match.
+- **Champions League.** Full campaigns use 36 teams in four pots. The scheduler gives each club eight distinct opponents with one home and one away fixture against each pot. It searches within the pots for assignments with fewer association conflicts and tries to reduce repeated home or away fixtures. The top eight go directly to the Round of 16 and places 9–24 enter playoffs. Knockout rounds use two legs through the semifinals, followed by a single neutral final.
+- **Domestic leagues.** Seasons use the archive’s fixtures and participants where available. A drafted XI takes a club slot on that calendar, with each manager assigned a distinct slot in a multiplayer season. The scheduler handles edition-specific rules such as two-point wins, goal average, points per game, regional phases, or split tables where supported. The next-season option carries forward the XI and its accumulated familiarity.
+
+The backend stores generated scores, events, table snapshots, and bracket results. Replay and reconnection therefore use the original simulation. The client’s speed control changes its playback clock, so each manager can watch the same fixture at their own pace. The host controls shared stage progression. Draft turns and deadlines are server-owned, and revision checks keep stale client actions from overwriting a newer pick. [Competition scheduler](backend/src/game/tournament.mjs) · [Playback clock](frontend/src/state/playbackClock.ts) · [API and room behavior](API_CONTRACT.md)
+
+## Databases and saved games
+
+| Path | Contents |
+| --- | --- |
+| `backend/db/WorldCup_Player_Dataset.sqlite` | World Cup editions, squads, cards, and match evidence |
+| `backend/db/UCL_Player_Dataset.sqlite` | Champions League and European Cup data in its original SQLite format, retrieved via Git LFS |
+| `backend/db/{premier-league,la-liga,bundesliga,serie-a,ligue-1}.sqlite` | Domestic fixtures, teams, players, ratings, and season rules |
+| `backend/db/reference/` | Calibration profiles, competition rules, and normalized roster references |
+| `backend/db/saved-games.sqlite` | Anonymized SQLite snapshot with saved drafts, rooms, tournament timelines, and stickers |
+| `backend/db/.fca-state/game.sqlite` | Default location for live, writable game state on your machine |
+
+The historical SQLite files are ready to use when Git LFS has downloaded the Champions League catalog. The snapshot can be inspected with SQLite, for example:
+
+```sh
+sqlite3 -readonly backend/db/saved-games.sqlite 'SELECT count(*) FROM stickers;'
+```
+
+The saved-game snapshot uses replacement browser, session, room, and tournament identifiers. Custom manager and room names are anonymized, and room password hashes and salts are removed. It is an archive for inspection. To keep original ownership and resume active saves across deployments, back up your live database privately and keep `FCA_STATE_FILE` pointed at its persistent location.
+
+The Git repository contains the ready-to-run catalogs, the two Ballon d’Or lookup inputs used by the card loader, and the game’s processed preview data. Bulk source downloads for rebuilding the catalogs are managed separately. Historical results and roster coverage vary. The data model distinguishes recorded evidence from estimates and uses fallback ratings when some records are absent. Dataset citations and import details are in the [API contract](API_CONTRACT.md#league-catalogs-and-calibration).
+
+## Project layout
+
+- [`frontend/`](frontend/) contains the React and TypeScript UI, pitch, draft and room flows, match playback, historical browser, and stickers.
+- [`backend/src/`](backend/src/) contains the Node HTTP API, catalog and save storage, competition logic, and simulation engine. The game shares formation and position definitions with the frontend.
+- [`backend/scripts/`](backend/scripts/) contains development launchers and data import, enrichment, and calibration tools.
+- [`backend/test/`](backend/test/) covers the API, draft and room behavior, historical leagues, and simulation rules.

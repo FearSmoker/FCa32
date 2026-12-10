@@ -14,7 +14,6 @@ __pycache__/
 *.sqlite-wal
 *.sqlite-journal
 .github/
-/backend/db/UCL_Player_Dataset.sqlite
 /backend/db/sources/*
 !/backend/db/sources/BallonDOr.csv
 !/backend/db/sources/ballon_dor_rankings.csv
