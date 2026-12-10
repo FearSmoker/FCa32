@@ -1,0 +1,40 @@
+{
+  "release": "catalogs-2026-12-11",
+  "files": [
+    {
+      "name": "UCL_Player_Dataset.sqlite",
+      "bytes": 242466816,
+      "sha256": "6ed5dbb8b2dbe61dc9c5cde3977a63682c507b99f11da351877b9a9769224537"
+    },
+    {
+      "name": "WorldCup_Player_Dataset.sqlite",
+      "bytes": 32444416,
+      "sha256": "48e33e16f3b813fa95aa159b717a9e3860665f9beae3e9c9b1ae6fc5b130294a"
+    },
+    {
+      "name": "premier-league.sqlite",
+      "bytes": 90570752,
+      "sha256": "82cb98e3cace2f6149140b2c6b2049bc5787c7295a91f24f47e8fa757375469d"
+    },
+    {
+      "name": "la-liga.sqlite",
+      "bytes": 62259200,
+      "sha256": "de7f8ed1c1c5e6bae23ac3e238d4840fc41185ac2585564ab92f6d394d7b17f3"
+    },
+    {
+      "name": "bundesliga.sqlite",
+      "bytes": 62070784,
+      "sha256": "5d598278caaf0d63904718e72a7da3365363c82c76aa543f7d7064a162c2b44d"
+    },
+    {
+      "name": "serie-a.sqlite",
+      "bytes": 72810496,
+      "sha256": "6f2e3511684c49c9b2dd36ed32ecf09c5f080ab9083fd33a4c10b672be20d104"
+    },
+    {
+      "name": "ligue-1.sqlite",
+      "bytes": 57171968,
+      "sha256": "5181fc1dfbdb3c7ef44a9ca8e6e816355cd8ee384bdf3bbe01ebc116ff23887d"
+    }
+  ]
+}

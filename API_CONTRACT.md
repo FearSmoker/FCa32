@@ -2,7 +2,7 @@
 
 ## Local development
 
-Requires Node.js 24 or later, Git LFS for the Champions League catalog, and `redis-server` on your `PATH`. On macOS, install Redis with `brew install redis` if needed. Each package has its own dependencies and lockfile. On a fresh checkout, run `git lfs pull` and install both packages with `npm ci` from the project root.
+Requires Node.js 24 or later and `redis-server` on your `PATH` for the development launcher. On macOS, install Redis with `brew install redis` if needed. Each package has its own dependencies and lockfile. On a fresh checkout, run `npm run data:fetch` to install the SQLite catalogs from the pinned GitHub Release, then run `npm ci` from the project root to install both packages.
 
 | Terminal | Folder | Command | Address |
 |---|---|---|---|

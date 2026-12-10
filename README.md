@@ -17,13 +17,12 @@ Before kickoff, check the pitch for eligible positions and chemistry links. Afte
 
 ## Run locally
 
-Install **Node.js 24 or newer**, **Git LFS**, and **Redis**. The development launcher uses `redis-server` from your `PATH`. On macOS, Homebrew provides both Git LFS and Redis.
+Install **Node.js 24 or newer** and **Redis**. The development launcher uses `redis-server` from your `PATH`. On macOS, Homebrew provides Redis.
 
 ```sh
-git lfs install
-git clone https://github.com/FearSmoker/FCa32.git
+git clone --depth 1 https://github.com/FearSmoker/FCa32.git
 cd FCa32
-git lfs pull
+npm run data:fetch
 npm ci
 npm run dev
 ```
@@ -32,6 +31,7 @@ Open [FCa32 at localhost:5173](http://127.0.0.1:5173). Vite serves the frontend 
 
 | Command | Purpose |
 | --- | --- |
+| `npm run data:fetch` | Download the pinned historical catalogs and verify their SHA-256 checksums |
 | `npm run dev` | Start the frontend and backend together |
 | `npm run dev:frontend` / `npm run dev:backend` | Run each service in its own terminal |
 | `npm test` | Run the backend test suite |
@@ -97,13 +97,19 @@ The backend stores generated scores, events, table snapshots, and bracket result
 | Path | Contents |
 | --- | --- |
 | `backend/db/WorldCup_Player_Dataset.sqlite` | World Cup editions, squads, cards, and match evidence |
-| `backend/db/UCL_Player_Dataset.sqlite` | Champions League and European Cup data in its original SQLite format, retrieved via Git LFS |
+| `backend/db/UCL_Player_Dataset.sqlite` | Champions League and European Cup data in its original SQLite format |
 | `backend/db/{premier-league,la-liga,bundesliga,serie-a,ligue-1}.sqlite` | Domestic fixtures, teams, players, ratings, and season rules |
 | `backend/db/reference/` | Calibration profiles, competition rules, and normalized roster references |
 | `backend/db/saved-games.sqlite` | Anonymized SQLite snapshot with saved drafts, rooms, tournament timelines, and stickers |
 | `backend/db/.fca-state/game.sqlite` | Default location for live, writable game state on your machine |
 
-The historical SQLite files are ready to use when Git LFS has downloaded the Champions League catalog. The snapshot can be inspected with SQLite, for example:
+The seven original SQLite catalogs are published in [GitHub Releases](https://github.com/FearSmoker/FCa32/releases). The [catalog manifest](backend/db/catalog-release.json) pins the release, byte counts, and SHA-256 checksums. `npm run data:fetch` downloads missing catalogs into `backend/db/` and verifies existing files. It reuses catalogs that already match, so code-only deployments can keep the files on the VM's persistent disk.
+
+When upgrading to a new catalog version, stop the backend and back up any local catalog edits. Run `npm run data:fetch -- --replace`, then start the backend. The downloader checks every new file before installing the set. It only reads or writes the catalog filenames in the manifest. The writable game database belongs at a separate private path, such as `/var/lib/fca32/game.sqlite` on the VM.
+
+To publish an updated data set, attach the seven SQLite files to a new GitHub Release and update the manifest to that release with its exact file sizes and SHA-256 checksums. The backend reads SQLite files from disk when it starts. Deploy the manifest and fetch the matching files before starting the new release.
+
+Inspect the anonymized saved-game snapshot with SQLite:
 
 ```sh
 sqlite3 -readonly backend/db/saved-games.sqlite 'SELECT count(*) FROM stickers;'
@@ -111,7 +117,7 @@ sqlite3 -readonly backend/db/saved-games.sqlite 'SELECT count(*) FROM stickers;'
 
 The saved-game snapshot uses replacement browser, session, room, and tournament identifiers. Custom manager and room names are anonymized, and room password hashes and salts are removed. It is an archive for inspection. To keep original ownership and resume active saves across deployments, back up your live database privately and keep `FCA_STATE_FILE` pointed at its persistent location.
 
-The Git repository contains the ready-to-run catalogs, the two Ballon d’Or lookup inputs used by the card loader, and the game’s processed preview data. Bulk source downloads for rebuilding the catalogs are managed separately. Historical results and roster coverage vary. The data model distinguishes recorded evidence from estimates and uses fallback ratings when some records are absent. Dataset citations and import details are in the [API contract](API_CONTRACT.md#league-catalogs-and-calibration).
+The Git repository contains the generated calibration and reference data, the two Ballon d’Or lookup inputs used by the card loader, and the game’s processed preview data. Bulk source downloads for rebuilding the catalogs are managed separately. Historical results and roster coverage vary. The data model distinguishes recorded evidence from estimates and uses fallback ratings when some records are absent. Dataset citations and import details are in the [API contract](API_CONTRACT.md#league-catalogs-and-calibration).
 
 ## Project layout
 

@@ -14,6 +14,9 @@ __pycache__/
 *.sqlite-wal
 *.sqlite-journal
 .github/
+/backend/db/*.sqlite
+!/backend/db/saved-games.sqlite
+/backend/db/.catalog-download-*/
 /backend/db/sources/*
 !/backend/db/sources/BallonDOr.csv
 !/backend/db/sources/ballon_dor_rankings.csv
