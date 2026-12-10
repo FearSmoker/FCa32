@@ -87,5 +87,5 @@ export function createApp({statePath=process.env.FCA_STATE_FILE||fileURLToPath(n
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   const port=Number(process.env.PORT??8000), host=process.env.HOST??'127.0.0.1';
-  createApp().listen(port,host,()=>console.log(`FCa32 listening at http://${host}:${port}`));
+  createApp({recapOptions:{logConnections:true}}).listen(port,host,()=>console.log(`FCa32 listening at http://${host}:${port}`));
 }

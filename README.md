@@ -39,7 +39,7 @@ Open [FCa32 at localhost:5173](http://127.0.0.1:5173). Vite serves the frontend 
 | `npm run build` | Produce the frontend build in `frontend/dist` |
 | `npm start` | Serve the frontend build and API on the same origin |
 
-For a production-style run, build the frontend and then run `npm start`. The server binds to `127.0.0.1:8000` by default. `/api/v1/health` provides a readiness check. Set `FCA_STATE_FILE` to a persistent, writable path for deployed game state. Redis and MongoDB are optional for `npm start` and support the recent-cup recap feed. See the [API contract](API_CONTRACT.md) for environment variables, request and response behavior, and data import notes.
+For a production-style run, build the frontend and then run `npm start`. The server binds to `127.0.0.1:8000` by default. `/api/v1/health` provides a readiness check. See the [Azure deployment guide](DEPLOYMENT.md) for the systemd service, private environment file, persistent saves, and optional Redis and MongoDB setup. The [API contract](API_CONTRACT.md) covers requests, responses, and data imports.
 
 ## How the algorithms work
 

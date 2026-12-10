@@ -29,9 +29,11 @@ From the project root, `npm run dev` starts both services, and `npm run dev:back
 | `FCA_ALLOWED_ORIGINS` | Comma-separated allowed browser origins for a separately hosted frontend. |
 | `FCA_TRUST_PROXY_IPS` | Optional comma-separated IP addresses of reverse proxies. These peers must append the immediate client IP as the last `X-Forwarded-For` entry. With the default empty list, the server uses the socket address. |
 | `FCA_MONGODB_URI`, `FCA_MONGODB_DB` | Optional MongoDB connection and database name for anonymous cup recaps. The database defaults to `fca32`. |
-| `FCA_REDIS_URL` | Optional Redis connection for `npm start`. The development launcher manages its own Redis connection on port 6380. |
+| `FCA_REDIS_URL` | Optional Redis connection for production. The development launcher manages its own Redis connection on port 6380. |
 | `VITE_API_BASE_URL` | Optional API origin override for the frontend. Set it in `frontend/.env` or the build environment. Same-origin requests are the default. |
 | `VITE_PREVIEW_DATA=true` | Explicitly enables the static archive preview through `frontend/.env` or the build environment. Live rooms require the backend. |
+
+The [Azure deployment guide](DEPLOYMENT.md) covers the production environment file and the checks for each optional recap service.
 
 The client sends an anonymous bearer credential stored in the browser. The credential owns its drafts, room seat, and album. Use separate browser profiles when testing distinct managers on one machine. An invite carries the room code. Join passwords are stored with a per-room salt and scrypt. Password work runs asynchronously with bounded concurrency. Membership and capacity are checked again in the write transaction. A host can leave the lobby and transfer control to the next manager. A new room accepts seats until its timed draft starts. AI fill open tournament spots at kickoff.
 
