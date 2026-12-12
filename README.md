@@ -7,13 +7,17 @@ FCa32 is a football draft and simulation game you can play solo or with friends.
 | Mode | How it works |
 | --- | --- |
 | **Solo draft** | Choose a competition, formation, mindset, and playstyle. Roll a historical squad, pick an eligible player, and repeat until your XI is full. |
-| **Free Mode** | Browse the archive and select the squads you want to draft from. Keep your existing picks as you move between squads. |
+| **Free Mode** | Play solo or create or join a room with friends. Each manager shortlists 1–11 archive squads and builds an XI at their own pace. |
 | **With Friends** | Create a room, share the invite, and compete in a timed draft and shared campaign. Rooms support up to eight human managers, subject to the competition format. |
 | **Manage a club** | Choose an available club and season in a domestic league. Play that edition’s schedule and, after finishing, run the season again with your XI’s accumulated familiarity. |
 
-The domestic competitions are the **Premier League, La Liga, Bundesliga, Serie A, and Ligue 1**. Historical squad coverage varies by edition, so the league setup shows which seasons support a custom draft and which clubs have usable rosters. The World Cup and Champions League also offer a daily draft. Classic shows player ratings while you pick. From Memory hides the ratings until the lineup is locked.
+The domestic competitions are the **Premier League, La Liga, Bundesliga, Serie A, and Ligue 1**. Historical squad coverage varies by edition, so the league setup shows which seasons support a custom draft and which clubs have usable rosters. The World Cup and Champions League also offer a daily draft. Classic shows player ratings while you pick. From Memory hides the ratings until the lineup is locked. Choose the draft mode when creating a room.
 
-Before kickoff, check the pitch for eligible positions and chemistry links. After kickoff, watch fixtures at **Slow**, **Normal**, **Fast**, or **Ultra** speed and open the full standings, knockout bracket, or match replays. Your final sticker records the XI, results, standout scorers, and league position where applicable. Completed stickers contribute to your album and scorer totals.
+Roll after each pick to reveal the next roster. Before kickoff, **Restart Fresh Draft** gives you a new XI with your existing settings. In a room, this affects only your own XI. **Reset draft** clears an unplayed solo draft and returns you to the Hub. Anyone can leave a room. The host can dissolve it for everyone.
+
+Before kickoff, check the pitch for eligible positions and chemistry links. The Tactics Lab shows the XI’s movement, archive win/draw/loss rates, and estimated odds for the selected tactics. Choose **Locked tactics** or **Editable tactics** when creating a draft or room. Editable campaigns let each manager prepare their own XI between fixtures in Manual mode. Automatic mode advances without the tactics screen.
+
+After kickoff, watch fixtures at **Slow**, **Normal**, **Fast**, or **Ultra** speed and open the full standings, knockout bracket, or match replays. Your final sticker records the XI, standout scorers, and the stage or league position you reached. Completed stickers contribute to your album and scorer totals.
 
 ## Run locally
 
@@ -49,7 +53,7 @@ Each card represents a player at a specific club or national team in a specific 
 
 The draft uses a seeded shuffle derived from the session seed, draw number, and reroll action. Before accepting a draw, the backend checks that the squad can supply at least one player for an open role the manager can still fill. It validates each pick against the current draw, the formation slot, and identities already selected. The same player can have several era cards, but can occupy only one slot in an XI. Rerolls are limited per pick, and league draws use the selected season. In Free Mode, managers can select the source squad directly.
 
-The same position rules drive the pitch, eligible-slot highlights, and server validation. Standard picks advance to the next draw. Free Mode keeps the current roster available until you choose a different one. Each accepted pick updates the draft revision and the lineup’s ratings and chemistry. [Draft routes](backend/src/routes/game.mjs) · [Position rules](frontend/src/config/positionRules.ts) · [Archive adapter](backend/src/game/engine/adapter.mjs)
+The same position rules drive the pitch, eligible-slot highlights, and server validation. Use Roll Squad before each pick. In Free Mode, the next roll opens the last selected squad unless you choose a different one. Each accepted pick updates the draft revision and the lineup’s ratings and chemistry. [Draft routes](backend/src/routes/game.mjs) · [Position rules](frontend/src/config/positionRules.ts) · [Archive adapter](backend/src/game/engine/adapter.mjs)
 
 ### 2. Chemistry and familiarity
 

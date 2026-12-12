@@ -1,13 +1,10 @@
 import React, { useMemo } from 'react';
 import { ArrowRight, Calendar, Dices, Flame, SlidersHorizontal, Sparkles, Trophy, Users } from 'lucide-react';
 import { COMPETITIONS_META } from '../config/brand';
-import { START_LABELS } from '../config/tactics';
 import { useGame } from '../state/GameContext';
 import type { DraftSlotAssignment } from '../types/game';
 import { TeamBadge } from '../components/icons/TeamBadge';
 import { TacticalPitch } from '../components/pitch/TacticalPitch';
-
-const recapDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
 
 export const HomeView: React.FC = () => {
   const {
@@ -18,7 +15,8 @@ export const HomeView: React.FC = () => {
     bootstrap,
     bootstrapLoading,
     startNewGame,
-    setFriendsLobbyOpen,
+    setFriendsLobbyMode,
+    setFreeModeOpen,
     setInspectedCard,
     setView,
     session,
@@ -46,19 +44,8 @@ export const HomeView: React.FC = () => {
     <div className="home-stack">
       {/* Hero Stage */}
       <section className="hero-grid" aria-labelledby="hero-heading">
-        <div>
-          <span
-            className="section-kicker"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-              padding: '0.28rem 0.65rem',
-              borderRadius: '999px',
-              background: 'var(--bg-subtle)',
-              border: '1px solid var(--border-subtle)',
-            }}
-          >
+        <div className="hero-copy">
+          <span className="section-kicker hero-kicker">
             <Sparkles size={13} aria-hidden="true" />
             <span>{inLeague ? 'Domestic League Archives' : 'UCL 1955–2027 & World Cup 1930–2026 Archives'}</span>
           </span>
@@ -74,33 +61,34 @@ export const HomeView: React.FC = () => {
             : t('hero.subtitle')}</p>
 
           <div className="hero-cta-row">
-            <button
-              type="button"
-              className="btn btn-primary btn-lg"
-              onClick={() => {
-                if (inLeague) setView('league-setup');
-                else void startNewGame({ competition });
-              }}
-            >
-              <span>
-                {t('hero.playNow')} · {inLeague ? 'Leagues' : activeMeta.shortName}
-              </span>
-              <Dices size={20} aria-hidden="true" />
-            </button>
+            <div className="hero-cta-primary-row">
+              <button
+                type="button"
+                className="btn btn-primary btn-lg"
+                onClick={() => {
+                  if (inLeague) setView('league-setup');
+                  else void startNewGame({ competition });
+                }}
+              >
+                <span>
+                  {t('hero.playNow')} · {inLeague ? 'Leagues' : activeMeta.shortName}
+                </span>
+                <Dices size={20} aria-hidden="true" />
+              </button>
 
-            <button
-              type="button"
-              className="btn btn-secondary btn-lg"
-              onClick={() => setFriendsLobbyOpen(true)}
-            >
-              <Users size={18} aria-hidden="true" />
-              <span>{t('hero.withFriends')}</span>
-            </button>
-
+              <button
+                type="button"
+                className="btn btn-secondary btn-lg"
+                onClick={() => setFriendsLobbyMode('standard')}
+              >
+                <Users size={18} aria-hidden="true" />
+                <span>{t('hero.withFriends')}</span>
+              </button>
+            </div>
             <button
               type="button"
               className="btn btn-lg"
-              onClick={() => setView('free')}
+              onClick={() => setFreeModeOpen(true)}
             >
               <SlidersHorizontal size={17} aria-hidden="true" />
               <span>{t('hero.freeMode')}</span>
@@ -282,32 +270,6 @@ export const HomeView: React.FC = () => {
           }}>
             Choose a league <ArrowRight size={16} aria-hidden="true" />
           </button>
-        </section>
-      )}
-
-      {!!bootstrap?.recentCups?.length && (
-        <section className="surface-card panel-card recent-cups" aria-labelledby="recent-cups-heading">
-          <h2 id="recent-cups-heading" className="font-display">
-            <Trophy size={20} aria-hidden="true" /> Recent cups
-          </h2>
-          <ul className="recent-cups-grid">
-            {bootstrap.recentCups.map(cup => (
-              <li key={cup.id} className="recent-cup">
-                <div className="recent-cup-heading">
-                  <div>
-                    <strong>{COMPETITIONS_META[cup.competition].name}</strong>
-                    <span>{cup.start === 'full' ? 'Full tournament' : START_LABELS[cup.start]}</span>
-                  </div>
-                  <time dateTime={cup.completedAt}>{recapDate.format(new Date(cup.completedAt))}</time>
-                </div>
-                <dl className="recent-cup-stats">
-                  <div><dt>Managers</dt><dd>{cup.managers}</dd></div>
-                  <div><dt>Matches</dt><dd>{cup.matches}</dd></div>
-                  <div><dt>Goals</dt><dd>{cup.goals}</dd></div>
-                </dl>
-              </li>
-            ))}
-          </ul>
         </section>
       )}
 

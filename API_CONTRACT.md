@@ -35,7 +35,7 @@ From the project root, `npm run dev` starts both services, and `npm run dev:back
 
 The [Azure deployment guide](DEPLOYMENT.md) covers the production environment file and the checks for each optional recap service.
 
-The client sends an anonymous bearer credential stored in the browser. The credential owns its drafts, room seat, and album. Use separate browser profiles when testing distinct managers on one machine. An invite carries the room code. Join passwords are stored with a per-room salt and scrypt. Password work runs asynchronously with bounded concurrency. Membership and capacity are checked again in the write transaction. A host can leave the lobby and transfer control to the next manager. A new room accepts seats until its timed draft starts. AI fill open tournament spots at kickoff.
+The client sends an anonymous bearer credential stored in the browser. The credential owns its drafts, room seat, and album. Use separate browser profiles when testing distinct managers on one machine. An invite carries the room code. Join passwords are stored with a per-room salt and scrypt. Password work runs asynchronously with bounded concurrency. Membership and capacity are checked again in the write transaction. A host can leave and transfer control to the next manager. A new room accepts seats until drafting starts. AI fill open tournament spots at kickoff.
 
 The production server restricts scripts to its own origin and serves only supported static file types within `frontend/dist/`. If that frontend is built with a separate `VITE_API_BASE_URL`, set the same value in the backend environment so its content security policy permits that API origin.
 
@@ -43,17 +43,19 @@ Each human saves their own team name, formation, mindset, and compatible playsty
 
 Before kickoff, From Memory draft responses use zero placeholders for card ratings and attributes, omit rating tier metadata, and return `null` for team ratings. The server retains the real ratings for simulation. The historical archive remains publicly browsable.
 
-Free mode opens the historical squad catalog for the selected competition. Starting a lineup can save a shortlist of up to eleven squad editions. The current roster stays available after each pick, and choosing another roster keeps the existing lineup. The first selected roster determines the featured team for the album sticker.
+Free Mode opens the historical squad catalog for the selected competition. Starting a lineup can save a shortlist of one to eleven squad editions. Each room member chooses their own shortlist after the host starts and drafts without a timer. After each pick, the manager chooses a shortlisted squad or Random before rolling. Random draws only from shortlisted squads with an eligible pick. The first rolled roster determines the featured team for the album sticker.
 
 Drafts display an increasing SQLite-backed **Seed #N**. Random seeds stay in the game database. The server caches up to 12 decoded tournament snapshots for 120 seconds each, keyed by their persisted revision. Cache expiry leaves stored rooms, tournaments, and replays available.
 
-Recent cups shows the six latest completed tournaments. A recap contains an independent ID, competition, starting round, manager and match counts, regulation and extra-time goals, and completion time. SQLite records the recap with the result. An optional background worker mirrors recent recaps to MongoDB with a 30-day retention period and caches the feed in Redis for 75 seconds. Game requests read SQLite and the last available feed in memory. Both connections can be configured in the server’s environment or in `backend/.env` based on `backend/.env.example`.
+The backend keeps recaps for completed tournaments. A recap contains an independent ID, competition, starting round, manager and match counts, regulation and extra-time goals, and completion time. SQLite records the recap with the result. An optional background worker mirrors recent recaps to MongoDB with a 30-day retention period and caches the feed in Redis for 75 seconds. Game requests read SQLite and the last available feed in memory. Both connections can be configured in the server’s environment or in `backend/.env` based on `backend/.env.example`.
 
 ## REST
 
 Prefix each route with `/api/v1`. Errors return `{ code, message }`. Payloads are JSON, checked server-side, and capped at 16 KiB. Rate limits use per-process windows and return HTTP 429 with `Retry-After`. The main limits per minute are 1,800 API calls per IP, 240 private calls per browser credential, 90 draft edits per credential, 45 join attempts and 12 room creations per IP, 16 password checks per room and IP, 10 kickoffs per credential and 24 per IP, and 8 disputes per IP.
 
 Draft edits and the initial kickoff take a `revision` from the latest session’s `draftRevision`. The server checks ownership, lock state, and revision within the same write transaction. A stale draft edit returns HTTP 409 with `STALE_DRAFT`. Fetch the current session before retrying. Repeat host kickoff requests return the existing simulation.
+
+Solo drafts and rooms accept `editableTactics` at creation. It defaults to locked and cannot be changed in a running draft or room. Manual playback in an editable campaign opens a pre-match window before the next round with a human fixture. Everyone with an upcoming fixture can submit their own mindset and playstyle or keep the current setup. The host starts play once the other managers with fixtures have confirmed. Automatic playback advances directly. When tactics change, the engine uses the original seed and locked XIs, applies the new tactics from that round, and verifies the earlier fixtures before saving the updated campaign.
 
 | Route | Purpose |
 |---|---|
@@ -64,17 +66,23 @@ Draft edits and the initial kickoff take a `revision` from the latest session’
 | `GET /album?competition=ucl\|worldcup` | Read the credential’s album progress, earned sticker IDs, and starting squads. |
 | `GET /scorers?competition=all\|ucl\|worldcup` | Rank the credential’s players by goals and assists in completed tournament campaigns. |
 | `POST /sessions`, `GET /sessions/:id` | Create or resume a solo, daily, or free draft. Free sessions accept optional `freeSquadIds` and `deferFirstDraw`, which leaves a preselected squad available for the first roll. Standard and free club drafts accept `leagueId` and `leagueEditionYear`. League free picks come from the selected season. |
+| `POST /sessions/:id/reset` | Delete the caller’s unplayed solo draft, including any practice progress within it. |
 | `PATCH /sessions/:id/setup` | Set team name, formation, mindset, playstyle, draft difficulty, and the simulation preset before rolling. Send `lockSetup: true` to save and lock these choices in one request. Draft responses expose `setupLocked`. The first draw also locks setup for clients that roll directly. Daily challenges use their preset setup. |
 | `POST /sessions/:id/roll`, `/picks`, `/slots/swap` | Server-validated draft operations. Move a player into an empty compatible slot or swap two players who each support their new role. Moves to empty slots refresh the current draw’s available positions. |
-| `POST /friends/rooms` | Create a room using room name, competition, optional password, starting round, 20/30/45-second pick time, and Classic or From Memory draft mode. A club room can include `leagueId` and `leagueEditionYear` for a season with a draft pool. Everyone drafts from the same season and plays the same league calendar from the first matchday. |
+| `POST /friends/rooms` | Create a room using room name, competition, optional password, starting round, and Classic or From Memory draft mode. Use `mode: "free"` for archive shortlists. Standard rooms use a 20/30/45-second pick timer. A club room can include `leagueId` and `leagueEditionYear` for a season with a draft pool. |
 | `GET /friends/rooms/:code/preview`, `POST /friends/rooms/:code/join` | Discover whether the code requires a password, then join using the code and password when required. |
-| `GET /friends/rooms/:code`, `POST /friends/rooms/:code/leave` | Get readiness and the current turn, or leave before drafting starts. |
+| `GET /friends/rooms/:code`, `POST /friends/rooms/:code/leave` | Get readiness and the current turn, or leave and pass hosting to the next remaining manager when applicable. |
 | `POST /friends/rooms/:code/ready`, `POST /friends/rooms/:code/start-draft` | Update readiness with the current draft revision and complete setup, or allow a ready host to begin a draft. |
+| `POST /friends/rooms/:code/squads` | Save the caller’s Free Mode shortlist with `freeSquadIds` and the current draft revision. |
+| `POST /friends/rooms/:code/restart-draft` | Restart the caller’s completed XI before kickoff with the same setup and shortlist. Keep the active turn deadline if another manager is already picking. |
+| `POST /friends/rooms/:code/dissolve` | Allow only the host to dissolve the room for every manager. Earned stickers and completed replays are preserved. |
 | `POST /sessions/:id/simulate/start` | Lock all entrants, choose distinct historical AI squads, and generate the tournament once. |
-| `GET /sessions/:id/practice`, `POST /sessions/:id/practice` | Scout a friendly with a complete solo Classic XI. POST accepts `kickoff`, `resume`, or `reset` with the draft revision. Resume also accepts an optional compatible formation, mindset, and playstyle. |
+| `GET /sessions/:id/tactics` | Return historical result counts for the competition and a documented league playstyle sample where available. Accept `style` and `playstyle` to estimate 90-minute odds for the XI using the engine. |
+| `POST /sessions/:id/simulate/tactics` | Submit the caller’s mindset and playstyle with the revision of the current manual pre-match window. Omit the tactic fields to keep the current setup. |
+| `GET /sessions/:id/practice`, `POST /sessions/:id/practice` | Play a private practice friendly with a ready XI or managed club. POST accepts `kickoff`, `resume`, or `reset` with the draft revision. Kickoff accepts a compatible formation, mindset, and playstyle for the friendly. Editable tactics also allows changes at half-time. Practice progress is separate from campaign results and room revisions. |
 | `GET /sessions/:id/simulate/state` | Read the current round, playback step and timestamp, and the viewing manager’s featured match. The viewer’s match opens first when present. Other human fixtures follow in bracket order. When no humans have a fixture, all clients open the first match. The match selector still lists every fixture. |
 | `POST /sessions/:id/simulate/advance` | Submit `{ action, revision }` as host. Use `next_match` when the host finishes playback and `continue_stage` at a stage break. When the host advances normally, guests finish the current fixture at their own playback speed before opening the next one. `skip_match` can also take a `matchId` and reveals that match’s full-time result. `skip_round` advances past the current stage, including both legs where applicable. `skip_to_end` reveals cup results. These two stage skips carry `playbackResetRevision` so viewers can open the new stage immediately. During a final, only `skip_match` is available for skipping. Stale revisions return the current state. |
-| `GET /sessions/:id/simulate/replays` | Return the published rounds and their exact original match events. |
+| `GET /sessions/:id/simulate/replays` | Return published rounds and their saved match events. New fixtures also include graphical playback metadata for each team's selected mindset and lineup positions, plus separately recorded non-card fouls. |
 | `GET /sessions/:id/sticker` | Read the earned sticker and campaign record, including the final table position for a completed league season. |
 | `POST /sessions/:id/next-season` | Start the next draft with the completed league’s lineup, opponents, and accumulated familiarity. Repeating the request returns the same new draft. |
 | `POST /disputes` | Queue a rating or position dispute for a real archive card. |
@@ -93,6 +101,8 @@ New live campaigns use engine version 3. Its formation slots come from the curre
 Historical AI use recorded team-edition players when available. In cups, known historical tactics and opponent-aware AI set their game plans. League AI choose a season-long identity without looking at the opposing lineup. The match engine creates goals, assists, cards, saves, shots and shootout attempts. The competition schedulers handle bracket rules and aggregate scores. The server saves each generated score and timeline. Reconnecting clients and replays use the saved timeline, including campaigns generated with older engines. The static data preview is a scripted demonstration.
 
 The tactics lab uses a separate friendly. A halftime substitution of formation or tactics preserves events through minute 45 and applies the new settings to the second half. Friendly results stay outside the album, standings and scorer totals.
+
+The optional graphical pitch uses the same playback clock and recorded match events as the scoreboard. The Canvas engine illustrates the formations, tactics and ball movement between recorded events.
 
 ### League catalogs and calibration
 

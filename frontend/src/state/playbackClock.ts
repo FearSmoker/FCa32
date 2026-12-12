@@ -11,6 +11,7 @@ function timeSinceKickoff(snapshot: SimulationSnapshot): number {
 }
 
 export function playbackFixtureKey(snapshot: SimulationSnapshot | null) {
+  if (snapshot?.preMatch) return null;
   const firstMatch = snapshot?.roundMatches?.[0];
   return firstMatch ? `${snapshot.sessionId}:${firstMatch.matchId}:${snapshot.playbackIndex ?? 0}` : null;
 }

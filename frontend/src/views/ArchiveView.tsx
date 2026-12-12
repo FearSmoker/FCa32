@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { gameApi } from '../api';
 import { useGame } from '../state/GameContext';
 import type { ArchiveSquadDetailResponse } from '../types/api';
-import type { CompetitionCode, DraftSquad } from '../types/game';
+import type { DraftSquad } from '../types/game';
 import { TeamBadge } from '../components/icons/TeamBadge';
 import { AppDialog } from '../components/overlays/AppDialog';
 import { squadStageLabel } from '../config/roundPresentation';
@@ -14,10 +14,11 @@ import { PLAYSTYLES } from '../config/tactics';
 const PAGE_SIZE = 36;
 
 export const ArchiveView: React.FC = () => {
-  const { bootstrap, competition, setCompetition, setInspectedCard, startNewGame } = useGame();
-  const [comp, setComp] = useState<CompetitionCode>(competition);
-  const [catalogId, setCatalogId] = useState('');
+  const { bootstrap, competition: comp, competitionTab, setCompetitionTab, leagueChoice, setInspectedCard, startNewGame } = useGame();
+  const [leagueId, setLeagueId] = useState(leagueChoice.id);
+  const inLeagues = competitionTab === 'leagues';
   const domestic = bootstrap?.leagues?.filter(league => league.editions) ?? [];
+  const catalogId = inLeagues ? (domestic.find(league => league.id === leagueId) ?? domestic[0])?.id ?? '' : '';
   const leagueCatalog = domestic.find(league => league.id === catalogId);
   const [search, setSearch] = useState('');
   const [stage, setStage] = useState<'all' | 'main' | 'finals' | 'qualifying'>('all');
@@ -35,6 +36,19 @@ export const ArchiveView: React.FC = () => {
   const detailRequest = useRef<AbortController | null>(null);
 
   useEffect(() => {
+    setStage('all');
+    setEditionYear('');
+    setPage(1);
+    setEditions([]);
+  }, [competitionTab, catalogId]);
+
+  useEffect(() => {
+    if (inLeagues && !catalogId) {
+      setSquads([]);
+      setTotal(0);
+      setLoading(false);
+      return;
+    }
     const controller = new AbortController();
     setLoading(true);
     setQueryError('');
@@ -66,20 +80,11 @@ export const ArchiveView: React.FC = () => {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [comp, catalogId, search, stage, editionYear, page, retry]);
+  }, [comp, inLeagues, catalogId, search, stage, editionYear, page, retry]);
 
   useEffect(() => () => detailRequest.current?.abort(), [comp, catalogId, search, stage, editionYear, page]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-
-  const handleCompetitionSwitch = (next: CompetitionCode) => {
-    setComp(next);
-    setCatalogId('');
-    setCompetition(next);
-    setStage('all');
-    setEditionYear('');
-    setPage(1);
-  };
 
   const openSquadDetail = async (squadId: string) => {
     detailRequest.current?.abort();
@@ -117,32 +122,22 @@ export const ArchiveView: React.FC = () => {
           </h1>
         </div>
 
-        <div className="comp-switcher" role="group" aria-label="Archive competition filter">
-          <button
-            type="button"
-            className="comp-pill"
-            data-comp="worldcup"
-            aria-pressed={!catalogId && comp === 'worldcup'}
-            onClick={() => handleCompetitionSwitch('worldcup')}
-          >
-            World Cup
-          </button>
-          <button
-            type="button"
-            className="comp-pill"
-            data-comp="ucl"
-            aria-pressed={!catalogId && comp === 'ucl'}
-            onClick={() => handleCompetitionSwitch('ucl')}
-          >
-            Champions League
-          </button>
-          {domestic.length > 0 && <label className="visually-hidden" htmlFor="archive-league">Domestic league</label>}
-          {domestic.length > 0 && <select id="archive-league" value={catalogId} onChange={event => {
-            setCatalogId(event.target.value); setStage('all'); setEditionYear(''); setPage(1);
-          }}>
-            <option value="">Domestic leagues</option>
-            {domestic.map(league => <option key={league.id} value={league.id}>{league.name}</option>)}
-          </select>}
+        <div className="archive-competition">
+          <div className="comp-switcher" role="group" aria-label="Archive competition filter">
+            {([['worldcup', 'World Cup'], ['ucl', 'Champions League'], ['leagues', 'Leagues']] as const).map(([id, label]) => (
+              <button key={id} type="button" className="comp-pill" data-comp={id}
+                aria-pressed={competitionTab === id} onClick={() => setCompetitionTab(id)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          {inLeagues && <label className="archive-league-filter">
+            <span>League</span>
+            <select value={catalogId} disabled={!domestic.length} onChange={event => setLeagueId(event.target.value)}>
+              {!domestic.length && <option value="">{bootstrap ? 'No leagues available' : 'Loading leagues…'}</option>}
+              {domestic.map(league => <option key={league.id} value={league.id}>{league.name}</option>)}
+            </select>
+          </label>}
         </div>
       </div>
 

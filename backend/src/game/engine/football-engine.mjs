@@ -734,6 +734,7 @@ export function createMatch(home, away, opts = {}) {
   refresh();
 
   const events = [];
+  const fouls = [];
   let minute = 0;
   const onPitch = s => s.team.players.filter(p => !s.off.has(p.pid));
 
@@ -797,7 +798,13 @@ export function createMatch(home, away, opts = {}) {
 
     const aggression = PLAYSTYLES[s.team.playstyle].aggression * (s.team.mindset === 'ultraAttacking' ? 1.1 : 1);
     const cardRoll = rng();
-    if (cardRoll < (1.6 + m.redPerTeam) * aggression / 90) {
+    const cardChance = (1.6 + m.redPerTeam) * aggression / 90;
+    if (cardRoll >= Math.max(cardChance, 0.04) && cardRoll < 0.11) {
+      const outfield = onPitch(s).slice(1);
+      const offender = outfield[Math.floor((cardRoll - 0.04) / 0.07 * outfield.length)];
+      if (offender) fouls.push({ minute, type: 'foul', side: key, player: offender.name, cardId: offender.id });
+    }
+    if (cardRoll < cardChance) {
       const p = pick(onPitch(s).slice(1), x => (rolesOf(x)[0] === 'winner' || rolesOf(x)[0] === 'stopper' ? 2 : 1), rng);
       const alreadyBooked = s.booked.has(p.pid);
       const secondYellow = alreadyBooked && rng() < 0.35;
@@ -857,7 +864,7 @@ export function createMatch(home, away, opts = {}) {
     },
     result() {
       return {
-        minute, score: [sides.home.goals, sides.away.goals], events: [...events],
+        minute, score: [sides.home.goals, sides.away.goals], events: [...events], fouls: [...fouls],
         xg: [sides.home.xg, sides.away.xg], reds: [sides.home.reds, sides.away.reds],
         shots: [sides.home.shots, sides.away.shots], shotsOnTarget: [sides.home.shotsOnTarget, sides.away.shotsOnTarget],
         possession: minute ? sides.home.possession / minute : 0.5,
@@ -955,7 +962,7 @@ export function playTie(a, b, { legs = 1, awayGoals = false, ...opts } = {}) {
  * Round-robin. legs: 2 = league season (home and away), 1 = group stage.
  * Teams gain familiarity as the season goes on (matchesTogether grows, ratings refresh every `gelEvery` rounds).
  */
-export function simulateLeague(teams, { competition = 'premierLeague', seed, cfg = CONFIG, gelEvery = 5, legs = 2, schedule } = {}) {
+export function simulateLeague(teams, { competition = 'premierLeague', seed, cfg = CONFIG, gelEvery = 5, legs = 2, schedule, tacticsAt } = {}) {
   const rng = makeRng(seed);
   const squads = teams.map(t => ({ ...normalizeTeam(t), matchesTogether: t.matchesTogether || 0 }));
   const table = squads.map((t, i) => ({ i, name: t.name, P: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, Pts: 0 }));
@@ -977,9 +984,14 @@ export function simulateLeague(teams, { competition = 'premierLeague', seed, cfg
   rounds.forEach((round, r) => {
     if (r % gelEvery === 0) ratings = squads.map(t => teamRatings(t, competition, { cfg }));
     for (const [h, a] of round) {
-      const res = createMatch(squads[h], squads[a], { competition, neutral: !!COMPETITIONS[competition]?.neutral, rng, cfg,
-        ratings: { home: ratings[h], away: ratings[a] } }).playTo(90);
-      fixtures.push({ round: r + 1, home: h, away: a, ...res, ratings: [ratings[h], ratings[a]] });
+      const homeTactics = tacticsAt?.(h, r), awayTactics = tacticsAt?.(a, r);
+      const home = homeTactics ? { ...squads[h], ...homeTactics } : squads[h];
+      const away = awayTactics ? { ...squads[a], ...awayTactics } : squads[a];
+      const homeRatings = homeTactics ? teamRatings(home, competition, { cfg }) : ratings[h];
+      const awayRatings = awayTactics ? teamRatings(away, competition, { cfg }) : ratings[a];
+      const res = createMatch(home, away, { competition, neutral: !!COMPETITIONS[competition]?.neutral, rng, cfg,
+        ratings: { home: homeRatings, away: awayRatings } }).playTo(90);
+      fixtures.push({ round: r + 1, home: h, away: a, ...res, ratings: [homeRatings, awayRatings] });
       const [x, y] = res.score;
       for (const [row, gf, ga] of [[table[h], x, y], [table[a], y, x]]) {
         row.P++; row.GF += gf; row.GA += ga;

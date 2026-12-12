@@ -2,16 +2,22 @@ import { useState } from 'react';
 import { ArrowRight, Check, Plus, X } from 'lucide-react';
 import { FreeSquadBrowser } from '../components/FreeSquadBrowser';
 import { LeaguePicker, resolveLeague } from '../components/LeaguePicker';
+import { RoomTurn } from '../components/RoomDraftPanel';
 import { COMPETITIONS_META } from '../config/brand';
 import { useGame } from '../state/GameContext';
+import type { FriendRoomResponse } from '../types/api';
 import type { DraftSquad } from '../types/game';
 
-export function FreeModeView() {
-  const { competition, competitionTab, setCompetitionTab, leagueChoice, setLeagueChoice, bootstrap, startNewGame, busyAction } = useGame();
-  const inLeague = competitionTab === 'leagues';
+export function FreeModeView({ room }: { room?: FriendRoomResponse }) {
+  const { competition, competitionTab, setCompetitionTab, leagueChoice, setLeagueChoice, bootstrap,
+    startNewGame, chooseRoomSquads, busyAction } = useGame();
+  const inLeague = room ? Boolean(room.season) : competitionTab === 'leagues';
   const { league, edition } = resolveLeague(bootstrap?.leagues, leagueChoice);
-  const canDraft = !inLeague || Boolean(league && edition?.draftAvailable !== false);
-  const shortlistKey = inLeague ? `${league?.id}:${edition?.editionYear ?? ''}` : competition;
+  const sourceCompetition = room?.competition ?? competition;
+  const leagueId = room ? room.season?.id : inLeague ? league?.id : undefined;
+  const editionYear = room ? room.season?.editionYear : inLeague ? edition?.editionYear : undefined;
+  const canDraft = Boolean(room) || !inLeague || Boolean(league && edition?.draftAvailable !== false);
+  const shortlistKey = leagueId ? `${leagueId}:${editionYear ?? ''}` : sourceCompetition;
   const [shortlists, setShortlists] = useState<Record<string, DraftSquad[]>>({});
   const chosen = shortlists[shortlistKey] ?? [];
   function toggleSquad(squad: DraftSquad) {
@@ -25,24 +31,30 @@ export function FreeModeView() {
     });
   }
 
+  function build() {
+    const freeSquadIds = chosen.map(squad => squad.squad_id);
+    if (room) return chooseRoomSquads(freeSquadIds);
+    return startNewGame({ competition, mode: 'free', freeSquadIds, leagueId, leagueEditionYear: editionYear });
+  }
+
   return <div className="free-mode-page">
     <header>
-      <h1 className="workspace-title">Free mode</h1>
+      <h1 className="workspace-title">{room ? 'Free Mode with friends' : 'Free mode'}</h1>
       <p>Choose historical squads, then build your XI by picking directly from their rosters.</p>
     </header>
-    <div className="comp-switcher" role="group" aria-label="Free mode competition">
+    {room ? <RoomTurn room={room} seconds={0} /> : <div className="comp-switcher" role="group" aria-label="Free mode competition">
       {(['worldcup', 'ucl', 'leagues'] as const).map(code => <button type="button" key={code} className="comp-pill"
         data-comp={code} aria-pressed={competitionTab === code} disabled={busyAction}
         onClick={() => setCompetitionTab(code)}>{code === 'leagues' ? 'Leagues' : COMPETITIONS_META[code].shortName}</button>)}
-    </div>
-    {inLeague && <div className="surface-card panel-card room-input-row">
+    </div>}
+    {!room && inLeague && <div className="surface-card panel-card room-input-row">
       <LeaguePicker catalogs={bootstrap?.leagues} choice={leagueChoice} onChange={setLeagueChoice} disabled={busyAction} />
     </div>}
     {!canDraft ? <p role="status">{league ? 'This season has too few recorded players for a draft. Choose another season.' : 'League seasons are unavailable.'}</p> :
     <div className="free-layout">
       <div className="surface-card panel-card">
-        <FreeSquadBrowser key={shortlistKey} competition={competition} catalogId={inLeague ? league?.id : undefined}
-          editionYear={inLeague ? edition?.editionYear : undefined} disabled={busyAction} renderAction={squad => {
+        <FreeSquadBrowser key={shortlistKey} competition={sourceCompetition} catalogId={leagueId}
+          editionYear={editionYear} disabled={busyAction} renderAction={squad => {
           const selected = chosen.some(item => item.squad_id === squad.squad_id);
           return <button type="button" className={`btn btn-sm ${selected ? 'btn-primary' : ''}`}
             aria-label={`Add ${squad.team_name} ${squad.edition} to shortlist`} aria-pressed={selected}
@@ -62,8 +74,7 @@ export function FreeModeView() {
           </li>)}
         </ul>}
         <button type="button" className="btn btn-primary" disabled={busyAction || chosen.length === 0}
-          onClick={() => void startNewGame({ competition, mode: 'free', freeSquadIds: chosen.map(squad => squad.squad_id),
-            leagueId: inLeague ? league?.id : undefined, leagueEditionYear: inLeague ? edition?.editionYear : undefined })}>
+          onClick={() => void build()}>
           {busyAction ? 'Opening lineup…' : 'Build your XI'} <ArrowRight size={17} aria-hidden="true" />
         </button>
       </aside>

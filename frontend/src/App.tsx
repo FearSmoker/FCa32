@@ -1,8 +1,8 @@
 import React from 'react';
-import { AlertCircle, X } from 'lucide-react';
+import { AlertCircle, RotateCcw, X } from 'lucide-react';
 import { AppDialog } from './components/overlays/AppDialog';
 import { AppHeader } from './components/layout/AppHeader';
-import { FreeModePickerDialog } from './components/overlays/FreeModePickerDialog';
+import { RoomActions } from './components/RoomDraftPanel';
 import { FriendsLobbyDialog } from './components/overlays/FriendsLobbyDialog';
 import { HowToPlayDialog } from './components/overlays/HowToPlayDialog';
 import { PlayerDossierDialog } from './components/overlays/PlayerDossierDialog';
@@ -19,7 +19,9 @@ import { SimulationView } from './views/SimulationView';
 import { SummaryStickerView } from './views/SummaryStickerView';
 
 const AppContent: React.FC = () => {
-  const { view, errorMessage, clearError, setView, t, choosingDraftMode, chooseDraftMode, cancelDraftMode, busyAction } = useGame();
+  const { view, competitionTab, draftForCompetition: session, room, errorMessage, clearError, setView, t, draftSetupStep,
+    chooseDraftMode, chooseTacticsPolicy,
+    cancelDraftMode, busyAction, resetDraft, freeModeOpen, setFreeModeOpen, setFriendsLobbyMode } = useGame();
 
   return (
     <div className="app-shell">
@@ -62,10 +64,21 @@ const AppContent: React.FC = () => {
           </div>
         )}
 
+        {room && (view !== 'draft' || !session) && <section className="room-quick-actions" aria-label="Current room">
+          <strong>{room.roomName}</strong>
+          <RoomActions room={room} />
+        </section>}
+        {view === 'draft' && session && !session.friendRoomCode &&
+          session.status !== 'simulating' && session.status !== 'completed' &&
+          <div className="draft-reset-row">
+            <button type="button" className="btn btn-sm" disabled={busyAction} onClick={() => void resetDraft()}>
+              <RotateCcw size={15} aria-hidden="true" /> Reset draft
+            </button>
+          </div>}
         {view === 'home' && <HomeView />}
         {view === 'league-setup' && <LeagueSetupView />}
         {view === 'free' && <FreeModeView />}
-        {view === 'draft' && <DraftArenaView />}
+        {view === 'draft' && <DraftArenaView key={`${competitionTab}:${session?.seed ?? ''}`} />}
         {view === 'simulation' && <SimulationView />}
         {view === 'sticker' && <SummaryStickerView />}
         {view === 'album' && <AlbumView />}
@@ -122,22 +135,39 @@ const AppContent: React.FC = () => {
       </footer>
 
       {/* Global Accessible Dialogs */}
-      <AppDialog open={choosingDraftMode} title="Choose draft mode" titleId="choose-draft-mode-title"
-        onClose={cancelDraftMode} dismissible={!busyAction}>
+      <AppDialog open={freeModeOpen} title="Play Free Mode" titleId="free-mode-play-title" onClose={() => setFreeModeOpen(false)}>
         <div className="draft-mode-choices">
+          <button type="button" className="option-chip" onClick={() => { setFreeModeOpen(false); setView('free'); }}>
+            <strong>Solo</strong><span>Build an XI on your own</span>
+          </button>
+          <button type="button" className="option-chip" onClick={() => { setFreeModeOpen(false); setFriendsLobbyMode('free'); }}>
+            <strong>With Friends</strong><span>Build your XI in a shared room</span>
+          </button>
+        </div>
+      </AppDialog>
+      <AppDialog open={draftSetupStep !== null}
+        title={draftSetupStep === 'difficulty' ? 'Choose draft mode' : 'Campaign tactics'} titleId="draft-setup-title"
+        onClose={cancelDraftMode} dismissible={!busyAction}>
+        {draftSetupStep === 'difficulty' ? <div className="draft-mode-choices" key="difficulty">
           <button type="button" className="option-chip" disabled={busyAction} onClick={() => void chooseDraftMode('classic')}>
             <strong>{t('difficulty.classic')}</strong><span>Draft with player ratings visible</span>
           </button>
           <button type="button" className="option-chip" disabled={busyAction} onClick={() => void chooseDraftMode('from_memory')}>
             <strong>{t('difficulty.fromMemory')}</strong><span>Draft with player ratings hidden</span>
           </button>
-        </div>
+        </div> : <div className="draft-mode-choices" key="tactics">
+          <button type="button" className="option-chip" autoFocus disabled={busyAction} onClick={() => void chooseTacticsPolicy(false)}>
+            <strong>Locked tactics</strong><span>Keep the same tactics throughout the campaign</span>
+          </button>
+          <button type="button" className="option-chip" disabled={busyAction} onClick={() => void chooseTacticsPolicy(true)}>
+            <strong>Editable tactics</strong><span>Change mindset and playstyle between matches in Manual mode</span>
+          </button>
+        </div>}
         {errorMessage && <p role="alert">{errorMessage}</p>}
       </AppDialog>
       <PlayerDossierDialog />
       <HowToPlayDialog />
       <FriendsLobbyDialog />
-      <FreeModePickerDialog />
       <RatingDisputeDialog />
     </div>
   );

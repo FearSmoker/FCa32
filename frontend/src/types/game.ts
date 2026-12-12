@@ -248,6 +248,7 @@ export interface DrawnRollState {
 }
 
 export interface DraftSession {
+  editableTactics?: boolean;
   sessionId: string;
   draftRevision?: number;
   seed: string;
@@ -284,11 +285,13 @@ export interface MatchEventItem {
   id: string;
   minute: number;
   extraMinute?: number;
-  type: 'goal' | 'penalty_goal' | 'penalty_missed' | 'own_goal' | 'red_card' | 'yellow_card' | 'save' | 'shootout';
+  type: 'goal' | 'penalty_goal' | 'penalty_missed' | 'own_goal' | 'red_card' | 'yellow_card' | 'save' | 'shootout' | 'foul';
   side: 'home' | 'away';
   playerName: string;
   assistPlayerName?: string;
   cardId?: string;
+  assistCardId?: string;
+  secondYellow?: boolean;
   scored?: boolean;
 }
 
@@ -391,6 +394,12 @@ export interface MatchReplay extends FixtureSummary {
   metrics: { home: MatchMetrics; away: MatchMetrics };
   homeTactics?: { formation: FormationId; tacticsSource: string };
   awayTactics?: { formation: FormationId; tacticsSource: string };
+  pitch?: { home: MatchPitchTeam; away: MatchPitchTeam; fouls: MatchEventItem[] };
+}
+
+export interface MatchPitchTeam {
+  mindset?: TacticalStyle;
+  lineup?: Array<{ id?: string; role: string; x: number; y: number }>;
 }
 
 export interface MatchMetrics {
@@ -405,6 +414,17 @@ export interface MatchMetrics {
 }
 
 export interface SimulationSnapshot {
+  activeMindset?: TacticalStyle;
+  preMatch?: {
+    revision: number;
+    roundLabel: string;
+    style: TacticalStyle;
+    playstyle?: string;
+    ready: boolean;
+    readyCount: number;
+    totalCount: number;
+    opponent?: { name: string; teamCode: string; countryCode: string };
+  };
   revision?: number;
   startedAt?: number;
   serverTime?: number;
@@ -464,6 +484,7 @@ export interface StickerLineupCard {
 }
 
 export interface TournamentSticker {
+  finishLabel?: string;
   stickerId: string;
   seed: string;
   seedNumber?: number;

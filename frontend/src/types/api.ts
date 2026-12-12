@@ -69,6 +69,7 @@ export interface CupRecap {
 }
 
 export interface CreateSessionRequest {
+  editableTactics?: boolean;
   competition: CompetitionCode;
   mode: GameMode;
   formation: FormationId;
@@ -106,6 +107,7 @@ export interface RollSquadRequest {
   rerollKind: 'initial' | 'another_team' | 'another_edition';
   /** Optional Free Mode manual selection */
   manualSquadId?: string;
+  randomShortlistedSquad?: boolean;
   includePreview?: boolean;
 }
 
@@ -121,7 +123,11 @@ export interface SwapSlotsRequest {
   toSlotIndex: number;
 }
 
+export type FriendRoomMode = 'standard' | 'free';
+
 export interface CreateFriendRoomRequest {
+  editableTactics?: boolean;
+  mode?: FriendRoomMode;
   roomName?: string;
   password?: string;
   start?: TournamentStart;
@@ -136,6 +142,8 @@ export interface CreateFriendRoomRequest {
 export type RoomReadyRequest = UpdateSetupRequest & { ready: boolean };
 
 export interface FriendRoomResponse {
+  editableTactics?: boolean;
+  mode?: FriendRoomMode;
   roomRevision?: number;
   draftRevision?: number;
   simulationRevision?: number;
@@ -145,7 +153,7 @@ export interface FriendRoomResponse {
   sessionId?: string;
   host?: boolean;
   status?: 'lobby' | 'drafting' | 'draft_complete' | 'simulating' | 'completed';
-  members?: Array<{ memberId: string; teamName: string; ready: boolean; host: boolean; filledCount?: number }>;
+  members?: Array<{ memberId: string; teamName: string; ready: boolean; host: boolean; filledCount?: number; squadsSelected?: boolean }>;
   roomCode: string;
   pickSeconds?: number;
   turnSessionId?: string;
@@ -163,7 +171,22 @@ export interface FriendRoomResponse {
 }
 
 export interface JoinFriendRoomRequest { password?: string }
-export type SimulationAction = 'next_match' | 'continue_stage' | 'skip_to_end' | 'skip_match' | 'skip_round';
+export type SimulationAction = 'next_match' | 'continue_stage' | 'skip_to_end' | 'skip_match' | 'skip_round' | 'kickoff_prepared';
+export interface PreMatchTactics {
+  revision: number;
+  style?: TacticalStyle;
+  playstyle?: string;
+}
+export interface HistoricalOutcomeCounts {
+  matches: number;
+  wins: number;
+  draws: number;
+  losses: number;
+}
+export interface TacticsAnalysis {
+  historical: { aggregate: HistoricalOutcomeCounts; profile?: HistoricalOutcomeCounts };
+  odds: { win: number; draw: number; loss: number };
+}
 export interface PracticeRequest {
   action: 'kickoff' | 'resume' | 'reset';
   revision: number;
@@ -171,6 +194,7 @@ export interface PracticeRequest {
   playstyle?: string;
   formation?: FormationId;
 }
+export type PracticeTactics = { formation: FormationId; style: TacticalStyle; playstyle: string };
 export type PracticeResponse = {
   draftRevision: number;
   opponent: { name: string; edition: string };
@@ -178,7 +202,8 @@ export type PracticeResponse = {
 } & (
   { phase: 'scouting'; advice: Array<{formation: FormationId; mindset: TacticalStyle; playstyle: string; win: number}>;
     odds: {win: number; draw: number; loss: number} }
-  | { phase: 'halftime' | 'complete'; match: MatchReplay; halftimePlaystyle?: string; halftimeFormation?: FormationId }
+  | { phase: 'halftime' | 'complete'; match: MatchReplay; openingTactics?: PracticeTactics; halftimeMindset?: TacticalStyle; halftimePlaystyle?: string;
+    halftimeFormation?: FormationId }
 );
 
 export interface SubmitDisputeRequest {
@@ -294,8 +319,10 @@ export interface GameApiClient {
     action: SimulationAction,
     signal?: AbortSignal,
     revision?: number,
-    matchId?: string
+    matchId?: string,
+    playbackMode?: 'manual' | 'automatic'
   ): Promise<SimulationSnapshot>;
+  submitPreMatchTactics?(id: string, request: PreMatchTactics): Promise<SimulationSnapshot>;
 
   /** Fetch final Tournament Sticker report after simulation completes */
   getTournamentSticker(sessionId: string, signal?: AbortSignal): Promise<TournamentSticker>;
@@ -308,14 +335,19 @@ export interface GameApiClient {
 
   getSession?(id: string, signal?: AbortSignal): Promise<DraftSession>;
   getRoom?(code: string, signal?: AbortSignal): Promise<FriendRoomResponse>;
-  previewRoom?(code: string, signal?: AbortSignal): Promise<{ requiresPassword: boolean }>;
+  previewRoom?(code: string, signal?: AbortSignal): Promise<{ requiresPassword: boolean; mode?: FriendRoomMode }>;
   readyRoom?(code: string, req: RoomReadyRequest): Promise<{ room: FriendRoomResponse; draft: DraftSession }>;
   startRoomDraft?(code: string): Promise<FriendRoomResponse>;
+  restartRoomDraft?(code: string): Promise<{ room: FriendRoomResponse; draft: DraftSession }>;
+  chooseRoomSquads?(code: string, freeSquadIds: string[], revision: number | undefined): Promise<{ room: FriendRoomResponse; draft: DraftSession }>;
+  resetDraft?(id: string): Promise<{ reset: boolean }>;
   joinRoom?(code: string, req: JoinFriendRoomRequest, signal?: AbortSignal): Promise<FriendRoomResponse>;
   leaveRoom?(code: string): Promise<{ left: boolean }>;
+  dissolveRoom?(code: string): Promise<{ left: boolean }>;
   getSimulation?(id: string, signal?: AbortSignal): Promise<SimulationSnapshot>;
   getReplays?(id: string, signal?: AbortSignal): Promise<{ rounds: Array<{ label: string; matches: MatchReplay[] }> }>;
   getPractice?(id: string, signal?: AbortSignal): Promise<PracticeResponse>;
+  getTacticsAnalysis?(id: string, tactics: PracticeTactics, signal?: AbortSignal): Promise<TacticsAnalysis>;
   practiceAction?(id: string, req: PracticeRequest): Promise<PracticeResponse>;
   nextSeason?(id: string): Promise<DraftSession>;
 

@@ -1,4 +1,4 @@
-import { FORMATIONS } from '../config/brand';
+import { COMPETITIONS_META, FORMATIONS } from '../config/brand';
 import { canMovePlayer, playsRole } from '../config/positionRules';
 import { PLAYSTYLES } from '../config/tactics';
 import type {
@@ -471,7 +471,7 @@ export class MockPreviewClient implements GameApiClient {
           name: 'FIFA World Cup',
           shortName: 'World Cup',
           tagline: 'Build a national XI from 1930–2026 & chase the 7-0 title.',
-          perfectScoreTarget: 7,
+          perfectScoreTarget: COMPETITIONS_META.worldcup.perfectScore,
           formatSummary: 'Group Stage (3) → R16 → QF → SF → Final',
           editionsCount: meta.worldcup.stats.editionsCount,
           yearRange: meta.worldcup.stats.yearRange,
@@ -490,7 +490,7 @@ export class MockPreviewClient implements GameApiClient {
           name: 'UEFA Champions League',
           shortName: 'Champions League',
           tagline: 'Draft across 72 European Cup eras & survive 8 League matchdays.',
-          perfectScoreTarget: 15,
+          perfectScoreTarget: COMPETITIONS_META.ucl.perfectScore,
           formatSummary: 'League Phase (8) → Knockouts (6) → Final',
           editionsCount: meta.ucl.stats.editionsCount,
           yearRange: meta.ucl.stats.yearRange,
@@ -556,11 +556,13 @@ export class MockPreviewClient implements GameApiClient {
   async createSession(req: CreateSessionRequest, signal?: AbortSignal): Promise<DraftSession> {
     await this.loadMeta(signal);
     let freeSquads: DraftSquad[] | undefined;
-    if (req.freeSquadIds) {
+    const shortlistIds = req.freeSquadIds ?? (req.manualSquadId ? [req.manualSquadId] : undefined);
+    if (shortlistIds) {
       const all = await this.loadSquads(req.competition, signal);
-      freeSquads = req.freeSquadIds.flatMap(id => all.find(squad => squad.squad_id === id) ?? []);
+      freeSquads = shortlistIds.flatMap(id => all.find(squad => squad.squad_id === id) ?? []);
       if (req.mode !== 'free' || !freeSquads.length || freeSquads.length > 11 ||
-          freeSquads.length !== new Set(req.freeSquadIds).size || freeSquads.length !== req.freeSquadIds.length) {
+          freeSquads.length !== new Set(shortlistIds).size || freeSquads.length !== shortlistIds.length ||
+          (req.manualSquadId && !shortlistIds.includes(req.manualSquadId))) {
         throw new ApiClientError(400, { code: 'INVALID_REQUEST', message: 'Choose one to eleven distinct historical squads.' });
       }
     }
@@ -609,6 +611,16 @@ export class MockPreviewClient implements GameApiClient {
       );
     }
     return structuredClone(session);
+  }
+
+  async resetDraft(id: string) {
+    const draft = this.sessions.get(id);
+    if (draft?.friendRoomCode || draft?.status === 'simulating' || draft?.status === 'completed') {
+      throw new ApiClientError(409, { code: 'INVALID_STATE', message: 'Only an unplayed solo draft can be reset.' });
+    }
+    this.sessions.delete(id);
+    this.rollCursors.delete(id);
+    return { reset: true };
   }
 
   async updateSessionSetup(
@@ -692,14 +704,39 @@ export class MockPreviewClient implements GameApiClient {
     let chosenSquad: DraftSquad;
     let candidates: DraftSquad[] = [];
     let nextRerolls = session.currentDraw?.rerollsRemaining ?? 3;
-    const nextRollNum = (session.currentDraw?.rollNumber ?? 0) + 1;
+    const nextRollNum = (session.currentDraw?.rollNumber ?? session.draftedPlayerIds.length) + 1;
 
-    const initialSquad = !session.featuredSquad ? session.manualSquadId ?? session.freeSquads?.[0]?.squad_id : undefined;
+    const initialSquad = !session.currentDraw ? session.manualSquadId ?? session.freeSquads?.[0]?.squad_id : undefined;
     const manualSquadId = req.manualSquadId ?? initialSquad;
-    if (manualSquadId) {
+    if (session.mode === 'free' && session.freeSquads?.length && req.rerollKind !== 'initial') {
+      throw new ApiClientError(400, { code: 'INVALID_REQUEST', message: 'Choose a squad from your shortlist or use Random.' });
+    }
+    if (req.randomShortlistedSquad) {
+      if (session.mode !== 'free' || req.rerollKind !== 'initial' || req.manualSquadId) {
+        throw new ApiClientError(400, { code: 'INVALID_REQUEST', message: 'Choose Random or a shortlisted squad.' });
+      }
+      const shortlist = [...(session.freeSquads ?? [])];
+      const open = session.slots.filter(slot => slot.card === null);
+      let eligible: DraftSquad | undefined;
+      while (shortlist.length && !eligible) {
+        const [squad] = shortlist.splice(Math.floor(Math.random() * shortlist.length), 1);
+        const cards = await this.loadCardsForSquad(squad, signal);
+        if (cards.some(card => !session.draftedPlayerIds.includes(card.player_id) && open.some(slot => playsRole(card, slot)))) {
+          eligible = squad;
+        }
+      }
+      if (!eligible) {
+        throw new ApiClientError(409, { code: 'INVALID_STATE', message: 'None of your shortlisted squads can fill the remaining positions.' });
+      }
+      chosenSquad = eligible;
+      candidates = session.freeSquads ?? [];
+    } else if (manualSquadId) {
       const selected = allSquads.find((s) => s.squad_id === manualSquadId);
       if (session.mode !== 'free' || !selected) {
         throw new ApiClientError(400, { code: 'INVALID_REQUEST', message: 'Choose a valid Free mode squad.' });
+      }
+      if (session.freeSquads?.length && !session.freeSquads.some(squad => squad.squad_id === manualSquadId)) {
+        throw new ApiClientError(400, { code: 'INVALID_REQUEST', message: 'Choose a squad from your shortlist.' });
       }
       chosenSquad = selected;
     } else {
@@ -783,6 +820,8 @@ export class MockPreviewClient implements GameApiClient {
         })) : undefined,
       ...maps,
     };
+    if (session.mode === 'free') session.manualSquadId = chosenSquad.squad_id;
+    session.status = 'picking';
 
     return structuredClone(session);
   }
@@ -827,18 +866,10 @@ export class MockPreviewClient implements GameApiClient {
     session.draftedPlayerIds.push(card.player_id);
     session.telemetry = await this.computePreviewTelemetry(session.competition, session.slots, signal);
 
-    if (session.telemetry.filledCount >= 11) {
-      session.status = 'ready_to_simulate';
-      session.currentDraw = null;
-      return structuredClone(session);
-    }
-
-    if (session.mode === 'free') {
-      Object.assign(session.currentDraw, await this.computeEligibilityMaps(session, session.currentDraw.cards, signal));
-      return structuredClone(session);
-    }
-
-    return this.rollSquad(sessionId, { rerollKind: 'initial' }, signal);
+    if (session.mode === 'free') session.manualSquadId = session.currentDraw.squad.squad_id;
+    session.currentDraw = null;
+    session.status = session.telemetry.filledCount >= 11 ? 'ready_to_simulate' : 'pre_roll';
+    return structuredClone(session);
   }
 
   async swapSlots(
@@ -1274,7 +1305,7 @@ export class MockPreviewClient implements GameApiClient {
         goalsAgainst: ga,
         points: leaguePoints,
       },
-      perfectTargetWins: isUcl ? 15 : 7,
+      perfectTargetWins: COMPETITIONS_META[session.competition].perfectScore,
       isPerfectAlive: draws === 0 && losses === 0,
       eliminationNote:
         draws > 0 || losses > 0

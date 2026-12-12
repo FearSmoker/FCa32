@@ -7,8 +7,9 @@ import { once } from 'node:events';
 import { randomBytes } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 import { createApp } from '../src/app.mjs';
-import { FORMATIONS } from '../../frontend/src/config/brand.ts';
+import { FORMATIONS, getCupChallenge } from '../../frontend/src/config/brand.ts';
 import { assignRoles } from '../src/game/positions.mjs';
+import { cupFinish } from '../src/game/tournament.mjs';
 
 const token=()=>randomBytes(32).toString('hex');
 const anonymous=token(),human1=token(),human2=token();
@@ -28,6 +29,35 @@ const create=(owner,start,competition='ucl')=>get(owner,'/friends/rooms','POST',
   roomName:'Saturday cup',competition,start,pickSeconds:20,password:'league pass',
 });
 const enter=(owner,c)=>get(owner,`/friends/rooms/${c}/join`,'POST',{password:'league pass'});
+
+test('cup challenge badges require the exact unbeaten title-winning record',()=>{
+  const worldCup={competition:'worldcup',wins:8,draws:0,losses:0,isChampion:true};
+  const ucl={...worldCup,competition:'ucl',wins:15};
+  assert.deepEqual(getCupChallenge(worldCup),{target:'8-0',passed:true});
+  assert.deepEqual(getCupChallenge(ucl),{target:'15-0',passed:true});
+  assert.equal(getCupChallenge({...worldCup,wins:7}).passed,false);
+  assert.equal(getCupChallenge({...ucl,wins:17}).passed,false);
+  assert.equal(getCupChallenge({...ucl,draws:1}).passed,false);
+  assert.equal(getCupChallenge({...ucl,losses:1}).passed,false);
+  assert.equal(getCupChallenge({...ucl,isChampion:false}).passed,false);
+  assert.equal(getCupChallenge({...ucl,leagueId:'premier-league'}),null);
+});
+
+test('cup finishes use the last stage actually played and the result of the third-place match',()=>{
+  for(const [stage,finish] of Object.entries({GROUP:'Group Stage',R32:'Round of 32',R16:'Round of 16',
+    QF:'Quarter-finals',SF:'Semi-finals',THIRD:'Semi-finals (4th)',FINAL:'Runner-up'})) {
+    const engine={competition:'worldcup',championId:'other',rounds:[{matches:[{homeId:'xi',awayId:'other',stageId:stage}]}]};
+    assert.equal(cupFinish(engine,'xi'),finish);
+    if(stage==='THIRD') assert.equal(cupFinish({...engine,thirdPlaceId:'xi'},'xi'),'Semi-finals (3rd)');
+    if(stage==='FINAL') assert.equal(cupFinish({...engine,championId:'xi'},'xi'),'Champions');
+  }
+});
+
+async function rollTurn(owner,path) {
+  const waiting=await get(owner,path);
+  assert.equal(waiting.currentDraw,null);
+  return get(owner,path+'/roll','POST',{rerollKind:'initial',revision:waiting.draftRevision});
+}
 async function draft(owner,id) {
   let draft=await get(owner,`/sessions/${id}`);
   while(draft.draftedPlayerIds.length<11) {
@@ -39,6 +69,185 @@ async function draft(owner,id) {
   }
   return draft;
 }
+
+test('each manager can restart their own timed XI, and only the host can dissolve the room',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'fca32-room-restart-'));
+  let now=Date.now();
+  const server=createApp({statePath:join(dir,'game.sqlite'),clock:()=>now,recapOptions:{mongoUri:'',redisUrl:''}});
+  t.after(async()=>{
+    await new Promise(resolve=>server.close(resolve));
+    rmSync(dir,{recursive:true,force:true});
+  });
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  origin='http://127.0.0.1:'+server.address().port;
+  const host=token(), guest=token();
+  const room=await get(host,'/friends/rooms','POST',{
+    competition:'worldcup',roomName:'Restartable room',pickSeconds:20,difficulty:'from_memory',
+  });
+  const path='/friends/rooms/'+room.roomCode;
+  const joined=await get(guest,path+'/join','POST',{});
+  const hostPath='/sessions/'+room.sessionId, guestPath='/sessions/'+joined.sessionId;
+  const setup={ready:true,formation:'4-3-3',style:'balanced',playstyle:'mid_block',revision:0};
+  await get(host,path+'/ready','POST',{...setup,teamName:'Home XI'});
+  await get(guest,path+'/ready','POST',{...setup,teamName:'Away XI'});
+  await get(host,path+'/start-draft','POST');
+  assert.equal((await request(host,path+'/restart-draft','POST')).status,409);
+  assert.equal((await request(guest,path+'/dissolve','POST')).status,403);
+  for(let pick=0;pick<22;pick++) {
+    now+=20_001;
+    const turn=await get(host,path);
+    assert.equal(turn.lastPick.isAuto,true);
+  }
+  const homeBefore=await get(host,hostPath);
+  const awayBefore=await get(guest,guestPath);
+  assert.equal(awayBefore.telemetry.filledCount,11);
+  const restarted=await get(guest,path+'/restart-draft','POST');
+  assert.equal(restarted.room.turnSessionId,joined.sessionId);
+  assert.equal(restarted.room.turnDeadline-now,20_000);
+  assert.equal(restarted.room.lastPick,undefined);
+  assert.deepEqual(await get(host,hostPath),homeBefore);
+  assert.equal((await get(host,path)).members.find(member=>member.memberId===joined.sessionId).filledCount,0);
+  assert.equal(restarted.draft.difficulty,'from_memory');
+  assert.equal(restarted.draft.currentDraw,null);
+  assert.equal(restarted.draft.telemetry.filledCount,0);
+  assert.ok(restarted.draft.seedNumber>awayBefore.seedNumber && restarted.draft.draftRevision>awayBefore.draftRevision);
+  assert.equal(restarted.draft.teamName,awayBefore.teamName);
+  assert.equal((await request(guest,guestPath+'/picks','POST',{
+    cardId:'unfinished',slotIndex:0,revision:restarted.draft.draftRevision,
+  })).status,400);
+  for(let pick=0;pick<11;pick++) {
+    assert.equal((await get(host,path)).turnSessionId,joined.sessionId);
+    now+=20_001;
+    await get(host,path);
+  }
+  assert.deepEqual(await get(host,hostPath),homeBefore);
+  assert.equal((await get(host,path)).status,'draft_complete');
+
+  const hostRestart=await get(host,path+'/restart-draft','POST');
+  assert.equal(hostRestart.room.turnSessionId,room.sessionId);
+  const guestRestart=await get(guest,path+'/restart-draft','POST');
+  assert.equal(guestRestart.room.turnSessionId,room.sessionId);
+  assert.equal(guestRestart.room.turnDeadline,hostRestart.room.turnDeadline);
+  assert.equal((await request(guest,path+'/dissolve','POST')).status,403);
+  await get(host,path+'/dissolve','POST');
+  for(const [owner,draftPath] of [[host,hostPath],[guest,guestPath]]) {
+    assert.equal((await request(owner,draftPath)).status,404);
+    assert.equal((await request(owner,path)).status,404);
+  }
+  assert.equal((await request(guest,path+'/join','POST',{})).status,404);
+
+  const nextRoom=await create(host,'R16');
+  const nextPath='/friends/rooms/'+nextRoom.roomCode;
+  await enter(guest,nextRoom.roomCode);
+  await get(host,nextPath+'/leave','POST');
+  const next=await get(guest,nextPath);
+  assert.equal(next.host,true);
+  await get(guest,nextPath+'/dissolve','POST');
+  assert.equal((await request(host,nextPath+'/preview')).status,404);
+});
+
+test('Free Mode friends shortlist independently after readiness and solo reset removes only its own draft',async t=>{
+  const server=createApp({statePath:':memory:',recapOptions:{mongoUri:'',redisUrl:''}});
+  t.after(async()=>{ await new Promise(resolve=>server.close(resolve)); });
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  origin='http://127.0.0.1:'+server.address().port;
+  const host=token(),guest=token();
+  const room=await get(host,'/friends/rooms','POST',{
+    competition:'worldcup',roomName:'Free Mode with friends',mode:'free',difficulty:'from_memory',start:'R16',
+  });
+  assert.equal(room.mode,'free');
+  assert.equal(room.pickSeconds,undefined);
+  const roomPath='/friends/rooms/'+room.roomCode;
+  assert.equal((await get(guest,roomPath+'/preview')).mode,'free');
+  const joined=await get(guest,roomPath+'/join','POST',{});
+  const hostPath='/sessions/'+room.sessionId,guestPath='/sessions/'+joined.sessionId;
+  const setup={ready:true,formation:'4-3-3',style:'balanced',playstyle:'mid_block',revision:0};
+  const hostReady=await get(host,roomPath+'/ready','POST',{...setup,teamName:'Free Home'});
+  assert.equal((await request(host,roomPath+'/start-draft','POST')).status,409);
+  const guestReady=await get(guest,roomPath+'/ready','POST',{...setup,teamName:'Free Away'});
+  assert.equal((await request(guest,roomPath+'/start-draft','POST')).status,403);
+  assert.equal((await request(guest,roomPath+'/squads','POST',{freeSquadIds:['invalid'],revision:1})).status,409);
+  await get(host,roomPath+'/start-draft','POST');
+  const started=await get(guest,roomPath);
+  assert.equal(started.status,'drafting');
+  assert.equal(started.turnDeadline,undefined);
+  assert.equal(started.members.every(member=>!member.squadsSelected),true);
+  assert.equal((await request(guest,guestPath+'/roll','POST',{rerollKind:'initial',revision:guestReady.draft.draftRevision})).status,409);
+  const options=await get(host,'/archive/squads?competition=worldcup&search=Brazil&editionYear=2002');
+  const brazil=options.items[0].squad_id;
+  const options2=await get(guest,'/archive/squads?competition=worldcup&search=France&editionYear=1998');
+  const france=options2.items[0].squad_id;
+  const team=owner=>owner===host?hostReady.draft:guestReady.draft;
+  const shortlist=(owner,ids)=>request(owner,roomPath+'/squads','POST',{freeSquadIds:ids,revision:team(owner).draftRevision});
+  assert.equal((await shortlist(host,[])).status,400);
+  assert.equal((await shortlist(guest,Array(12).fill(brazil))).status,400);
+  assert.equal((await shortlist(host,[brazil,brazil])).status,400);
+  assert.equal((await shortlist(host,['ucl/invalid'])).status,400);
+  assert.equal((await shortlist(host,[brazil])).status,200);
+  assert.equal((await request(host,hostPath+'/simulate/start','POST',{revision:2})).status,409);
+  const completedHome=await draft(host,room.sessionId);
+  assert.equal(completedHome.difficulty,'from_memory');
+  assert.equal(completedHome.telemetry.overallRating,null);
+  assert.equal(completedHome.featuredSquad.squad_id,brazil);
+  assert.equal((await get(guest,guestPath)).telemetry.filledCount,0);
+  const beforePractice=await get(guest,roomPath);
+  assert.deepEqual(beforePractice.members.map(member=>[member.squadsSelected,member.filledCount]),[[true,11],[false,0]]);
+  const revision=completedHome.draftRevision;
+  assert.equal((await request(guest,hostPath+'/practice')).status,404);
+  const practice=await get(host,hostPath+'/practice','POST',{action:'kickoff',revision,style:'defensive',playstyle:'long_ball_counter'});
+  assert.equal(practice.match.stageId,'FRIENDLY');
+  assert.equal(practice.match.metrics.home.playstyle,'long_ball_counter');
+  assert.equal((await request(host,hostPath+'/practice','POST',{action:'resume',revision,style:'defensive'})).data.code,
+    'TACTICS_LOCKED');
+  const fullPractice=await get(host,hostPath+'/practice','POST',{action:'resume',revision});
+  assert.equal(fullPractice.match.duration,90);
+  assert.equal(fullPractice.match.metrics.home.playstyle,'long_ball_counter');
+  assert.deepEqual(fullPractice.match.events.filter(event=>event.minute<=45),practice.match.events);
+  assert.equal((await get(host,hostPath+'/practice','POST',{action:'reset',revision})).phase,'scouting');
+  assert.deepEqual(await get(host,hostPath),completedHome);
+  assert.deepEqual({...await get(guest,roomPath),serverTime:beforePractice.serverTime},beforePractice);
+  assert.equal((await shortlist(guest,[france,brazil])).status,200);
+  const guestPending=await get(guest,guestPath);
+  const outside='worldcup/2010/wc:T-73';
+  assert.equal((await request(guest,guestPath+'/roll','POST',{
+    rerollKind:'initial',manualSquadId:outside,revision:guestPending.draftRevision,
+  })).status,400);
+  const randomGuest=await get(guest,guestPath+'/roll','POST',{
+    rerollKind:'initial',randomShortlistedSquad:true,includePreview:true,revision:guestPending.draftRevision,
+  });
+  assert.ok([france,brazil].includes(randomGuest.currentDraw.squad.squad_id));
+  assert.ok(randomGuest.currentDraw.previewSquads.every(squad=>[france,brazil].includes(squad.squad_id)));
+  await get(guest,guestPath+'/roll','POST',{
+    rerollKind:'initial',manualSquadId:france,revision:randomGuest.draftRevision,
+  });
+  const completedAway=await draft(guest,joined.sessionId);
+  assert.equal(completedAway.featuredSquad.squad_id,randomGuest.currentDraw.squad.squad_id);
+  assert.equal((await get(host,roomPath)).status,'draft_complete');
+  const fresh=await get(guest,roomPath+'/restart-draft','POST');
+  assert.deepEqual(fresh.draft.freeSquads.map(squad=>squad.squad_id),[france,brazil]);
+  assert.equal(fresh.draft.difficulty,'from_memory');
+  assert.equal(fresh.room.status,'drafting');
+  assert.equal(fresh.draft.telemetry.filledCount,0);
+  assert.deepEqual(await get(host,hostPath),completedHome);
+  assert.equal((await request(guest,guestPath+'/reset','POST')).status,409);
+  await draft(guest,joined.sessionId);
+  const kickoff=await get(host,hostPath+'/simulate/start','POST',{revision:completedHome.draftRevision});
+  assert.equal((await get(guest,guestPath+'/simulate/state')).revision,kickoff.revision);
+  assert.equal((await request(host,hostPath+'/practice')).status,409);
+
+  const solo=await get(host,'/sessions','POST',{mode:'standard',competition:'worldcup'});
+  const soloPath='/sessions/'+solo.sessionId;
+  const rolled=await rollTurn(host,soloPath);
+  const card=rolled.currentDraw.cards.find(item=>rolled.currentDraw.eligibleSlotIndicesByCard[item.card_id]?.length);
+  await get(host,soloPath+'/picks','POST',{cardId:card.card_id,slotIndex:rolled.currentDraw.eligibleSlotIndicesByCard[card.card_id][0],
+    revision:rolled.draftRevision});
+  assert.equal((await request(guest,soloPath+'/reset','POST')).status,404);
+  assert.deepEqual(await get(host,soloPath+'/reset','POST'),{reset:true});
+  assert.equal((await request(host,soloPath)).status,404);
+  assert.equal((await get(host,roomPath)).status,'simulating');
+});
 
 test('shared rooms, permissions, archive, replay identity, concurrency and persistence',async t=>{
   const dir=mkdtempSync(join(tmpdir(),'fca-state-test-'));
@@ -152,7 +361,7 @@ test('shared rooms, permissions, archive, replay identity, concurrency and persi
   assert.equal(openDraft.draft.difficulty,'from_memory');
   assert.equal((await request(human1,readyPath,'POST',{ready:false})).data.code,'ROOM_LOCKED');
   assert.equal((await request(human2,guestDraft+'/roll','POST',{rerollKind:'initial',revision:1})).data.code,'NOT_YOUR_TURN');
-  const roll=await get(human1,hostDraft);
+  const roll=await rollTurn(human1,hostDraft);
   assert.ok(roll.currentDraw.cards.every(card=>card.ovr===0&&card.pace===0&&card.tier===undefined&&card.archive_ovr===undefined));
   assert.deepEqual(roll.currentDraw.cards.map(card=>card.player_name),
     roll.currentDraw.cards.map(card=>card.player_name).sort((a,b)=>a.localeCompare(b)));
@@ -179,7 +388,7 @@ test('shared rooms, permissions, archive, replay identity, concurrency and persi
     const [owner,path,id]=i%2?[human2,guestDraft,guest.sessionId]:[human1,hostDraft,room.sessionId];
     const current=await get(owner,publicPath);
     assert.equal(current.turnSessionId,id);
-    const lineup=await get(owner,path);
+    const lineup=await rollTurn(owner,path);
     const card=lineup.currentDraw.cards.find(c=>lineup.currentDraw.eligibleSlotIndicesByCard[c.card_id]?.length);
     const eligible=lineup.currentDraw.eligibleSlotIndicesByCard[card.card_id];
     const incompatible=lineup.slots.find(s=>!s.card&&!card.positions.includes(s.role));
@@ -190,6 +399,7 @@ test('shared rooms, permissions, archive, replay identity, concurrency and persi
       revision:lineup.draftRevision,cardId:card.card_id,slotIndex:eligible[0],
     });
     assert.ok(card.positions.includes(selected.slots[eligible[0]].role));
+    assert.equal(selected.currentDraw,null);
   }
   assert.equal((await get(human1,publicPath)).status,'draft_complete');
   let homeXI=await get(human1,hostDraft);
@@ -221,7 +431,6 @@ test('shared rooms, permissions, archive, replay identity, concurrency and persi
   assert.equal((await request(token(),`/friends/rooms/${room.roomCode}/join`,'POST',{
     teamName:'Late join',password:'league pass',
   })).data.code,'INVALID_STATE');
-  assert.equal((await request(human2,`/friends/rooms/${room.roomCode}/leave`,'POST')).data.code,'INVALID_STATE');
   assert.equal((await get(human2,`/friends/rooms/${room.roomCode}`)).simulationRevision,started.revision);
   const reconnect=await request(human2,guestDraft+'/simulate/state','GET',undefined,{Connection:'close'});
   assert.equal(reconnect.status,200);
@@ -261,6 +470,9 @@ test('shared rooms, permissions, archive, replay identity, concurrency and persi
   const uncollected=album.entries.find(item=>!item.collected&&item.startingSquadId);
   assert.equal((await get(human1,'/archive/squads/'+encodeURIComponent(uncollected.startingSquadId))).squad.team_id,uncollected.teamId);
   const earned=await get(human1,hostDraft+'/sticker');
+  const guestSticker=await get(human2,guestDraft+'/sticker');
+  assert.deepEqual([earned.finishLabel,guestSticker.finishLabel].sort(),['Champions','Runner-up']);
+  assert.equal((await request(human2,guestDraft+'/simulate/tactics','POST',{revision:0,style:'defensive',playstyle:'low_block'})).data.code,'TACTICS_LOCKED');
   const scorerId=card=>'ucl|'+card.player_id;
   const expected=earned.lineup.filter(line=>line.tournamentGoals>0).map(line=>({
     id:scorerId(line.card),playerName:line.card.player_name,goals:line.tournamentGoals,
@@ -276,6 +488,13 @@ test('shared rooms, permissions, archive, replay identity, concurrency and persi
   assert.deepEqual(await get(human2,`/sessions/${guest.sessionId}/simulate/replays`),firstReplay);
   assert.deepEqual((await get(anonymous,'/bootstrap')).recentCups,recentCups);
   assert.equal((await get(human2,`/sessions/${guest.sessionId}/sticker`)).lineup.length,11);
+  assert.equal((await request(human2,publicPath+'/dissolve','POST')).status,403);
+  assert.deepEqual(await get(human1,publicPath+'/dissolve','POST'),{left:true});
+  assert.equal((await request(human2,publicPath)).status,404);
+  assert.equal((await request(human2,publicPath+'/join','POST',{password:'league pass'})).status,404);
+  assert.equal((await get(human2,guestDraft)).friendRoomCode,undefined);
+  assert.deepEqual(await get(human2,guestDraft+'/simulate/replays'),firstReplay);
+  assert.deepEqual(await get(human1,hostDraft+'/sticker'),earned);
   const semi=await create(human1,'SF','worldcup');assert.equal(semi.capacity,4);
   const full=await create(human1,'full','worldcup');assert.equal(full.capacity,8);
   const remaining=await Promise.all(Array.from({length:9},(_,i)=>request(token(),`/friends/rooms/${full.roomCode}/join`,'POST',{
@@ -332,7 +551,7 @@ test('shared rooms, permissions, archive, replay identity, concurrency and persi
   // A 45-second room shows human fixtures in both legs and can skip the two-legged round.
   const host=token();
   const peers=[token(),token()];
-  const quarter=await get(host,'/friends/rooms','POST',{competition:'ucl',roomName:'Two legs',start:'QF',pickSeconds:45});
+  const quarter=await get(host,'/friends/rooms','POST',{competition:'ucl',roomName:'Two legs',start:'QF',pickSeconds:45,editableTactics:true});
   const quarterPath='/friends/rooms/'+quarter.roomCode;
   const joins=await Promise.all(peers.map(owner=>get(owner,quarterPath+'/join','POST',{})));
   const owners=new Map([[quarter.sessionId,host],...joins.map((guest,i)=>[guest.sessionId,peers[i]])]);
@@ -347,7 +566,7 @@ test('shared rooms, permissions, archive, replay identity, concurrency and persi
   for(let i=0;i<33;i++) {
     const owner=owners.get(turn.turnSessionId);
     const path='/sessions/'+turn.turnSessionId;
-    const lineup=await get(owner,path);
+    const lineup=await rollTurn(owner,path);
     const draw=lineup.currentDraw;
     const card=draw.cards.find(c=>draw.eligibleSlotIndicesByCard[c.card_id]?.length);
     await get(owner,path+'/picks','POST',{
@@ -385,7 +604,26 @@ test('shared rooms, permissions, archive, replay identity, concurrency and persi
       assert.equal(viewer.revision,shared.revision);
     }
   }
-  const leg2=await get(host,quarterControls,'POST',{action:'next_match',revision:shared.revision});
+  const preparing=await get(host,quarterControls,'POST',{action:'next_match',revision:shared.revision,playbackMode:'manual'});
+  assert.ok(preparing.preMatch);
+  assert.deepEqual(Object.keys(preparing.preMatch.opponent).sort(),['countryCode','name','teamCode']);
+  assert.equal((await request(host,quarterControls,'POST',{
+    action:'kickoff_prepared',revision:preparing.revision,playbackMode:'manual',
+  })).data.code,'MANAGERS_NOT_READY');
+  for(const [id,owner] of owners) {
+    const path='/sessions/'+id+'/simulate';
+    const viewer=await get(owner,path+'/state');
+    assert.equal(viewer.preMatch.revision,preparing.preMatch.revision);
+    const next=await get(owner,path+'/tactics','POST',{revision:preparing.preMatch.revision,
+      ...(id===quarter.sessionId?{style:'defensive',playstyle:'low_block'}:{})});
+    assert.equal(next.preMatch.ready,true);
+  }
+  const readyForLeg2=await get(host,quarterDraft+'/simulate/state');
+  const leg2=await get(host,quarterControls,'POST',{action:'kickoff_prepared',revision:readyForLeg2.revision,playbackMode:'manual'});
+  assert.equal(leg2.activeMindset,'defensive');
+  assert.equal(leg2.preMatch,undefined);
+  assert.equal((await request(host,quarterDraft+'/simulate/tactics','POST',{revision:preparing.preMatch.revision})).data.code,'TACTICS_LOCKED');
+  assert.deepEqual((await get(host,quarterDraft+'/simulate/replays')).rounds[0].matches,leg1.roundMatches);
   assert.equal(leg2.roundMatches[0].aggregate.leg,2);
   assert.equal(leg2.playbackIndex,0);
   assert.deepEqual(leg2.skippedMatchIds,[]);
@@ -397,6 +635,15 @@ test('shared rooms, permissions, archive, replay identity, concurrency and persi
   assert.equal(semis.roundMatches[0].aggregate.leg,1);
   assert.deepEqual((await get(host,quarterDraft+'/simulate/replays')).rounds.slice(0,2)
     .map(r=>r.matches[0].aggregate.leg),[1,2]);
+  assert.deepEqual(await get(host,quarterPath+'/leave','POST'),{left:true});
+  assert.equal((await request(host,quarterDraft)).status,404);
+  const takeover=await get(peers[0],'/sessions/'+joins[0].sessionId+'/simulate/state');
+  assert.equal(takeover.canControl,true);
+  assert.equal(takeover.playbackCount,semis.playbackCount);
+  assert.deepEqual(takeover.roundMatches,semis.roundMatches);
+  await get(peers[0],quarterPath+'/dissolve','POST');
+  assert.equal((await request(peers[1],quarterPath)).status,404);
+  assert.equal((await request(peers[1],'/sessions/'+joins[1].sessionId)).status,404);
 
   // A legal move to an empty slot frees the source and refreshes the currently rolled pool.
   const scout=token();
@@ -407,9 +654,15 @@ test('shared rooms, permissions, archive, replay identity, concurrency and persi
   const pendingFree=await get(scout,'/sessions','POST',{competition:'worldcup',mode:'free',freeSquadIds:deck,deferFirstDraw:true});
   assert.equal(pendingFree.setupLocked,false);
   assert.equal(pendingFree.currentDraw,null);
-  const firstFree=await get(scout,`/sessions/${pendingFree.sessionId}/roll`,'POST',{rerollKind:'initial',revision:pendingFree.draftRevision});
+  const firstFree=await get(scout,`/sessions/${pendingFree.sessionId}/roll`,'POST',{
+    rerollKind:'initial',randomShortlistedSquad:true,includePreview:true,revision:pendingFree.draftRevision,
+  });
   assert.equal(firstFree.setupLocked,true);
-  assert.equal(firstFree.currentDraw.squad.squad_id,deck[0]);
+  assert.ok(deck.includes(firstFree.currentDraw.squad.squad_id));
+  assert.ok(firstFree.currentDraw.previewSquads.every(squad=>deck.includes(squad.squad_id)));
+  assert.equal((await request(scout,`/sessions/${pendingFree.sessionId}/roll`,'POST',{
+    rerollKind:'another_team',revision:firstFree.draftRevision,
+  })).status,400);
   const free=await get(scout,'/sessions','POST',{competition:'worldcup',mode:'free',formation:'4-3-3',freeSquadIds:deck});
   assert.equal(free.currentDraw.squad.squad_id,deck[0]);
   assert.deepEqual(free.freeSquads.map(squad=>squad.squad_id),deck);
@@ -417,10 +670,12 @@ test('shared rooms, permissions, archive, replay identity, concurrency and persi
   const france=await get(scout,freePath);
   const zidane=france.currentDraw.cards.find(c=>c.player_name==='Zinedine Zidane');
   const zidaneAtAM=await get(scout,freePath+'/picks','POST',{cardId:zidane.card_id,slotIndex:7,revision:france.draftRevision});
-  assert.equal(zidaneAtAM.currentDraw.squad.squad_id,deck[0]);
-  assert.deepEqual(zidaneAtAM.currentDraw.eligibleSlotIndicesByCard[zidane.card_id],[]);
+  assert.equal(zidaneAtAM.currentDraw,null);
+  const franceAgain=await rollTurn(scout,freePath);
+  assert.equal(franceAgain.currentDraw.squad.squad_id,deck[0]);
+  assert.deepEqual(franceAgain.currentDraw.eligibleSlotIndicesByCard[zidane.card_id],[]);
   const spain=await get(scout,freePath+'/roll','POST',{
-    rerollKind:'initial',manualSquadId:'worldcup/2010/wc:T-73',revision:zidaneAtAM.draftRevision,
+    rerollKind:'initial',manualSquadId:'worldcup/2010/wc:T-73',revision:franceAgain.draftRevision,
   });
   const iniesta=spain.currentDraw.cards.find(c=>c.player_name==='Andrés Iniesta');
   assert.equal(spain.slots[7].card.card_id,zidane.card_id);
@@ -493,7 +748,7 @@ test('a registered league uses the calibrated engine, persists halftime and carr
   assert.deepEqual(boot.leagues.map(league=>[league.id,league.teamCount,league.legs]),[['archive',12,2],['test-league',5,2]]);
   assert.equal((await request(owner,'/sessions','POST',{competition:'worldcup',leagueId:'test-league'})).status,400);
   assert.equal((await request(owner,'/sessions','POST',{competition:'ucl',simulationPreset:'invalid'})).status,400);
-  const league=await get(owner,'/sessions','POST',{competition:'ucl',leagueId:'test-league',simulationPreset:'skillful'});
+  const league=await get(owner,'/sessions','POST',{competition:'ucl',leagueId:'test-league',simulationPreset:'skillful',editableTactics:true});
   const path='/sessions/'+league.sessionId;
   assert.equal((await request(owner,path+'/next-season','POST')).status,409);
   const lineup=await draft(owner,league.sessionId);
@@ -504,19 +759,26 @@ test('a registered league uses the calibrated engine, persists halftime and carr
   assert.equal(scout.phase,'scouting');
   assert.ok(scout.advice.length>0 && Math.abs(Object.values(scout.odds).reduce((a,b)=>a+b)-1)<1e-9);
   const revision=lineup.draftRevision;
-  const half=await get(owner,path+'/practice','POST',{action:'kickoff',revision});
+  const openingTactics={formation:scout.formations.at(-1),style:'defensive',playstyle:'long_ball_counter'};
+  assert.equal((await request(owner,path+'/practice','POST',{action:'kickoff',revision,...openingTactics,formation:'4-8-4'})).status,400);
+  const half=await get(owner,path+'/practice','POST',{action:'kickoff',revision,...openingTactics});
   assert.equal(half.match.duration,45);
   assert.equal(half.phase,'halftime');
+  assert.deepEqual(half.openingTactics,openingTactics);
+  assert.equal(half.match.homeTactics.formation,openingTactics.formation);
+  assert.equal(half.match.metrics.home.playstyle,openingTactics.playstyle);
   assert.equal((await request(stranger,path+'/practice')).status,404);
   await stop();
   server=createApp(options);await start();
   assert.deepEqual(await get(owner,path+'/practice'),half);
   assert.equal((await request(owner,path+'/practice','POST',{action:'resume',revision,style:'defensive',playstyle:'tiki_taka'})).status,400);
-  const practice=await get(owner,path+'/practice','POST',{action:'resume',revision,style:'defensive',playstyle:'low_block'});
+  const practice=await get(owner,path+'/practice','POST',{action:'resume',revision,style:'defensive',playstyle:'low_block',
+    formation:lineup.formation});
   assert.equal(practice.phase,'complete');
   assert.equal(practice.match.duration,90);
   assert.deepEqual(practice.match.events.filter(event=>event.minute<=45),half.match.events);
   assert.equal(practice.halftimePlaystyle,'low_block');
+  assert.equal(practice.halftimeMindset,'defensive');
   assert.deepEqual(await get(owner,path+'/practice','POST',{action:'resume',revision}),practice);
   assert.equal((await get(owner,path)).draftRevision,revision);
   const kickoff=await get(owner,path+'/simulate/start','POST',{revision});
@@ -525,14 +787,22 @@ test('a registered league uses the calibrated engine, persists halftime and carr
   assert.equal(kickoff.season.name,'Catalog test league');
   assert.equal(kickoff.totalPlannedMatches,8);
   assert.equal(kickoff.roundMatches.length,2);
-  const advanced=await get(owner,path+'/simulate/advance','POST',{action:'next_match',revision:kickoff.revision});
+  const analysis=await get(owner,path+'/tactics?style=defensive&playstyle=low_block');
+  assert.ok(analysis.historical.aggregate.matches>0);
+  assert.ok(Math.abs(Object.values(analysis.odds).reduce((sum,value)=>sum+value)-1)<1e-9);
+  const preparing=await get(owner,path+'/simulate/advance','POST',{action:'next_match',revision:kickoff.revision,playbackMode:'manual'});
+  const saved=await get(owner,path+'/simulate/tactics','POST',{revision:preparing.preMatch.revision,style:'defensive',playstyle:'low_block'});
+  const advanced=await get(owner,path+'/simulate/advance','POST',{action:'kickoff_prepared',revision:saved.revision,playbackMode:'manual'});
+  assert.deepEqual((await get(owner,path+'/simulate/replays')).rounds[0].matches,kickoff.roundMatches);
   assert.equal(advanced.currentMatchIndex,kickoff.currentMatchIndex+1);
   await stop();
   server=createApp(options);await start();
   const resumed=await get(owner,path+'/simulate/state');
   assert.equal(resumed.startedAt,advanced.startedAt);
   assert.deepEqual(resumed.roundMatches,advanced.roundMatches);
-  const end=await get(owner,path+'/simulate/advance','POST',{action:'skip_to_end',revision:resumed.revision});
+  const automatic=await get(owner,path+'/simulate/advance','POST',{action:'next_match',revision:resumed.revision,playbackMode:'automatic'});
+  assert.equal(automatic.preMatch,undefined);
+  const end=await get(owner,path+'/simulate/advance','POST',{action:'skip_to_end',revision:automatic.revision});
   assert.equal(end.phase,'completed');
   assert.equal(end.playbackResetRevision,end.revision);
   assert.equal(end.season.matchesTogether,8);
@@ -588,6 +858,10 @@ test('domestic catalogs browse and simulate the selected real edition without ch
   const clubSetup=await get(owner,'/sessions','POST',{...founding,leagueClubId:preston.squad_id,seed:'preston-season'});
   const clubPath='/sessions/'+clubSetup.sessionId;
   assert.equal(clubSetup.historicalClub,true);
+  const clubFriendly=await get(owner,clubPath+'/practice','POST',{action:'kickoff',revision:clubSetup.draftRevision});
+  assert.equal(clubFriendly.match.homeTeamName,preston.team_name);
+  assert.equal(clubFriendly.match.duration,45);
+  assert.notEqual(clubFriendly.match.awayTeamName,preston.team_name);
   const clubMatch=await get(owner,clubPath+'/simulate/start','POST',{revision:clubSetup.draftRevision});
   const clubFinish=await get(owner,clubPath+'/simulate/advance','POST',{action:'skip_to_end',revision:clubMatch.revision});
   assert.equal(clubFinish.phase,'completed');
@@ -599,6 +873,9 @@ test('domestic catalogs browse and simulate the selected real edition without ch
   assert.ok(currentXI.slots.every(slot=>slot.card?.edition_year===2027&&slot.card.competition==='bundesliga'));
   const latestClubs=await get(owner,'/archive/squads?competition=ucl&catalogId=bundesliga&editionYear=2027');
   const currentClub=await get(owner,'/sessions','POST',{competition:'ucl',leagueId:'bundesliga',leagueClubId:latestClubs.items[0].squad_id});
+  const currentAnalysis=await get(owner,'/sessions/'+currentClub.sessionId+'/tactics');
+  assert.ok(currentAnalysis.historical.aggregate.matches>0);
+  assert.ok(Math.abs(Object.values(currentAnalysis.odds).reduce((sum,value)=>sum+value)-1)<1e-9);
   const clubKickoff=await get(owner,'/sessions/'+currentClub.sessionId+'/simulate/start','POST',{revision:currentClub.draftRevision});
   assert.equal(clubKickoff.totalPlannedMatches,34);
   const catalogQuery='/archive/squads?competition=ucl&catalogId=ligue-1&editionYear=2020';
@@ -696,7 +973,9 @@ test('league Free Mode and room members draft from the selected season and play 
   const cards=assignRoles(FORMATIONS[formation].slots,free.currentDraw.cards);
   for(const [slotIndex,card] of cards.entries()) {
     assert.ok(card);
+    if(slotIndex) free=await rollTurn(owner,freePath);
     free=await get(owner,freePath+'/picks','POST',{revision:free.draftRevision,cardId:card.card_id,slotIndex});
+    assert.equal(free.currentDraw,null);
   }
   const solo=await get(owner,freePath+'/simulate/start','POST',{revision:free.draftRevision});
   assert.equal(solo.season.editionYear,2025);
@@ -722,13 +1001,18 @@ test('league Free Mode and room members draft from the selected season and play 
   assert.equal(afterTimeout.turnSessionId,member.sessionId);
   for(let i=1;i<22;i++) {
     const side=i%2, player=side?guest:host;
-    const draft=await get(player,paths[side]);
+    const draft=await rollTurn(player,paths[side]);
     assert.ok(draft.currentDraw.cards.every(card=>card.competition==='la-liga'&&card.edition_year===2025&&card.ovr===0));
     const card=draft.currentDraw.cards.find(c=>draft.currentDraw.eligibleSlotIndicesByCard[c.card_id]?.length);
     await get(player,paths[side]+'/picks','POST',{revision:draft.draftRevision,cardId:card.card_id,
       slotIndex:draft.currentDraw.eligibleSlotIndicesByCard[card.card_id][0]});
   }
   const xi=await get(host,paths[0]);
+  const roomBeforePractice=await get(guest,roomPath);
+  const friendly=await get(guest,paths[1]+'/practice');
+  const half=await get(guest,paths[1]+'/practice','POST',{action:'kickoff',revision:friendly.draftRevision});
+  assert.equal(half.match.homeTeamName,'Away League XI');
+  assert.deepEqual({...await get(guest,roomPath),serverTime:roomBeforePractice.serverTime},roomBeforePractice);
   const started=await get(host,paths[0]+'/simulate/start','POST',{revision:xi.draftRevision});
   const viewing=await get(guest,paths[1]+'/simulate/state');
   assert.deepEqual(started.roundMatches,viewing.roundMatches);

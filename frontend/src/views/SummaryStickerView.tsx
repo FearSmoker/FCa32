@@ -5,6 +5,7 @@ import { useGame } from '../state/GameContext';
 import { TeamBadge } from '../components/icons/TeamBadge';
 import { ShareStickerModal } from '../components/overlays/ShareStickerModal';
 import { AppDialog } from '../components/overlays/AppDialog';
+import { CupChallengeBadge } from '../components/CupChallengeBadge';
 
 export const SummaryStickerView: React.FC = () => {
   const {
@@ -18,7 +19,8 @@ export const SummaryStickerView: React.FC = () => {
     startNewGame,
     setInspectedCard,
     setDisputeTargetCard,
-    setFriendsLobbyOpen,
+    setFriendsLobbyMode,
+    setFreeModeOpen,
     setView,
     t,
   } = useGame();
@@ -83,15 +85,24 @@ export const SummaryStickerView: React.FC = () => {
           </div>
         </div>
 
-        <div className={rank ? 'sticker-outcome-row' : undefined}>
-          <h1 className="sticker-outcome font-display">{sticker.outcomeHeadline}</h1>
+        <div className={rank || sticker.finishLabel ? 'sticker-outcome-row' : undefined}>
+          <h1 className="sticker-outcome font-display">{sticker.finishLabel ? 'Tournament Complete' : sticker.outcomeHeadline}</h1>
           {rank && <div className="sticker-rank">
             <span>Final rank</span>
             <strong className="font-display tabular-nums">#{rank}</strong>
           </div>}
+          {!rank && sticker.finishLabel && <div className="sticker-rank sticker-finish">
+            <span>Final finish</span>
+            <strong className="font-display">{sticker.finishLabel}</strong>
+          </div>}
         </div>
-        <div className="sticker-record-big tabular-nums">{sticker.wins}–{sticker.draws}–{sticker.losses}</div>
-        <div className="section-kicker sticker-record-label">W · D · L</div>
+        <div className="sticker-record-row">
+          <div>
+            <div className="sticker-record-big tabular-nums">{sticker.wins}–{sticker.draws}–{sticker.losses}</div>
+            <div className="section-kicker sticker-record-label">W · D · L</div>
+          </div>
+          {!isLeague && <CupChallengeBadge sticker={sticker} />}
+        </div>
 
         <div className="sticker-stats">
           {[
@@ -201,7 +212,8 @@ export const SummaryStickerView: React.FC = () => {
           className="btn btn-secondary btn-lg"
           disabled={busyAction}
           onClick={() => {
-            if (isLeague) playLeagueAgain();
+            if (session?.friendRoomCode && session.mode === 'free') setFreeModeOpen(true);
+            else if (isLeague) playLeagueAgain();
             else if (session?.mode === 'free') setView('free');
             else void startNewGame({ competition: sticker.competition });
           }}
@@ -211,7 +223,7 @@ export const SummaryStickerView: React.FC = () => {
         </button>
 
         {session?.season && <button type="button" className="btn btn-lg" disabled={busyAction}
-          onClick={() => session.friendRoomCode ? setFriendsLobbyOpen(true) : void nextLeagueSeason()}>
+          onClick={() => session.friendRoomCode ? setFriendsLobbyMode(session.mode === 'free' ? 'free' : 'standard') : void nextLeagueSeason()}>
           {session.friendRoomCode ? 'New league room' : session.historicalClub ? 'Continue with this club' : 'Continue with this XI'}
         </button>}
 

@@ -52,6 +52,7 @@ export class Store {
   memberDraft(id) {
     return this.db.prepare(`SELECT json_extract(data,'$.teamName') teamName,
       json_extract(data,'$.telemetry.filledCount') filled,
+      json_array_length(data,'$.freeSquads') shortlistSize,
       coalesce(json_extract(data,'$.draftRevision'),0) revision FROM sessions WHERE id=?`).get(id);
   }
   save(s,owner) {
@@ -63,6 +64,10 @@ export class Store {
       ON CONFLICT(id) DO UPDATE SET data=excluded.data`).run(s.sessionId,owner,s.createdAt,JSON.stringify(s));
   }
   seedNumber(id) {return this.db.prepare('SELECT number FROM draft_numbers WHERE session=?').get(id)?.number;}
+  removeDraft(id) {
+    this.db.prepare('DELETE FROM sessions WHERE id=?').run(id);
+    this.db.prepare('DELETE FROM draft_numbers WHERE session=?').run(id);
+  }
   room(code) {return decode(this.db.prepare('SELECT data FROM rooms WHERE code=?').get(code));}
   saveRoom(room) {
     room.roomRevision=(room.roomRevision??0)+1;
@@ -85,6 +90,11 @@ export class Store {
     this.db.prepare('INSERT OR REPLACE INTO tournaments VALUES(?,?)').run(t.id,JSON.stringify(t));
     this.db.prepare('INSERT OR REPLACE INTO tournament_versions VALUES(?,?)').run(t.id,t.revision);
     this.replayCache.delete(t.id);
+  }
+  removeTournament(id) {
+    this.db.prepare('DELETE FROM tournaments WHERE id=?').run(id);
+    this.db.prepare('DELETE FROM tournament_versions WHERE id=?').run(id);
+    this.replayCache.delete(id);
   }
   expiredRooms(time) {
     return this.db.prepare(`SELECT code FROM rooms

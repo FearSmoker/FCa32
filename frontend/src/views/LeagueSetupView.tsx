@@ -6,9 +6,9 @@ import { LeaguePicker, resolveLeague } from '../components/LeaguePicker';
 import { useGame } from '../state/GameContext';
 import type { DraftSquad } from '../types/game';
 
-export function LeagueSetupView() {
+export function LeagueSetupView({ onBackToArena }: { onBackToArena?: () => void }) {
   const { bootstrap, bootstrapLoading, leagueChoice, setLeagueChoice, busyAction, startNewGame,
-    setFriendsLobbyOpen, setView, t } = useGame();
+    setFriendsLobbyMode, setFreeModeOpen, setView, t } = useGame();
   const leagues = bootstrap?.leagues;
   const { league, edition } = resolveLeague(leagues, leagueChoice);
   const clubLeagueId = league?.id;
@@ -38,8 +38,8 @@ export function LeagueSetupView() {
 
   return (
     <div className="league-setup-page">
-      <button type="button" className="btn btn-sm league-setup-back" onClick={() => setView('home')}>
-        <ArrowLeft size={15} aria-hidden="true" /> Back to Leagues
+      <button type="button" className="btn btn-sm league-setup-back" onClick={onBackToArena ?? (() => setView('home'))}>
+        <ArrowLeft size={15} aria-hidden="true" /> {onBackToArena ? 'Back to Draft Arena' : 'Back to Leagues'}
       </button>
       <section className="surface-card panel-card league-entry" aria-labelledby="league-heading">
         <div>
@@ -78,10 +78,10 @@ export function LeagueSetupView() {
         </> : <p role="status">{bootstrapLoading ? 'Loading leagues…' : 'League seasons are unavailable.'}</p>}
       </section>
       {league && <div className="hero-cta-row">
-        <button type="button" className="btn btn-secondary" onClick={() => setFriendsLobbyOpen(true)}>
+        <button type="button" className="btn btn-secondary" onClick={() => setFriendsLobbyMode('standard')}>
           <Users size={17} aria-hidden="true" /> {t('hero.withFriends')}
         </button>
-        <button type="button" className="btn" onClick={() => setView('free')}>
+        <button type="button" className="btn" onClick={() => setFreeModeOpen(true)}>
           <SlidersHorizontal size={17} aria-hidden="true" /> {t('hero.freeMode')}
         </button>
       </div>}

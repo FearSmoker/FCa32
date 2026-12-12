@@ -10,7 +10,8 @@ import { AppDialog } from './AppDialog';
 import { LeaguePicker, resolveLeague } from '../LeaguePicker';
 
 export function FriendsLobbyDialog() {
-  const { friendsLobbyOpen, setFriendsLobbyOpen, competitionTab, leagueChoice, bootstrap, enterRoom } = useGame();
+  const { friendsLobbyMode, setFriendsLobbyMode, competitionTab, leagueChoice, bootstrap, enterRoom } = useGame();
+  const isFreeRoom = friendsLobbyMode === 'free';
   const [step, setStep] = useState<'choose' | 'create' | 'join' | 'password'>('choose');
   const [comp, setComp] = useState<CompetitionTab>(competitionTab);
   const [roomLeagueChoice, setRoomLeagueChoice] = useState(leagueChoice);
@@ -20,12 +21,13 @@ export function FriendsLobbyDialog() {
   const [code, setCode] = useState('');
   const [pickSeconds, setPickSeconds] = useState<20 | 30 | 45>(30);
   const [difficulty, setDifficulty] = useState<DifficultyMode>('classic');
+  const [editableTactics, setEditableTactics] = useState(false);
   const [simulationPreset, setSimulationPreset] = useState<SimulationPreset>('realistic');
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
 
   useEffect(() => {
-    if (!friendsLobbyOpen) return;
+    if (!friendsLobbyMode) return;
     const invite = new URLSearchParams(location.search).get('room') ?? '';
     setStep(invite ? 'join' : 'choose');
     setCode(invite.toUpperCase());
@@ -33,12 +35,13 @@ export function FriendsLobbyDialog() {
     setRoomLeagueChoice(leagueChoice);
     setStart('full');
     setDifficulty('classic');
+    setEditableTactics(false);
     setSimulationPreset('realistic');
     setPickSeconds(30);
     setRoomName('');
     setPassword('');
     setFailure('');
-  }, [friendsLobbyOpen, competitionTab, leagueChoice]);
+  }, [friendsLobbyMode, competitionTab, leagueChoice]);
 
   const { league, edition } = resolveLeague(bootstrap?.leagues, roomLeagueChoice);
   const isLeague = comp === 'leagues';
@@ -56,7 +59,8 @@ export function FriendsLobbyDialog() {
     setFailure('');
     try {
       await enterRoom(await gameApi.createFriendRoom({ roomName, competition: comp === 'leagues' ? 'ucl' : comp,
-        start: isLeague ? 'full' : start, pickSeconds, difficulty, password, simulationPreset,
+        mode: friendsLobbyMode ?? undefined, start: isLeague ? 'full' : start,
+        pickSeconds: isFreeRoom ? undefined : pickSeconds, difficulty, password, simulationPreset, editableTactics,
         leagueId: isLeague ? league?.id : undefined, leagueEditionYear: isLeague ? edition?.editionYear : undefined }));
     } catch (error) {
       setFailure(userFacingError(error, 'Could not create the room.'));
@@ -72,9 +76,16 @@ export function FriendsLobbyDialog() {
     setBusy(true);
     setFailure('');
     try {
-      if (step === 'join' && (await gameApi.previewRoom(roomCode)).requiresPassword) {
-        setStep('password');
-        return;
+      if (step === 'join') {
+        const preview = await gameApi.previewRoom(roomCode);
+        if (isFreeRoom && preview.mode !== 'free') {
+          setFailure('This code belongs to a standard draft room. Enter a Free Mode room code.');
+          return;
+        }
+        if (preview.requiresPassword) {
+          setStep('password');
+          return;
+        }
       }
       await enterRoom(await gameApi.joinRoom(roomCode, step === 'password' ? { password } : {}));
     } catch (error) {
@@ -90,8 +101,8 @@ export function FriendsLobbyDialog() {
 
   const starts = (Object.keys(START_LABELS) as TournamentStart[]).filter(round => comp === 'ucl' || round !== 'KO_PO');
   return (
-    <AppDialog open={friendsLobbyOpen} dismissible={!busy} onClose={() => setFriendsLobbyOpen(false)}
-      title="Play with friends" titleId="friends-lobby-title">
+    <AppDialog open={Boolean(friendsLobbyMode)} dismissible={!busy} onClose={() => setFriendsLobbyMode(null)}
+      title={isFreeRoom ? 'Free Mode with friends' : 'Play with friends'} titleId="friends-lobby-title">
       <div className="room-inputs">
         {!gameApi.joinRoom ? <p>Online rooms are currently unavailable.</p> : step === 'choose' ? (
           <div className="room-choice-grid">
@@ -120,9 +131,9 @@ export function FriendsLobbyDialog() {
                     : <label>Start at<select value={start} onChange={e => setStart(e.target.value as TournamentStart)}>
                     {starts.map(round => <option key={round} value={round}>{START_LABELS[round]}</option>)}
                   </select></label>}
-                  <label>Time per pick<select value={pickSeconds} onChange={e => setPickSeconds(Number(e.target.value) as 20 | 30 | 45)}>
+                  {!isFreeRoom && <label>Time per pick<select value={pickSeconds} onChange={e => setPickSeconds(Number(e.target.value) as 20 | 30 | 45)}>
                     {[20, 30, 45].map(seconds => <option key={seconds} value={seconds}>{seconds} seconds</option>)}
-                  </select></label>
+                  </select></label>}
                 </div>
                 <label>Draft mode<select value={difficulty} onChange={e => setDifficulty(e.target.value as DifficultyMode)}>
                   <option value="classic">Classic · Ratings visible</option>
@@ -130,6 +141,11 @@ export function FriendsLobbyDialog() {
                 </select></label>
                 <label>Simulation preset<select value={simulationPreset} onChange={e => setSimulationPreset(e.target.value as SimulationPreset)}>
                   {Object.entries(SIMULATION_PRESETS).map(([id,label]) => <option key={id} value={id}>{label}</option>)}
+                </select></label>
+                <label>Campaign tactics<select value={editableTactics ? 'editable' : 'locked'}
+                  onChange={event => setEditableTactics(event.target.value === 'editable')}>
+                  <option value="locked">Locked tactics</option>
+                  <option value="editable">Editable between matches in Manual mode</option>
                 </select></label>
                 {isLeague && league && !canCreate && <p role="status">This season has too few recorded players for a draft. Choose another season.</p>}
                 <button className="btn btn-primary" disabled={busy || !roomName.trim() || !canCreate}>Create room</button>

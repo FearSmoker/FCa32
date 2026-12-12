@@ -4,9 +4,9 @@ import { gameApi } from '../api';
 import { ApiClientError } from '../api/httpClient';
 import { DEFAULT_PLAYBACK_SPEED, PLAYBACK_SPEEDS, type PlaybackSpeed } from '../config/playback';
 import { playbackFixtureKey, useLivePlayback, type LivePlaybackClock } from './playbackClock';
-import { forgetRecentSession, readRecentSession, resumeWindowMs, saveRecentSession } from './recentSession';
+import { completedResultsExpiry, forgetRecentSession, readRecentSession, resumeWindowMs, saveRecentSession } from './recentSession';
 import { translate, type TranslationKey } from '../i18n/translations';
-import type { BootstrapResponse, CreateSessionRequest, FriendRoomResponse, RoomReadyRequest, SimulationAction, UpdateSetupRequest } from '../types/api';
+import type { BootstrapResponse, CreateSessionRequest, FriendRoomMode, FriendRoomResponse, PreMatchTactics, RollSquadRequest, RoomReadyRequest, SimulationAction, UpdateSetupRequest } from '../types/api';
 import type {
   CompetitionCode,
   CompetitionTab,
@@ -34,6 +34,7 @@ const DEFAULT_LEAGUE_CHOICE: LeagueChoice = { id: 'premier-league' };
 interface GameContextValue {
   view: AppView;
   setView: (view: AppView) => void;
+  openDraftArena: () => void;
   competition: CompetitionCode;
   setCompetition: (comp: CompetitionCode) => void;
   competitionTab: CompetitionTab;
@@ -49,6 +50,7 @@ interface GameContextValue {
   bootstrap: BootstrapResponse | null;
   bootstrapLoading: boolean;
   session: DraftSession | null;
+  draftForCompetition: DraftSession | null;
   simulation: SimulationSnapshot | null;
   sticker: TournamentSticker | null;
 
@@ -68,10 +70,10 @@ interface GameContextValue {
 
   howToPlayOpen: boolean;
   setHowToPlayOpen: (open: boolean) => void;
-  friendsLobbyOpen: boolean;
-  setFriendsLobbyOpen: (open: boolean) => void;
-  freeModePickerOpen: boolean;
-  setFreeModePickerOpen: (open: boolean) => void;
+  friendsLobbyMode: FriendRoomMode | null;
+  setFriendsLobbyMode: (mode: FriendRoomMode | null) => void;
+  freeModeOpen: boolean;
+  setFreeModeOpen: (open: boolean) => void;
 
   playbackMode: PlaybackMode;
   setPlaybackMode: (mode: PlaybackMode) => void;
@@ -85,6 +87,8 @@ interface GameContextValue {
     mode?: GameMode;
     formation?: FormationId;
     style?: TacticalStyle;
+    playstyle?: string;
+    teamName?: string;
     difficulty?: DifficultyMode;
     seed?: string;
     dailyChallengeId?: string;
@@ -95,28 +99,38 @@ interface GameContextValue {
     leagueEditionYear?: number;
     leagueClubId?: string;
     simulationPreset?: SimulationPreset;
+    editableTactics?: boolean;
   }) => Promise<void>;
-  choosingDraftMode: boolean;
+  draftSetupStep: 'difficulty' | 'tactics' | null;
   cancelDraftMode: () => void;
   chooseDraftMode: (mode: DifficultyMode) => Promise<void>;
+  chooseTacticsPolicy: (editable: boolean) => Promise<void>;
+  restartDraft: () => Promise<void>;
+  resetDraft: () => Promise<void>;
   nextLeagueSeason: () => Promise<void>;
   playLeagueAgain: () => void;
   lockDraftSetup: (patch: Omit<UpdateSetupRequest, 'difficulty' | 'revision' | 'lockSetup'>) => Promise<void>;
-  rollSquad: (
-    rerollKind: 'initial' | 'another_team' | 'another_edition',
-    manualSquadId?: string,
-    includePreview?: boolean
-  ) => Promise<DraftSession | null>;
+  rollSquad: (request: Omit<RollSquadRequest, 'revision'>) => Promise<DraftSession | null>;
   placeCardInSlot: (cardId: string, slotIndex: number) => Promise<void>;
   swapPitchSlots: (fromSlotIndex: number, toSlotIndex: number) => Promise<void>;
   launchSimulation: () => Promise<void>;
   advanceSimulation: (action: SimulationAction, matchId?: string) => Promise<void>;
+  submitPreMatchTactics: (request: PreMatchTactics) => Promise<void>;
   room: FriendRoomResponse | null;
   enterRoom: (room: FriendRoomResponse) => Promise<void>;
-  leaveRoom: () => Promise<void>;
+  leaveRoom: (dissolve?: boolean) => Promise<void>;
   markRoomReady: (setup: RoomReadyRequest) => Promise<void>;
   startRoomDraft: () => Promise<void>;
+  chooseRoomSquads: (ids: string[]) => Promise<void>;
   refreshBootstrap: () => Promise<void>;
+}
+
+function getDraftSetupStep(options: Parameters<GameContextValue['startNewGame']>[0]): GameContextValue['draftSetupStep'] {
+  if (!options) return null;
+  if (!options.difficulty && !options.leagueClubId && !options.dailyChallengeId && !options.friendRoomCode) {
+    return 'difficulty';
+  }
+  return options.editableTactics === undefined ? 'tactics' : null;
 }
 
 const GameContext = createContext<GameContextValue | null>(null);
@@ -145,6 +159,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [bootstrap, setBootstrap] = useState<BootstrapResponse | null>(null);
   const [bootstrapLoading, setBootstrapLoading] = useState(true);
   const [session, setSession] = useState<DraftSession | null>(null);
+  const draftForCompetition = session && (session.season ? 'leagues' : session.competition) === competitionTab ? session : null;
   const [simulation, setSimulation] = useState<SimulationSnapshot | null>(null);
   const [queuedSimulation, setQueuedSimulation] = useState<PublishedSimulation[]>([]);
   const [room, setRoom] = useState<FriendRoomResponse | null>(null);
@@ -175,8 +190,10 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [inspectedCard, setInspectedCard] = useState<DraftCard | null>(null);
   const [disputeTargetCard, setDisputeTargetCard] = useState<DraftCard | null>(null);
   const [howToPlayOpen, setHowToPlayOpen] = useState(false);
-  const [friendsLobbyOpen, setFriendsLobbyOpen] = useState(() => new URLSearchParams(location.search).has('room'));
-  const [freeModePickerOpen, setFreeModePickerOpen] = useState(false);
+  const [friendsLobbyMode, setFriendsLobbyMode] = useState<FriendRoomMode | null>(() =>
+    new URLSearchParams(location.search).has('room') ? 'standard' : null);
+  const [freeModeOpen, setFreeModeOpen] = useState(false);
+  const resetChannel = useRef<BroadcastChannel | null>(null);
 
   const [playbackMode, setPlaybackMode] = useState<PlaybackMode>('manual');
   const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(() => {
@@ -193,8 +210,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try { sessionStorage.setItem(PLAYBACK_SPEED_KEY, playbackSpeed); } catch { /* In-memory preference is still active. */ }
   }, [playbackSpeed]);
 
-  const rememberSession = useCallback((id: string) => {
-    const expiresAt = Date.now() + resumeWindowMs;
+  const rememberSession = useCallback((id: string, expiresAt = Date.now() + resumeWindowMs) => {
     saveRecentSession(id, expiresAt);
     setResumeExpiresAt(expiresAt);
   }, []);
@@ -284,7 +300,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const startNewGame: GameContextValue['startNewGame'] = useCallback(
     async (opts = {}) => {
       const comp = opts.competition ?? competition;
-      if (!opts.difficulty && !opts.leagueClubId && !opts.dailyChallengeId && !opts.friendRoomCode) {
+      if (getDraftSetupStep(opts)) {
+        setErrorMessage(null);
         setPendingDraft({ ...opts, competition: comp });
         return;
       }
@@ -293,6 +310,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         mode: opts.mode ?? 'standard',
         formation: opts.formation ?? '4-3-3',
         style: opts.style ?? 'balanced',
+        playstyle: opts.playstyle,
+        teamName: opts.teamName,
         difficulty: opts.difficulty ?? 'classic',
         seed: opts.seed,
         dailyChallengeId: opts.dailyChallengeId,
@@ -304,6 +323,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         leagueEditionYear: opts.leagueEditionYear,
         leagueClubId: opts.leagueClubId,
         simulationPreset: opts.simulationPreset,
+        editableTactics: opts.editableTactics,
       };
       const created = await runAction(() => gameApi.createSession(req));
       if (created) {
@@ -315,6 +335,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
   const chooseDraftMode = async (difficulty: DifficultyMode) => {
     if (pendingDraft) await startNewGame({ ...pendingDraft, difficulty });
+  };
+  const chooseTacticsPolicy = async (editableTactics: boolean) => {
+    if (pendingDraft) await startNewGame({ ...pendingDraft, editableTactics });
   };
   const nextLeagueSeason = useCallback(async () => {
     if (!session?.season || !gameApi.nextSeason) return;
@@ -358,7 +381,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setSticker(null);
     setSelectedPoolCardId(null);
     setSelectedPitchSlot(null);
-    setFriendsLobbyOpen(false);
+    setFriendsLobbyMode(null);
     setView('draft');
     const url = new URL(location.href);
     if (url.searchParams.has('room')) {
@@ -367,30 +390,77 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [runAction, rememberSession, selectDraftCompetition]);
 
-  const leaveRoom = useCallback(async () => {
-    if (!room || !gameApi.leaveRoom) return;
-    const result = await runAction(() => gameApi.leaveRoom!(room.roomCode));
-    if (result) {
-      if (activeSessionId.current) forgetRecentSession(activeSessionId.current);
-      activeSessionId.current = null;
-      lastSnapshot.current = null;
-      shownSnapshot.current = null;
-      setResumeExpiresAt(null);
-      setSession(null);
-      setRoom(null);
-      setSimulation(null);
-      setQueuedSimulation([]);
-      setView('home');
+  const clearActiveSession = useCallback((id: string) => {
+    if (activeSessionId.current !== id) return;
+    forgetRecentSession(id);
+    activeSessionId.current = null;
+    lastSnapshot.current = null;
+    shownSnapshot.current = null;
+    setResumeExpiresAt(null);
+    setSession(null);
+    setRoom(null);
+    setSimulation(null);
+    setQueuedSimulation([]);
+    setSticker(null);
+    setSelectedPoolCardId(null);
+    setSelectedPitchSlot(null);
+    setInspectedCard(null);
+    setDisputeTargetCard(null);
+    setPendingDraft(undefined);
+    setView('home');
+  }, []);
+
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return;
+    const channel = new BroadcastChannel('fca32.draftReset');
+    resetChannel.current = channel;
+    channel.onmessage = event => {
+      if (typeof event.data === 'string') clearActiveSession(event.data);
+    };
+    return () => {
+      resetChannel.current = null;
+      channel.close();
+    };
+  }, [clearActiveSession]);
+
+  const resetDraft = useCallback(async () => {
+    if (!session || session.friendRoomCode || !gameApi.resetDraft) return;
+    const id = session.sessionId;
+    const result = await runAction(async () => {
+      try {
+        return await gameApi.resetDraft!(id);
+      } catch (error) {
+        if (error instanceof ApiClientError && error.status === 404) return { reset: true };
+        throw error;
+      }
+    });
+    if (result?.reset) {
+      clearActiveSession(id);
+      resetChannel.current?.postMessage(id);
     }
-  }, [room, runAction]);
+  }, [session, runAction, clearActiveSession]);
+
+  const leaveRoom = useCallback(async (dissolve = false) => {
+    const id = room?.sessionId;
+    if (!room || !id || (dissolve && !room.host)) return;
+    const action = dissolve ? gameApi.dissolveRoom : gameApi.leaveRoom;
+    if (!action) return;
+    const result = await runAction(() => action.call(gameApi, room.roomCode));
+    if (result) clearActiveSession(id);
+  }, [room, runAction, clearActiveSession]);
 
   const showSimulation = useCallback(({ snapshot: snap, sticker: result }: PublishedSimulation) => {
     const id = snap.sessionId;
     if (activeSessionId.current !== id) return;
     const shown = shownSnapshot.current;
     if (shown?.sessionId === id && shown.revision !== undefined && snap.revision !== undefined && shown.revision >= snap.revision) return;
+    const expiresAt = result ? completedResultsExpiry(result.createdAt) : undefined;
+    if (expiresAt !== undefined && expiresAt <= Date.now()) {
+      clearActiveSession(id);
+      return;
+    }
     shownSnapshot.current = snap;
-    rememberSession(id);
+    rememberSession(id, expiresAt);
     setSimulation(snap);
     setSession(previous => previous?.sessionId === id
       ? { ...previous, status: result ? 'completed' : 'simulating' } : previous);
@@ -401,7 +471,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } else {
       setView('simulation');
     }
-  }, [refreshBootstrap, rememberSession]);
+  }, [clearActiveSession, refreshBootstrap, rememberSession]);
 
   const acceptSnapshot = useCallback(async (snap: SimulationSnapshot, signal?: AbortSignal) => {
     const id = snap.sessionId;
@@ -423,7 +493,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setQueuedSimulation(queue => {
       const last = queue.at(-1)?.snapshot;
       const sameFixture = last && playbackFixtureKey(last) && playbackFixtureKey(last) === playbackFixtureKey(snap);
-      return sameFixture ? [...queue.slice(0, -1), published] : [...queue, published];
+      const samePreparation = snap.preMatch && last?.preMatch?.revision === snap.preMatch.revision;
+      return sameFixture || samePreparation ? [...queue.slice(0, -1), published] : [...queue, published];
     });
   }, [showSimulation]);
 
@@ -458,20 +529,25 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (signal.aborted || activeSessionId.current || saved.expiresAt <= Date.now()) return;
       const current = readRecentSession();
       if (current?.id !== saved.id) return;
+      const expiresAt = result ? completedResultsExpiry(result.createdAt) : current.expiresAt;
+      if (expiresAt <= Date.now()) {
+        forgetRecentSession(draft.sessionId, current.expiresAt);
+        return;
+      }
       activeSessionId.current = draft.sessionId;
       lastSnapshot.current = snap;
       shownSnapshot.current = snap;
       setSession(snap ? { ...draft, status: result ? 'completed' : 'simulating' } : draft);
       setSimulation(snap);
       setSticker(result);
-      setResumeExpiresAt(current.expiresAt);
+      rememberSession(draft.sessionId, expiresAt);
     }).catch(error => {
       if (!signal.aborted && error instanceof ApiClientError && error.status === 404) {
         forgetRecentSession(saved.id, saved.expiresAt);
       }
     });
     return () => controller.abort();
-  }, []);
+  }, [rememberSession]);
 
   useEffect(() => {
     const id = session?.sessionId;
@@ -539,6 +615,48 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [room, runAction, acceptRoom, rememberSession]);
 
+  const chooseRoomSquads = useCallback(async (ids: string[]) => {
+    if (room?.mode !== 'free' || !session || !gameApi.chooseRoomSquads) return;
+    await runAction(() => refreshDraft(session.sessionId, async () => {
+      const result = await gameApi.chooseRoomSquads!(room.roomCode, ids, session.draftRevision);
+      acceptRoom(result.room);
+      return result.draft;
+    }));
+  }, [room, session, runAction, refreshDraft, acceptRoom]);
+
+  const restartDraft = useCallback(async () => {
+    if (!session) return;
+    if (session.friendRoomCode) {
+      if (!room || !gameApi.restartRoomDraft) return;
+      const updated = await runAction(() => refreshDraft(session.sessionId, async () => {
+        const result = await gameApi.restartRoomDraft!(room.roomCode);
+        acceptRoom(result.room);
+        return result.draft;
+      }));
+      if (updated) {
+        setSelectedPoolCardId(null);
+        setSelectedPitchSlot(null);
+      }
+      return;
+    }
+    await startNewGame({
+      competition: session.competition,
+      mode: session.mode,
+      difficulty: session.difficulty,
+      formation: session.formation,
+      style: session.style,
+      playstyle: session.playstyle,
+      teamName: session.teamName,
+      simulationPreset: session.simulationPreset,
+      editableTactics: session.editableTactics ?? false,
+      dailyChallengeId: session.dailyChallengeId,
+      leagueId: session.season?.id,
+      leagueEditionYear: session.season?.editionYear,
+      manualSquadId: session.freeSquads?.length ? undefined : session.manualSquadId,
+      freeSquadIds: session.freeSquads?.map(squad => squad.squad_id),
+    });
+  }, [session, room, startNewGame, runAction, refreshDraft, acceptRoom]);
+
   const lockDraftSetup: GameContextValue['lockDraftSetup'] = useCallback(
     async (patch) => {
       if (!session) return;
@@ -549,13 +667,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   const rollSquad: GameContextValue['rollSquad'] = useCallback(
-    async (rerollKind, manualSquadId, includePreview) => {
+    async (request) => {
       if (!session) return null;
       const updated = await runAction(() => refreshDraft(session.sessionId, () =>
-        gameApi.rollSquad(session.sessionId, { rerollKind, manualSquadId, includePreview, revision: session.draftRevision })));
+        gameApi.rollSquad(session.sessionId, { ...request, revision: session.draftRevision })));
       if (updated) {
         setSelectedPoolCardId(null);
-        if (!manualSquadId) setSelectedPitchSlot(null);
+        if (!request.manualSquadId && !request.randomShortlistedSquad) setSelectedPitchSlot(null);
       }
       return updated;
     },
@@ -604,18 +722,25 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const advanceSimulation = useCallback(async (action: SimulationAction, matchId?: string) => {
     if (!session) return;
     await runAction(async () => {
-      const snap = await gameApi.advanceSimulation(session.sessionId, action, undefined, simulation?.revision, matchId);
+      const snap = await gameApi.advanceSimulation(session.sessionId, action, undefined, simulation?.revision, matchId, playbackMode);
       await acceptSnapshot(snap);
     });
-  }, [session, simulation?.revision, runAction, acceptSnapshot]);
+  }, [session, simulation?.revision, playbackMode, runAction, acceptSnapshot]);
+
+  const submitPreMatchTactics = useCallback(async (request: PreMatchTactics) => {
+    if (!session || !gameApi.submitPreMatchTactics) return;
+    await runAction(async () => {
+      await acceptSnapshot(await gameApi.submitPreMatchTactics!(session.sessionId, request));
+    });
+  }, [session, runAction, acceptSnapshot]);
 
   const sessionId = session?.sessionId;
   const draftRevision = session?.draftRevision;
   const roomCode = session?.friendRoomCode;
-  const viewingRoom = view === 'draft' || view === 'simulation';
+  const viewingRoom = (view === 'draft' && Boolean(draftForCompetition)) || view === 'simulation';
   const finished = simulation?.phase === 'completed' || queuedSimulation.at(-1)?.snapshot.phase === 'completed';
   useEffect(() => {
-    if (!sessionId || !roomCode || !viewingRoom || finished || !gameApi.getRoom || !gameApi.getSimulation) return;
+    if (!sessionId || !roomCode || !gameApi.getRoom || !gameApi.getSimulation) return;
     const controller = new AbortController();
     let timeout: number;
     async function poll() {
@@ -627,13 +752,20 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if ((current.draftRevision ?? 0) > (draftRevision ?? 0) && gameApi.getSession) {
           await refreshDraft(sessionId!, () => gameApi.getSession!(sessionId!, controller.signal));
         }
-        if ((current.status === 'simulating' || current.status === 'completed') &&
+        if (viewingRoom && !finished && (current.status === 'simulating' || current.status === 'completed') &&
             (current.simulationRevision === undefined || current.simulationRevision > (lastSnapshot.current?.revision ?? -1))) {
           const snap = await gameApi.getSimulation!(sessionId!, controller.signal);
           await acceptSnapshot(snap, controller.signal);
         }
       } catch (error) {
-        if (error instanceof ApiClientError && error.status === 429) delay = Math.max(1000, error.retryAfterMs);
+        if (error instanceof ApiClientError && error.status === 404 && !controller.signal.aborted &&
+            activeSessionId.current === sessionId) {
+          clearActiveSession(sessionId!);
+          setErrorMessage('This room is closed or you are no longer a member.');
+          controller.abort();
+        } else if (error instanceof ApiClientError && error.status === 429) {
+          delay = Math.max(1000, error.retryAfterMs);
+        }
       }
       finally {
         if (!controller.signal.aborted) timeout = window.setTimeout(poll, delay);
@@ -641,11 +773,15 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     void poll();
     return () => { controller.abort(); window.clearTimeout(timeout); };
-  }, [roomCode, sessionId, draftRevision, viewingRoom, finished, acceptSnapshot, refreshDraft, acceptRoom]);
+  }, [roomCode, sessionId, draftRevision, viewingRoom, finished, acceptSnapshot, refreshDraft, acceptRoom, clearActiveSession]);
 
   useEffect(() => {
     if (view !== 'simulation' || playbackMode !== 'automatic' || !simulation ||
         simulation.canControl === false || simulation.phase === 'completed' || busyAction) return;
+    if (simulation.preMatch) {
+      void advanceSimulation('kickoff_prepared');
+      return;
+    }
     if (playbackFixtureKey(simulation) && !livePlaybackClock) return;
     const delay = simulation.phase === 'stage_transition' ? Math.round(PLAYBACK_SPEEDS[playbackSpeed].durationMs / 7.5)
       : endAt !== undefined ? Math.max(0, endAt + RESULT_PAUSE_MS - performance.now())
@@ -655,11 +791,18 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => window.clearTimeout(timer);
   }, [view, playbackMode, playbackSpeed, simulation, busyAction, advanceSimulation, livePlaybackClock, endAt]);
 
+  useEffect(() => {
+    const prep = simulation?.preMatch;
+    if (view === 'simulation' && playbackMode === 'automatic' && simulation?.canControl === false &&
+        prep?.opponent && !prep.ready && !busyAction) void submitPreMatchTactics({ revision: prep.revision });
+  }, [view, playbackMode, simulation, submitPreMatchTactics, busyAction]);
+
   return (
     <GameContext.Provider
       value={{
         view,
         setView: navigate,
+        openDraftArena: () => draftForCompetition ? navigate('draft') : setView('draft'),
         competition,
         setCompetition: setCompetitionTab,
         competitionTab,
@@ -674,6 +817,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         bootstrap,
         bootstrapLoading,
         session,
+        draftForCompetition,
         simulation,
         sticker,
         busyAction,
@@ -689,10 +833,10 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setDisputeTargetCard,
         howToPlayOpen,
         setHowToPlayOpen,
-        friendsLobbyOpen,
-        setFriendsLobbyOpen,
-        freeModePickerOpen,
-        setFreeModePickerOpen,
+        friendsLobbyMode,
+        setFriendsLobbyMode,
+        freeModeOpen,
+        setFreeModeOpen,
         playbackMode,
         setPlaybackMode,
         playbackSpeed,
@@ -700,9 +844,12 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         livePlaybackClock,
         playbackFinished,
         startNewGame,
-        choosingDraftMode: Boolean(pendingDraft),
+        restartDraft,
+        resetDraft,
+        draftSetupStep: getDraftSetupStep(pendingDraft),
         cancelDraftMode: () => setPendingDraft(undefined),
         chooseDraftMode,
+        chooseTacticsPolicy,
         nextLeagueSeason,
         playLeagueAgain,
         lockDraftSetup,
@@ -711,11 +858,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         swapPitchSlots,
         launchSimulation,
         advanceSimulation,
+        submitPreMatchTactics,
         room,
         enterRoom,
         leaveRoom,
         markRoomReady,
         startRoomDraft,
+        chooseRoomSquads,
         refreshBootstrap,
       }}
     >

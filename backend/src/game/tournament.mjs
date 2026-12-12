@@ -144,7 +144,7 @@ const fifaNext=[
   [[89,90],[93,94],[91,92],[95,96]],[[97,98],[99,100]],[[101,102]],
 ];
 const stages=['R32','R16','QF','SF','FINAL'];
-export function createTournament(archive, humans, start, seed, preset='realistic') {
+export function createTournament(archive, humans, start, seed, preset='realistic', planAt) {
   const comp=archive.code, random=rng(seed+'|draw'), rounds=[], ties=[];
   const competition=engineCompetition(comp), cfg=engineConfig(competition,preset);
   const size=sizes[start]|| (comp==='ucl'?36:48);
@@ -155,8 +155,8 @@ export function createTournament(archive, humans, start, seed, preset='realistic
   const seedOrder=Object.fromEntries(seeded.map((t,i)=>[t.id,i]));
   const games=new Map();
   let table=[],championId,thirdPlaceId;
-  const play=(a,b,id,code,options={})=>{
-    const experienced=team=>({...team,plan:{...team.plan,matchesTogether:games.get(team.id)??0}});
+  const play=(a,b,id,code,options={},round=rounds.length)=>{
+    const experienced=team=>({...team,plan:{...team.plan,...planAt?.(team.id,round),matchesTogether:games.get(team.id)??0}});
     const match=simulateMatch(experienced(a),experienced(b),{id,seed,competition,cfg,...options});
     for(const team of [a,b]) games.set(team.id,(games.get(team.id)??0)+1);
     return {...match,stageId:code,stageLabel:START_LABELS[code]??(comp==='ucl'?'League Phase':'Group Stage')};
@@ -169,7 +169,7 @@ export function createTournament(archive, humans, start, seed, preset='realistic
       const [a,b]=twoLegged&&secondHome===0?[right,left]:[left,right];
       const first=play(a,b,tieId+'-1',stage,{decisive:!twoLegged,neutral:!twoLegged});
       first.roundLabel=first.stageLabel+(twoLegged?' · Leg 1':'');
-      const last=twoLegged?play(b,a,tieId+'-2',stage,{decisive:true,lead:first.awayGoals-first.homeGoals}):first;
+      const last=twoLegged?play(b,a,tieId+'-2',stage,{decisive:true,lead:first.awayGoals-first.homeGoals},rounds.length+1):first;
       if(twoLegged) {
         last.roundLabel=last.stageLabel+' · Leg 2';
         first.aggregate={home:first.homeGoals,away:first.awayGoals,leg:1};
@@ -267,6 +267,14 @@ export function createTournament(archive, humans, start, seed, preset='realistic
 
 export const playedBy=(engine,id,cursor)=>engine.rounds.slice(0,cursor+1).flatMap(r=>r.matches)
   .filter(m=>m.homeId===id||m.awayId===id);
+export function cupFinish(engine,id) {
+  const last=playedBy(engine,id,engine.rounds.length-1).at(-1)?.stageId;
+  if(id===engine.championId) return 'Champions';
+  if(last==='FINAL') return 'Runner-up';
+  if(last==='THIRD') return id===engine.thirdPlaceId?'Semi-finals (3rd)':'Semi-finals (4th)';
+  if(last==='GROUP') return engine.competition==='ucl'?'League Phase':'Group Stage';
+  return START_LABELS[last]??'Campaign Complete';
+}
 export function recordFor(matches,id,pointsForWin=3,bonusRule) {
   const record={wins:0,draws:0,losses:0,goalsFor:0,goalsAgainst:0,points:0};
   for(const m of matches) {
@@ -315,7 +323,7 @@ function regionalDivisions(fixtures) {
   return divisions;
 }
 
-export function createLeague(league, entrants, seed, preset, prior) {
+export function createLeague(league, entrants, seed, preset, prior, planAt) {
   const { archive, competition, teamCount, legs }=league;
   const random=rng(seed+'|season');
   const cfg=legacyLeagueConfig(engineConfig(competition,preset,undefined,league.editionYear),league);
@@ -393,12 +401,15 @@ export function createLeague(league, entrants, seed, preset, prior) {
   let matchNumber=0;
   const stageLabel=[league.name,league.edition].filter(Boolean).join(' · ');
   function play(plans,schedule,label,stageSeed) {
-    const outcome=simulateLeague(plans,{competition,legs,seed:stageSeed,cfg,schedule});
+    const offset=rounds.length;
+    const tacticsAt=planAt?((index,round)=>planAt(teams[index].id,offset+round)):undefined;
+    const outcome=simulateLeague(plans,{competition,legs,seed:stageSeed,cfg,schedule,tacticsAt});
     for(const [day,fixtures] of Map.groupBy(outcome.fixtures,fixture=>fixture.round)) {
       const roundLabel=label+' '+day;
       const matches=fixtures.map(fixture=>{
         const home=teams[fixture.home],away=teams[fixture.away];
-        const match={...replay(home,away,'league-'+ ++matchNumber,fixture,fixture.ratings,cfg),stageId:'LEAGUE',
+        const match={...replay({...home,plan:{...home.plan,...tacticsAt?.(fixture.home,day-1)}},
+          {...away,plan:{...away.plan,...tacticsAt?.(fixture.away,day-1)}},'league-'+ ++matchNumber,fixture,fixture.ratings,cfg),stageId:'LEAGUE',
           stageLabel,roundLabel,winnerId:fixture.score[0]>fixture.score[1]?home.id:fixture.score[0]<fixture.score[1]?away.id:null};
         addResult(rows.get(home.id),match,true,pointsForWin,bonusRule);
         addResult(rows.get(away.id),match,false,pointsForWin,bonusRule);
@@ -416,7 +427,7 @@ export function createLeague(league, entrants, seed, preset, prior) {
       const finalists=['group_a','group_b'].map(phase=>{
         const group=participatingClubs(first.filter(match=>match.phase===phase));
         const index=ids.get(clubId.get(order.find(row=>group.has(clubId.get(row.squadId))).squadId));
-        return {...teams[index],plan:plans[index],index};
+        return {...teams[index],plan:{...plans[index],...planAt?.(teams[index].id,rounds.length)},index};
       });
       const match={...simulateMatch(...finalists,{id:'league-final',seed,competition,cfg,neutral:true,decisive:true}),
         stageId:'HISTORICAL_FINAL',stageLabel,roundLabel:'Championship final',neutral:true};

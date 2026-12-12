@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { ArrowRight, Check, FastForward, Pause, Play, Table2 } from 'lucide-react';
+import { ArrowRight, FastForward, Pause, Play, Table2 } from 'lucide-react';
 import { COMPETITIONS_META } from '../config/brand';
 import { useGame } from '../state/GameContext';
 import { TeamBadge } from '../components/icons/TeamBadge';
 import { MatchPlayback } from '../components/MatchPlayback';
+import { MatchScoreboard } from '../components/MatchScoreboard';
 import { PlaybackSpeedSelect } from '../components/PlaybackSpeedSelect';
 import { MINDSET_LABELS, SIMULATION_PRESETS } from '../config/tactics';
+import { PreMatchTacticsPanel } from '../components/PreMatchTacticsPanel';
 import { AppDialog } from '../components/overlays/AppDialog';
 import { playbackFixtureKey } from '../state/playbackClock';
 import { campaignGroups, isFinalStage, roundLabel } from '../config/roundPresentation';
@@ -79,6 +81,7 @@ export const SimulationView: React.FC = () => {
   } = useGame();
 
   const [fullTableOpen, setFullTableOpen] = useState(false);
+  const [graphicsOpen, setGraphicsOpen] = useState(false);
   const moreFixtures = (simulation?.playbackIndex ?? 0) + 1 < (simulation?.playbackCount ?? 0);
   const resultsVisible = playbackFinished && !moreFixtures;
 
@@ -111,7 +114,10 @@ export const SimulationView: React.FC = () => {
     && simulation.phase !== 'completed' && Boolean(simulation.roundMatches?.length || match);
   const playbackKey = playbackFixtureKey(simulation) ?? `${simulation.sessionId}:${simulation.phase}`;
 
-  const styleLabel = MINDSET_LABELS[session.style];
+  if (simulation.preMatch) return <PreMatchTacticsPanel key={simulation.preMatch.revision}
+    draft={session} prep={simulation.preMatch} canControl={canControl} />;
+
+  const styleLabel = MINDSET_LABELS[simulation.activeMindset ?? session.style];
 
   return (
     <div>
@@ -205,7 +211,7 @@ export const SimulationView: React.FC = () => {
       </div>
 
       {authoritative && <MatchPlayback key={playbackKey} snapshot={simulation} playbackFinished={playbackFinished}
-        speed={playbackSpeed} clock={livePlaybackClock}
+        speed={playbackSpeed} clock={livePlaybackClock} graphicsOpen={graphicsOpen} setGraphicsOpen={setGraphicsOpen}
         onSkipMatch={canControl && !busyAction ? matchId => void advanceSimulation('skip_match', matchId) : undefined} />}
       {simulation.championName && <p className="panel-card"><strong>Champion</strong> · {simulation.championName}</p>}
 
@@ -243,52 +249,12 @@ export const SimulationView: React.FC = () => {
           <div hidden={authoritative} style={{ display: authoritative ? 'none' : 'flex', flexDirection: 'column', gap: '1.1rem' }}>
             {match && (
               <section className="surface-card panel-card" aria-label="Current match result">
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '0.75rem',
-                    paddingBottom: '0.8rem',
-                    borderBottom: '1px solid var(--border-subtle)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-                    <span className="section-kicker">{roundLabel(match.stageId, match.matchdayLabel)}</span>
-                    <span style={{ color: 'var(--ink-muted)' }}>vs</span>
-                    <TeamBadge
-                      teamCode={match.opponentTeamCode}
-                      countryCode={match.opponentCountryCode}
-                      competition={simulation.competition}
-                      size={24}
-                    />
-                    <strong className="font-display" style={{ fontSize: '1.25rem' }}>
-                      {match.opponentTeamCode}
-                    </strong>
-                    <span className="font-mono" style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-                      {match.opponentEdition}
-                    </span>
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <span
-                      className="font-display tabular-nums"
-                      style={{
-                        fontSize: '1.85rem',
-                        fontWeight: 800,
-                        color:
-                          match.outcome === 'W'
-                            ? 'var(--success)'
-                            : match.outcome === 'L'
-                              ? 'var(--danger)'
-                              : 'var(--ink-primary)',
-                      }}
-                    >
-                      {match.userGoals}–{match.opponentGoals}
-                    </span>
-                    {match.outcome === 'W' && <Check size={18} color="var(--success)" aria-label="Win" />}
-                  </div>
-                </div>
+                <div className="section-kicker">{roundLabel(match.stageId, match.matchdayLabel)}</div>
+                <MatchScoreboard home={{ name: session.teamName ?? 'My XI' }}
+                  away={{ name: match.opponentTeamName, edition: match.opponentEdition }}
+                  score={{ home: match.userGoals, away: match.opponentGoals }}
+                  shootout={match.penalties && { home: match.penalties.userScore, away: match.penalties.opponentScore }}
+                  completed />
 
                 {match.penalties && (
                   <div
@@ -352,48 +318,10 @@ export const SimulationView: React.FC = () => {
                   {roundLabel(match.stageId, match.matchdayLabel)} · Matches of Table Neighbours
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                  {match.neighborMatches.map((fx) => (
-                    <div
-                      key={fx.matchId}
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
-                        alignItems: 'center',
-                        gap: '0.6rem',
-                        fontSize: '0.84rem',
-                        padding: '0.35rem 0',
-                        borderBottom: '1px solid var(--border-subtle)',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.4rem' }}>
-                        <span style={{ fontWeight: 700, color: fx.homeGoals < fx.awayGoals ? 'var(--ink-muted)' : 'var(--ink-primary)' }}>
-                          {fx.homeTeamCode} {fx.homeEdition}
-                        </span>
-                        <TeamBadge
-                          teamCode={fx.homeTeamCode}
-                          countryCode={fx.homeCountryCode}
-                          competition={simulation.competition}
-                          size={18}
-                        />
-                      </div>
-
-                      <span className="font-mono tabular-nums" style={{ fontWeight: 800, paddingInline: '0.35rem' }}>
-                        {fx.homeGoals}–{fx.awayGoals}
-                      </span>
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                        <TeamBadge
-                          teamCode={fx.awayTeamCode}
-                          countryCode={fx.awayCountryCode}
-                          competition={simulation.competition}
-                          size={18}
-                        />
-                        <span style={{ fontWeight: 700, color: fx.awayGoals < fx.homeGoals ? 'var(--ink-muted)' : 'var(--ink-primary)' }}>
-                          {fx.awayTeamCode} {fx.awayEdition}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
+                  {match.neighborMatches.map(fixture => <MatchScoreboard key={fixture.matchId}
+                    home={{ name: fixture.homeTeamName, edition: fixture.homeEdition }}
+                    away={{ name: fixture.awayTeamName, edition: fixture.awayEdition }}
+                    score={{ home: fixture.homeGoals, away: fixture.awayGoals }} completed compact />)}
                 </div>
               </section>
             )}

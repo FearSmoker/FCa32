@@ -5,6 +5,7 @@ import type {
   FormationId,
   LanguageCode,
   TacticalStyle,
+  TournamentSticker,
 } from '../types/game';
 
 export const BRAND_CONFIG = {
@@ -48,6 +49,15 @@ export const COMPETITIONS_META: Record<
     accentContrast: '#ffffff',
   },
 };
+
+export function getCupChallenge(sticker: TournamentSticker) {
+  if (sticker.leagueId || sticker.leagueName || sticker.season) return null;
+  const target = COMPETITIONS_META[sticker.competition];
+  return {
+    target: target.perfectLabel,
+    passed: sticker.isChampion && sticker.wins === target.perfectScore && sticker.draws === 0 && sticker.losses === 0,
+  };
+}
 
 function formationRows(formation: FormationId, rows: Array<{
   line: 'GK' | 'DF' | 'MF' | 'FW';

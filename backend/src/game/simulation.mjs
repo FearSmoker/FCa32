@@ -4,7 +4,7 @@ import { completed } from '../db/catalog.mjs';
 import { assignRoles } from './positions.mjs';
 import * as engine from './engine/football-engine.mjs';
 import { historicalProfile } from './engine/historical-profiles.mjs';
-import { appPlaystyle, engineCard, engineCompetition, engineConfig, engineTeam } from './engine/adapter.mjs';
+import { appMindset, appPlaystyle, engineCard, engineCompetition, engineConfig, engineTeam } from './engine/adapter.mjs';
 
 export const clamp = (n, lo, hi) => Math.min(hi,Math.max(lo,n));
 export const mean = values => values.length ? values.reduce((a,b)=>a+b,0)/values.length : 0;
@@ -132,14 +132,22 @@ export function replay(home,away,id,result,ratings,cfg,penalties) {
   const [homeGoals,awayGoals]=result.score;
   const possession=Math.round(result.possession*100);
   const anonymous=new Set([home,away].flatMap(team=>team.plan.players.filter(player=>player.anonymous).map(player=>player.id)));
-  const events=result.events.map((event,index)=>{
+  const replayEvent=(event,id)=>{
     const team=event.side==='home'?home:away;
     const hidePlayer=team.clubOnly||anonymous.has(event.cardId);
     const hideAssist=team.clubOnly||anonymous.has(event.assistCardId);
-    return {id:id+'-'+index,minute:event.minute,type:event.penalty?'penalty_goal':eventNames[event.type]??event.type,side:event.side,
+    return {id,minute:event.minute,type:event.penalty?'penalty_goal':eventNames[event.type]??event.type,side:event.side,
       playerName:hidePlayer?undefined:event.player,cardId:hidePlayer?undefined:event.cardId,
       assistPlayerName:hideAssist?undefined:event.assist??undefined,assistCardId:hideAssist?undefined:event.assistCardId,
       scored:event.scored,secondYellow:event.secondYellow};
+  };
+  const events=result.events.map((event,index)=>replayEvent(event,id+'-'+index));
+  const pitchTeam=team=>({
+    mindset:appMindset[team.plan.mindset],
+    lineup:cfg.formations?.[team.plan.formation]?.map((slot,index)=>({
+      id:team.plan.players[index]?.anonymous?undefined:team.plan.players[index]?.id,
+      role:slot.pos==='CDM'?'DM':slot.pos==='CAM'?'AM':slot.pos,x:slot.x,y:100-slot.y,
+    })),
   });
   const metrics=(team,i)=>({chances:result.shots[i],shotsOnTarget:result.shotsOnTarget[i],
     expectedGoals:round(result.xg[i]),possession:i===0?possession:100-possession,ovr:Math.round(team.ovr),
@@ -150,7 +158,9 @@ export function replay(home,away,id,result,ratings,cfg,penalties) {
     homeTeamCode:home.code,awayTeamCode:away.code,homeEdition:home.edition,awayEdition:away.edition,
     homeCountryCode:home.country,awayCountryCode:away.country,homeGoals,awayGoals,duration:result.minute,
     events,penalties:penalties?{home:penalties[0],away:penalties[1]}:undefined,
-    homeTactics:tactics(home),awayTactics:tactics(away),metrics:{home:metrics(home,0),away:metrics(away,1)}};
+    homeTactics:tactics(home),awayTactics:tactics(away),metrics:{home:metrics(home,0),away:metrics(away,1)},
+    pitch:{home:pitchTeam(home),away:pitchTeam(away),
+      fouls:result.fouls?.map((event,index)=>replayEvent(event,id+'-foul-'+index))??[]}};
 }
 
 export function fixturePlans(home,away,{competition,neutral,decisive,cfg,seed}) {

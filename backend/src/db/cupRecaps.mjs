@@ -5,6 +5,7 @@ import { validStart } from '../game/tournament.mjs';
 
 const retentionMs = 30 * 24 * 60 * 60 * 1000;
 const feedSize = 6;
+const mongoRetryDelays = [1000, 2000, 4000, 8000, 16_000];
 
 function recentRows(rows, cutoff) {
   const unique = new Map();
@@ -49,6 +50,7 @@ export function createCupRecaps(db, {
   let supplemental = [];
   let closed = false;
   let prunedAt = 0;
+  let mongoFailures = 0;
 
   function list() {
     const cutoff = Date.now() - retentionMs;
@@ -62,14 +64,14 @@ export function createCupRecaps(db, {
       if (!closed && logConnections && service !== 'background refresh' && serviceStatus.get(service) !== true) {
         console.log(`Cup recaps: ${service} connected.`);
       }
+      if (service === 'MongoDB') mongoFailures = 0;
       serviceStatus.set(service, true);
       return result;
     } catch {
       if (service === 'MongoDB') {
-        const disconnected = mongo;
-        mongo = undefined;
-        collection = undefined;
-        await disconnected?.close().catch(() => {});
+        mongoFailures++;
+        // Give a cold DNS, TLS, or authentication handshake a retry before reporting an outage.
+        if (mongoFailures === 1 && !serviceStatus.has(service)) return null;
       }
       if (service === 'Redis') {
         if (redis?.isOpen) redis.destroy();
@@ -95,12 +97,14 @@ export function createCupRecaps(db, {
     return redis.withCommandOptions({ timeout: 1200, rejectInFlight: true });
   }
 
-  async function syncMongo(cutoff, cacheHit) {
+  async function syncMongo(cutoff, cachedFeed) {
     if (!mongo) mongo = new MongoClient(mongoUri, {
-      maxPoolSize: 2, serverSelectionTimeoutMS: 1800, connectTimeoutMS: 1500,
-      socketTimeoutMS: 2200, waitQueueTimeoutMS: 1500, retryReads: false, retryWrites: false,
+      maxPoolSize: 2, serverSelectionTimeoutMS: 8000, connectTimeoutMS: 8000,
+      socketTimeoutMS: 10_000, waitQueueTimeoutMS: 4000, retryReads: false, retryWrites: false,
     });
     if (!collection) {
+      await mongo.connect();
+      if (closed) return null;
       const recaps = mongo.db(mongoDatabase).collection('cup_recaps');
       await recaps.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
       await recaps.createIndex({ completedAt: -1, _id: 1 });
@@ -118,7 +122,8 @@ export function createCupRecaps(db, {
       })), { ordered: false });
       if (!closed) mark.run(JSON.stringify(batch.map(row => row.id)));
     }
-    if (closed || (cacheHit && !batch.length)) return null;
+    const cached = await cachedFeed;
+    if (closed || (cached !== null && !batch.length)) return null;
     const rows = await collection.find({ completedAt: { $gte: cutoff } }, {
       projection: { _id: 1, competition: 1, start: 1, managers: 1, matches: 1, goals: 1, completedAt: 1 },
     }).sort({ completedAt: -1, _id: 1 }).limit(feedSize).toArray();
@@ -132,17 +137,18 @@ export function createCupRecaps(db, {
       prune.run(cutoff);
       prunedAt = now;
     }
-    const cached = redisUrl ? await optional('Redis', async () => {
+    const cachedFeed = redisUrl ? optional('Redis', async () => {
       const value = await (await redisConnection()).get(cacheKey);
       if (value === null) return null;
       if (value.length > 8192) throw new Error('Invalid cached feed');
       const rows = JSON.parse(value);
       if (!Array.isArray(rows)) throw new Error('Invalid cached feed');
       return recentRows(rows, now - retentionMs);
-    }) : null;
-    if (closed) return;
-    if (cached) supplemental = recentRows([...supplemental, ...cached], now - retentionMs);
-    const remote = mongoUri ? await optional('MongoDB', () => syncMongo(cutoff, cached !== null)) : null;
+    }) : Promise.resolve(null);
+    const remoteFeed = mongoUri ? optional('MongoDB', () => syncMongo(cutoff, cachedFeed)) : null;
+    const cached = await cachedFeed;
+    if (!closed && cached) supplemental = recentRows([...supplemental, ...cached], now - retentionMs);
+    const remote = await remoteFeed;
     if (closed) return;
     if (remote) supplemental = recentRows([...supplemental, ...remote], now - retentionMs);
     const feed = list();
@@ -154,7 +160,7 @@ export function createCupRecaps(db, {
   function schedule(delay) {
     timer = setTimeout(async () => {
       await optional('background refresh', refresh);
-      if (!closed) schedule(refreshMs);
+      if (!closed) schedule(Math.min(refreshMs, mongoRetryDelays[mongoFailures - 1] ?? refreshMs));
     }, delay).unref();
   }
   schedule(0);

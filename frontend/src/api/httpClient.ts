@@ -6,6 +6,7 @@ import type {
   ArchiveSquadsResponse,
   BootstrapResponse,
   CreateFriendRoomRequest,
+  FriendRoomMode,
   CreateSessionRequest,
   DraftPickRequest,
   FriendRoomResponse,
@@ -13,8 +14,11 @@ import type {
   JoinFriendRoomRequest,
   PracticeRequest,
   PracticeResponse,
+  PracticeTactics,
   SimulationAction,
   RollSquadRequest,
+  PreMatchTactics,
+  TacticsAnalysis,
   RoomReadyRequest,
   ScorerCompetition,
   ScorersResponse,
@@ -180,14 +184,20 @@ export class HttpGameApiClient implements GameApiClient {
     action: SimulationAction,
     signal?: AbortSignal,
     revision?: number,
-    matchId?: string
+    matchId?: string,
+    playbackMode?: 'manual' | 'automatic'
   ): Promise<SimulationSnapshot> {
     return this.request<SimulationSnapshot>(
       `/sessions/${encodeURIComponent(sessionId)}/simulate/advance`,
-      { method: 'POST', body: JSON.stringify({ action, revision, matchId }) },
+      { method: 'POST', body: JSON.stringify({ action, revision, matchId, playbackMode }) },
       signal,
       true
     );
+  }
+
+  submitPreMatchTactics(id: string, request: PreMatchTactics) {
+    return this.request<SimulationSnapshot>(`/sessions/${encodeURIComponent(id)}/simulate/tactics`,
+      { method: 'POST', body: JSON.stringify(request) }, undefined, true);
   }
 
   getTournamentSticker(sessionId: string, signal?: AbortSignal): Promise<TournamentSticker> {
@@ -219,7 +229,7 @@ export class HttpGameApiClient implements GameApiClient {
   }
 
   previewRoom(code: string, signal?: AbortSignal) {
-    return this.request<{ requiresPassword: boolean }>(`/friends/rooms/${encodeURIComponent(code)}/preview`, {}, signal);
+    return this.request<{ requiresPassword: boolean; mode?: FriendRoomMode }>(`/friends/rooms/${encodeURIComponent(code)}/preview`, {}, signal);
   }
 
   readyRoom(code: string, req: RoomReadyRequest) {
@@ -231,6 +241,20 @@ export class HttpGameApiClient implements GameApiClient {
     return this.request<FriendRoomResponse>(`/friends/rooms/${encodeURIComponent(code)}/start-draft`, {method:'POST'}, undefined,true);
   }
 
+  restartRoomDraft(code: string) {
+    return this.request<{ room: FriendRoomResponse; draft: DraftSession }>(
+      `/friends/rooms/${encodeURIComponent(code)}/restart-draft`, { method: 'POST' }, undefined, true);
+  }
+
+  chooseRoomSquads(code: string, freeSquadIds: string[], revision: number | undefined) {
+    return this.request<{ room: FriendRoomResponse; draft: DraftSession }>(
+      `/friends/rooms/${encodeURIComponent(code)}/squads`, { method: 'POST', body: JSON.stringify({ freeSquadIds, revision }) });
+  }
+
+  resetDraft(id: string) {
+    return this.request<{ reset: boolean }>(`/sessions/${encodeURIComponent(id)}/reset`, { method: 'POST' });
+  }
+
   joinRoom(code: string, req: JoinFriendRoomRequest, signal?: AbortSignal) {
     return this.request<FriendRoomResponse>(`/friends/rooms/${encodeURIComponent(code)}/join`,
       { method: 'POST', body: JSON.stringify(req) }, signal);
@@ -238,6 +262,10 @@ export class HttpGameApiClient implements GameApiClient {
 
   leaveRoom(code: string) {
     return this.request<{left: boolean}>(`/friends/rooms/${encodeURIComponent(code)}/leave`, { method: 'POST' });
+  }
+
+  dissolveRoom(code: string) {
+    return this.request<{ left: boolean }>(`/friends/rooms/${encodeURIComponent(code)}/dissolve`, { method: 'POST' });
   }
 
   getSimulation(id: string, signal?: AbortSignal) {
@@ -251,6 +279,11 @@ export class HttpGameApiClient implements GameApiClient {
 
   getPractice(id: string, signal?: AbortSignal) {
     return this.request<PracticeResponse>(`/sessions/${encodeURIComponent(id)}/practice`, {}, signal);
+  }
+
+  getTacticsAnalysis(id: string, tactics: PracticeTactics, signal?: AbortSignal) {
+    const query = new URLSearchParams(tactics);
+    return this.request<TacticsAnalysis>(`/sessions/${encodeURIComponent(id)}/tactics?${query}`, {}, signal);
   }
 
   practiceAction(id: string, req: PracticeRequest) {

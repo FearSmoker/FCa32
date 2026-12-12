@@ -10,7 +10,8 @@ export const AppHeader: React.FC = () => {
     setView,
     competitionTab,
     setCompetitionTab,
-    session,
+    draftForCompetition: session,
+    openDraftArena,
     streamerMode,
     bootstrap,
     setHowToPlayOpen,
@@ -38,7 +39,7 @@ export const AppHeader: React.FC = () => {
   const navButtons = destinations.map(destination => (
     <button key={destination.view} type="button" className="nav-link-btn" aria-label={destination.label}
       aria-current={view === destination.view || (view === 'league-setup' && destination.view === 'home') ? 'page' : undefined}
-      onClick={() => setView(destination.view)}>
+      onClick={() => destination.view === 'draft' ? openDraftArena() : setView(destination.view)}>
       <span className="nav-label-full">{destination.label}</span>
       {destination.short && <span className="nav-label-short" aria-hidden="true">{destination.short}</span>}
     </button>
@@ -67,7 +68,8 @@ export const AppHeader: React.FC = () => {
               <button key={id} type="button" className="comp-pill" data-comp={id} aria-pressed={competitionTab === id}
                 onClick={() => {
                   setCompetitionTab(id);
-                  if (view === 'league-setup' || (id === 'leagues' && view !== 'home' && view !== 'free')) setView('home');
+                  if (view === 'league-setup' || (id === 'leagues' &&
+                    view !== 'home' && view !== 'draft' && view !== 'free' && view !== 'archive')) setView('home');
                 }}>{label}</button>)}
           </div>
         </div>

@@ -78,7 +78,7 @@ export const AppDialog: React.FC<AppDialogProps> = ({
       onCancel={(event) => { if (!dismissible) event.preventDefault(); }}
       onClose={(e) => {
         e.currentTarget.returnValue = '';
-        onClose();
+        if (open && !e.currentTarget.open) onClose();
       }}
     >
       {open && (

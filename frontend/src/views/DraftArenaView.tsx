@@ -18,16 +18,16 @@ import {
 } from '../config/brand';
 import { useGame } from '../state/GameContext';
 import type { DraftCard, DrawnRollState, PositionLine } from '../types/game';
-import { gameApi } from '../api';
 import { TacticsLabDialog } from '../components/overlays/TacticsLabDialog';
 import { TeamBadge } from '../components/icons/TeamBadge';
 import { PlayerPositions } from '../components/PlayerPositions';
 import { DraftSetupPanel } from '../components/DraftSetupPanel';
 import { SquadDrawReel } from '../components/SquadDrawReel';
 import { TacticalPitch } from '../components/pitch/TacticalPitch';
-import { RoomSetup, RoomTurn, useTurnSeconds } from '../components/RoomDraftPanel';
+import { RoomActions, RoomSetup, RoomTurn, useTurnSeconds } from '../components/RoomDraftPanel';
 import { canMovePlayer } from '../config/positionRules';
-import { squadStageLabel } from '../config/roundPresentation';
+import { FreeModeView } from './FreeModeView';
+import { LeagueSetupView } from './LeagueSetupView';
 
 type SortKey = 'ovr' | 'name' | 'goals' | 'appearances';
 type RollKind = 'initial' | 'another_team' | 'another_edition';
@@ -37,21 +37,20 @@ export const DraftArenaView: React.FC = () => {
   const {
     competition,
     competitionTab,
-    session,
+    draftForCompetition: session,
     startNewGame,
+    restartDraft,
     setView,
     rollSquad,
     placeCardInSlot,
     swapPitchSlots,
     launchSimulation,
     room,
-    leaveRoom,
     selectedPoolCardId,
     setSelectedPoolCardId,
     selectedPitchSlot,
     setSelectedPitchSlot,
     setInspectedCard,
-    setFreeModePickerOpen,
     busyAction,
     t,
   } = useGame();
@@ -61,6 +60,8 @@ export const DraftArenaView: React.FC = () => {
   const [sortAsc, setSortAsc] = useState(false);
   const [poolSearch, setPoolSearch] = useState('');
   const [practiceOpen, setPracticeOpen] = useState(false);
+  const [leagueSetupOpen, setLeagueSetupOpen] = useState(false);
+  const [queuedSquad, setQueuedSquad] = useState<{ pick: number; value: string }>();
   const [pendingRoll, setPendingRoll] = useState<SquadRoll | null>(null);
   const [revealedRoll, setRevealedRoll] = useState<{ sessionId: string; rollNumber: number }>();
   const [draftMotion, setDraftMotion] = useState<{ sessionId: string; slots: number[]; completed: boolean }>();
@@ -76,9 +77,12 @@ export const DraftArenaView: React.FC = () => {
   }, [session]);
   const seconds = useTurnSeconds(room);
   const timed = !!room?.pickSeconds;
+  const freeRoom = room?.mode === 'free';
   const isTurn = !timed || (room?.status === 'drafting' && room.turnSessionId === session?.sessionId && seconds > 0);
   const roll = pendingRoll?.sessionId === session?.sessionId ? pendingRoll : null;
   const rolling = roll?.kind ?? null;
+  const freeChoice = queuedSquad?.pick === session?.telemetry.filledCount ? queuedSquad?.value ?? '' : '';
+  const switchingSquad = Boolean(freeChoice && freeChoice !== session?.currentDraw?.squad.squad_id);
   const showReel = Boolean(roll?.animate && (!timed || (isTurn && seconds > 2)));
   const canArrange = !busyAction && !rolling && session?.status !== 'simulating' && session?.status !== 'completed'
     && (!timed || room?.status === 'drafting' || room?.status === 'draft_complete');
@@ -122,12 +126,18 @@ export const DraftArenaView: React.FC = () => {
     : [];
 
   async function requestRoll(kind: RollKind) {
-    if (!session || rolling || busyAction || !isTurn) return;
+    if (!session || rolling || busyAction || !isTurn || (session.mode === 'free' && !freeChoice)) return;
     const animate = (!timed || seconds > 2) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const pending: SquadRoll = { sessionId: session.sessionId, kind, animate, durationMs: 0 };
     const started = performance.now();
     setPendingRoll(pending);
-    const updated = await rollSquad(kind, undefined, animate);
+    const updated = await rollSquad({
+      rerollKind: kind,
+      manualSquadId: freeChoice && freeChoice !== 'random' ? freeChoice : undefined,
+      randomShortlistedSquad: freeChoice === 'random' ? true : undefined,
+      includePreview: animate,
+    });
+    if (updated && freeChoice) setQueuedSquad(current => current === queuedSquad ? undefined : current);
     const draw = updated?.currentDraw;
     const next = animate && draw && draw.rollNumber !== session.currentDraw?.rollNumber
       ? { ...pending, draw, durationMs: Math.max(timed ? 240 : 430, (timed ? 470 : 740) - (performance.now() - started)) }
@@ -218,18 +228,22 @@ export const DraftArenaView: React.FC = () => {
   };
 
   if (!session) {
+    if (competitionTab === 'leagues' && leagueSetupOpen) {
+      return <LeagueSetupView onBackToArena={() => setLeagueSetupOpen(false)} />;
+    }
     return (
       <div className="surface-card panel-card" style={{ textAlign: 'center', padding: '3rem' }}>
         <button type="button" className="btn btn-primary" disabled={busyAction}
           onClick={() => {
-            if (competitionTab === 'leagues') setView('league-setup');
+            if (competitionTab === 'leagues') setLeagueSetupOpen(true);
             else void startNewGame({ competition });
           }}>Start a draft</button>
       </div>
     );
   }
   if (session.friendRoomCode && !room) return <p role="status">Reconnecting to your room…</p>;
-  if (room?.status === 'lobby' && timed) return <RoomSetup key={session.sessionId} room={room} draft={session} />;
+  if (room?.status === 'lobby' && (timed || freeRoom)) return <RoomSetup key={session.sessionId} room={room} draft={session} />;
+  if (room && freeRoom && !session.freeSquads?.length) return <FreeModeView key={session.sessionId} room={room} />;
 
   if (session.historicalClub) return (
     <section className="surface-card panel-card">
@@ -241,6 +255,8 @@ export const DraftArenaView: React.FC = () => {
       {session.season?.rosterEvidence === 'results' && <p>Match events show the club when a player lineup is unavailable.</p>}
       <button type="button" className="btn btn-primary" disabled={busyAction}
         onClick={() => void launchSimulation()}>Simulate season</button>
+      <button type="button" className="btn btn-secondary" onClick={() => setPracticeOpen(true)}>Tactics lab</button>
+      {practiceOpen && <TacticsLabDialog session={session} onClose={() => setPracticeOpen(false)} />}
     </section>
   );
 
@@ -252,9 +268,8 @@ export const DraftArenaView: React.FC = () => {
   const filledCount = session.telemetry.filledCount;
   const readyToSim = filledCount >= 11;
   const motion = draftMotion?.sessionId === session.sessionId ? draftMotion : undefined;
-  const drawnStage = session.currentDraw && squadStageLabel(session.currentDraw.squad.stage_reached);
   const canKickoff = !session.friendRoomCode || Boolean(room?.host &&
-    (timed ? room.status === 'draft_complete' : room.members?.every(member => member.ready)));
+    (timed || freeRoom ? room.status === 'draft_complete' : room.members?.every(member => member.ready)));
 
   return (
     <div>
@@ -279,8 +294,8 @@ export const DraftArenaView: React.FC = () => {
         {/* LEFT COLUMN: Tactical Setup OR Drawn Squad Pool */}
         <aside className="draft-controls" aria-label="Squad controls and draft pool">
           {/* Pre-Roll Box */}
-          {room && timed && <RoomTurn room={room} seconds={seconds} />}
-          {room && !timed && <section className="surface-card panel-card room-inputs" aria-label="Room">
+          {room && (timed || freeRoom) && <RoomTurn room={room} seconds={seconds} />}
+          {room && !timed && !freeRoom && <section className="surface-card panel-card room-inputs" aria-label="Room">
             <strong>{room.roomName} · <span className="font-mono">{room.roomCode}</span></strong>
             <span>{room.members?.length}/{room.capacity} managers · open slots filled by AI at kickoff</span>
             <ul>{room.members?.map(m => <li key={m.memberId}>{m.teamName}{m.host ? ' · Host' : ''} · {m.ready ? 'Ready' : 'Drafting'}</li>)}</ul>
@@ -288,7 +303,7 @@ export const DraftArenaView: React.FC = () => {
               <button className="btn btn-sm" onClick={() => {
                 void navigator.clipboard?.writeText(new URL(room.shareUrl, location.href).href).catch(() => undefined);
               }}>Copy invite</button>
-              <button className="btn btn-sm" disabled={busyAction} onClick={() => void leaveRoom()}>Leave room</button>
+              <RoomActions room={room} />
             </div>
           </section>}
           <p className="visually-hidden" role="status">
@@ -296,32 +311,33 @@ export const DraftArenaView: React.FC = () => {
           </p>
           {showReel && roll && !readyToSim && <SquadDrawReel competition={activeComp} draw={roll.draw}
             durationMs={roll.durationMs} onSettled={() => finishRoll(roll)} />}
-          {freeMode && !showReel && !readyToSim && (
+          {freeMode && !showReel && !readyToSim && isTurn && (
             <section className="surface-card panel-card free-draft-sources" aria-label="Free mode squads">
-              {!session.currentDraw && (session.manualSquadId || session.freeSquads?.length) && (
-                <button type="button" className="btn btn-primary squad-roll-btn" disabled={busyAction || rolling !== null}
-                  data-rolling={rolling === 'initial'} onClick={() => void requestRoll('initial')}>
-                  {rolling === 'initial' ? 'Opening squad…' : 'Show starting squad'}
-                </button>
-              )}
-              <button type="button" className="btn btn-secondary" disabled={busyAction} onClick={() => setFreeModePickerOpen(true)}>
-                <Search size={16} aria-hidden="true" /> Browse squads
-              </button>
-              {!!session.freeSquads?.length && <label>
+              <label>
                 Shortlisted squads
-                <select aria-label="Shortlisted squads" value={session.freeSquads.some(squad => squad.squad_id === session.currentDraw?.squad.squad_id)
-                  ? session.currentDraw?.squad.squad_id : ''} disabled={busyAction} onChange={event => {
-                  if (event.target.value) void rollSquad('initial', event.target.value);
-                }}>
-                  <option value="">Choose a squad</option>
-                  {session.freeSquads.map(squad => <option key={squad.squad_id} value={squad.squad_id}>
+                <select value={freeChoice} disabled={busyAction || rolling !== null || !session.freeSquads?.length}
+                  onChange={event => {
+                    setQueuedSquad({ pick: filledCount, value: event.target.value });
+                    setSelectedPoolCardId(null);
+                  }}>
+                  <option value="" disabled>Choose a squad</option>
+                  {!!session.freeSquads?.length && <option value="random">Random</option>}
+                  {session.freeSquads?.map(squad => <option key={squad.squad_id} value={squad.squad_id}>
                     {squad.team_name} · {squad.edition}
                   </option>)}
                 </select>
-              </label>}
+              </label>
+              <button type="button" className="btn btn-primary squad-roll-btn" disabled={!freeChoice || busyAction || rolling !== null}
+                data-rolling={rolling === 'initial'} onClick={() => void requestRoll('initial')}>
+                <span>{rolling === 'initial' ? 'Rolling squad…' : t('draft.rollButton')}</span>
+                <Dices size={20} aria-hidden="true" />
+              </button>
+              {!session.freeSquads?.length && <button type="button" className="btn btn-sm" onClick={() => setView('free')}>
+                Choose a shortlist
+              </button>}
             </section>
           )}
-          {!showReel && !freeMode && !session.currentDraw && !readyToSim && !timed && (
+          {!showReel && !freeMode && !session.currentDraw && !readyToSim && isTurn && (
             <section className="surface-card panel-card draft-roll-card" aria-label="Squad draw">
               <button
                 type="button"
@@ -337,7 +353,7 @@ export const DraftArenaView: React.FC = () => {
           )}
 
           {/* Active Drawn Squad + Re-roll + Player Pool */}
-          {!showReel && session.currentDraw && !readyToSim && (
+          {!showReel && session.currentDraw && !switchingSquad && !readyToSim && (
             <>
               <div className="surface-card panel-card squad-draw-card" key={session.currentDraw.rollNumber}
                 data-revealed={revealedRoll?.sessionId === session.sessionId && revealedRoll.rollNumber === session.currentDraw.rollNumber}>
@@ -365,7 +381,6 @@ export const DraftArenaView: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                  {drawnStage && <span className="pos-pill">{drawnStage}</span>}
                 </div>
 
                 {!freeMode && <div
@@ -586,15 +601,16 @@ export const DraftArenaView: React.FC = () => {
                 <Play size={18} aria-hidden="true" />
                 <span>{session.season ? 'Lock XI & Simulate Season' : t('draft.lockAndSimulate')}</span>
               </button>
-              {gameApi.getPractice && !session.friendRoomCode && !hideOvr && <button type="button" className="btn btn-secondary"
-                disabled={busyAction} onClick={() => setPracticeOpen(true)}>Tactics lab</button>}
-              <button
+              <button type="button" className="btn btn-secondary" disabled={busyAction}
+                onClick={() => setPracticeOpen(true)}>Tactics lab</button>
+              {session.status === 'ready_to_simulate' && <button
                 type="button"
                 className="btn btn-sm"
-                onClick={() => freeMode ? setView('free') : void startNewGame({ competition: activeComp, leagueId: session.season?.id, leagueEditionYear: session.season?.editionYear })}
+                disabled={busyAction}
+                onClick={() => void restartDraft()}
               >
                 Restart Fresh Draft
-              </button>
+              </button>}
             </div>
           )}
         </aside>

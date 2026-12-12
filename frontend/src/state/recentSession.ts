@@ -1,5 +1,11 @@
 const key = 'fca32.activeDraft';
 export const resumeWindowMs = 10 * 60 * 1000;
+const completedResultsWindowMs = 5 * 60 * 1000;
+
+export function completedResultsExpiry(completedAt: string): number {
+  const timestamp = Date.parse(completedAt);
+  return (Number.isFinite(timestamp) ? timestamp : Date.now()) + completedResultsWindowMs;
+}
 
 interface RecentSession {
   id: string;

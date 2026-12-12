@@ -5,6 +5,7 @@ import { FORMATION_LIST } from '../config/brand';
 import { MINDSET_LABELS, PLAYSTYLES, SIMULATION_PRESETS, START_LABELS } from '../config/tactics';
 import type { FriendRoomResponse } from '../types/api';
 import type { DraftSession, FormationId, TacticalStyle } from '../types/game';
+import { AppDialog } from './overlays/AppDialog';
 
 export function useTurnSeconds(room: FriendRoomResponse | null) {
   const [, refreshClock] = useState(0);
@@ -27,14 +28,36 @@ function Roster({ room }: { room: FriendRoomResponse }) {
       <li key={member.memberId} className={member.memberId === room.turnSessionId ? 'room-active-manager' : undefined}>
         <span>{member.teamName}{member.host && <small> Host</small>}
           {member.memberId === session?.sessionId && <small> You</small>}</span>
-        <strong>{room.status === 'lobby' ? member.ready ? 'Ready' : 'Setting up' : `${member.filledCount ?? 0}/11`}</strong>
+        <strong>{room.status === 'lobby' ? member.ready ? 'Ready' : 'Setting up'
+          : member.squadsSelected === false ? 'Choosing squads' : `${member.filledCount ?? 0}/11`}</strong>
       </li>
     ))}
   </ul>;
 }
 
+export function RoomActions({ room }: { room: FriendRoomResponse }) {
+  const { busyAction, leaveRoom } = useGame();
+  const [confirmDissolve, setConfirmDissolve] = useState(false);
+  return <div className="room-input-row">
+    <button type="button" className="btn btn-sm" disabled={busyAction} onClick={() => void leaveRoom()}>Leave room</button>
+    {room.host && <button type="button" className="btn btn-sm" disabled={busyAction}
+      onClick={() => setConfirmDissolve(true)}>Dissolve room</button>}
+    <AppDialog title="Dissolve room?" titleId="dissolve-room-title" open={confirmDissolve}
+      dismissible={!busyAction} onClose={() => setConfirmDissolve(false)}>
+      <p className="room-dissolve-message">Everyone will leave this room. Any draft or tournament still in progress will end.</p>
+      <div className="room-input-row">
+        <button type="button" className="btn btn-sm" disabled={busyAction} onClick={() => setConfirmDissolve(false)}>Cancel</button>
+        <button type="button" className="btn btn-sm btn-primary" disabled={busyAction} onClick={async () => {
+          await leaveRoom(true);
+          setConfirmDissolve(false);
+        }}>Dissolve room for everyone</button>
+      </div>
+    </AppDialog>
+  </div>;
+}
+
 export function RoomSetup({ room, draft }: { room: FriendRoomResponse; draft: DraftSession }) {
-  const { busyAction, leaveRoom, markRoomReady, startRoomDraft } = useGame();
+  const { busyAction, markRoomReady, startRoomDraft } = useGame();
   const [name, setName] = useState(draft.teamName ?? '');
   const [formation, setFormation] = useState<FormationId | ''>(draft.teamName ? draft.formation : '');
   const [mindset, setMindset] = useState<TacticalStyle | ''>(draft.teamName ? draft.style : '');
@@ -79,7 +102,7 @@ export function RoomSetup({ room, draft }: { room: FriendRoomResponse; draft: Dr
     <section className="surface-card panel-card room-inputs" aria-label="Room roster">
       <div className="room-heading"><div><h2>{room.roomName}</h2>
         <p>{room.season ? [room.season.competitionName ?? room.season.name, room.season.edition].filter(Boolean).join(' · ')
-          : START_LABELS[room.start ?? 'full']} · {room.pickSeconds}s per pick · {room.difficulty === 'from_memory' ? 'From Memory' : 'Classic'} · {SIMULATION_PRESETS[room.simulationPreset ?? 'realistic']}</p></div>
+          : START_LABELS[room.start ?? 'full']} · {room.mode === 'free' ? 'Free Mode' : `${room.pickSeconds}s per pick`} · {room.difficulty === 'from_memory' ? 'From Memory' : 'Classic'} · {SIMULATION_PRESETS[room.simulationPreset ?? 'realistic']}</p></div>
         <div className="room-code"><small>Room code</small><strong>{room.roomCode}</strong></div></div>
       <span className="room-manager-count">
         <Users size={15} aria-hidden="true" />
@@ -95,7 +118,7 @@ export function RoomSetup({ room, draft }: { room: FriendRoomResponse; draft: Dr
       {room.host && allReady && room.members?.length === 1 && <p>You can invite a friend or start with AI opponents.</p>}
       <div className="room-input-row">
         <button className="btn btn-sm" onClick={() => void copyInvite()}><Link2 size={14} /> Copy invite</button>
-        <button className="btn btn-sm" disabled={busyAction} onClick={() => void leaveRoom()}>Leave room</button>
+        <RoomActions room={room} />
       </div>
       {showInvite && <label>Invite link<input value={invite} readOnly onFocus={e => e.target.select()} /></label>}
     </section>
@@ -107,10 +130,13 @@ export function RoomTurn({ room, seconds }: { room: FriendRoomResponse; seconds:
   const active = room.members?.find(member => member.memberId === room.turnSessionId);
   return <section className="surface-card panel-card room-inputs" aria-label="Shared draft turns">
     <div className="room-heading"><strong>{room.roomName}</strong>
-      {room.status === 'drafting' && <span className="room-turn-clock"><Clock3 size={16} /> {seconds}s</span>}</div>
+      {room.status === 'drafting' && room.pickSeconds && <span className="room-turn-clock"><Clock3 size={16} /> {seconds}s</span>}</div>
     <p role="status">{room.status === 'draft_complete' ? 'All starting XIs are ready' :
+      room.mode === 'free' ? room.members?.find(member => member.memberId === session?.sessionId)?.squadsSelected
+        ? 'Managers draft at their own pace' : 'Choose squads for your XI' :
       active?.memberId === session?.sessionId ? 'Your pick' : `${active?.teamName ?? 'Next manager'} is picking`}</p>
     <Roster room={room} />
     {room.lastPick && <small>Last pick · {room.lastPick.playerName} · {room.lastPick.role}{room.lastPick.isAuto ? ' (auto-pick)' : ''}</small>}
+    <RoomActions room={room} />
   </section>;
 }
