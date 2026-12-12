@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 
-const directory = fileURLToPath(new URL('../db/', import.meta.url));
+const directory = process.env.FCA_CATALOG_DIRECTORY || fileURLToPath(new URL('../db/', import.meta.url));
 const releaseRoot = 'https://github.com/FearSmoker/FCa32/releases/download/';
 
 async function fileStatus(path, asset) {
@@ -39,6 +39,11 @@ async function main(args) {
   if (args.length && !replace) throw new Error('Usage: npm run data:fetch [-- --replace]');
 
   const { release, files } = JSON.parse(await readFile(join(directory, 'catalog-release.json'), 'utf8'));
+  if (!/^[A-Za-z0-9._-]+$/.test(release) || !Array.isArray(files) || !files.length || files.some(asset =>
+    !/^[-A-Za-z0-9_]+\.sqlite$/.test(asset.name) || !Number.isSafeInteger(asset.bytes) || asset.bytes <= 0 ||
+    !/^[0-9a-f]{64}$/.test(asset.sha256))) {
+    throw new Error('Invalid FCa32 catalog release manifest.');
+  }
   const pending = [];
   for (const asset of files) {
     const status = await fileStatus(join(directory, asset.name), asset);

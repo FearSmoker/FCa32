@@ -2,6 +2,38 @@
 
 Run the backend and Caddy on the Ubuntu VM. The backend serves the built frontend and API from the same origin. Keep the seven historical catalogs on the VM's persistent disk, and let systemd keep the writable game database in `/var/lib/fca32`. Redis and MongoDB are optional services for recent cup recaps. Drafts, rooms, matches, and stickers use SQLite.
 
+## Automatic deployments from `main`
+
+A push to `main` runs [Deploy FCa32 to Azure](.github/workflows/deploy.yml). GitHub verifies the catalogs, runs the tests, builds the frontend, and publishes the tested commit as a `deploy-<commit>` prerelease. This leaves the catalog release as a separate download. Only the publish job has a GitHub token with write access.
+
+On an already configured Ubuntu VM, sign in as the regular user running `fca32.service`. Fetch the installer into a separate checkout so the running application directory remains intact:
+
+```sh
+git clone --depth 1 https://github.com/FearSmoker/FCa32.git ~/fca32-deploy-setup
+bash ~/fca32-deploy-setup/scripts/azure/install-deployer.sh
+```
+
+The installer starts a systemd timer that checks GitHub about once a minute. The VM uses outbound HTTPS to fetch releases from the public repository. The VM’s SSH key and the existing `/etc/fca32/backend.env` stay private. The site hostname in the workflow and the deploy script is `fca32.games`.
+
+The timer validates the archive checksum, stages the release under `~/fca32-releases`, and verifies or downloads the pinned catalogs before it switches the active release. It restarts FCa32 and verifies the commit and API health through Caddy. If the new release fails that check, the timer restores the previous release and records the failed commit so it does not keep restarting the app. GitHub checks the commit, homepage and API health again from the public internet. Application releases share the persistent SQLite database. Keep future schema changes compatible with the previous release if you want automatic rollback to keep working.
+
+Use these commands to inspect the timer and the active release:
+
+```sh
+systemctl list-timers fca32-deploy.timer
+sudo journalctl -u fca32-deploy -n 60 --no-pager
+curl -fsS https://fca32.games/deployment.json
+```
+
+If you have fixed an external blocker and need to retry a commit that was rolled back, remove the failed-commit marker and start the deployment service once:
+
+```sh
+rm -f ~/fca32-releases/failed
+sudo systemctl start fca32-deploy.service
+```
+
+To update the VM installer or the systemd timer itself, pull the setup checkout and rerun the installer. App deployments include source and frontend assets for the same Git commit.
+
 ## Prepare the release
 
 Use the same Git commit for the build and server checkout. On the build machine, install dependencies and build with live same-origin API requests:

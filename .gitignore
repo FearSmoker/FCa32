@@ -13,7 +13,9 @@ __pycache__/
 *.sqlite-shm
 *.sqlite-wal
 *.sqlite-journal
-.github/
+.github/*
+!.github/workflows/
+!.github/workflows/deploy.yml
 /backend/db/*.sqlite
 !/backend/db/saved-games.sqlite
 /backend/db/.catalog-download-*/

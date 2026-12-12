@@ -1,0 +1,133 @@
+name: Deploy FCa32 to Azure
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: fca32-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Restore historical catalogs
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            backend/db/UCL_Player_Dataset.sqlite
+            backend/db/WorldCup_Player_Dataset.sqlite
+            backend/db/premier-league.sqlite
+            backend/db/la-liga.sqlite
+            backend/db/bundesliga.sqlite
+            backend/db/serie-a.sqlite
+            backend/db/ligue-1.sqlite
+          key: fca32-catalogs-${{ hashFiles('backend/db/catalog-release.json') }}
+      - name: Verify catalogs and run tests
+        run: |
+          npm run data:fetch
+          npm test
+          bash -n scripts/azure/deploy.sh
+          bash -n scripts/azure/install-deployer.sh
+          bash scripts/azure/deploy.test.sh
+      - name: Build and package the tested commit
+        env:
+          VITE_API_BASE_URL: ''
+          VITE_PREVIEW_DATA: 'false'
+        run: |
+          npm run build
+          npm --prefix backend ci --omit=dev --no-audit --no-fund
+          release_tree=$(mktemp -d)
+          git archive "$GITHUB_SHA" | tar -xf - -C "$release_tree"
+          cp -a frontend/dist "$release_tree/frontend/"
+          cp -a backend/node_modules "$release_tree/backend/"
+          printf '{"commit":"%s"}\n' "$GITHUB_SHA" > "$release_tree/frontend/dist/deployment.json"
+          mkdir release-assets
+          tar -czf release-assets/fca32.tar.gz -C "$release_tree" .
+          (cd release-assets && sha256sum fca32.tar.gz > fca32.tar.gz.sha256)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: fca32-production
+          path: release-assets/
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    permissions:
+      contents: write
+    env:
+      SITE_URL: https://fca32.games
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: fca32-production
+          path: release-assets
+      - name: Publish the tested release for the VM
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          (cd release-assets && sha256sum --check fca32.tar.gz.sha256)
+          tag="deploy-$GITHUB_SHA"
+          draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null || true)
+          case "$draft" in
+            false) echo "The deployment release is already published." ;;
+            true)
+              gh release upload "$tag" release-assets/fca32.tar.gz release-assets/fca32.tar.gz.sha256 --clobber
+              gh release edit "$tag" --draft=false --prerelease --latest=false
+              ;;
+            *)
+              gh release create "$tag" release-assets/fca32.tar.gz release-assets/fca32.tar.gz.sha256 \
+                --target "$GITHUB_SHA" --prerelease --latest=false --title "Deploy ${GITHUB_SHA:0:7}" \
+                --notes "Tested production build for commit $GITHUB_SHA."
+              ;;
+          esac
+      - name: Verify the deployed commit over public HTTPS
+        run: |
+          expected=$(printf '{"commit":"%s"}' "$GITHUB_SHA")
+          for attempt in $(seq 1 100); do
+            version=$(curl -fsS --max-time 6 "$SITE_URL/deployment.json" 2>/dev/null || true)
+            if [[ "$version" == "$expected" ]] &&
+               [[ $(curl -fsS --max-time 8 "$SITE_URL/api/v1/health") == '{"status":"ok"}' ]] &&
+               [[ $(curl -fsS --max-time 8 "$SITE_URL/") == *'<title>FCa32'* ]]; then
+              echo "Verified $GITHUB_SHA at $SITE_URL"
+              exit 0
+            fi
+            if (( attempt % 5 == 0 )); then
+              upstream=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/heads/main || true)
+              if [[ -n "$upstream" && "${upstream%%[[:space:]]*}" != "$GITHUB_SHA" ]]; then
+                echo "A newer push superseded this deployment."
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo '::error::The expected release did not become healthy. Check journalctl -u fca32-deploy on the VM.'
+          exit 1
