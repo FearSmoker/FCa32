@@ -132,15 +132,16 @@ ol {
   margin-inline: auto;
   padding: 0.6rem clamp(0.75rem, 2vw, 1.5rem);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.55rem 0.75rem;
   min-block-size: 3.6rem;
 }
 
-.app-header-inner.streamer-safe {
-  padding-inline-end: clamp(1rem, 16vw, 14rem);
+@media (width > 920px) {
+  .app-header-inner.streamer-safe {
+    padding-inline-end: clamp(1rem, 16vw, 14rem);
+  }
 }
 
 .brand-group {
@@ -259,22 +260,19 @@ ol {
   box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--pill-ink) 50%, transparent);
 }
 
-.header-nav {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
 .nav-link-btn {
-  min-block-size: 2.15rem;
-  padding: 0.35rem 0.6rem;
+  display: block;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.35rem 0.75rem;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink-secondary);
   font-size: 0.82rem;
   font-weight: 600;
-  white-space: nowrap;
+  text-align: start;
+  overflow-wrap: anywhere;
   transition: background-color 120ms ease, color 120ms ease;
 }
 
@@ -292,8 +290,13 @@ ol {
 
 .header-actions {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 0.5rem;
+}
+
+.header-settings-trigger .header-settings-icon {
+  display: none;
 }
 
 .icon-pill-btn {
@@ -547,24 +550,51 @@ dialog.app-dialog::backdrop {
   border-block-start: 1px solid var(--border-subtle);
 }
 
-/* Popover styling */
-[popover].settings-popover {
-  --settings-top: 4.1rem;
+/* Header popovers */
+.app-header [popover] {
   position: fixed;
   margin: 0;
   inset: auto;
-  inset-block-start: var(--settings-top);
-  inset-inline-end: clamp(0.85rem, 2.5vw, 1.75rem);
-  inline-size: min(92vw, 340px);
-  max-block-size: calc(100dvb - var(--settings-top) - max(.6rem, env(safe-area-inset-bottom)));
-  overflow: auto;
+  inset-block-start: var(--header-popover-top, 4.1rem);
+  inset-inline-end: max(clamp(0.75rem, 2vw, 1.5rem), calc((100% - 1380px) / 2 + 1.5rem));
+  --header-popover-space: calc(100dvb - var(--header-popover-top, 4.1rem) - max(.6rem, env(safe-area-inset-bottom)));
+  max-block-size: var(--header-popover-space);
+  overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1.1rem;
   border: 1.5px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   color: var(--ink-primary);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+}
+
+.settings-popover {
+  inline-size: min(92vw, 340px);
+  padding: 1.1rem;
+}
+
+.app-header .navigation-popover {
+  inline-size: min(17rem, calc(100% - 1.5rem));
+  max-block-size: min(24rem, var(--header-popover-space));
+  padding: 0.5rem;
+}
+
+.navigation-popover .nav-link-btn + .nav-link-btn {
+  margin-block-start: 0.15rem;
+}
+
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+}
+
+.footer-nav a {
+  color: var(--ink-secondary);
+}
+
+.footer-nav a:hover {
+  color: var(--ink-primary);
 }
 
 @supports not selector(:popover-open) {
@@ -1846,11 +1876,6 @@ dialog.app-dialog::backdrop {
   }
 }
 
-.mobile-subnav {
-  display: none;
-}
-.nav-label-short { display: none; }
-
 @media (max-width: 920px) {
   .hero-copy { padding-block-start: 0; }
   .hero-lead { min-block-size: 0; }
@@ -1866,17 +1891,23 @@ dialog.app-dialog::backdrop {
   .daily-hero-card {
     grid-template-columns: minmax(0, 1fr);
   }
-  .header-nav {
-    display: none;
+}
+
+@media (max-width: 780px) {
+  .app-header-inner {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: 'brand actions' 'competition competition';
+    gap: 0.4rem 0.35rem;
   }
-  .mobile-subnav {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .18rem .3rem;
-    padding: 0 .75rem .5rem;
-  }
-  .mobile-subnav .nav-link-btn { flex: 1 0 auto; }
+
+  .brand-group { display: contents; }
+  .app-header .brand-btn { grid-area: brand; }
+  .app-header .comp-switcher { grid-area: competition; justify-self: center; }
+  .header-actions { grid-area: actions; justify-self: end; gap: 0.3rem; }
+  .header-actions .icon-pill-btn { min-inline-size: 2.75rem; min-block-size: 2.75rem; padding-inline: 0.5rem; }
+  .header-settings-trigger :is(span, .header-settings-chevron) { display: none; }
+  .header-settings-trigger .header-settings-icon { display: block; }
 }
 
 @media (max-width: 680px) {
@@ -1904,25 +1935,19 @@ dialog.app-dialog::backdrop {
     padding: 0.25rem 0.5rem;
     font-size: 0.72rem;
   }
-  .header-actions {
-    gap: 0.3rem;
-  }
 }
 
 @media (max-width: 430px) {
-  .app-header-inner .brand-group, .header-actions { flex-basis: 100%; justify-content: space-between; }
-  .app-header-inner { gap: .35rem .55rem; }
-  .mobile-subnav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .15rem; }
-  .mobile-subnav .nav-link-btn {
-    padding-inline: .16rem;
-    font-size: clamp(.68rem, 2.85vw, .78rem);
-    line-height: 1.2;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .mobile-subnav .nav-link-btn:has(.nav-label-short) .nav-label-full { display: none; }
-  .mobile-subnav .nav-label-short { display: inline; }
-  [popover].settings-popover { --settings-top: 6.65rem; }
+  .header-album-count { display: none; }
+  .header-actions { gap: 0.2rem; }
+}
+
+@media (max-width: 370px) {
+  .app-header-inner { padding-inline: 0.5rem; }
+  .app-header .brand-btn { padding-inline: 0.15rem; }
+  .app-header .brand-mark { font-size: 1.35rem; }
+  .app-header .header-actions { gap: 0.125rem; }
+  .app-header .header-actions .icon-pill-btn { min-inline-size: 2.5rem; }
 }
 
 @media (max-height: 500px) and (max-width: 1024px) {
@@ -1930,7 +1955,6 @@ dialog.app-dialog::backdrop {
   .dialog-header, .dialog-footer { padding-block: .55rem; }
   .dialog-header h1 { font-size: 1.25rem; line-height: 1.15; }
   .dialog-body { padding-block: .65rem; }
-  [popover].settings-popover { --settings-top: 3.6rem; }
 }
 
 @media (max-height: 500px) and (min-width: 620px) and (max-width: 680px) {

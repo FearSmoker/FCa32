@@ -1,13 +1,6 @@
 .profile-trigger {
   border-color: var(--wc-accent);
   color: var(--wc-accent);
-  min-inline-size: 0;
-}
-.profile-trigger span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-inline-size: 8rem;
-  white-space: nowrap;
 }
 .member-card {
   display: grid;
@@ -140,7 +133,5 @@
 .album-catalogs { flex-wrap: wrap; }
 
 @media (width <= 720px) {
-  .profile-trigger span { display: none; }
-  .mobile-subnav.with-ratings { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .community-heading .community-actions button { flex: 1 1 auto; }
 }

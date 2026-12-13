@@ -8,6 +8,7 @@ import { HowToPlayDialog } from './components/overlays/HowToPlayDialog';
 import { PlayerDossierDialog } from './components/overlays/PlayerDossierDialog';
 import { RatingDisputeDialog } from './components/overlays/RatingDisputeDialog';
 import { ProfileDialog } from './components/overlays/ProfileDialog';
+import { isBackendConfigured } from './api';
 import { AccountProvider, useAccount } from './state/AccountContext';
 import { GameProvider, useGame } from './state/GameContext';
 import { AlbumView } from './views/AlbumView';
@@ -120,7 +121,7 @@ const AppContent: React.FC = () => {
           <span>
             <strong>FCa32</strong> · Football Draft Simulator
           </span>
-          <div style={{ display: 'flex', gap: '0.9rem' }}>
+          <nav className="footer-nav" aria-label="Footer">
             <button
               type="button"
               style={{ background: 'none', border: 0, padding: 0, textDecoration: 'underline' }}
@@ -142,7 +143,15 @@ const AppContent: React.FC = () => {
             >
               {t('nav.archive')}
             </button>
-          </div>
+            {isBackendConfigured && (
+              <a href="/?community=ratings" onClick={(event) => {
+                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                setView('ratings');
+                window.scrollTo(0, 0);
+              }}>Disagree with a rating?</a>
+            )}
+          </nav>
         </div>
       </footer>
 

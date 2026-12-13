@@ -1,5 +1,5 @@
-import React from 'react';
-import { BookOpen, ChevronDown, HelpCircle, IdCard, Trophy } from 'lucide-react';
+import React, { useRef } from 'react';
+import { BookOpen, ChevronDown, HelpCircle, Menu, Settings, Trophy, UserRound } from 'lucide-react';
 import { BRAND_CONFIG } from '../../config/brand';
 import { useGame, type AppView } from '../../state/GameContext';
 import { useAccount } from '../../state/AccountContext';
@@ -19,7 +19,9 @@ export const AppHeader: React.FC = () => {
     setHowToPlayOpen,
     t,
   } = useGame();
-  const {state: account, setProfileOpen} = useAccount();
+  const { setProfileOpen } = useAccount();
+  const headerRef = useRef<HTMLElement>(null);
+  const navigationRef = useRef<HTMLElement>(null);
 
   const activeCompInfo = bootstrap?.competitions.find((c) => c.competition === competitionTab);
   const albumCountText = activeCompInfo
@@ -30,28 +32,37 @@ export const AppHeader: React.FC = () => {
   const playLabel = playView === 'simulation' ? session?.season ? 'Live Season' : 'Live Tournament'
     : playView === 'sticker' ? session?.season ? 'Season Results' : 'Tournament Results'
     : t('nav.draft') + (session ? ` (${session.telemetry.filledCount}/11)` : '');
-  const playShort = playView === 'simulation' ? 'Live' : playView === 'sticker' ? 'Results'
-    : t('nav.draftShort') + (session ? ` ${session.telemetry.filledCount}/11` : '');
-  const destinations: Array<{ view: AppView; label: string; short?: string }> = [
+  const destinations: Array<{ view: AppView; label: string }> = [
     { view: 'home', label: t('nav.home') },
-    { view: playView, label: playLabel, short: playShort },
-    { view: 'album', label: t('nav.album'), short: t('nav.albumShort') },
+    { view: playView, label: playLabel },
+    { view: 'album', label: t('nav.album') },
     { view: 'archive', label: t('nav.archive') },
     { view: 'scorers', label: 'Scorers' },
     ...(isBackendConfigured ? [{view: 'ratings' as const, label: 'Ratings'}] : []),
   ];
-  const navButtons = destinations.map(destination => (
-    <button key={destination.view} type="button" className="nav-link-btn" aria-label={destination.label}
-      aria-current={view === destination.view || (view === 'league-setup' && destination.view === 'home') ||
-        (view === 'rating-review' && destination.view === 'ratings') ? 'page' : undefined}
-      onClick={() => destination.view === 'draft' ? openDraftArena() : setView(destination.view)}>
-      <span className="nav-label-full">{destination.label}</span>
-      {destination.short && <span className="nav-label-short" aria-hidden="true">{destination.short}</span>}
-    </button>
-  ));
+  const positionPopover = () => {
+    const header = headerRef.current;
+    if (header) header.style.setProperty('--header-popover-top', `${header.getBoundingClientRect().bottom + 6}px`);
+  };
+
+  const selectDestination = (destination: AppView) => {
+    navigationRef.current?.hidePopover();
+    if (destination === 'draft') openDraftArena();
+    else setView(destination);
+    window.scrollTo(0, 0);
+  };
+
+  const handleNavigationKey = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const buttons = Array.from(event.currentTarget.querySelectorAll('button'));
+    const index = buttons.findIndex(button => button === document.activeElement);
+    const next = index + (event.key === 'ArrowDown' ? 1 : -1);
+    event.preventDefault();
+    buttons[(next + buttons.length) % buttons.length]?.focus();
+  };
 
   return (
-    <header className="app-header">
+    <header ref={headerRef} className="app-header">
       <div className={`app-header-inner ${streamerMode ? 'streamer-safe' : ''}`}>
         <div className="brand-group">
           <button
@@ -80,15 +91,11 @@ export const AppHeader: React.FC = () => {
           </div>
         </div>
 
-        <nav className="header-nav" aria-label="Primary">
-          {navButtons}
-        </nav>
-
         <div className="header-actions">
           {isBackendConfigured && <button type="button" className="icon-pill-btn profile-trigger" aria-label="Profile"
+            title="Profile"
             onClick={() => setProfileOpen(true)}>
-            <IdCard size={16} aria-hidden="true" />
-            <span>{account?.user?.handle ? '@' + account.user.handle : 'Profile'}</span>
+            <UserRound size={16} aria-hidden="true" />
           </button>}
           <button
             type="button"
@@ -107,7 +114,7 @@ export const AppHeader: React.FC = () => {
             onClick={() => setView('album')}
           >
             <Trophy size={14} aria-hidden="true" />
-            {competitionTab !== 'leagues' && <span className="tabular-nums">{albumCountText}</span>}
+            {competitionTab !== 'leagues' && <span className="header-album-count tabular-nums">{albumCountText}</span>}
           </button>
 
           <button
@@ -121,17 +128,36 @@ export const AppHeader: React.FC = () => {
 
           <button
             type="button"
-            className="icon-pill-btn"
+            className="icon-pill-btn header-settings-trigger"
             popoverTarget="settings-popover"
+            aria-label={t('settings.title')}
+            onClick={positionPopover}
           >
             <span>{t('settings.title')}</span>
-            <ChevronDown size={14} aria-hidden="true" />
+            <ChevronDown className="header-settings-chevron" size={14} aria-hidden="true" />
+            <Settings className="header-settings-icon" size={16} aria-hidden="true" />
+          </button>
+
+          <button type="button" className="icon-pill-btn" popoverTarget="primary-navigation"
+            aria-label="Menu" title="Menu" onClick={positionPopover}>
+            <Menu size={18} aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      <nav className={isBackendConfigured ? 'mobile-subnav with-ratings' : 'mobile-subnav'} aria-label="Mobile navigation">
-        {navButtons}
+      <nav ref={navigationRef} id="primary-navigation" popover="auto" className="navigation-popover" aria-label="Primary"
+        onToggle={({ currentTarget, newState }) => {
+          if (newState === 'open') currentTarget.querySelector('button')?.focus({ preventScroll: true });
+        }}
+        onKeyDown={handleNavigationKey}>
+        {destinations.map(destination => (
+          <button key={destination.view} type="button" className="nav-link-btn"
+            aria-current={view === destination.view || (view === 'league-setup' && destination.view === 'home') ||
+              (view === 'rating-review' && destination.view === 'ratings') ? 'page' : undefined}
+            onClick={() => selectDestination(destination.view)}>
+            {destination.label}
+          </button>
+        ))}
       </nav>
 
       <SettingsPopover popoverId="settings-popover" />
