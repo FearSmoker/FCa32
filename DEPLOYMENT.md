@@ -75,6 +75,24 @@ FCA_REDIS_URL=
 - **MongoDB Atlas.** Use the Atlas driver URI for a database user with `readWrite` access to `fca32`. Allow the VM's outbound public IP in Atlas and percent-encode reserved characters in the URI's username or password. Both the URI and database name are read by the backend. [Atlas connection setup](https://www.mongodb.com/docs/atlas/driver-connection/) · [Atlas IP access list](https://www.mongodb.com/docs/atlas/security/ip-access-list/)
 - **Redis on the VM.** Install Ubuntu's `redis-server` package as a separate service if you want a recap cache. In `/etc/redis/redis.conf`, use `bind 127.0.0.1`, `protected-mode yes`, and set `requirepass` to a strong VM-only password. Enable and restart `redis-server` with systemd. Set `FCA_REDIS_URL` in the private environment file to `redis://:PASSWORD@127.0.0.1:6379`, using the configured password and percent-encoding any reserved characters. Verify with `redis-cli --askpass PING`. Keep port `6379` private. The development launcher starts its own Redis instance, while the production entry point connects to an existing one. [Redis security](https://redis.io/docs/latest/management/security/)
 
+### Enable profiles and ratings
+
+The account features use the existing MongoDB connection. Verify your sender domain in Resend and create a sending-only API key on the Free plan. Keep click tracking disabled for sign-in mail. Use the same site origin for the app and its API so browsers can send the sign-in cookie. [Resend sender setup](https://resend.com/docs/dashboard/domains/introduction) · [Email API](https://resend.com/docs/api-reference/emails/send-email)
+
+```dotenv
+FCA_PUBLIC_ORIGIN=https://fca32.games
+FCA_RESEND_API_KEY=
+FCA_RESEND_FROM="FCa32 <signin@fca32.games>"
+FCA_RATINGS_ALERT_EMAIL=
+FCA_ADMIN_EMAILS=
+```
+
+`FCA_RATINGS_ALERT_EMAIL` is the optional inbox for new suggestions. Set `FCA_ADMIN_EMAILS` to a comma-separated list of verified sign-in addresses that can open the private review queue. Suggestions are saved before an alert is attempted and remain queued when delivery fails.
+
+MongoDB creates `users`, `stickers`, and `ratingSuggestions` on first use. Temporary sign-in links and sessions use the TTL-indexed `accountTokens` collection. A campaign saves to the account active when its draft starts. Guest campaigns still display their result and never become account stickers after sign-in. The server retries account sticker writes to MongoDB from its SQLite outbox.
+
+For isolated local integration tests, run a loopback MongoDB instance and set `FCA_TEST_MONGODB_URI=mongodb://127.0.0.1:27017` when running `npm test`. The account test uses its own database and a mock Resend sender.
+
 ## Configure the service and verify it
 
 Save the service below as `/etc/systemd/system/fca32.service`. Replace `VM_USER` with the VM account that owns the checkout. Replace `/absolute/path/to/node` with the output of `command -v node` when signed in as that account. Adjust `WorkingDirectory` if the checkout lives elsewhere.

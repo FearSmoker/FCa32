@@ -9,7 +9,7 @@ import { appMindset, appPlaystyle, engineCard, engineCompetition, engineConfig, 
 export const clamp = (n, lo, hi) => Math.min(hi,Math.max(lo,n));
 export const mean = values => values.length ? values.reduce((a,b)=>a+b,0)/values.length : 0;
 const round = n=>Math.round(n*100)/100;
-export const chemistryVersion = 3;
+export const chemistryVersion = 4;
 
 export function rng(seed) {
   let state=createHash('sha256').update(seed).digest().readUInt32LE();
@@ -36,24 +36,22 @@ export function telemetry(archive, slots, setup = {}) {
   const matchesTogether=setup.seasonCarry?.matchesTogether??0;
   const team=setup.formation?engineTeam(archive,'Draft XI',setup.formation,slots,setup.style,setup.playstyle,matchesTogether):null;
   const cards=team?team.players.filter(Boolean):filled.map(slot=>engineCard(archive,slot.card));
-  const activeEdges=[], partial=[];
+  const activeEdges=[];
   for(const [i,a] of filled.entries()) for(const [j,b] of filled.entries()) {
     if(j<=i) continue;
     const pair=engine.pairChemistry(cards[i],cards[j],{cfg});
-    partial.push(pair.value);
     if(!pair.seasons) continue;
     const link=archive.chem(a.card,b.card);
     activeEdges.push({fromSlotIndex:a.slotIndex,toSlotIndex:b.slotIndex,fromPlayerId:a.card.player_id,
       toPlayerId:b.card.player_id,sharedMatches:link?.sharedMatches??0,tier:link?.tier??'career'});
   }
   const exact=team&&filled.length===11?engine.teamRatings(team,comp,{cfg}):null;
-  const chemistry=exact?.chemistry??(team&&partial.length?engine.teamChemistry(team,{cfg}).score:100*mean(partial));
   const rating=values=>values.length?Math.round(mean(values)):null;
   return {filledCount:filled.length,totalSlots:11,overallRating:rating(cards.map(card=>card.ovr)),chemistryVersion,
     attackRating:exact?Math.round(exact.attack):rating(line('FW')),
     midfieldRating:exact?Math.round(exact.midfield):rating(line('MF')),
     defenseRating:exact?Math.round(exact.defence):rating([...line('DF'),...line('GK')]),
-    chemistryScore:partial.length ? engine.chemistryMeter(chemistry,cfg.chem.neutral) : 0,
+    chemistryScore:exact?.historicalChemistry??engine.lineupChemistry(cards,archive.code),
     chemistryBonus:exact?round(mean(Object.values(exact.parts).map(part=>part.chemistry))):0,activeEdges};
 }
 
@@ -151,7 +149,8 @@ export function replay(home,away,id,result,ratings,cfg,penalties) {
   });
   const metrics=(team,i)=>({chances:result.shots[i],shotsOnTarget:result.shotsOnTarget[i],
     expectedGoals:round(result.xg[i]),possession:i===0?possession:100-possession,ovr:Math.round(team.ovr),
-    chemistry:engine.chemistryMeter(ratings[i].chemistry,cfg.chem.neutral),fit:Math.round(ratings[i].styleFit*100),
+    chemistry:ratings[i].historicalChemistry??engine.chemistryMeter(ratings[i].chemistry,cfg.chem.neutral),
+    fit:Math.round(ratings[i].styleFit*100),
     playstyle:appPlaystyle[team.plan.playstyle]});
   const tactics=team=>({formation:team.plan.formation,tacticsSource:team.tacticsSource});
   return {matchId:id,homeId:home.id,awayId:away.id,homeTeamName:home.name,awayTeamName:away.name,

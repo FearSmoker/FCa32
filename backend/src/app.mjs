@@ -11,9 +11,9 @@ const normalizeIp=value=>value.startsWith('::ffff:')&&isIP(value.slice(7))===4?v
 export function createApp({statePath=process.env.FCA_STATE_FILE||fileURLToPath(new URL('../db/.fca-state/game.sqlite',import.meta.url)),
   dist=fileURLToPath(new URL('../../frontend/dist',import.meta.url)), origins=(process.env.FCA_ALLOWED_ORIGINS??'').split(',').map(x=>x.trim()).filter(Boolean),
   trustedProxies=(process.env.FCA_TRUST_PROXY_IPS??'').split(',').map(x=>x.trim()).filter(Boolean),clock=Date.now,
-  recapOptions,leagueDefinitions}={}) {
+  recapOptions,communityOptions,leagueDefinitions}={}) {
   const limit=rateLimiter();
-  const game=createGameRoutes({statePath,clock,limit,recapOptions,leagueDefinitions});
+  const game=createGameRoutes({statePath,clock,limit,recapOptions,communityOptions,leagueDefinitions});
   let staticRoot=realPath(dist);
   const csp=contentSecurityPolicy(process.env.VITE_API_BASE_URL);
   const proxyIps=new Set(trustedProxies.filter(isIP).map(normalizeIp));
@@ -47,6 +47,7 @@ export function createApp({statePath=process.env.FCA_STATE_FILE||fileURLToPath(n
       res.setHeader('Vary','Origin');
       if(policy&&origins.includes(policy)) {
         res.setHeader('Access-Control-Allow-Origin',policy);
+        res.setHeader('Access-Control-Allow-Credentials','true');
         res.setHeader('Access-Control-Expose-Headers','Retry-After, Server-Timing');
       }
       if(policy&&!hosts.includes(policy)&&!origins.includes(policy)) fail(403,'INVALID_ORIGIN','This origin is not authorized.');
@@ -62,12 +63,14 @@ export function createApp({statePath=process.env.FCA_STATE_FILE||fileURLToPath(n
       }
       const path=url.pathname.replace(/^\/api\/v1(?=\/)/,'');
       const token=/^Bearer ([a-zA-Z0-9_-]{32,128})$/.exec(req.headers.authorization??'')?.[1];
-      const publicRead=method==='GET'&&(path==='/bootstrap'||path==='/health'||path==='/album'||path.startsWith('/archive/'));
+      const publicRead=method==='GET'&&(path==='/bootstrap'||path==='/health'||path==='/album'||
+        path==='/account'||path==='/ratings'||path.startsWith('/archive/'));
       if(!token&&!publicRead) fail(401,'UNAUTHORIZED','A browser session token is required.');
       const owner=token?sha(token):'anonymous';
       if(!publicRead) limit('owner:'+owner,240,60_000);
-      const body=method==='GET'?{}:await payload(req);
-      const {status,data}=await game.handle(method,path,url.searchParams,body,owner,ip);
+      const body=method==='GET'?{}:await payload(req,path==='/ratings/squads'?65_536:undefined);
+      const {status,data,cookie}=await game.handle(method,path,url.searchParams,body,owner,ip,req.headers.cookie);
+      if(cookie) res.setHeader('Set-Cookie',cookie);
       send(status,data);
     } catch(error) {
       if(res.destroyed||res.headersSent) return;

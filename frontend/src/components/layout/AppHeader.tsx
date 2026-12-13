@@ -1,7 +1,9 @@
 import React from 'react';
-import { BookOpen, ChevronDown, HelpCircle, Trophy } from 'lucide-react';
+import { BookOpen, ChevronDown, HelpCircle, IdCard, Trophy } from 'lucide-react';
 import { BRAND_CONFIG } from '../../config/brand';
 import { useGame, type AppView } from '../../state/GameContext';
+import { useAccount } from '../../state/AccountContext';
+import { isBackendConfigured } from '../../api';
 import { SettingsPopover } from '../overlays/SettingsPopover';
 
 export const AppHeader: React.FC = () => {
@@ -17,6 +19,7 @@ export const AppHeader: React.FC = () => {
     setHowToPlayOpen,
     t,
   } = useGame();
+  const {state: account, setProfileOpen} = useAccount();
 
   const activeCompInfo = bootstrap?.competitions.find((c) => c.competition === competitionTab);
   const albumCountText = activeCompInfo
@@ -35,10 +38,12 @@ export const AppHeader: React.FC = () => {
     { view: 'album', label: t('nav.album'), short: t('nav.albumShort') },
     { view: 'archive', label: t('nav.archive') },
     { view: 'scorers', label: 'Scorers' },
+    ...(isBackendConfigured ? [{view: 'ratings' as const, label: 'Ratings'}] : []),
   ];
   const navButtons = destinations.map(destination => (
     <button key={destination.view} type="button" className="nav-link-btn" aria-label={destination.label}
-      aria-current={view === destination.view || (view === 'league-setup' && destination.view === 'home') ? 'page' : undefined}
+      aria-current={view === destination.view || (view === 'league-setup' && destination.view === 'home') ||
+        (view === 'rating-review' && destination.view === 'ratings') ? 'page' : undefined}
       onClick={() => destination.view === 'draft' ? openDraftArena() : setView(destination.view)}>
       <span className="nav-label-full">{destination.label}</span>
       {destination.short && <span className="nav-label-short" aria-hidden="true">{destination.short}</span>}
@@ -69,7 +74,8 @@ export const AppHeader: React.FC = () => {
                 onClick={() => {
                   setCompetitionTab(id);
                   if (view === 'league-setup' || (id === 'leagues' &&
-                    view !== 'home' && view !== 'draft' && view !== 'free' && view !== 'archive')) setView('home');
+                    view !== 'home' && view !== 'draft' && view !== 'free' && view !== 'archive' &&
+                    view !== 'ratings' && view !== 'rating-review' && view !== 'album')) setView('home');
                 }}>{label}</button>)}
           </div>
         </div>
@@ -79,6 +85,11 @@ export const AppHeader: React.FC = () => {
         </nav>
 
         <div className="header-actions">
+          {isBackendConfigured && <button type="button" className="icon-pill-btn profile-trigger" aria-label="Profile"
+            onClick={() => setProfileOpen(true)}>
+            <IdCard size={16} aria-hidden="true" />
+            <span>{account?.user?.handle ? '@' + account.user.handle : 'Profile'}</span>
+          </button>}
           <button
             type="button"
             className="icon-pill-btn"
@@ -119,7 +130,7 @@ export const AppHeader: React.FC = () => {
         </div>
       </div>
 
-      <nav className="mobile-subnav" aria-label="Mobile navigation">
+      <nav className={isBackendConfigured ? 'mobile-subnav with-ratings' : 'mobile-subnav'} aria-label="Mobile navigation">
         {navButtons}
       </nav>
 

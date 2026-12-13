@@ -1,12 +1,13 @@
 import { userFacingError } from '../api/userFacingError';
 import { useEffect, useState } from 'react';
 import { gameApi } from '../api';
-import { COMPETITIONS_META } from '../config/brand';
 import { useGame } from '../state/GameContext';
+import { useCatalogChoices } from './RatingsView';
 import type { ScorerCompetition, ScorersResponse } from '../types/api';
 
 export function ScorersView() {
   const { setView } = useGame();
+  const catalogs = useCatalogChoices();
   const [filter, setFilter] = useState<ScorerCompetition>('all');
   const [results, setResults] = useState<ScorersResponse>();
   const [error, setError] = useState('');
@@ -27,14 +28,14 @@ export function ScorersView() {
       <h1 className="workspace-title">My top scorers</h1>
       <p>Goals and assists from your completed tournament campaigns.</p>
     </header>
-    <div className="comp-switcher" role="group" aria-label="Scorers competition">
-      {(['all', 'worldcup', 'ucl'] as const).map(code => <button type="button" key={code}
+    <div className="community-actions" role="group" aria-label="Scorers competition">
+      {([{id: 'all' as const, name: 'All competitions'}, ...catalogs]).map(({id: code, name}) => <button type="button" key={code}
         className="option-chip" aria-pressed={filter === code} onClick={() => {
           if (filter === code) return;
           setResults(undefined);
           setError('');
           setFilter(code);
-        }}>{code === 'all' ? 'All competitions' : COMPETITIONS_META[code].shortName}</button>)}
+        }}>{name}</button>)}
     </div>
     <section className="surface-card panel-card" aria-label="Scorers table">
       {error ? <div role="alert">
@@ -46,7 +47,7 @@ export function ScorersView() {
         <button type="button" className="btn btn-primary" onClick={() => setView('home')}>Choose a game</button>
       </> : <div className="table-scroll"><table className="scorers-table">
         <thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Goals</th>
-          <th scope="col">Assists</th><th scope="col">Cups</th></tr></thead>
+          <th scope="col">Assists</th><th scope="col">Campaigns</th></tr></thead>
         <tbody>{results.items.map((player, index) => <tr key={player.id}>
           <td>{index + 1}</td><th scope="row">{player.playerName}</th>
           <td><strong>{player.goals}</strong></td><td>{player.assists}</td><td>{player.campaigns}</td>

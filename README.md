@@ -57,20 +57,9 @@ The same position rules drive the pitch, eligible-slot highlights, and server va
 
 ### 2. Chemistry and familiarity
 
-Chemistry is calculated in pairs. The engine looks for shared club seasons and national-team editions, giving stronger weight to observed time together on the pitch. Unresolved overlap and roster-only records contribute weaker evidence. If two sources describe the same season, the adapter uses the stronger evidence once. It also discounts seasons far from the two selected card editions.
+The historical score runs from **20 to 100** and uses the full XI as its reference throughout a draft. Shared nationality or the same club across different seasons earns partial credit. The largest group of teammates from a single recorded squad determines the main scoring range. Squad progress, win rate, and additional teammate links determine the score within that range. A complete historical XI in the selected competition earns **90–99** based on its finish, or **100** for a recorded champion. [Scoring rules](frontend/src/config/chemistry.ts) · [Historical results adapter](backend/src/game/engine/chemistry-history.mjs)
 
-At pair level, familiarity follows a saturation curve. In the formulas below, `shared` is the weighted historical overlap, `played` is the number of matches logged together during the campaign, and `matchesPerSeason` and `saturation` are engine parameters.
-
-```text
-experience  = shared + played / matchesPerSeason
-familiarity = 1 − exp(−experience / saturation)
-link        = clamp(1 − (1 − roleFit) × (1 − 0.9 × familiarity) × (1 − affinity)
-                    + partnershipBonus, 0, 1)
-```
-
-`roleFit` accounts for complementary roles and the engine’s player attributes. `affinity` provides a smaller national or language contribution. To rate the XI, the engine weakens links for positional mismatches, prioritizes nearby roles and the central spine, and blends a weighted pitch score with a smaller average across all pairs. It measures and subtracts the formation’s structural bias against a reference 4-3-3. Attack, midfield, and defence therefore receive their own chemistry contribution.
-
-The display maps the calibrated neutral point to **50**, strong familiarity to roughly **90**, and exceptional familiarity to **100**. The simulation uses the raw chemistry against the calibrated neutral point with a capped effect on each team line. Championship results and the on-pitch familiarity evidence serve different parts of the model. [Chemistry engine](backend/src/game/engine/football-engine.mjs) · [Evidence weighting](backend/src/game/engine/adapter.mjs)
+The match engine converts that score into a capped rating adjustment for attack, midfield, and defence. It also accounts for positional fit and the matches the XI has played together in a campaign. The pitch shows links based on the archive’s existing co-play evidence. [Match engine](backend/src/game/engine/football-engine.mjs) · [Evidence weighting](backend/src/game/engine/adapter.mjs)
 
 ### 3. Team ratings and tactics
 
@@ -122,6 +111,8 @@ sqlite3 -readonly backend/db/saved-games.sqlite 'SELECT count(*) FROM stickers;'
 The saved-game snapshot uses replacement browser, session, room, and tournament identifiers. Custom manager and room names are anonymized, and room password hashes and salts are removed. It is an archive for inspection. To keep original ownership and resume active saves across deployments, back up your live database privately and keep `FCA_STATE_FILE` pointed at its persistent location.
 
 The Git repository contains the generated calibration and reference data, the two Ballon d’Or lookup inputs used by the card loader, and the game’s processed preview data. Bulk source downloads for rebuilding the catalogs are managed separately. Historical results and roster coverage vary. The data model distinguishes recorded evidence from estimates and uses fallback ratings when some records are absent. Dataset citations and import details are in the [API contract](API_CONTRACT.md#league-catalogs-and-calibration).
+
+Run `node backend/scripts/engine/export-preview-chemistry.mjs` after updating the SQLite catalogs to refresh the browser-only preview’s chemistry index.
 
 ## Project layout
 

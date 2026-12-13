@@ -2,18 +2,24 @@ import { userFacingError } from '../api/userFacingError';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Lock, Search, Trophy } from 'lucide-react';
 import { gameApi } from '../api';
+import { communityApi } from '../api/community';
+import { useAccount } from '../state/AccountContext';
 import { useGame } from '../state/GameContext';
 import type { AlbumResponse } from '../types/api';
-import type { CompetitionCode, TournamentSticker } from '../types/game';
+import type { AlbumCatalogId, TournamentSticker } from '../types/game';
 import { TeamBadge } from '../components/icons/TeamBadge';
 import { AppDialog } from '../components/overlays/AppDialog';
 import { CupChallengeBadge } from '../components/CupChallengeBadge';
+import { useCatalogChoices } from './RatingsView';
 
 const ALBUM_PAGE_SIZE = 60;
 
 export const AlbumView: React.FC = () => {
-  const { competition, setCompetition, startNewGame, busyAction } = useGame();
-  const [activeTab, setActiveTab] = useState<CompetitionCode>(competition);
+  const { competition, competitionTab, leagueChoice, setCompetition, startNewGame, busyAction } = useGame();
+  const { state: account, setProfileOpen } = useAccount();
+  const catalogChoices = useCatalogChoices();
+  const [activeTab, setActiveTab] = useState<AlbumCatalogId>(competitionTab === 'leagues' ? leagueChoice.id as AlbumCatalogId : competition);
+  const accountId = account?.user?.id;
   const [album, setAlbum] = useState<AlbumResponse | null>(null);
   const [filter, setFilter] = useState<'all' | 'collected' | 'missing'>('all');
   const [search, setSearch] = useState('');
@@ -41,18 +47,19 @@ export const AlbumView: React.FC = () => {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [activeTab, retry]);
+  }, [activeTab, retry, accountId]);
 
   useEffect(() => {
     if (!openedId) return;
     const controller = new AbortController();
-    void gameApi.getTournamentSticker(openedId, controller.signal).then(sticker => {
+    const request = accountId ? communityApi.sticker : gameApi.getTournamentSticker.bind(gameApi);
+    void request(openedId, controller.signal).then(sticker => {
       if (!controller.signal.aborted) setOpenedSticker(sticker);
     }).catch(err => {
       if (!controller.signal.aborted) setStickerError(userFacingError(err, 'Could not open the sticker.'));
     });
     return () => controller.abort();
-  }, [openedId]);
+  }, [openedId, accountId]);
 
   const filteredEntries = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -97,26 +104,30 @@ export const AlbumView: React.FC = () => {
           </h1>
         </div>
 
-        <div className="comp-switcher" role="tablist" aria-label="Competition Sticker Album">
-          {(['worldcup', 'ucl'] as const).map((code) => (
+        <div className="comp-switcher album-catalogs" role="tablist" aria-label="Competition Sticker Album">
+          {catalogChoices.map(({id: code, name}) => (
             <button
               key={code}
               type="button"
               role="tab"
               aria-selected={activeTab === code}
               className="comp-pill"
-              data-comp={code}
+              data-comp={code === 'worldcup' || code === 'ucl' ? code : 'leagues'}
               onClick={() => {
                 setActiveTab(code);
-                setCompetition(code);
+                if (code === 'worldcup' || code === 'ucl') setCompetition(code);
                 setPage(1);
               }}
             >
-              {code === 'worldcup' ? 'World Cup' : 'Champions League'}
+              {name}
             </button>
           ))}
         </div>
       </div>
+      {account?.enabled && !accountId && <div className="surface-card panel-card community-actions">
+        <span>Sign in before starting a campaign to save its stickers to your album.</span>
+        <button type="button" className="btn btn-sm" onClick={() => setProfileOpen(true)}>Sign in</button>
+      </div>}
 
       {/* Summary & Filter Bar */}
       <div
@@ -137,7 +148,7 @@ export const AlbumView: React.FC = () => {
             </div>
             <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
               All {album ? album.totalCount : '—'}{' '}
-              {activeTab === 'ucl' ? 'UEFA clubs' : 'FIFA nations'} from the archive
+              {activeTab === 'worldcup' ? 'nations' : 'clubs'} from the archive
             </div>
           </div>
         </div>
@@ -231,7 +242,7 @@ export const AlbumView: React.FC = () => {
                   <TeamBadge
                     teamCode={item.teamCode}
                     countryCode={item.countryCode}
-                    competition={activeTab}
+                    competition={activeTab === 'worldcup' ? 'worldcup' : 'ucl'}
                     size={28}
                   />
                   {item.collected ? (
@@ -265,7 +276,11 @@ export const AlbumView: React.FC = () => {
                       setStickerError('');
                       setOpenedId(item.stickerId);
                     } else if (item.startingSquadId) {
-                      void startNewGame({ competition: activeTab, mode: 'free', manualSquadId: item.startingSquadId });
+                      const leagueId = activeTab === 'ucl' || activeTab === 'worldcup' ? undefined : activeTab;
+                      const year = Number(item.startingSquadId?.split('/')[1]);
+                      void startNewGame({ competition: activeTab === 'worldcup' ? 'worldcup' : 'ucl', mode: 'free',
+                        manualSquadId: item.startingSquadId, leagueId,
+                        leagueEditionYear: leagueId && leagueId !== 'archive' ? year : undefined });
                     }
                   }}
                 >
@@ -295,7 +310,7 @@ export const AlbumView: React.FC = () => {
               </button>
               <span className="font-mono tabular-nums" style={{ fontSize: '0.84rem', fontWeight: 700 }}>
                 Page {page} of {totalPages} ({filteredEntries.length.toLocaleString()}{' '}
-                {activeTab === 'ucl' ? 'clubs' : 'nations'})
+                {activeTab === 'worldcup' ? 'nations' : 'clubs'})
               </span>
               <button
                 type="button"

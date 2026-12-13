@@ -34,14 +34,14 @@ export function rateLimiter() {
     }
   };
 }
-export async function payload(req) {
-  if(Number(req.headers['content-length'])>LIMIT) fail(413,'INVALID_REQUEST','Request body is too large.');
+export async function payload(req,limit=LIMIT) {
+  if(Number(req.headers['content-length'])>limit) fail(413,'INVALID_REQUEST','Request body is too large.');
   const json=/^application\/json(?:;|$)/i.test(req.headers['content-type']??'');
   const chunks=[];
   let bytes=0;
   for await(const chunk of req.iterator({destroyOnReturn:false})) {
     bytes+=chunk.length;
-    if(bytes>LIMIT) fail(413,'INVALID_REQUEST','Request body is too large.');
+    if(bytes>limit) fail(413,'INVALID_REQUEST','Request body is too large.');
     if(!json) fail(415,'INVALID_REQUEST','Send application/json.');
     chunks.push(chunk);
   }

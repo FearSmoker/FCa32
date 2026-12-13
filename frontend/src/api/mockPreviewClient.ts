@@ -1,4 +1,5 @@
 import { COMPETITIONS_META, FORMATIONS } from '../config/brand';
+import { calculateChemistry, chemistryRatingOffset, SCENARIOS, type SquadSeason } from '../config/chemistry';
 import { canMovePlayer, playsRole } from '../config/positionRules';
 import { PLAYSTYLES } from '../config/tactics';
 import type {
@@ -42,6 +43,12 @@ import type {
   TournamentSticker,
 } from '../types/game';
 import { ApiClientError } from './httpClient';
+
+interface PreviewChemistryIndex {
+  competitions: string[];
+  squads: [string, string, number, number, number, number, number, number, number][];
+  players: Record<string, [string | null, number[]]>;
+}
 
 interface CompetitionStatsMeta {
   competition: CompetitionCode;
@@ -217,6 +224,7 @@ export class MockPreviewClient implements GameApiClient {
   private squadsPromises = new Map<CompetitionCode, Promise<DraftSquad[]>>();
   private editionCardPromises = new Map<string, Promise<Record<string, CompactCardTuple[]>>>();
   private chemBucketPromises = new Map<string, Promise<Record<string, Record<string, number>>>>();
+  private chemistryIndexPromises = new Map<CompetitionCode, Promise<PreviewChemistryIndex>>();
 
   private sessions = new Map<string, DraftSession>();
   private rollCursors = new Map<string, number>();
@@ -316,6 +324,18 @@ export class MockPreviewClient implements GameApiClient {
     return tuples.map((t) => hydrateCard(squad, t));
   }
 
+  private loadChemistryIndex(comp: CompetitionCode, signal?: AbortSignal) {
+    let promise = this.chemistryIndexPromises.get(comp);
+    if (!promise) {
+      promise = this.fetchJson<PreviewChemistryIndex>(`/data/${comp}/lineup-chemistry.json`,signal).catch(error => {
+        this.chemistryIndexPromises.delete(comp);
+        throw error;
+      });
+      this.chemistryIndexPromises.set(comp,promise);
+    }
+    return promise;
+  }
+
   private async loadChemMapForPlayers(
     comp: CompetitionCode,
     playerIds: string[],
@@ -369,7 +389,7 @@ export class MockPreviewClient implements GameApiClient {
         attackRating: null,
         midfieldRating: null,
         defenseRating: null,
-        chemistryScore: 0,
+        chemistryScore: SCENARIOS.NO_CONNECTION.base,
         chemistryBonus: 0,
         activeEdges: [],
       };
@@ -381,10 +401,12 @@ export class MockPreviewClient implements GameApiClient {
         : null;
 
     const pids = filled.map((s) => s.card!.player_id);
-    const chemMap = await this.loadChemMapForPlayers(competition, pids, signal);
+    const [chemMap,index] = await Promise.all([
+      this.loadChemMapForPlayers(competition, pids, signal),
+      this.loadChemistryIndex(competition, signal),
+    ]);
 
     const activeEdges: ActiveSlotChemistryEdge[] = [];
-    let familiarity = 0;
     for (let i = 0; i < filled.length; i += 1) {
       for (let j = i + 1; j < filled.length; j += 1) {
         const a = filled[i];
@@ -394,7 +416,6 @@ export class MockPreviewClient implements GameApiClient {
           chemMap.get(b.card.player_id)?.[a.card.player_id] ?? 0;
         const sameSquad = a.card.squad_id === b.card.squad_id;
         if (shared > 0) {
-          familiarity += 1 - Math.exp(-shared / 7);
           activeEdges.push({
             fromSlotIndex: a.slotIndex,
             toSlotIndex: b.slotIndex,
@@ -408,8 +429,22 @@ export class MockPreviewClient implements GameApiClient {
     }
 
     const ovrAvg = avg(filled) ?? 0;
-    const pairs = filled.length * (filled.length - 1) / 2;
-    const chemScore = pairs ? Math.round(50 + 45 * familiarity / pairs) : 0;
+    const squads = new Map<number, SquadSeason>();
+    const team = [...new Set(pids)].map(playerId => {
+      const [nationality, memberships] = index.players[playerId] ?? [null,[]];
+      for (const id of memberships) {
+        let squad = squads.get(id);
+        if (!squad) {
+          const [squadId, teamId, comp, season, nationalTeam, finishStage, championStage, wins, matchesPlayed] = index.squads[id];
+          squad = {squadId,teamId,competitionId:index.competitions[comp],season,nationalTeam:Boolean(nationalTeam),
+            finishStage,championStage,wins,matchesPlayed,members:[]};
+          squads.set(id,squad);
+        }
+        squad.members.push({playerId});
+      }
+      return {playerId,nationality};
+    });
+    const chemScore = calculateChemistry(team,[...squads.values()],{competitionId:competition,lineupSize:11}).score;
     return {
       filledCount: filled.length,
       totalSlots: 11 as const,
@@ -418,7 +453,7 @@ export class MockPreviewClient implements GameApiClient {
       midfieldRating: avg(filled.filter((s) => s.line === 'MF')) ?? ovrAvg,
       defenseRating: avg(filled.filter((s) => s.line === 'DF' || s.line === 'GK')) ?? ovrAvg,
       chemistryScore: chemScore,
-      chemistryBonus: filled.length === 11 ? Math.round((chemScore - 50) / 10) : 0,
+      chemistryBonus: filled.length === 11 ? Math.round(100 * chemistryRatingOffset(chemScore) * .12) / 100 : 0,
       activeEdges,
     };
   }

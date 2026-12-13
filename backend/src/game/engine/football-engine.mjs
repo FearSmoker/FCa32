@@ -33,6 +33,8 @@
  *   const advice = adviseTactics(team, rival, { competition:'ucl', formations:FORMATION_LIST });  // assistant manager
  */
 
+import { calculateChemistry, chemistryRatingOffset } from '../../../../frontend/src/config/chemistry.ts';
+
 export const CONFIG = {
   chem: {
     nationWeight: 0.7,     // one shared national-team tournament, relative to one club season
@@ -471,6 +473,27 @@ export function teamChemistry(team, { cfg = CONFIG } = {}) {
     defence: raw.defence - off.defence, links: raw.links };
 }
 
+const lineupScores = new WeakMap();
+export function lineupChemistry(players, competitionId) {
+  let scores = lineupScores.get(players);
+  if (!scores) lineupScores.set(players,scores = new Map());
+  if (!scores.has(competitionId)) {
+    const picked = new Map();
+    const squads = new Map();
+    for (const player of players) {
+      if (!player || picked.has(player.pid)) continue;
+      picked.set(player.pid,{playerId:player.pid,nationality:player.chemistryNation});
+      for (const squad of player.squadHistory ?? []) {
+        if (!squads.has(squad)) squads.set(squad,[]);
+        squads.get(squad).push({playerId:player.pid});
+      }
+    }
+    const seasons = Array.from(squads,([squad,members]) => ({...squad,members}));
+    scores.set(competitionId,calculateChemistry([...picked.values()],seasons,{competitionId,lineupSize:11}).score);
+  }
+  return scores.get(competitionId);
+}
+
 /** Map the engine's familiarity scale onto a meter where 50 has zero rating effect. */
 export function chemistryMeter(score, neutral) {
   const strong = neutral + 23;
@@ -586,8 +609,17 @@ function baseParts(team, competition, cfg) {
   const eff = team.players.map((p, i) => p.ovr + positionPenalty(p, slots[i].pos));
   const bodies = presenceEdge(team.formation, cfg);
   const chem = teamChemistry(team, { cfg });
-  const chemBonus = score =>
-    clamp((score - cfg.chem.neutral) * cfg.chem.pointsPerChem, -cfg.chem.cap, cfg.chem.cap) * comp.chemWeight;
+  const historicalChemistry = team.chemistryCompetition && !cfg.useLegacyChemistry
+    ? lineupChemistry(team.players,team.chemistryCompetition) : undefined;
+  // Express the historical score in the match model's rating units. Keep the
+  // old line balance and the extra cohesion earned from playing together.
+  const beforeCampaign = historicalChemistry !== undefined && team.matchesTogether
+    ? teamChemistry({...team,matchesTogether:0},{cfg}).score : chem.score;
+  const chemBonus = score => {
+    const delta = historicalChemistry === undefined ? score - cfg.chem.neutral
+      : chemistryRatingOffset(historicalChemistry) + (score - beforeCampaign);
+    return clamp(delta * cfg.chem.pointsPerChem,-cfg.chem.cap,cfg.chem.cap) * comp.chemWeight;
+  };
   const quality = idx => {
     let s = 0, w = 0;
     slots.forEach((sl, i) => { s += LINE[sl.pos][idx] * eff[i]; w += LINE[sl.pos][idx]; });
@@ -599,7 +631,7 @@ function baseParts(team, competition, cfg) {
     midfield: { quality: quality(1), presence: bodies[1], chemistry: chemBonus(chem.midfield) },
     defence:  { quality: quality(2) * (1 - ks) + eff[0] * ks, presence: bodies[2] * (1 - ks),
                 chemistry: chemBonus(chem.defence) * (1 - ks) },
-    keeper: eff[0], chem, ks,
+    keeper: eff[0], chem, historicalChemistry, ks,
   };
 }
 function withFit(base, fit, cfg) {
@@ -618,7 +650,7 @@ export function explainRatings(team, competition = 'ucl', { cfg = CONFIG } = {})
   const base = baseParts(team, competition, cfg);
   const fit = styleFitParts(team, cfg);
   const lines = withFit(base, fit.total, cfg);
-  return { ...lines, keeper: base.keeper, chem: base.chem, styleFit: fit.total, fit };
+  return { ...lines, keeper: base.keeper, chem: base.chem, historicalChemistry: base.historicalChemistry, styleFit: fit.total, fit };
 }
 
 /**
@@ -641,7 +673,8 @@ export function teamRatings(team, competition = 'ucl', { cfg = CONFIG } = {}) {
     const rosterWeight=historical.rosterWeight??0;
     for(const line of Object.keys(r)) r[line]=baseline[line]*(1-rosterWeight)+r[line]*rosterWeight;
   }
-  return { ...r, overall: strength(r, cfg), chemistry: x.chem.score, styleFit: x.styleFit, fit: x.fit, links: x.chem.links,
+  return { ...r, overall: strength(r, cfg), chemistry: x.chem.score, historicalChemistry: x.historicalChemistry,
+    styleFit: x.styleFit, fit: x.fit, links: x.chem.links,
     parts: { attack: x.attack, midfield: x.midfield, defence: x.defence } };
 }
 

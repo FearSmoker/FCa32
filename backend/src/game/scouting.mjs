@@ -33,12 +33,13 @@ export function historicalOutcomes(archive,mindset,playstyle) {
   return {aggregate:stored.aggregate,profile:stored.profiles.get(mindset+'|'+playstyle)};
 }
 
-export function practiceFixture(archive, draft, league) {
+export function practiceFixture(archive, draft, league, useLegacyChemistry=false) {
   const {sessionId,teamName,featuredSquad,formation,slots,style,playstyle}=draft;
   const seed=draft.seed+'|practice', id='friendly';
   const competition=draft.engineCompetition??engineCompetition(archive.code);
   const base=engineConfig(competition,draft.simulationPreset,undefined,draft.season?.editionYear);
   const cfg=league?legacyLeagueConfig(base,league):base;
+  cfg.useLegacyChemistry=useLegacyChemistry;
   const home=draft.historicalClub?historicalClubTeam(archive,featuredSquad):
     makeTeam(archive,{id:sessionId,name:teamName,code:featuredSquad.team_code,
     country:featuredSquad.country_code,edition:'Draft XI',formation,matchesTogether:draft.seasonCarry?.matchesTogether},

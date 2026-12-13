@@ -31,7 +31,8 @@ export function historicalClubTeam(archive, squad) {
     id:squad.squad_id+'/role-'+(i+1),pid:squad.squad_id+'/role-'+(i+1),name:squad.team_name,
     year:squad.edition_year,ovr:78,pos:[pos],history:[],anonymous:true,
   }));
-  const plan={name:squad.team_name,formation:shape,players,historicalStrength:{...strength,rosterWeight:.3*named/11},
+  const plan={name:squad.team_name,formation:shape,players,chemistryCompetition:archive.code,
+    historicalStrength:{...strength,rosterWeight:.3*named/11},
     ...engineTactics(recorded.mindset,recorded.playstyle)};
   return {...summary,plan,ovr:players.reduce((sum,p)=>sum+p.ovr,0)/11,canAdapt:false,
     tacticsSource:named?'Partial historical lineup and results':'Modelled from historical club results',

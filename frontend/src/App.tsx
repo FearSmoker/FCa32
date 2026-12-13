@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { AlertCircle, RotateCcw, X } from 'lucide-react';
 import { AppDialog } from './components/overlays/AppDialog';
 import { AppHeader } from './components/layout/AppHeader';
@@ -7,6 +7,8 @@ import { FriendsLobbyDialog } from './components/overlays/FriendsLobbyDialog';
 import { HowToPlayDialog } from './components/overlays/HowToPlayDialog';
 import { PlayerDossierDialog } from './components/overlays/PlayerDossierDialog';
 import { RatingDisputeDialog } from './components/overlays/RatingDisputeDialog';
+import { ProfileDialog } from './components/overlays/ProfileDialog';
+import { AccountProvider, useAccount } from './state/AccountContext';
 import { GameProvider, useGame } from './state/GameContext';
 import { AlbumView } from './views/AlbumView';
 import { ArchiveView } from './views/ArchiveView';
@@ -14,6 +16,7 @@ import { DraftArenaView } from './views/DraftArenaView';
 import { FreeModeView } from './views/FreeModeView';
 import { HomeView } from './views/HomeView';
 import { LeagueSetupView } from './views/LeagueSetupView';
+import { RatingsView } from './views/RatingsView';
 import { ScorersView } from './views/ScorersView';
 import { SimulationView } from './views/SimulationView';
 import { SummaryStickerView } from './views/SummaryStickerView';
@@ -21,7 +24,14 @@ import { SummaryStickerView } from './views/SummaryStickerView';
 const AppContent: React.FC = () => {
   const { view, competitionTab, draftForCompetition: session, room, errorMessage, clearError, setView, t, draftSetupStep,
     chooseDraftMode, chooseTacticsPolicy,
-    cancelDraftMode, busyAction, resetDraft, freeModeOpen, setFreeModeOpen, setFriendsLobbyMode } = useGame();
+    cancelDraftMode, busyAction, resetDraft, freeModeOpen, setFreeModeOpen, setFriendsLobbyMode, refreshBootstrap } = useGame();
+  const accountId = useAccount().state?.user?.id;
+  const previousAccountId = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (previousAccountId.current === accountId) return;
+    previousAccountId.current = accountId;
+    void refreshBootstrap();
+  }, [accountId, refreshBootstrap]);
 
   return (
     <div className="app-shell">
@@ -81,9 +91,11 @@ const AppContent: React.FC = () => {
         {view === 'draft' && <DraftArenaView key={`${competitionTab}:${session?.seed ?? ''}`} />}
         {view === 'simulation' && <SimulationView />}
         {view === 'sticker' && <SummaryStickerView />}
-        {view === 'album' && <AlbumView />}
+        {view === 'album' && <AlbumView key={accountId ?? 'guest'} />}
         {view === 'archive' && <ArchiveView />}
-        {view === 'scorers' && <ScorersView />}
+        {view === 'scorers' && <ScorersView key={accountId ?? 'guest'} />}
+        {view === 'ratings' && <RatingsView key={'community:' + (accountId ?? 'guest')} />}
+        {view === 'rating-review' && <RatingsView key={'review:' + (accountId ?? 'guest')} review />}
       </main>
 
       <footer
@@ -169,6 +181,7 @@ const AppContent: React.FC = () => {
       <HowToPlayDialog />
       <FriendsLobbyDialog />
       <RatingDisputeDialog />
+      <ProfileDialog />
     </div>
   );
 };
@@ -176,7 +189,7 @@ const AppContent: React.FC = () => {
 export function App() {
   return (
     <GameProvider>
-      <AppContent />
+      <AccountProvider><AppContent /></AccountProvider>
     </GameProvider>
   );
 }

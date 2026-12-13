@@ -23,7 +23,7 @@ import type {
   TournamentSticker,
 } from '../types/game';
 
-export type AppView = 'home' | 'league-setup' | 'free' | 'draft' | 'simulation' | 'sticker' | 'album' | 'archive' | 'scorers';
+export type AppView = 'home' | 'league-setup' | 'free' | 'draft' | 'simulation' | 'sticker' | 'album' | 'archive' | 'scorers' | 'ratings' | 'rating-review';
 
 export type PlaybackMode = 'manual' | 'automatic';
 type PublishedSimulation = { snapshot: SimulationSnapshot; sticker: TournamentSticker | null };
@@ -136,7 +136,10 @@ function getDraftSetupStep(options: Parameters<GameContextValue['startNewGame']>
 const GameContext = createContext<GameContextValue | null>(null);
 
 export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [view, setView] = useState<AppView>('home');
+  const [view, setView] = useState<AppView>(() => {
+    const community = new URLSearchParams(location.search).get('community');
+    return community === 'review' ? 'rating-review' : community === 'ratings' ? 'ratings' : 'home';
+  });
   const [competitionTab, setCompetitionTab] = useState<CompetitionTab>('worldcup');
   const competition = competitionTab === 'leagues' ? 'ucl' : competitionTab;
   const [leagueChoice, setLeagueChoice] = useState<LeagueChoice>(DEFAULT_LEAGUE_CHOICE);
@@ -518,7 +521,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     if (!gameApi.getSession) return;
     const saved = readRecentSession();
-    if (!saved || new URLSearchParams(location.search).has('room')) return;
+    const route = new URLSearchParams(location.search);
+    if (!saved || route.has('room') || ['review', 'ratings'].includes(route.get('community') ?? '')) return;
     const controller = new AbortController();
     const { signal } = controller;
     void gameApi.getSession(saved.id, signal).then(async draft => {

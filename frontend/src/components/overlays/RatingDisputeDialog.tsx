@@ -3,15 +3,18 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { gameApi } from '../../api';
 import { useGame } from '../../state/GameContext';
+import { useAccount } from '../../state/AccountContext';
 import type { SubmitDisputeRequest } from '../../types/api';
 import { AppDialog } from './AppDialog';
 
 export const RatingDisputeDialog: React.FC = () => {
   const { disputeTargetCard, setDisputeTargetCard, session, sticker, setInspectedCard } = useGame();
+  const {state: account, setProfileOpen} = useAccount();
   const [selectedCardId, setSelectedCardId] = useState<string>('');
   const [category, setCategory] = useState<SubmitDisputeRequest['reasonCategory']>('ovr_too_low');
   const [suggestedOvr, setSuggestedOvr] = useState<string>('');
   const [comment, setComment] = useState('');
+  const [evidenceUrl, setEvidenceUrl] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -19,17 +22,20 @@ export const RatingDisputeDialog: React.FC = () => {
   useEffect(() => {
     if (disputeTargetCard) {
       setSelectedCardId(disputeTargetCard.card_id);
-      setSuggestedOvr(String(disputeTargetCard.ovr));
+      setSuggestedOvr('');
       setSubmitted(false);
       setError('');
       setComment('');
+      setEvidenceUrl('');
     }
   }, [disputeTargetCard]);
 
-  const availableCards = sticker?.lineup.map((l) => l.card) ??
+  const sourceCards = sticker?.lineup.map((l) => l.card) ??
     session?.slots.filter((s) => s.card !== null).map((s) => s.card!) ??
     (disputeTargetCard ? [disputeTargetCard] : []);
 
+  const availableCards = disputeTargetCard && !sourceCards.some(card => card.card_id === disputeTargetCard.card_id)
+    ? [disputeTargetCard, ...sourceCards] : sourceCards;
   const activeCard =
     availableCards.find((c) => c.card_id === selectedCardId) ?? disputeTargetCard;
 
@@ -45,6 +51,7 @@ export const RatingDisputeDialog: React.FC = () => {
         suggestedOvr: suggestedOvr ? Number(suggestedOvr) : undefined,
         reasonCategory: category,
         comment: comment.trim(),
+        evidenceUrl: evidenceUrl.trim() || undefined,
       });
       setSubmitted(true);
     } catch (error) {
@@ -87,9 +94,8 @@ export const RatingDisputeDialog: React.FC = () => {
               id="disp-card"
               value={activeCard?.card_id ?? ''}
               onChange={(e) => {
-                const next = availableCards.find((c) => c.card_id === e.target.value);
                 setSelectedCardId(e.target.value);
-                if (next) setSuggestedOvr(String(next.ovr));
+                setSuggestedOvr('');
               }}
               style={{
                 inlineSize: '100%',
@@ -176,7 +182,18 @@ export const RatingDisputeDialog: React.FC = () => {
             />
           </div>
 
+          {account?.enabled && <label className="community-form-field">
+            Evidence link
+            <input type="url" maxLength={500} placeholder="https://…" value={evidenceUrl}
+              onChange={event => setEvidenceUrl(event.target.value)} />
+          </label>}
           {error && <p role="alert">{error}</p>}
+          {account?.enabled && !account.user && <div className="community-actions">
+            <span>Up to five guest submissions per browser.</span>
+            <button type="button" className="btn btn-sm" onClick={() => {setDisputeTargetCard(null);setProfileOpen(true);}}>
+              Sign in
+            </button>
+          </div>}
           <div className="room-input-row">
             {activeCard ? (
               <button

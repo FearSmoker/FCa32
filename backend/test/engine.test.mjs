@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Archive } from '../src/db/catalog.mjs';
+import { loadLeagues } from '../src/db/leagues.mjs';
 import { createTournament, leagueSchedule, roomCapacity, validStart } from '../src/game/tournament.mjs';
 import { opponents, rng, simulateMatch, telemetry } from '../src/game/simulation.mjs';
-import { chemistryMeter, pairChemistry, teamChemistry } from '../src/game/engine/football-engine.mjs';
+import { chemistryMeter, lineupChemistry, pairChemistry, teamChemistry, teamRatings } from '../src/game/engine/football-engine.mjs';
 import { engineCard, engineConfig, engineTeam, formations, prepareHistories } from '../src/game/engine/adapter.mjs';
 import { FORMATIONS } from '../../frontend/src/config/brand.ts';
+import { calculateChemistry } from '../../frontend/src/config/chemistry.ts';
 
 test('formations contain eleven distinct slots and one keeper',()=>{
   for(const f of Object.values(FORMATIONS)) {
@@ -233,23 +235,99 @@ test('the engine respects live pitch roles and joins verified club and national 
     const setup = {formation:'4-3-3',style:'balanced',playstyle:'mid_block'};
     const cfg = engineConfig('worldCup');
     const team = engineTeam(world,'Argentina',setup.formation,slots,setup.style,setup.playstyle);
+    assert.equal(telemetry(world,[],setup).chemistryScore,20);
+    assert.equal(telemetry(world,slots.slice(0,1),setup).chemistryScore,20);
     const messi = team.players[10];
     assert.ok(pairChemistry(messi,team.players[7],{cfg}).seasons > pairChemistry(messi,team.players[8],{cfg}).seasons);
     const observed = telemetry(world,slots,setup);
     assert.equal(observed.activeEdges.length,55);
-    assert.ok(observed.chemistryScore>=88&&observed.chemistryScore<=92);
+    assert.equal(observed.chemistryScore,98.9);
     assert.ok(observed.chemistryBonus>2.5&&observed.chemistryBonus<4);
-    const strangers = {...team,players:team.players.map(player=>({...player,history:[]}))};
-    assert.ok(observed.chemistryScore - chemistryMeter(teamChemistry(strangers,{cfg}).score,cfg.chem.neutral)>=20);
+    const differentOutfieldGkp = slots.map(slot => slot.card.position === 'GK' ? slot : {
+      ...slot,card:{...slot.card,goalkeeping:slot.card.goalkeeping === 99 ? 1 : 99},
+    });
+    assert.deepEqual(telemetry(world,differentOutfieldGkp,setup),observed);
+    const strangers = {...team,players:team.players.map(player=>({...player,history:[],squadHistory:[],chemistryNation:undefined}))};
+    const ratings = plan=>teamRatings(plan,'worldCup',{cfg});
+    assert.equal(ratings(strangers).historicalChemistry,20);
+    assert.ok(ratings(team).parts.attack.chemistry>ratings(strangers).parts.attack.chemistry);
+    assert.ok(ratings({...team,matchesTogether:38}).parts.attack.chemistry>ratings(team).parts.attack.chemistry);
     const outOfPosition = {...team,players:[messi,...team.players.slice(1,10),team.players[0]]};
     assert.ok(teamChemistry(outOfPosition,{cfg}).score < teamChemistry(team,{cfg}).score);
+    assert.equal(ratings(outOfPosition).historicalChemistry,observed.chemistryScore);
     const match = simulateMatch({id:'a',name:'Argentina',plan:team},{id:'b',name:'Mixed XI',plan:strangers},
       {id:'comparison',seed:'chemistry-meter',competition:'worldCup',cfg});
     assert.equal(match.metrics.home.chemistry,observed.chemistryScore);
+    assert.equal(match.metrics.away.chemistry,20);
+    const oldMatch = simulateMatch({id:'a',name:'Argentina',plan:team},{id:'b',name:'Mixed XI',plan:strangers},
+      {id:'comparison',seed:'chemistry-meter',competition:'worldCup',cfg:{...cfg,useLegacyChemistry:true}});
+    assert.equal(oldMatch.metrics.home.chemistry,chemistryMeter(teamChemistry(team,{cfg}).score,cfg.chem.neutral));
     assert.equal(chemistryMeter(cfg.chem.neutral,cfg.chem.neutral),50);
     assert.equal(chemistryMeter(84.99,cfg.chem.neutral),99);
     assert.equal(chemistryMeter(85,cfg.chem.neutral),100);
   } finally {
     for(const archive of archives) archive.db.close();
+  }
+});
+
+test('historical chemistry matches the supplied examples and uses eleven places during picks',()=>{
+  const ids=Array.from({length:11},(_,i)=>'p'+i);
+  const strangers=ids.map(playerId=>({playerId}));
+  const countrymen=ids.map(playerId=>({playerId,nationality:'IN'}));
+  const squad=(members,finishStage,wins,overrides)=>({
+    squadId:'s1',teamId:'t1',competitionId:'c1',season:2025,finishStage,
+    championStage:5,wins,matchesPlayed:7,members:members.map(playerId=>({playerId})),...overrides,
+  });
+  const score=(squads,team=strangers)=>calculateChemistry(team,squads).score;
+  assert.equal(score([]),20);
+  assert.equal(score([],countrymen),27.3);
+  assert.equal(score([squad(ids.slice(0,6),0,0)]),61.4);
+  assert.equal(score([squad(ids.slice(0,6),5,7)]),63.9);
+  assert.equal(score([squad(ids.slice(0,6),5,7)],countrymen),66.8);
+  assert.equal(score([squad(ids.slice(0,10),5,7)]),82.6);
+  assert.equal(score([squad(ids,0,0)]),90);
+  assert.equal(score([squad(ids,4,5)]),98.7);
+  assert.equal(score([squad(ids,5,7)]),100);
+  const pair=calculateChemistry(strangers.slice(0,2),[squad(ids,5,7)],{lineupSize:11,competitionId:'c1'});
+  assert.equal(pair.scenario,'SCATTERED');
+  assert.equal(pair.totalPairs,55);
+  assert.equal(pair.linkedPairs,1);
+  assert.equal(calculateChemistry(strangers,[squad(ids,5,7)],{competitionId:'c2'}).scenario,'ALL_CONNECTED');
+  const differentClubSeasons=[squad([ids[0]],0,0),squad([ids[1]],0,0,{season:2026})];
+  assert.ok(score(differentClubSeasons)>20);
+  assert.equal(score(differentClubSeasons.map(item=>({...item,nationalTeam:true}))),20);
+  const recorded=squad(ids,5,7);
+  recorded.members.at(-1).appearances=0;
+  assert.equal(calculateChemistry(strangers,[recorded]).scenario,'NEAR_FULL');
+});
+
+test('catalog chemistry distinguishes champions, early exits and in-progress seasons',()=>{
+  const ucl=new Archive('ucl'), world=new Archive('worldcup');
+  const leagues=loadLeagues(ucl);
+  const archives=[...new Set([ucl,world,...Array.from(leagues.values(),league=>league.archive)])];
+  try {
+    prepareHistories(archives);
+    const score=(archive,year,teamId)=>{
+      const squad=archive.squads.find(s=>s.edition_year===year&&s.team_id===teamId);
+      const players=archive.roster(squad).filter(card=>card.appearances>0).slice(0,11).map(card=>engineCard(archive,card));
+      assert.equal(players.length,11,squad.squad_id);
+      return lineupChemistry(players,archive.code);
+    };
+    assert.equal(score(world,2022,'wc:T-03'),100); // Argentina's shootout win
+    assert.equal(score(world,2022,'wc:T-30'),98.7); // France
+    assert.equal(score(world,1950,'wc:T-84'),100); // Uruguay's final group
+    assert.equal(score(world,2022,'wc:T-12'),90); // Canada's group exit
+    assert.equal(score(ucl,2005,'uefa:7889'),100); // Liverpool's shootout win
+    assert.equal(score(ucl,1974,'uefa:50037'),100); // Bayern's final replay
+    for(const archive of archives.filter(item=>item.clubTactics)) {
+      const champion=archive.db.prepare('SELECT champion_id FROM editions WHERE edition_year=2025').get();
+      assert.equal(score(archive,2025,champion.champion_id),100,archive.code);
+      const leader=archive.db.prepare('SELECT team_id FROM edition_teams WHERE edition_year=2027 ORDER BY points DESC LIMIT 1').get();
+      const ongoing=score(archive,2027,leader.team_id);
+      assert.ok(ongoing>=90&&ongoing<92,archive.code+' '+ongoing);
+      if (archive.code==='serie-a') assert.ok(score(archive,2005,'tm:506')<100); // Vacated title
+    }
+  } finally {
+    for (const archive of archives) archive.db.close();
   }
 });

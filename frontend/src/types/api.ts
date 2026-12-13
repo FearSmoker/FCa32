@@ -1,4 +1,5 @@
 import type {
+  AlbumCatalogId,
   AlbumStickerEntry,
   CompetitionCode,
   CompetitionOverview,
@@ -34,7 +35,10 @@ export interface ApiErrorPayload {
     | 'NETWORK_ERROR'
     | 'SERVER_ERROR' | 'RATE_LIMITED' | 'ROOM_FULL' | 'ROOM_NOT_FOUND' | 'ROOM_PASSWORD'
     | 'UNAUTHORIZED' | 'HOST_ONLY' | 'INVALID_STATE' | 'SIMULATION_NOT_STARTED' | 'NOT_FOUND' | 'SQUAD_NOT_FOUND'
-    | 'STALE_DRAFT' | 'TEAM_NAME_TAKEN' | 'PLAYBACK_IN_PROGRESS' | 'ROOM_LOCKED' | 'NOT_YOUR_TURN' | 'DRAFT_SETUP_LOCKED';
+    | 'STALE_DRAFT' | 'TEAM_NAME_TAKEN' | 'PLAYBACK_IN_PROGRESS' | 'ROOM_LOCKED' | 'NOT_YOUR_TURN' | 'DRAFT_SETUP_LOCKED'
+    | 'COMMUNITY_DISABLED' | 'COMMUNITY_UNAVAILABLE' | 'GUEST_LIMIT' | 'HANDLE_SET' | 'HANDLE_TAKEN'
+    | 'LINK_EXPIRED' | 'MAIL_UNAVAILABLE' | 'REVIEW_CHANGED' | 'REVIEW_FORBIDDEN' | 'SIGN_IN_REQUIRED'
+    | 'SIGN_IN_UNAVAILABLE' | 'STICKER_NOT_FOUND' | 'SUGGESTION_NOT_FOUND' | 'SUGGESTION_REVIEWED';
   message: string;
   details?: Record<string, unknown>;
 }
@@ -207,6 +211,7 @@ export type PracticeResponse = {
 );
 
 export interface SubmitDisputeRequest {
+  evidenceUrl?: string;
   sessionId?: string;
   cardId: string;
   suggestedOvr?: number;
@@ -231,7 +236,7 @@ export interface ArchiveSquadsQuery {
   pageSize?: number;
 }
 
-export type ScorerCompetition = CompetitionCode | 'all';
+export type ScorerCompetition = AlbumCatalogId | 'all';
 
 export interface ScorersResponse {
   items: Array<{ id: string; playerName: string; goals: number; assists: number; campaigns: number }>;
@@ -264,7 +269,7 @@ export interface ArchiveSquadDetailResponse {
 }
 
 export interface AlbumResponse {
-  competition: CompetitionCode;
+  competition: AlbumCatalogId;
   collectedCount: number;
   totalCount: number;
   entries: AlbumStickerEntry[];
@@ -352,7 +357,7 @@ export interface GameApiClient {
   nextSeason?(id: string): Promise<DraftSession>;
 
   /** Fetch Sticker Album progress */
-  getAlbum(competition: CompetitionCode, signal?: AbortSignal): Promise<AlbumResponse>;
+  getAlbum(competition: AlbumCatalogId, signal?: AbortSignal): Promise<AlbumResponse>;
   getScorers(competition: ScorerCompetition, signal?: AbortSignal): Promise<ScorersResponse>;
 
   /** Browse/search squads in the dataset archive */

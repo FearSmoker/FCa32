@@ -5,6 +5,7 @@ import { PLAYSTYLES } from '../../../frontend/src/config/tactics.ts';
 import { canMovePlayer } from '../../../frontend/src/config/positionRules.ts';
 import { Archive, completed, normalize } from '../db/catalog.mjs';
 import { createCupRecaps } from '../db/cupRecaps.mjs';
+import { createCommunity } from '../db/community.mjs';
 import { loadLeagues, publicLeague, publicLeagueCatalog, selectLeagueEdition } from '../db/leagues.mjs';
 import { Store, decode } from '../db/store.mjs';
 import { assignRoles, playsRole } from '../game/positions.mjs';
@@ -32,7 +33,7 @@ function draftSetupLocked(s) {
 }
 
 function draftResponse(s,archive) {
-  const {practice,seasonCarry,completedTournamentId,...publicDraft}=s;
+  const {practice,seasonCarry,completedTournamentId,accountUserId,...publicDraft}=s;
   if(archive&&s.mode==='free'&&!publicDraft.freeSquads?.length) {
     const shortlist=savedFreeSquads(archive,s);
     if(shortlist.length) publicDraft.freeSquads=shortlist;
@@ -386,7 +387,7 @@ function sticker(archive,t,s) {
   const scored=[...tally.values()].filter(x=>x.goals).sort((a,b)=>b.goals-a.goals||a.playerName.localeCompare(b.playerName));
   const isChampion=t.engine.championId===s.sessionId;
   const featured=s.featuredSquad;
-  return {stickerId:s.sessionId,seedNumber:s.seedNumber,competition:s.competition,leagueId:s.season?.editionYear?s.season.id:undefined,season:s.season?.edition,stickerNumber:archive.teams.findIndex(x=>x.team_id===featured.team_id)+1,
+  return {stickerId:s.sessionId,seedNumber:s.seedNumber,competition:s.competition,leagueId:s.season?.id,season:s.season?.edition,stickerNumber:archive.teams.findIndex(x=>x.team_id===featured.team_id)+1,
     totalStickersInAlbum:archive.teams.length,featuredTeamName:featured.team_name,featuredTeamCode:featured.team_code,
     featuredCountryCode:featured.country_code,featuredEdition:featured.edition,...record,isChampion,
     ...leagueFinish(t.engine,s.sessionId),finishLabel:t.engine.season?undefined:cupFinish(t.engine,s.sessionId),
@@ -403,7 +404,7 @@ function sticker(archive,t,s) {
       isGoldenHighlight:slot.card.legend}))};
 }
 
-export function createGameRoutes({statePath, clock, limit, recapOptions, leagueDefinitions}) {
+export function createGameRoutes({statePath, clock, limit, recapOptions, communityOptions, leagueDefinitions}) {
   const archives={ucl:new Archive('ucl'),worldcup:new Archive('worldcup')};
   const leagues=loadLeagues(archives.ucl,leagueDefinitions);
   prepareHistories([...new Set([...Object.values(archives),...Array.from(leagues.values(),league=>league.archive)])]);
@@ -429,10 +430,13 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, leagueD
   const capacityForRoom=room=>Math.min(roomCapacity(room.start),room.season?.teamCount??Infinity);
   const store=new Store(statePath,clock);
   const recaps=createCupRecaps(store.db,recapOptions);
+  const community=createCommunity(store.db,{clock,limit,...communityOptions});
   const hashRoomPassword=roomPasswordHasher();
   const comp=value=>one(value,Object.keys(archives),'competition');
   const archive=value=>archives[comp(value)];
   const catalog=value=>(Object.hasOwn(archives,value)?archives[value]:null)??leagues.get(value)?.archive;
+  const communityLookup={catalog,card:id=>catalog(id.split('/')[0])?.findCard(id),
+    squad:id=>catalog(id.split('/')[0])?.byId.get(id)};
   const date=()=>now().slice(0,10);
   const daily=code=>({challengeId:`daily-${code}-${date()}`,competition:code,dateUtc:date(),
     title:code==='ucl'?'European Royalty':'Global XI',subtitle:'Today’s shared draft sequence.',
@@ -477,20 +481,20 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, leagueD
     if(room.status!=='lobby') fail(409,errors.state,'This tournament has already started.');
     if(room.members.length>=capacityForRoom(room)) fail(409,'ROOM_FULL','This room is full.');
   }
-  function addRoomSeat(room,owner,input) {
+  function addRoomSeat(room,owner,input,accountUserId) {
     checkRoomSeat(room);
     const teamName=needsReady(room)?'':str(input.teamName,'team name',40)||`Manager ${room.members.length+1}`;
     if(teamName&&room.members.some(m=>normalize(store.memberDraft(m.sessionId).teamName)===normalize(teamName)))
       fail(409,'TEAM_NAME_TAKEN','This team name is already in use.');
     const league=draftLeague(room);
     const s=session(league?.archive??archives[room.competition],{...room,mode:room.mode==='free'?'free':'friends'},{...leagueSetup(league),teamName,
-      seed:sha(room.seed+'|'+owner),friendRoomCode:room.roomCode});
+      seed:sha(room.seed+'|'+owner),friendRoomCode:room.roomCode,accountUserId});
     store.save(s,owner);
     room.members.push({owner,sessionId:s.sessionId});
     store.saveRoom(room);
     return roomView(room,owner);
   }
-  async function createRoom(body,owner,ip) {
+  async function createRoom(body,owner,ip,accountUserId) {
     limit('room-create:'+ip,12,60_000);
     const competition=comp(body.competition), start=body.start??'full';
     const league=requestedLeague(body,competition);
@@ -511,10 +515,10 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, leagueD
       do {roomCode=Array.from({length:7},()=> 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[randomInt(32)]).join('');}
       while(store.room(roomCode)||store.tournament(roomCode));
       return addRoomSeat({roomCode,roomName,competition,start,mode,pickSeconds,...settings,...leagueSetup(league),simulationPreset,editableTactics,
-        seed:randomBytes(9).toString('hex'),host:owner,status:'lobby',members:[],salt,passwordHash},owner,body);
+        seed:randomBytes(9).toString('hex'),host:owner,status:'lobby',members:[],salt,passwordHash},owner,body,accountUserId);
     });
   }
-  async function joinRoom(code,owner,body,ip) {
+  async function joinRoom(code,owner,body,ip,accountUserId) {
     limit('join:'+ip,45,60_000);
     const lobby=store.room(code);
     if(!lobby) fail(404,'ROOM_NOT_FOUND','No room matches that code.');
@@ -532,7 +536,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, leagueD
       if(!room||room.salt!==lobby.salt||room.passwordHash!==lobby.passwordHash)
         fail(404,'ROOM_NOT_FOUND','No room matches that code.');
       if(room.members.some(member=>member.owner===owner)) return roomView(room,owner);
-      return addRoomSeat(room,owner,body);
+      return addRoomSeat(room,owner,body,accountUserId);
     });
   }
   function setTurn(room,after=-1) {
@@ -612,7 +616,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, leagueD
     store.saveRoom(room);
     return {room:roomView(room,owner),draft:draftResponse(draft)};
   }
-  function restartRoomDraft(room,owner) {
+  function restartRoomDraft(room,owner,accountUserId) {
     const index=room.members.findIndex(member=>member.owner===owner);
     const old=store.session(room.members[index].sessionId,owner);
     if(old.status!=='ready_to_simulate'||old.draftedPlayerIds.length!==11||
@@ -621,7 +625,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, leagueD
     const fresh=session(draftArchive(old),{...old,seed:undefined,difficulty:room.difficulty,manualSquadId:undefined,
       freeSquadIds:old.freeSquads?.map(squad=>squad.squad_id)},{
       ...leagueSetup(draftLeague(old)),sessionId:old.sessionId,friendRoomCode:room.roomCode,
-      draftRevision:old.draftRevision+1,setupLocked:true,
+      draftRevision:old.draftRevision+1,setupLocked:true,accountUserId,
     });
     store.removeDraft(old.sessionId);
     store.save(fresh,owner);
@@ -667,7 +671,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, leagueD
     }
     return {left:true};
   }
-  function buildCampaign(s,members,seed,start,tacticChanges) {
+  function buildCampaign(s,members,seed,start,tacticChanges,engineVersion) {
     const a=draftArchive(s);
     const humans=members.map(member=>{
       const draft=member.archiveDraft??store.session(member.sessionId,member.owner);
@@ -682,8 +686,8 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, leagueD
       return choice&&engineTactics(choice.style,choice.playstyle);
     }):undefined;
     return s.season
-      ? createLeague(draftLeague(s),humans,seed,s.simulationPreset,s.seasonCarry,planAt)
-      : createTournament(a,humans,start,seed,s.simulationPreset,planAt);
+      ? createLeague(draftLeague(s),humans,seed,s.simulationPreset,s.seasonCarry,planAt,engineVersion)
+      : createTournament(a,humans,start,seed,s.simulationPreset,planAt,engineVersion);
   }
   function kickoff(s,owner,revision,ip) {
     const room=s.friendRoomCode?requireRoom(s.friendRoomCode,owner):null;
@@ -732,6 +736,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, leagueD
       store.save(s,member.owner);
       const result=sticker(leagues.get(s.season?.id)?.archive??archives[s.competition],t,s);
       store.db.prepare('INSERT OR IGNORE INTO stickers VALUES(?,?,?,?,?)').run(s.sessionId,member.owner,s.season?.editionYear?s.season.id:s.competition,s.featuredSquad.team_id,JSON.stringify(result));
+      community.saveSticker(s.accountUserId,s.season?.id??s.competition,s.featuredSquad.team_id,result);
     }
     if(room) room.status='completed';
     if(!t.engine.season) recaps.record(t);
@@ -777,7 +782,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, leagueD
       const inputs=t.members.map(member=>member.departed?{...member,archiveDraft:t.departedDrafts?.[member.sessionId]}:member);
       if(inputs.some(member=>member.departed&&!member.archiveDraft))
         fail(409,'TACTICS_LOCKED','The original campaign lineup is unavailable.');
-      const engine=buildCampaign(s,inputs,t.seed,t.engine.start,changes);
+      const engine=buildCampaign(s,inputs,t.seed,t.engine.start,changes,t.engine.engineVersion??1);
       const earlierMatches=engine=>engine.rounds.slice(0,round).map(day=>day.matches.map(({pitch,...match})=>match));
       if(JSON.stringify(earlierMatches(engine))!==JSON.stringify(earlierMatches(t.engine)))
         fail(409,'TACTICS_LOCKED','The earlier match results could not be preserved.');
@@ -793,43 +798,49 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, leagueD
     return savePlayback(t,s,owner);
   }
 
-  function routes(method,path,params,body,owner,ip) {
+  function routes(method,path,params,body,owner,ip,{accountUserId,accountStickers}={}) {
     if(method==='GET'&&path==='/health') return {status:'ok'};
     if(method==='GET'&&path==='/bootstrap') {
-      const counts=store.db.prepare('SELECT comp,count(DISTINCT team) n FROM stickers WHERE owner=? GROUP BY comp').all(owner);
+      const counts=accountStickers
+        ? [...Map.groupBy(accountStickers,row=>row.comp)].map(([comp,rows])=>({comp,n:new Set(rows.map(row=>row.team)).size}))
+        : store.db.prepare('SELECT comp,count(DISTINCT team) n FROM stickers WHERE owner=? GROUP BY comp').all(owner);
       return {competitions:Object.values(archives).map(a=>a.overview(counts.find(r=>r.comp===a.code)?.n??0)),
         dailyChallenges:{ucl:{...daily('ucl'),seed:undefined},worldcup:{...daily('worldcup'),seed:undefined}},
         squadsBuiltToday:store.db.prepare('SELECT count(*) n FROM sessions WHERE created>=? AND json_array_length(data,\'$.draftedPlayerIds\')=11').get(date()).n,
         showcaseLineups:showcase,recentCups:recaps.list(),leagues:Array.from(leagues.values(),publicLeagueCatalog)};
     }
     if(method==='GET'&&path==='/album') {
-      const a=archive(params.get('competition'));
-      const saved=store.db.prepare('SELECT team,data FROM stickers WHERE owner=? AND comp=? ORDER BY rowid DESC').all(owner,a.code);
+      const catalogId=params.get('competition');
+      const a=catalog(catalogId);
+      check(a,'Choose a valid sticker album.');
+      const saved=accountStickers??store.db.prepare('SELECT team,data FROM stickers WHERE owner=? AND comp=? ORDER BY rowid DESC').all(owner,catalogId);
       const best=new Map();
       for(const s of saved) {
-        const item=decode(s), current=best.get(s.team);
-        if(!current||(!current.isChampion&&item.isChampion)) best.set(s.team,item);
+        const item=accountStickers?s.data:decode(s), current=best.get(s.team);
+        if(!current||(!current.isChampion&&item.isChampion)||
+          (item.finalLeaguePosition??Infinity)<(current.finalLeaguePosition??Infinity)) best.set(s.team,item);
       }
       const starters=new Map();
       for(const squad of a.squads) {
         if(squad.draft_cards>0&&(!starters.has(squad.team_id)||(!completed(starters.get(squad.team_id))&&completed(squad))))
           starters.set(squad.team_id,squad);
       }
-      return {competition:a.code,collectedCount:best.size,totalCount:a.teams.length,entries:a.teams.map(s=>{
+      return {competition:catalogId,collectedCount:best.size,totalCount:a.teams.length,entries:a.teams.map(s=>{
         const b=best.get(s.team_id);
-        return {teamId:s.team_id,teamName:s.team_name,teamCode:s.team_code,countryCode:s.country_code,competition:a.code,
+        return {teamId:s.team_id,teamName:s.team_name,teamCode:s.team_code,countryCode:s.country_code,competition:catalogId,
           startingSquadId:starters.get(s.team_id)?.squad_id,
           collected:Boolean(b),...(b?{stickerId:b.stickerId,bestOutcome:b.outcomeHeadline,bestRecord:`${b.wins}-${b.draws}-${b.losses}`,
             latestEdition:b.featuredEdition,latestSeed:numbered({...b,seedNumber:b.seedNumber??store.seedNumber(b.stickerId)}).seed}:{})};
       })};
     }
     if(method==='GET'&&path==='/scorers') {
-      const competition=one(params.get('competition')??'all',['all',...Object.keys(archives)],'competition');
-      const saved=competition==='all'
+      const competition=params.get('competition')??'all';
+      check(competition==='all'||catalog(competition),'Choose a valid competition.');
+      const saved=accountStickers??(competition==='all'
         ? store.db.prepare('SELECT comp,data FROM stickers WHERE owner=?').iterate(owner)
-        : store.db.prepare('SELECT comp,data FROM stickers WHERE owner=? AND comp=?').iterate(owner,competition);
+        : store.db.prepare('SELECT comp,data FROM stickers WHERE owner=? AND comp=?').iterate(owner,competition));
       const players=new Map();
-      for(const row of saved) for(const line of decode(row).lineup??[]) {
+      for(const row of saved) for(const line of (accountStickers?row.data:decode(row)).lineup??[]) {
         const {card,tournamentGoals,tournamentAssists}=line;
         if(!card?.player_id) continue;
         const identity=competition==='all'&&card.date_of_birth
@@ -883,7 +894,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, leagueD
       if(mode==='daily'&&body.dailyChallengeId&&body.dailyChallengeId!==challenge.challengeId)
         fail(409,errors.state,'This daily challenge has expired.');
       const s=session(a,mode==='daily'?{...body,...challenge,mode}:{...body,mode},
-        mode==='daily'?{seed:challenge.seed,dailyChallengeId:challenge.challengeId}:leagueSetup(league));
+        {...(mode==='daily'?{seed:challenge.seed,dailyChallengeId:challenge.challengeId}:leagueSetup(league)),accountUserId});
       if(featured) {
         const team=historicalClubTeam(a,featured);
         const shape=Object.hasOwn(FORMATIONS,team.formation)?team.formation:s.formation;
@@ -919,7 +930,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, leagueD
         else setTurn(room);
         return roomView(room,owner);
       }
-      if(method==='POST'&&action==='/restart-draft') return restartRoomDraft(requireRoom(code,owner),owner);
+      if(method==='POST'&&action==='/restart-draft') return restartRoomDraft(requireRoom(code,owner),owner,accountUserId);
       if(method==='POST'&&action==='/squads') return chooseRoomSquads(requireRoom(code,owner),owner,body);
       if(method==='POST'&&(action==='/leave'||action==='/dissolve'))
         return exitRoom(requireRoom(code,owner),owner,action==='/dissolve');
@@ -968,8 +979,9 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, leagueD
         if(s.status!=='ready_to_simulate'||!s.featuredSquad||(!s.historicalClub&&s.telemetry.filledCount!==11))
           fail(409,errors.state,'Prepare your XI for kickoff before playing a practice friendly.');
         limit('practice:'+owner,30,60_000);
-        const fixture=practiceFixture(draftArchive(s),s,draftLeague(s));
         const saved=s.practice?.draftRevision===s.draftRevision?s.practice:null;
+        const useLegacyChemistry=method==='POST'&&body.action==='resume'&&saved&&!saved.chemistryVersion;
+        const fixture=practiceFixture(draftArchive(s),s,draftLeague(s),Boolean(useLegacyChemistry));
         const response=data=>({draftRevision:s.draftRevision,opponent:fixture.opponent,formations:fixture.formations,...data});
         if(method==='GET') return saved?response(saved):response({phase:'scouting',...fixture.scout()});
         draftable(s,body.revision);
@@ -1001,7 +1013,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, leagueD
         const match=fixture.play({interactive:phase==='halftime',openingTactics,halfTime});
         if(phase==='complete'&&JSON.stringify(match.events.filter(event=>event.minute<=45))!==JSON.stringify(saved.match.events))
           fail(409,errors.state,'The engine changed during this friendly. Start a new practice match.');
-        s.practice={draftRevision:s.draftRevision,phase,match,
+        s.practice={draftRevision:s.draftRevision,phase,match,chemistryVersion:useLegacyChemistry?undefined:chemistryVersion,
           ...(openingTactics?{openingTactics}:{}),
           ...(halfTime?{halftimeMindset,halftimePlaystyle:appPlaystyle[halfTime.playstyle],halftimeFormation:halfTime.formation}:{})};
         store.save(s,owner);
@@ -1017,7 +1029,8 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, leagueD
           fail(409,errors.state,'The original clubs are unavailable in this league catalog.');
         const next=session(league.archive,s,{season:publicLeague(league),engineCompetition:league.competition,
           seasonCarry:{matchesTogether:prior.matchesTogether,clubs:prior.clubs},seed:randomBytes(8).toString('hex'),
-          slots:s.slots,draftedPlayerIds:s.draftedPlayerIds,featuredSquad:s.featuredSquad,historicalClub:s.historicalClub,status:'ready_to_simulate'});
+          slots:s.slots,draftedPlayerIds:s.draftedPlayerIds,featuredSquad:s.featuredSquad,historicalClub:s.historicalClub,status:'ready_to_simulate',
+          accountUserId});
         next.telemetry=telemetry(league.archive,next.slots,next);
         s.nextSeasonId=next.sessionId;
         store.save(next,owner);
@@ -1136,16 +1149,38 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, leagueD
     fail(404,'NOT_FOUND','Endpoint was not found.');
   }
 
-  async function handle(method,path,params,body,owner,ip) {
+  async function handle(method,path,params,body,owner,ip,cookie) {
+    if(/^\/(?:account|ratings)(?:\/|$)/.test(path)||(community.enabled&&path==='/disputes'&&method==='POST')) {
+      const response=await community.handle(method,path,params,body,owner,ip,cookie,communityLookup);
+      if(response.status===202&&(path==='/disputes'||path==='/ratings/squads')) void community.sync();
+      return {status:200,...response};
+    }
     const roomToJoin=method==='POST'&&ROOM_JOIN.exec(path)?.[1];
-    if(roomToJoin) return {status:200,data:await joinRoom(roomToJoin,owner,body,ip)};
-    if(method==='POST'&&path==='/friends/rooms') return {status:201,data:await createRoom(body,owner,ip)};
+    const startsDraft=method==='POST'&&(roomToJoin||path==='/friends/rooms'||path==='/sessions'||
+      path.endsWith('/restart-draft')||path.endsWith('/next-season'));
+    const readsStickers=community.enabled&&method==='GET'&&['/bootstrap','/album','/scorers'].includes(path);
+    let user,accountStickers;
+    if(startsDraft||readsStickers) {
+      try {
+        user=await community.userFor(cookie);
+        if(readsStickers) {
+          const filter=params.get('competition');
+          accountStickers=await community.stickerRows(user,filter==='all'?null:filter,path!=='/scorers');
+        }
+      } catch(error) {
+        if(path!=='/bootstrap') throw error;
+        accountStickers=[];
+      }
+    }
+    const accountUserId=user?._id;
+    if(roomToJoin) return {status:200,data:await joinRoom(roomToJoin,owner,body,ip,accountUserId)};
+    if(method==='POST'&&path==='/friends/rooms') return {status:201,data:await createRoom(body,owner,ip,accountUserId)};
     const queriedRoom=/^\/friends\/rooms\/([A-Z2-9]{7})$/.exec(path)?.[1];
     const editedDraft=method!=='GET'&&/^\/sessions\/([a-f0-9-]{36})\/(?:setup|picks|roll|slots\/swap|simulate\/start)$/.exec(path)?.[1];
     const timedRoom=queriedRoom ? requireRoom(queriedRoom,owner).roomCode
       : editedDraft ? store.session(editedDraft,owner).friendRoomCode : null;
     if(timedRoom) expireTurn(timedRoom);
-    const dispatch=()=>routes(method,path,params,body,owner,ip);
+    const dispatch=()=>routes(method,path,params,body,owner,ip,{accountUserId,accountStickers});
     const result=method==='GET'?dispatch():store.transaction(dispatch);
     return {status:method==='POST'&&path==='/disputes'?202:method==='POST'&&path==='/sessions'?201:200,data:result};
   }
@@ -1161,6 +1196,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, leagueD
 
   function close() {
     clearInterval(timer);
+    community.close();
     recaps.close();
     store.db.close();
     for(const archive of new Set([...Object.values(archives),...Array.from(leagues.values(),league=>league.archive)])) archive.db.close();

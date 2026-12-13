@@ -73,7 +73,8 @@ export function PlayerDossierDialog() {
           <div className="dossier-attributes">
             {[
               ['PAC', card.pace], ['SHO', card.shooting], ['PAS', card.passing], ['DRI', card.dribbling],
-              ['DEF', card.defending], ['PHY', card.physicality], ['GKP', card.goalkeeping],
+              ['DEF', card.defending], ['PHY', card.physicality],
+              ...(card.position === 'GK' ? [['GKP', card.goalkeeping]] : []),
             ].map(([label, value]) => <div key={label} className="dossier-attribute">
               <strong>{label}</strong>
               <div className="stat-meter-track" aria-hidden="true">

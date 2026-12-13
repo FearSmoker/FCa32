@@ -28,7 +28,6 @@ import type {
   UpdateSetupRequest,
 } from '../types/api';
 import type {
-  CompetitionCode,
   DraftSession,
   MatchReplay,
   SimulationSnapshot,
@@ -78,6 +77,7 @@ export class HttpGameApiClient implements GameApiClient {
     const sentAt = performance.now();
     const res = await fetch(`${this.baseUrl}/api/v1${path}`, {
       ...options,
+      credentials: 'include',
       signal,
       headers: {
         'Content-Type': 'application/json',
@@ -112,6 +112,10 @@ export class HttpGameApiClient implements GameApiClient {
 
   getBootstrap(signal?: AbortSignal): Promise<BootstrapResponse> {
     return this.request<BootstrapResponse>('/bootstrap', { method: 'GET' }, signal);
+  }
+
+  communityRequest<T>(path: string, body?: object, signal?: AbortSignal): Promise<T> {
+    return this.request<T>(path, body ? {method: 'POST', body: JSON.stringify(body)} : {}, signal);
   }
 
   createSession(req: CreateSessionRequest, signal?: AbortSignal): Promise<DraftSession> {
@@ -295,7 +299,7 @@ export class HttpGameApiClient implements GameApiClient {
     return this.request<DraftSession>(`/sessions/${encodeURIComponent(id)}/next-season`, { method: 'POST' });
   }
 
-  getAlbum(competition: CompetitionCode, signal?: AbortSignal): Promise<AlbumResponse> {
+  getAlbum(competition: AlbumResponse['competition'], signal?: AbortSignal): Promise<AlbumResponse> {
     return this.request<AlbumResponse>(
       `/album?competition=${encodeURIComponent(competition)}`,
       { method: 'GET' },

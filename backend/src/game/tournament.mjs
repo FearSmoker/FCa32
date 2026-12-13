@@ -144,9 +144,10 @@ const fifaNext=[
   [[89,90],[93,94],[91,92],[95,96]],[[97,98],[99,100]],[[101,102]],
 ];
 const stages=['R32','R16','QF','SF','FINAL'];
-export function createTournament(archive, humans, start, seed, preset='realistic', planAt) {
+export function createTournament(archive, humans, start, seed, preset='realistic', planAt, engineVersion=chemistryVersion) {
   const comp=archive.code, random=rng(seed+'|draw'), rounds=[], ties=[];
   const competition=engineCompetition(comp), cfg=engineConfig(competition,preset);
+  cfg.useLegacyChemistry=engineVersion<chemistryVersion;
   const size=sizes[start]|| (comp==='ucl'?36:48);
   const ai=opponents(archive,size-humans.length,new Set(humans.flatMap(t=>t.clubId?[t.clubId]:[])),random);
   const teams=shuffle([...humans,...ai],random);
@@ -261,7 +262,7 @@ export function createTournament(archive, humans, start, seed, preset='realistic
     }
     championId=ordered[0].id;
   }
-  return {competition:comp,start,rounds,ties,championId,thirdPlaceId,table,engineVersion:chemistryVersion,preset,
+  return {competition:comp,start,rounds,ties,championId,thirdPlaceId,table,engineVersion,preset,
     teams:teams.map(({plan,canAdapt,...rest})=>rest)};
 }
 
@@ -323,10 +324,11 @@ function regionalDivisions(fixtures) {
   return divisions;
 }
 
-export function createLeague(league, entrants, seed, preset, prior, planAt) {
+export function createLeague(league, entrants, seed, preset, prior, planAt, engineVersion=chemistryVersion) {
   const { archive, competition, teamCount, legs }=league;
   const random=rng(seed+'|season');
   const cfg=legacyLeagueConfig(engineConfig(competition,preset,undefined,league.editionYear),league);
+  cfg.useLegacyChemistry=engineVersion<chemistryVersion;
   const {pointsForWin=3,bonusRule}=league;
   const managers=Array.isArray(entrants)?entrants:[entrants];
   const occupied=new Set();
@@ -469,7 +471,7 @@ export function createLeague(league, entrants, seed, preset, prior, planAt) {
   }
   const table=rank(true);
   rounds.at(-1).table=table;
-  return {competition:'ucl',start:'full',rounds,ties:[],championId:table[0].squadId,table,engineVersion:chemistryVersion,preset,
+  return {competition:'ucl',start:'full',rounds,ties:[],championId:table[0].squadId,table,engineVersion,preset,
     season:{id:league.id,name:league.competitionName??league.name,editionYear:league.editionYear,edition:league.edition,pointsForWin,bonusRule,matchesTogether:plans[0].matchesTogether,
       managerMatchesTogether:Object.fromEntries(humans.map((team,i)=>[team.id,plans[i].matchesTogether])),
       clubs:clubs.map((club,i)=>({id:club.id,matchesTogether:plans[i+humans.length].matchesTogether}))},

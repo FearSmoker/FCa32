@@ -7,6 +7,7 @@ export type CompetitionCode = 'ucl' | 'worldcup';
 export type CompetitionTab = CompetitionCode | 'leagues';
 export type LeagueChoice = { id: string; editionYear?: number };
 export type DomesticLeagueId = 'premier-league' | 'la-liga' | 'ligue-1' | 'bundesliga' | 'serie-a';
+export type AlbumCatalogId = CompetitionCode | DomesticLeagueId | 'archive';
 
 export type PositionLine = 'GK' | 'DF' | 'MF' | 'FW';
 
@@ -527,7 +528,7 @@ export interface AlbumStickerEntry {
   teamName: string;
   teamCode: string;
   countryCode: string;
-  competition: CompetitionCode;
+  competition: AlbumCatalogId;
   collected: boolean;
   startingSquadId?: string;
   stickerId?: string;

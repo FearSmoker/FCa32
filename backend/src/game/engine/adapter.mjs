@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { FORMATIONS } from '../../../../frontend/src/config/brand.ts';
 import { normalize } from '../../db/catalog.mjs';
+import { squadKey, squadOutcomes } from './chemistry-history.mjs';
 import * as engine from './football-engine.mjs';
 import { historicalProfile } from './historical-profiles.mjs';
 
@@ -66,6 +67,13 @@ export const engineTactics = (mindset, playstyle) => ({
 });
 
 const archiveIndices = new WeakMap();
+const countryAliases = {DEU:'GER',NLD:'NED',PRT:'POR',CHE:'SUI',HRV:'CRO',GRC:'GRE',
+  ZAF:'RSA',DZA:'ALG',DNK:'DEN',BGR:'BUL',TCD:'CHA',CRI:'CRC',SAU:'KSA',ARE:'UAE',
+  TGO:'TOG',HTI:'HAI',PHL:'PHI',TWN:'TPE',SYC:'SEY'};
+const countryCode = code => code && !['UNK','FIFA'].includes(code) ? countryAliases[code] ?? code : undefined;
+const clubName = name => normalize(name).replace(/\bmunich\b/g,'munchen')
+  .replace(/\bcologne\b/g,'koln').replace(/\bnuremberg\b/g,'nurnberg').replaceAll(' ','');
+const noSquadHistory = [];
 const nameKeys = row => /^\d{4}-\d{2}-\d{2}$/.test(row.date_of_birth) ?
   [...new Set([row.player_name, ...JSON.parse(row.aliases)].map(normalize).filter(Boolean))]
     .map(name => row.date_of_birth + '|' + name) : [];
@@ -74,8 +82,10 @@ export function prepareHistories(archives) {
   const reference = new Map();
   const history = new Map();
   const cupHistory = new Map();
+  const squadHistory = new Map();
   const transfermarkt = new Map();
   const clubAliases = new Map();
+  const chemistryClubs = new Map();
   for (const archive of archives) {
     const people = new Map();
     for (const row of archive.db.prepare('SELECT player_id, player_name, date_of_birth, aliases FROM players ORDER BY player_id').iterate()) {
@@ -108,17 +118,29 @@ export function prepareHistories(archives) {
       FROM player_editions e JOIN teams t USING(team_id)
       WHERE e.appearances>0 OR e.starts>0 ORDER BY e.edition_year,e.team_id,e.player_id`);
     const teams = new Map();
+    const chemistryTeams = new Map();
     const compact = name=>normalize(name).replaceAll(' ','');
     for(const row of archive.db.prepare('SELECT team_id,team_name,country_code,aliases FROM teams').iterate()) {
+      const names = [row.team_name,...JSON.parse(row.aliases)];
       const prefix='club|'+row.country_code+'|';
       const canonical=prefix+normalize(row.team_name);
-      const matches=new Set([row.team_name,...JSON.parse(row.aliases)].map(name=>clubAliases.get(prefix+compact(name))).filter(Boolean));
+      const matches=new Set(names.map(name=>clubAliases.get(prefix+compact(name))).filter(Boolean));
       const team=nat?'nation|'+row.team_id:matches.size===1?[...matches][0]:canonical;
       teams.set(row.team_id,team);
-      if(!nat) for(const name of [row.team_name,...JSON.parse(row.aliases)]) {
+      if(!nat) for(const name of names) {
         const key=prefix+compact(name);
         if(!clubAliases.has(key)) clubAliases.set(key,team);
         else if(clubAliases.get(key)!==team) clubAliases.set(key,null);
+      }
+      if (!nat) {
+        const keys = names.map(name => countryCode(row.country_code)+'|'+clubName(name));
+        const candidates = new Set(keys.map(key => chemistryClubs.get(key)).filter(Boolean));
+        const club = candidates.size === 1 ? [...candidates][0] : keys[0];
+        chemistryTeams.set(row.team_id,club);
+        for (const key of keys) {
+          if (!chemistryClubs.has(key)) chemistryClubs.set(key,club);
+          else if (chemistryClubs.get(key) !== club) chemistryClubs.set(key,null);
+        }
       }
     }
     if(archive.clubTactics) {
@@ -148,9 +170,22 @@ export function prepareHistories(archives) {
         WHERE m.edition_year=? AND a.team_id=? AND a.player_id=? AND b.player_id=?
           AND side.timeline_coverage='timeline' AND m.status='played'`);
     }
+    const outcomes = squadOutcomes(archive);
+    const squadIds = new Map(archive.squads.map(squad => [squadKey(squad.edition_year,squad.team_id),squad.squad_id]));
+    const squadSeasons = new Map();
     for (const row of memberships.iterate()) {
       const team = teams.get(row.team_id);
       const pid = ids.get(row.player_id) ?? archive.code + '|' + row.player_id;
+      const squad = squadKey(row.edition_year,row.team_id);
+      if (!squadSeasons.has(squad)) squadSeasons.set(squad,{
+        squadId:squadIds.get(squad) ?? archive.code+'|'+squad,
+        teamId:nat ? team : chemistryTeams.get(row.team_id),competitionId:archive.code,
+        season:row.edition_year,nationalTeam:nat,finishStage:0,championStage:0,...outcomes.get(squad),
+      });
+      const season=squadSeasons.get(squad);
+      const playerSquads=squadHistory.get(pid);
+      if (!playerSquads) squadHistory.set(pid,[season]);
+      else if (playerSquads.at(-1)!==season) playerSquads.push(season);
       if (!history.has(pid)) history.set(pid, new Map());
       const key=team+'|'+row.edition_year;
       const existing=history.get(pid).get(key);
@@ -164,7 +199,7 @@ export function prepareHistories(archives) {
         cupHistory.get(pid).set(original+'|'+row.edition_year,{team:original,year:row.edition_year,nat,cup});
       }
     }
-    archiveIndices.set(archive, {ids,history:archive.clubTactics?history:cupHistory});
+    archiveIndices.set(archive, {ids,history:archive.clubTactics?history:cupHistory,squadHistory});
   }
   for(const entriesByPlayer of [history,cupHistory])
     for(const [pid,entries] of entriesByPlayer) entriesByPlayer.set(pid,[...entries.values()]);
@@ -219,20 +254,27 @@ function rolesFor(card, pos) {
     .sort((a,b) => b[1]-a[1]).map(([role]) => role)])].slice(0,3);
 }
 
-export function engineCard(archive, card) {
+export function chemistryIdentity(archive, playerId, nationality) {
   if (!archiveIndices.has(archive)) prepareHistories([archive]);
-  const {ids,history} = archiveIndices.get(archive);
-  const pid = ids.get(card.player_id) ?? archive.code + '|' + card.player_id;
+  const {ids,squadHistory} = archiveIndices.get(archive);
+  const pid = ids.get(playerId) ?? archive.code + '|' + playerId;
+  return {pid,chemistryNation:countryCode(nationality),squadHistory:squadHistory.get(pid) ?? noSquadHistory};
+}
+
+export function engineCard(archive, card) {
+  const identity = chemistryIdentity(archive,card.player_id,card.nationality_code);
+  const {history} = archiveIndices.get(archive);
   const mapped = (card.positions ?? card.detailed_positions ?? []).map(role => archivedPosition[role] ?? role)
     .filter(role => Object.hasOwn(engine.LINE, role));
   const pos = mapped.length ? [...new Set(mapped)] : [fallbackPosition[card.position] ?? 'CM'];
-  return {id:card.card_id, pid, name:card.player_name, year:card.edition_year,
+  return {id:card.card_id, ...identity, name:card.player_name, year:card.edition_year,
     ovr:card.ovr,pos,roles:rolesFor(card,pos),shooting:card.shooting,passing:card.passing,
     nation:card.nationality_code && !['UNK','FIFA'].includes(card.nationality_code) ? card.nationality_code : undefined,
-    school:archive.clubTactics?undefined:historicalProfile(card.team_code,card.edition_year)?.school,history:history.get(pid) ?? []};
+    school:archive.clubTactics?undefined:historicalProfile(card.team_code,card.edition_year)?.school,
+    history:history.get(identity.pid) ?? []};
 }
 
 export const engineTeam = (archive, name, formation, slots, mindset, playstyle, matchesTogether = 0) => ({
   name,formation,players:slots.map(slot => slot.card && engineCard(archive,slot.card)),
-  ...engineTactics(mindset,playstyle),matchesTogether,
+  ...engineTactics(mindset,playstyle),matchesTogether,chemistryCompetition:archive.code,
 });

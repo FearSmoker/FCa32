@@ -9,6 +9,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { createApp } from '../src/app.mjs';
 import { FORMATIONS, getCupChallenge } from '../../frontend/src/config/brand.ts';
 import { assignRoles } from '../src/game/positions.mjs';
+import { chemistryVersion } from '../src/game/simulation.mjs';
 import { cupFinish } from '../src/game/tournament.mjs';
 
 const token=()=>randomBytes(32).toString('hex');
@@ -782,7 +783,7 @@ test('a registered league uses the calibrated engine, persists halftime and carr
   assert.deepEqual(await get(owner,path+'/practice','POST',{action:'resume',revision}),practice);
   assert.equal((await get(owner,path)).draftRevision,revision);
   const kickoff=await get(owner,path+'/simulate/start','POST',{revision});
-  assert.equal(kickoff.engineVersion,3);
+  assert.equal(kickoff.engineVersion,chemistryVersion);
   assert.equal(kickoff.simulationPreset,'skillful');
   assert.equal(kickoff.season.name,'Catalog test league');
   assert.equal(kickoff.totalPlannedMatches,8);
