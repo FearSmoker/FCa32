@@ -1,5 +1,6 @@
 import { COMPETITIONS_META, FORMATIONS } from '../config/brand';
-import { calculateChemistry, chemistryRatingOffset, SCENARIOS, type SquadSeason } from '../config/chemistry';
+import { calculateChemistry, chemistryRatingOffset, type SquadSeason } from '../config/chemistry';
+import { describeDraftChemistry } from '../config/chemistryDisplay';
 import { canMovePlayer, playsRole } from '../config/positionRules';
 import { PLAYSTYLES } from '../config/tactics';
 import { inDraftEditionRange, MAX_FREE_SQUADS } from '../config/draftOptions';
@@ -383,6 +384,7 @@ export class MockPreviewClient implements GameApiClient {
   ) {
     const filled = slots.filter((s) => s.card !== null);
     if (filled.length === 0) {
+      const chemistry = calculateChemistry([], [], { lineupSize: 11 });
       return {
         filledCount: 0,
         totalSlots: 11 as const,
@@ -390,9 +392,9 @@ export class MockPreviewClient implements GameApiClient {
         attackRating: null,
         midfieldRating: null,
         defenseRating: null,
-        chemistryScore: SCENARIOS.NO_CONNECTION.base,
+        chemistryScore: chemistry.score,
         chemistryBonus: 0,
-        activeEdges: [],
+        ...describeDraftChemistry(slots, [], chemistry),
       };
     }
 
@@ -445,7 +447,7 @@ export class MockPreviewClient implements GameApiClient {
       }
       return {playerId,nationality};
     });
-    const chemScore = calculateChemistry(team,[...squads.values()],{competitionId:competition,lineupSize:11}).score;
+    const chemistry = calculateChemistry(team,[...squads.values()],{competitionId:competition,lineupSize:11});
     return {
       filledCount: filled.length,
       totalSlots: 11 as const,
@@ -453,9 +455,9 @@ export class MockPreviewClient implements GameApiClient {
       attackRating: avg(filled.filter((s) => s.line === 'FW')) ?? ovrAvg,
       midfieldRating: avg(filled.filter((s) => s.line === 'MF')) ?? ovrAvg,
       defenseRating: avg(filled.filter((s) => s.line === 'DF' || s.line === 'GK')) ?? ovrAvg,
-      chemistryScore: chemScore,
-      chemistryBonus: filled.length === 11 ? Math.round(100 * chemistryRatingOffset(chemScore) * .12) / 100 : 0,
-      activeEdges,
+      chemistryScore: chemistry.score,
+      chemistryBonus: filled.length === 11 ? Math.round(100 * chemistryRatingOffset(chemistry.score) * .12) / 100 : 0,
+      ...describeDraftChemistry(slots, activeEdges, chemistry),
     };
   }
 

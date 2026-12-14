@@ -106,19 +106,25 @@ export interface SquadSeason {
   matchesPlayed?: number | null;
 }
 
-export interface ChemistryResult {
-  score: number;                 // 20 - 100, one decimal
+export type PartialChemistryKind = 'nationAndClub' | 'nation' | 'club';
+
+export interface ChemistryBreakdown {
   scenario: ScenarioName;
   base: number;                  // default value of that scenario
   squadBonus: number;            // earned from teammates and their success
   partialBonus: number;          // earned from country / club history
-  bonus: number;                 // squadBonus + partialBonus
   max: number;                   // ceiling of that scenario
-  realSquadId: string | null;    // the squad that earned a 90+ score
   largestCore: number;
   linkedPairs: number;           // pairs who were teammates
   totalPairs: number;
-  partialPairs: { nationAndClub: number; nation: number; club: number };
+  partialPairs: Record<PartialChemistryKind, number>;
+}
+
+export interface ChemistryResult extends ChemistryBreakdown {
+  score: number;                 // 20 - 100, one decimal
+  bonus: number;                 // squadBonus + partialBonus
+  realSquadId: string | null;    // the squad that earned a 90+ score
+  pairLinks: { playerA: string; playerB: string; sharedSquad: boolean; partialKind?: PartialChemistryKind }[];
   players: { playerId: string; chemistry: number }[]; // 0 - 10
 }
 
@@ -225,6 +231,7 @@ export function calculateChemistry(
   // 2. Look at every pair: partial links and teammate strength
   const totals = new Array<number>(n).fill(0);
   const partialPairs = { nationAndClub: 0, nation: 0, club: 0 };
+  const pairLinks: ChemistryResult['pairLinks'] = [];
   let partialSum = 0;
   let teammateSum = 0;
 
@@ -237,19 +244,24 @@ export function calculateChemistry(
       });
 
       let partial = 0;
+      let partialKind: PartialChemistryKind | undefined;
       if (sameNation && sameClub) {
         partial = PARTIAL_LINKS.NATION_AND_CLUB;
-        partialPairs.nationAndClub++;
+        partialKind = 'nationAndClub';
       } else if (sameNation) {
         partial = PARTIAL_LINKS.NATION;
-        partialPairs.nation++;
+        partialKind = 'nation';
       } else if (sameClub) {
         partial = PARTIAL_LINKS.CLUB;
-        partialPairs.club++;
+        partialKind = 'club';
       }
+      if (partialKind) partialPairs[partialKind]++;
       partialSum += partial;
 
       const rec = pairs.get(i * n + j);
+      if (rec || partialKind) {
+        pairLinks.push({ playerA: team[i].playerId, playerB: team[j].playerId, sharedSquad: Boolean(rec), partialKind });
+      }
       let strength = partial * CONFIG.partialPlayerWeight;
       if (rec) {
         const tenure = 1 - 0.5 ** (rec.seasons.size - 1); // diminishing returns
@@ -325,6 +337,7 @@ export function calculateChemistry(
     linkedPairs: pairs.size,
     totalPairs,
     partialPairs,
+    pairLinks,
     players: team.map((p, i) => ({
       playerId: p.playerId,
       chemistry: real

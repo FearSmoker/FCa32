@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { FORMATIONS } from '../../../frontend/src/config/brand.ts';
+import { describeDraftChemistry } from '../../../frontend/src/config/chemistryDisplay.ts';
 import { completed } from '../db/catalog.mjs';
 import { assignRoles } from './positions.mjs';
 import * as engine from './engine/football-engine.mjs';
@@ -46,13 +47,16 @@ export function telemetry(archive, slots, setup = {}) {
       toPlayerId:b.card.player_id,sharedMatches:link?.sharedMatches??0,tier:link?.tier??'career'});
   }
   const exact=team&&filled.length===11?engine.teamRatings(team,comp,{cfg}):null;
+  const chemistry=engine.lineupChemistryBreakdown(team?.players??cards,archive.code);
+  const chemistryIds=new Map(cards.map(card=>[card.id,card.pid]));
   const rating=values=>values.length?Math.round(mean(values)):null;
   return {filledCount:filled.length,totalSlots:11,overallRating:rating(cards.map(card=>card.ovr)),chemistryVersion,
     attackRating:exact?Math.round(exact.attack):rating(line('FW')),
     midfieldRating:exact?Math.round(exact.midfield):rating(line('MF')),
     defenseRating:exact?Math.round(exact.defence):rating([...line('DF'),...line('GK')]),
-    chemistryScore:exact?.historicalChemistry??engine.lineupChemistry(cards,archive.code),
-    chemistryBonus:exact?round(mean(Object.values(exact.parts).map(part=>part.chemistry))):0,activeEdges};
+    chemistryScore:exact?.historicalChemistry??chemistry.score,
+    chemistryBonus:exact?round(mean(Object.values(exact.parts).map(part=>part.chemistry))):0,
+    ...describeDraftChemistry(slots,activeEdges,chemistry,card=>chemistryIds.get(card.card_id)??card.player_id)};
 }
 
 export function makeTeam(archive, summary, slots, mindset, playstyle, tacticsSource='manager') {

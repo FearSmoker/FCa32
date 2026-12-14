@@ -9,6 +9,7 @@ import { chemistryMeter, lineupChemistry, pairChemistry, teamChemistry, teamRati
 import { engineCard, engineConfig, engineTeam, formations, prepareHistories } from '../src/game/engine/adapter.mjs';
 import { FORMATIONS } from '../../frontend/src/config/brand.ts';
 import { calculateChemistry } from '../../frontend/src/config/chemistry.ts';
+import { describeDraftChemistry } from '../../frontend/src/config/chemistryDisplay.ts';
 
 test('formations contain eleven distinct slots and one keeper',()=>{
   for(const f of Object.values(FORMATIONS)) {
@@ -267,6 +268,14 @@ test('the engine respects live pitch roles and joins verified club and national 
     const team = engineTeam(world,'Argentina',setup.formation,slots,setup.style,setup.playstyle);
     assert.equal(telemetry(world,[],setup).chemistryScore,20);
     assert.equal(telemetry(world,slots.slice(0,1),setup).chemistryScore,20);
+    const differentEras = slots.map(slot=>({...slot,card:null}));
+    differentEras[8].card=find(world,{team:'Brazil',player:'Pelé'},1958);
+    differentEras[10].card=find(world,{team:'Brazil',player:'Neymar'},2022);
+    const indirect=telemetry(world,differentEras,setup);
+    assert.equal(indirect.chemistryBreakdown.scenario,'INDIRECT_ONLY');
+    assert.equal(indirect.activeEdges.length,1);
+    assert.ok(['nation','nationAndClub'].includes(indirect.activeEdges[0].tier));
+    assert.equal(indirect.activeEdges[0].fromPlayerId,differentEras[8].card.player_id);
     const messi = team.players[10];
     assert.ok(pairChemistry(messi,team.players[7],{cfg}).seasons > pairChemistry(messi,team.players[8],{cfg}).seasons);
     const observed = telemetry(world,slots,setup);
@@ -329,6 +338,25 @@ test('historical chemistry matches the supplied examples and uses eleven places 
   const recorded=squad(ids,5,7);
   recorded.members.at(-1).appearances=0;
   assert.equal(calculateChemistry(strangers,[recorded]).scenario,'NEAR_FULL');
+});
+
+test('draft chemistry display adds distinct partial links without replacing teammate lines or altering the score',()=>{
+  const team=['aa','bb','cc','dd','ee','ff','gg','hh'].map((playerId,index)=>({
+    playerId,nationality:['BRA','BRA','DEU','FRA','PRT','PRT','ITA','ITA'][index],
+  }));
+  const squad=(teamId,season,...ids)=>({squadId:`${teamId}/${season}`,teamId,competitionId:'ucl',season,
+    finishStage:2,championStage:5,members:ids.map(playerId=>({playerId}))});
+  const result=calculateChemistry(team,[squad('club1',1970,'cc'),squad('club1',2000,'dd'),
+    squad('club2',2002,'ee'),squad('club2',2007,'ff'),squad('club3',2000,'gg','hh')],{lineupSize:11});
+  const slots=team.map(({playerId},slotIndex)=>({slotIndex,card:{player_id:`archive/${playerId}`}}));
+  const full={fromSlotIndex:7,toSlotIndex:6,fromPlayerId:'archive/hh',toPlayerId:'archive/gg',sharedMatches:3,tier:'edition'};
+  const {activeEdges,chemistryBreakdown}=describeDraftChemistry(slots,[full],result,card=>card.player_id.slice(8));
+  assert.deepEqual(activeEdges.map(({tier})=>tier),['nation','club','nationAndClub','edition']);
+  assert.deepEqual(activeEdges.at(-1),full);
+  assert.deepEqual(activeEdges[0],{fromSlotIndex:0,toSlotIndex:1,fromPlayerId:'archive/aa',toPlayerId:'archive/bb',sharedMatches:0,tier:'nation'});
+  assert.deepEqual(chemistryBreakdown.partialPairs,{nationAndClub:1,nation:2,club:1});
+  assert.equal(Number((chemistryBreakdown.base+chemistryBreakdown.squadBonus+chemistryBreakdown.partialBonus).toFixed(1)),result.score);
+  assert.equal(describeDraftChemistry(slots,[],result,card=>card.player_id.slice(8)).activeEdges.at(-1).tier,'career');
 });
 
 test('catalog chemistry distinguishes champions, early exits and in-progress seasons',()=>{

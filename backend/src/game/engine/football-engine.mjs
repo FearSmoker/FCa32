@@ -474,7 +474,7 @@ export function teamChemistry(team, { cfg = CONFIG } = {}) {
 }
 
 const lineupScores = new WeakMap();
-export function lineupChemistry(players, competitionId) {
+export function lineupChemistryBreakdown(players, competitionId) {
   let scores = lineupScores.get(players);
   if (!scores) lineupScores.set(players,scores = new Map());
   if (!scores.has(competitionId)) {
@@ -489,9 +489,13 @@ export function lineupChemistry(players, competitionId) {
       }
     }
     const seasons = Array.from(squads,([squad,members]) => ({...squad,members}));
-    scores.set(competitionId,calculateChemistry([...picked.values()],seasons,{competitionId,lineupSize:11}).score);
+    scores.set(competitionId,calculateChemistry([...picked.values()],seasons,{competitionId,lineupSize:11}));
   }
   return scores.get(competitionId);
+}
+
+export function lineupChemistry(players, competitionId) {
+  return lineupChemistryBreakdown(players,competitionId).score;
 }
 
 /** Map the engine's familiarity scale onto a meter where 50 has zero rating effect. */

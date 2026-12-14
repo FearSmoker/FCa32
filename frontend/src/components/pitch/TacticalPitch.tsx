@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 import { FORMATIONS } from '../../config/brand';
+import { CHEMISTRY_LINE_STYLES } from '../../config/chemistryDisplay';
 import type {
   ActiveSlotChemistryEdge,
   CompetitionCode,
@@ -166,7 +167,7 @@ export function TacticalPitch<Card extends PitchCard>({
         <path d="M 10 387 A 8 8 0 0 1 18 395" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.3" />
         <path d="M 282 395 A 8 8 0 0 1 290 387" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.3" />
 
-        {/* Verified Chemistry Links between Drafted Players */}
+        {/* Chemistry links between drafted players */}
         {activeEdges.map((edge) => {
           const fromSpec = formConfig.slots[edge.fromSlotIndex];
           const toSpec = formConfig.slots[edge.toSlotIndex];
@@ -175,18 +176,19 @@ export function TacticalPitch<Card extends PitchCard>({
           const y1 = (fromSpec.y / 100) * 405;
           const x2 = (toSpec.x / 100) * 300;
           const y2 = (toSpec.y / 100) * 405;
-          const isEdition = edge.tier === 'edition';
+          const style = CHEMISTRY_LINE_STYLES[edge.tier];
           return (
             <line
               key={`${edge.fromSlotIndex}-${edge.toSlotIndex}`}
+              data-chemistry-link={edge.tier}
               x1={x1}
               y1={y1}
               x2={x2}
               y2={y2}
-              stroke={isEdition ? '#facc15' : '#5eead4'}
-              strokeWidth={isEdition ? '2.8' : '2'}
+              stroke={style.color}
+              strokeWidth={style.width}
               strokeOpacity="0.82"
-              strokeDasharray={isEdition ? undefined : '5 4'}
+              strokeDasharray={style.dash}
             />
           );
         })}

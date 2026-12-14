@@ -18,6 +18,7 @@ import {
 } from '../config/brand';
 import { useGame } from '../state/GameContext';
 import type { DraftCard, DrawnRollState, PositionLine } from '../types/game';
+import { ChemistryBreakdownDialog } from '../components/overlays/ChemistryBreakdownDialog';
 import { TacticsLabDialog } from '../components/overlays/TacticsLabDialog';
 import { TeamBadge } from '../components/icons/TeamBadge';
 import { PlayerPositions } from '../components/PlayerPositions';
@@ -60,6 +61,7 @@ export const DraftArenaView: React.FC = () => {
   const [sortAsc, setSortAsc] = useState(false);
   const [poolSearch, setPoolSearch] = useState('');
   const [practiceOpen, setPracticeOpen] = useState(false);
+  const [chemistryOpen, setChemistryOpen] = useState(false);
   const [leagueSetupOpen, setLeagueSetupOpen] = useState(false);
   const [queuedSquad, setQueuedSquad] = useState<{ pick: number; value: string }>();
   const [pendingRoll, setPendingRoll] = useState<SquadRoll | null>(null);
@@ -201,7 +203,7 @@ export const DraftArenaView: React.FC = () => {
 
     // Case 3: Toggle slot selection or inspect card
     if (selectedPitchSlot === slotIndex) {
-      if (currentCard) setInspectedCard(currentCard);
+      if (currentCard && session.difficulty !== 'from_memory') setInspectedCard(currentCard);
       setSelectedPitchSlot(null);
     } else {
       setSelectedPitchSlot(slotIndex);
@@ -266,6 +268,7 @@ export const DraftArenaView: React.FC = () => {
   if (!managedRoom && !setupLocked) return <DraftSetupPanel key={session.sessionId} draft={session} />;
 
   const hideOvr = session.difficulty === 'from_memory';
+  const LineupPlayerName = hideOvr ? 'span' : 'button';
   const freeMode = session.mode === 'free';
   const filledCount = session.telemetry.filledCount;
   const readyToSim = filledCount >= 11;
@@ -531,6 +534,7 @@ export const DraftArenaView: React.FC = () => {
                       <div
                         key={card.card_id}
                         role="listitem"
+                        data-inspectable={!hideOvr}
                         className={[
                           'pool-row',
                           'draft-player-card',
@@ -562,7 +566,7 @@ export const DraftArenaView: React.FC = () => {
                           {!hideOvr && <span className="ovr-badge" aria-label={`OVR ${card.ovr}`}>{card.ovr}</span>}
                         </button>
 
-                        <button
+                        {!hideOvr && <button
                           type="button"
                           className="icon-pill-btn"
                           style={{
@@ -574,7 +578,7 @@ export const DraftArenaView: React.FC = () => {
                           onClick={() => setInspectedCard(card)}
                         >
                           <Info size={13} aria-hidden="true" />
-                        </button>
+                        </button>}
                       </div>
                     );
                   })}
@@ -678,8 +682,8 @@ export const DraftArenaView: React.FC = () => {
                 : selectedPitchSlot !== null
                   ? selectedLineupCard
                     ? moveTargets.length
-                      ? `Move ${selectedLineupCard.player_name} to a highlighted position, or tap again to inspect`
-                      : `Tap ${selectedLineupCard.player_name} again to inspect`
+                      ? `Move ${selectedLineupCard.player_name} to a highlighted position, or tap again to ${hideOvr ? 'deselect' : 'inspect'}`
+                      : `Tap ${selectedLineupCard.player_name} again to ${hideOvr ? 'deselect' : 'inspect'}`
                     : `Filtering pool for ${formationCfg.slots[selectedPitchSlot]?.role} — pick a player on the left`
                   : t('draft.tapGuidance')}
             </span>
@@ -744,8 +748,12 @@ export const DraftArenaView: React.FC = () => {
               const displayVal = bar.val;
               return (
                 <div key={bar.label} className="stat-meter">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', fontWeight: 700 }}>
-                    <span className="section-kicker">{bar.label}</span>
+                  <div className="draft-meter-heading">
+                    <span className="draft-meter-label">
+                      <span className="section-kicker">{bar.label}</span>
+                      {bar.alwaysShow && <button type="button" className="chemistry-info-button" aria-label="How draft chemistry is calculated"
+                        aria-haspopup="dialog" onClick={() => setChemistryOpen(true)}><Info size={16} aria-hidden="true" /></button>}
+                    </span>
                     <span className="font-mono tabular-nums">{displayVal ?? '—'}{displayVal !== null && bar.scale}</span>
                   </div>
                   <div className="stat-meter-track">
@@ -776,23 +784,16 @@ export const DraftArenaView: React.FC = () => {
                   </span>
                   {slot.card ? (
                     <>
-                      <button
-                        type="button"
-                        style={{
-                          background: 'transparent',
-                          border: 0,
-                          padding: 0,
-                          textAlign: 'start',
-                          fontWeight: 700,
-                          overflowWrap: 'anywhere',
-                        }}
-                        onClick={() => setInspectedCard(slot.card)}
+                      <LineupPlayerName
+                        type={hideOvr ? undefined : 'button'}
+                        className="lineup-player-name"
+                        onClick={hideOvr ? undefined : () => setInspectedCard(slot.card)}
                       >
                         {slot.card.player_name}{' '}
                         <span style={{ fontSize: '0.7rem', color: 'var(--ink-muted)', fontWeight: 500 }}>
                           {session.season ? slot.card.team_name : slot.card.team_code}
                         </span>
-                      </button>
+                      </LineupPlayerName>
                       {!hideOvr && <span className="font-mono tabular-nums" style={{ fontWeight: 800, color: 'var(--cta-primary)' }}>
                         {slot.card.ovr}
                       </span>}
@@ -823,6 +824,7 @@ export const DraftArenaView: React.FC = () => {
           </div>
         </aside>
       </div>
+      {chemistryOpen && <ChemistryBreakdownDialog telemetry={session.telemetry} onClose={() => setChemistryOpen(false)} />}
     </div>
   );
 };

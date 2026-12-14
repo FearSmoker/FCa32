@@ -4,6 +4,7 @@
  */
 
 import type { AiLegTactics, DraftEditionRange } from '../config/draftOptions';
+import type { ChemistryBreakdown, PartialChemistryKind } from '../config/chemistry';
 
 export type CompetitionCode = 'ucl' | 'worldcup';
 export type CompetitionTab = CompetitionCode | 'leagues';
@@ -212,7 +213,7 @@ export interface ActiveSlotChemistryEdge {
   fromPlayerId: string;
   toPlayerId: string;
   sharedMatches: number;
-  tier: 'edition' | 'career';
+  tier: 'edition' | 'career' | PartialChemistryKind;
 }
 
 export type PitchCard = Pick<DraftCard, 'card_id' | 'player_name' | 'team_code' | 'edition' | 'shirt_numbers' | 'legend'> & { ovr?: number };
@@ -236,6 +237,7 @@ export interface SquadTelemetry {
   defenseRating: number | null;
   chemistryScore: number;
   chemistryBonus: number;
+  chemistryBreakdown?: ChemistryBreakdown;
   activeEdges: ActiveSlotChemistryEdge[];
 }
 

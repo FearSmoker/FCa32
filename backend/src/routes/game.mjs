@@ -316,9 +316,10 @@ function freeLineupPlan(archive,draft) {
 }
 
 function refreshChemistry(archive,s) {
-  if(s.telemetry.chemistryVersion===chemistryVersion) return;
+  const outdated=s.telemetry.chemistryVersion!==chemistryVersion;
+  if(!outdated&&s.telemetry.chemistryBreakdown) return;
   s.telemetry=telemetry(archive,s.slots,s);
-  if(s.currentDraw) Object.assign(s.currentDraw,eligibility(archive,s,s.currentDraw.cards));
+  if(outdated&&s.currentDraw) Object.assign(s.currentDraw,eligibility(archive,s,s.currentDraw.cards));
 }
 
 function viewerMatch(m,id,neighbors) {

@@ -12,25 +12,25 @@ const catalogLabels: Record<DraftCard['competition'], string> = {
 };
 
 export function PlayerDossierDialog() {
-  const { inspectedCard: card, setInspectedCard, setDisputeTargetCard, session, view } = useGame();
+  const { inspectedCard, setInspectedCard, setDisputeTargetCard, draftForCompetition, view } = useGame();
+  const card = view === 'draft' && draftForCompetition?.difficulty === 'from_memory' ? null : inspectedCard;
   const badge = usePlayerBadge(card);
   const close = () => setInspectedCard(null);
-  const hideOvr = view === 'draft' && session?.difficulty === 'from_memory';
 
   return (
     <AppDialog open={Boolean(card)} onClose={close} title={card?.player_name ?? 'Player Dossier'}
       titleId="player-dossier-title" maxWidth="560px" footer={card && <>
-        {!hideOvr && <button type="button" className="btn btn-sm" onClick={() => {
+        <button type="button" className="btn btn-sm" onClick={() => {
           close();
           setDisputeTargetCard(card);
         }}>
           <Flag size={14} aria-hidden="true" />
           <span>Dispute Card Strength</span>
-        </button>}
+        </button>
         <button type="button" className="btn btn-dark btn-sm" onClick={close}>Close</button>
       </>}>
       {card && <div className="dossier-content">
-        <div className={`dossier-summary${!hideOvr && card.legend ? ' legend-card' : ''}`}>
+        <div className={`dossier-summary${card.legend ? ' legend-card' : ''}`}>
           <div className="dossier-identity">
             <TeamBadge teamCode={card.team_code} countryCode={card.nationality_code}
               competition={card.competition === 'worldcup' ? 'worldcup' : 'ucl'} size={32} />
@@ -44,10 +44,10 @@ export function PlayerDossierDialog() {
               </div>
             </div>
           </div>
-          {!hideOvr && <div className="dossier-rating">
+          <div className="dossier-rating">
             <div className="ovr-badge">{card.ovr}</div>
             <span className="section-kicker">OVR</span>
-          </div>}
+          </div>
         </div>
 
         {!!card.awards.length && <div className="dossier-awards">
@@ -68,7 +68,7 @@ export function PlayerDossierDialog() {
           </div>)}
         </div>
 
-        {!hideOvr && <section aria-labelledby="player-attributes-title">
+        <section aria-labelledby="player-attributes-title">
           <h2 className="section-kicker" id="player-attributes-title">Attributes</h2>
           <div className="dossier-attributes">
             {[
@@ -86,7 +86,7 @@ export function PlayerDossierDialog() {
               <strong className="font-mono tabular-nums">{value}</strong>
             </div>)}
           </div>
-        </section>}
+        </section>
         {!!badge && <div className="dossier-badge font-mono">Badge #{badge} · {catalogLabels[card.competition]}</div>}
       </div>}
     </AppDialog>

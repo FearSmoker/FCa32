@@ -1187,6 +1187,8 @@ dialog.app-dialog::backdrop {
   background: color-mix(in srgb, var(--draft-accent) 15%, var(--bg-surface));
 }
 
+.pool-row[data-inspectable='false'] { grid-template-columns: minmax(0, 1fr); }
+
 .draft-player-card:not(.is-selected, .is-disabled):has(.pool-select-btn:hover:not(:disabled)) {
   border-color: var(--draft-accent);
 }
@@ -1541,6 +1543,44 @@ button.pitch-slot-btn:hover {
   transition: inline-size 240ms ease;
 }
 
+.draft-meter-heading, .draft-meter-label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.draft-meter-heading { justify-content: space-between; font-size: 0.74rem; font-weight: 700; }
+
+.chemistry-info-button {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-secondary);
+}
+.chemistry-info-button:is(:hover, :focus-visible) { background: var(--bg-elevated); color: var(--ink-primary); }
+
+.chemistry-breakdown { display: grid; gap: 0.9rem; font-size: 0.875rem; }
+.chemistry-breakdown p { margin: 0; color: var(--ink-secondary); }
+.chemistry-calculation { margin: 0; }
+.chemistry-calculation > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-block-end: 1px solid var(--border-subtle);
+}
+.chemistry-calculation dd { margin: 0; font-variant-numeric: tabular-nums; }
+.chemistry-total { font-weight: 800; }
+.chemistry-legend { list-style: none; margin: 0.45rem 0 0.65rem; padding: 0; display: grid; gap: 0.5rem; }
+.chemistry-legend li { display: grid; grid-template-columns: 2.125rem minmax(0, 1fr); gap: 0.65rem; align-items: start; }
+.chemistry-legend svg { margin-block-start: 0.25rem; }
+.chemistry-legend small { display: block; color: var(--ink-secondary); }
+
 .lineup-row {
   display: grid;
   grid-template-columns: 2.3rem minmax(0, 1fr) auto;
@@ -1554,6 +1594,8 @@ button.pitch-slot-btn:hover {
 .lineup-row[data-rating-visible='false'] {
   grid-template-columns: 2.3rem minmax(0, 1fr);
 }
+
+.lineup-player-name { background: transparent; border: 0; padding: 0; text-align: start; font-weight: 700; overflow-wrap: anywhere; }
 
 /* Simulation Screen */
 .sim-grid {
