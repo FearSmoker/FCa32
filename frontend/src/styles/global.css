@@ -2023,6 +2023,7 @@ button.pitch-slot-btn:hover {
 .draft-reset-row { display: flex; justify-content: flex-end; margin-block-end: .75rem; }
 .room-dissolve-message { margin-block: 0 1rem; }
 .room-input-row label { flex: 1 1 8rem; min-inline-size: 0; }
+.draft-edition-picker { display: grid; gap: .55rem; }
 .room-join { border-top: 1px solid var(--border-subtle); padding-top: .75rem; }
 .legend-card { outline: 1.5px solid #b98728; outline-offset: -2px; }
 
@@ -2346,7 +2347,7 @@ button.pitch-slot-btn:hover {
 .free-shortlist { position: sticky; top: 5rem; }
 .free-shortlist h2 { display: flex; justify-content: space-between; gap: .5rem; font-size: 1rem; }
 .free-shortlist h2 span { color: var(--ink-secondary); font-variant-numeric: tabular-nums; }
-.free-shortlist ul { padding: 0; margin: 0; list-style: none; }
+.free-shortlist ul { padding: 0; margin: 0; list-style: none; max-block-size: min(40vh, 24rem); overflow-y: auto; }
 .free-shortlist li { display: flex; justify-content: space-between; align-items: center; gap: .4rem; border-block-end: 1px solid var(--border-subtle); padding-block: .35rem; overflow-wrap: anywhere; }
 .table-scroll { overflow-x: auto; }
 .scorers-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }

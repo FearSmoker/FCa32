@@ -43,7 +43,9 @@ Each human saves their own team name, formation, mindset, and compatible playsty
 
 Before kickoff, From Memory draft responses use zero placeholders for card ratings and attributes, omit rating tier metadata, and return `null` for team ratings. The server retains the real ratings for simulation. The historical archive remains publicly browsable.
 
-Free Mode opens the historical squad catalog for the selected competition. Starting a lineup can save a shortlist of one to eleven squad editions. Each room member chooses their own shortlist after the host starts and drafts without a timer. After each pick, the manager chooses a shortlisted squad or Random before rolling. Random draws only from shortlisted squads with an eligible pick. The first rolled roster determines the featured team for the album sticker.
+Free Mode opens the historical squad catalog for the selected competition. A solo draft or room member can save a shortlist of 1–30 squad editions. Each room member chooses their shortlist after the host starts the draft. Timed rooms begin turns after everyone submits a shortlist. After each pick, the manager chooses a shortlisted squad or Random before rolling. Random draws from shortlisted squads with an eligible pick. The first rolled roster determines the featured team for the album sticker.
+
+World Cup and Champions League drafts and rooms accept an optional `draftRange` with inclusive `from` and `to` edition years. Both endpoints must exist in the selected competition, and `to` must be at least `from`. The range applies to rolls, rerolls and Free Mode selections. Archive browsing can use `fromEditionYear` and `toEditionYear` to list the same range. League drafts use their selected season, and daily challenges use their shared pool.
 
 Drafts display an increasing SQLite-backed **Seed #N**. Random seeds stay in the game database. The server caches up to 12 decoded tournament snapshots for 120 seconds each, keyed by their persisted revision. Cache expiry leaves stored rooms, tournaments, and replays available.
 
@@ -56,6 +58,8 @@ Prefix each route with `/api/v1`. Errors return `{ code, message }`. Payloads ar
 Draft edits and the initial kickoff take a `revision` from the latest session’s `draftRevision`. The server checks ownership, lock state, and revision within the same write transaction. A stale draft edit returns HTTP 409 with `STALE_DRAFT`. Fetch the current session before retrying. Repeat host kickoff requests return the existing simulation.
 
 Solo drafts and rooms accept `editableTactics` at creation. It defaults to locked and cannot be changed in a running draft or room. Manual playback in an editable campaign opens a pre-match window before the next round with a human fixture. Everyone with an upcoming fixture can submit their own mindset and playstyle or keep the current setup. The host starts play once the other managers with fixtures have confirmed. Automatic playback advances directly. When tactics change, the engine uses the original seed and locked XIs, applies the new tactics from that round, and verifies the earlier fixtures before saving the updated campaign.
+
+Editable Champions League campaigns can set `aiLegTactics` to `locked` or `editable`. Locked AI teams keep the formation, mindset and playstyle they chose for the first leg of each two-legged tie. Editable AI teams can choose again for the second leg. Single fixtures and existing drafts without this setting keep their usual AI behavior.
 
 | Route | Purpose |
 |---|---|

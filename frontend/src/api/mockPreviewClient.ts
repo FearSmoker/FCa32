@@ -2,6 +2,7 @@ import { COMPETITIONS_META, FORMATIONS } from '../config/brand';
 import { calculateChemistry, chemistryRatingOffset, SCENARIOS, type SquadSeason } from '../config/chemistry';
 import { canMovePlayer, playsRole } from '../config/positionRules';
 import { PLAYSTYLES } from '../config/tactics';
+import { inDraftEditionRange, MAX_FREE_SQUADS } from '../config/draftOptions';
 import type {
   AlbumResponse,
   ArchiveSquadDetailResponse,
@@ -510,6 +511,7 @@ export class MockPreviewClient implements GameApiClient {
           formatSummary: 'Group Stage (3) → R16 → QF → SF → Final',
           editionsCount: meta.worldcup.stats.editionsCount,
           yearRange: meta.worldcup.stats.yearRange,
+          draftEditions: meta.worldcup.editions,
           teamsCount: meta.worldcup.stats.teamsCount,
           squadsCount: meta.worldcup.stats.squadsCount,
           playersCount: meta.worldcup.stats.playersCount,
@@ -529,6 +531,7 @@ export class MockPreviewClient implements GameApiClient {
           formatSummary: 'League Phase (8) → Knockouts (6) → Final',
           editionsCount: meta.ucl.stats.editionsCount,
           yearRange: meta.ucl.stats.yearRange,
+          draftEditions: meta.ucl.editions,
           teamsCount: meta.ucl.stats.teamsCount,
           squadsCount: meta.ucl.stats.squadsCount,
           playersCount: meta.ucl.stats.playersCount,
@@ -589,16 +592,22 @@ export class MockPreviewClient implements GameApiClient {
   }
 
   async createSession(req: CreateSessionRequest, signal?: AbortSignal): Promise<DraftSession> {
-    await this.loadMeta(signal);
+    const meta = await this.loadMeta(signal);
+    const range = req.draftRange;
+    if (range && (req.leagueId || req.mode === 'daily' || range.from > range.to ||
+      ![range.from, range.to].every(year => meta[req.competition].editions.some(edition => edition.edition_year === year)))) {
+      throw new ApiClientError(400, { code: 'INVALID_REQUEST', message: 'Choose available draft seasons in chronological order.' });
+    }
     let freeSquads: DraftSquad[] | undefined;
     const shortlistIds = req.freeSquadIds ?? (req.manualSquadId ? [req.manualSquadId] : undefined);
     if (shortlistIds) {
       const all = await this.loadSquads(req.competition, signal);
-      freeSquads = shortlistIds.flatMap(id => all.find(squad => squad.squad_id === id) ?? []);
-      if (req.mode !== 'free' || !freeSquads.length || freeSquads.length > 11 ||
+      freeSquads = shortlistIds.flatMap(id => all.find(squad => squad.squad_id === id &&
+        inDraftEditionRange(squad.edition_year, range)) ?? []);
+      if (req.mode !== 'free' || !freeSquads.length || freeSquads.length > MAX_FREE_SQUADS ||
           freeSquads.length !== new Set(shortlistIds).size || freeSquads.length !== shortlistIds.length ||
           (req.manualSquadId && !shortlistIds.includes(req.manualSquadId))) {
-        throw new ApiClientError(400, { code: 'INVALID_REQUEST', message: 'Choose one to eleven distinct historical squads.' });
+        throw new ApiClientError(400, { code: 'INVALID_REQUEST', message: `Choose 1 to ${MAX_FREE_SQUADS} distinct historical squads within the draft seasons.` });
       }
     }
     const sessionId = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -622,6 +631,8 @@ export class MockPreviewClient implements GameApiClient {
       setupLocked: req.mode === 'daily',
       manualSquadId: req.manualSquadId,
       difficulty: req.difficulty,
+      editableTactics: req.editableTactics,
+      draftRange: range,
       status: 'pre_roll',
       draftedPlayerIds: [],
       slots: this.buildEmptySlots(req.formation),
@@ -735,7 +746,8 @@ export class MockPreviewClient implements GameApiClient {
       });
     }
 
-    const allSquads = await this.loadSquads(session.competition, signal);
+    const allSquads = (await this.loadSquads(session.competition, signal))
+      .filter(squad => inDraftEditionRange(squad.edition_year, session.draftRange));
     let chosenSquad: DraftSquad;
     let candidates: DraftSquad[] = [];
     let nextRerolls = session.currentDraw?.rerollsRemaining ?? 3;
@@ -790,7 +802,7 @@ export class MockPreviewClient implements GameApiClient {
       const cursor = this.rollCursors.get(sessionId) ?? 0;
       const openLines = new Set(session.slots.filter((s) => s.card === null).map((s) => s.line));
       const eligiblePool = allSquads.filter((sq) => {
-        if (sq.edition_status !== 'completed') return false;
+        if (sq.edition_status !== 'completed' && (session.mode === 'daily' || sq.edition_status !== 'in_progress')) return false;
         if (session.competition === 'ucl' && sq.stage_reached !== 'main') return false;
         if (sq.draft_cards < 11) return false;
         return (
@@ -804,12 +816,16 @@ export class MockPreviewClient implements GameApiClient {
       const isSeededMode = session.mode === 'daily' || session.mode === 'friends';
 
       if (req.rerollKind === 'another_edition' && session.currentDraw) {
-        const sameTeam = pool.filter(
+        const editions = session.draftRange ? pool.filter(sq => sq.edition_year !== session.currentDraw!.squad.edition_year) : pool;
+        if (!editions.length) throw new ApiClientError(409, {
+          code: 'INVALID_STATE', message: 'No other edition is available in this draft.',
+        });
+        const sameTeam = editions.filter(
           (s) =>
             s.team_id === session.currentDraw!.squad.team_id &&
             s.squad_id !== session.currentDraw!.squad.squad_id
         );
-        const subPool = sameTeam.length > 0 ? sameTeam : pool;
+        const subPool = sameTeam.length > 0 ? sameTeam : editions;
         const pickIdx = isSeededMode
           ? this.pickDeterministicIndex(session.seed, nextRollNum * 17, subPool.length)
           : Math.floor(Math.random() * subPool.length);
@@ -817,7 +833,8 @@ export class MockPreviewClient implements GameApiClient {
         candidates = subPool;
       } else if (req.rerollKind === 'another_team' && session.currentDraw) {
         const previous = session.currentDraw.squad;
-        const subPool = pool.filter(s => s.team_id !== previous.team_id && s.edition_year !== previous.edition_year);
+        const singleEdition = session.draftRange?.from === previous.edition_year && session.draftRange.to === previous.edition_year;
+        const subPool = pool.filter(s => s.team_id !== previous.team_id && (singleEdition || s.edition_year !== previous.edition_year));
         if (!subPool.length) throw new ApiClientError(409, {
           code: 'INVALID_STATE', message: 'No different team and edition can fill your remaining positions.',
         });
@@ -1534,6 +1551,7 @@ export class MockPreviewClient implements GameApiClient {
       style: 'balanced',
       difficulty: 'classic',
       ...req,
+      draftRange: req.draftRange ?? undefined,
     };
   }
 
@@ -1607,7 +1625,7 @@ export class MockPreviewClient implements GameApiClient {
       this.loadMeta(signal),
       this.loadSquads(query.competition, signal),
     ]);
-    let items = [...allSquads];
+    let items = allSquads.filter(squad => inDraftEditionRange(squad.edition_year, query.draftRange));
     if (query.playable) items = items.filter(squad => squad.draft_cards > 0);
     if (query.search) {
       const normalize = (value: string) => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
@@ -1633,7 +1651,7 @@ export class MockPreviewClient implements GameApiClient {
       total: items.length,
       page,
       pageSize,
-      availableEditions: meta[query.competition].editions.map((e) => ({
+      availableEditions: meta[query.competition].editions.filter(e => inDraftEditionRange(e.edition_year, query.draftRange)).map((e) => ({
         edition_year: e.edition_year,
         edition: e.edition,
       })),

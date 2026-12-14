@@ -3,6 +3,8 @@
  * Aligned directly with UCL_Player_Dataset.sqlite & WorldCup_Player_Dataset.sqlite (schema_version 1.1)
  */
 
+import type { AiLegTactics, DraftEditionRange } from '../config/draftOptions';
+
 export type CompetitionCode = 'ucl' | 'worldcup';
 export type CompetitionTab = CompetitionCode | 'leagues';
 export type LeagueChoice = { id: string; editionYear?: number };
@@ -253,6 +255,8 @@ export interface DrawnRollState {
 
 export interface DraftSession {
   editableTactics?: boolean;
+  aiLegTactics?: AiLegTactics;
+  draftRange?: DraftEditionRange | null;
   sessionId: string;
   draftRevision?: number;
   seed: string;
@@ -567,6 +571,7 @@ export interface CompetitionOverview {
   formatSummary: string;
   editionsCount: number;
   yearRange: [number, number];
+  draftEditions?: Array<{ edition_year: number; edition: string }>;
   teamsCount: number;
   squadsCount: number;
   playersCount: number;

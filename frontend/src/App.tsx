@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { AlertCircle, RotateCcw, X } from 'lucide-react';
 import { AppDialog } from './components/overlays/AppDialog';
 import { AppHeader } from './components/layout/AppHeader';
+import { SoloCampaignOptions } from './components/DraftOptions';
 import { RoomActions, RoomLineupsButton } from './components/RoomDraftPanel';
 import { FriendsLobbyDialog } from './components/overlays/FriendsLobbyDialog';
 import { HowToPlayDialog } from './components/overlays/HowToPlayDialog';
@@ -25,7 +26,7 @@ import { SummaryStickerView } from './views/SummaryStickerView';
 
 const AppContent: React.FC = () => {
   const { view, competitionTab, draftForCompetition: session, room, errorMessage, clearError, setView, t, draftSetupStep,
-    chooseDraftMode, chooseTacticsPolicy, roomLineupMemberId, setRoomLineupMemberId,
+    chooseDraftMode, chooseTacticsPolicy, pendingCupSetup, bootstrap, roomLineupMemberId, setRoomLineupMemberId,
     cancelDraftMode, busyAction, resetDraft, freeModeOpen, setFreeModeOpen, setFriendsLobbyMode, refreshBootstrap } = useGame();
   const accountId = useAccount().state?.user?.id;
   const previousAccountId = useRef<string | undefined>(undefined);
@@ -178,14 +179,10 @@ const AppContent: React.FC = () => {
           <button type="button" className="option-chip" disabled={busyAction} onClick={() => void chooseDraftMode('from_memory')}>
             <strong>{t('difficulty.fromMemory')}</strong><span>Draft with player ratings hidden</span>
           </button>
-        </div> : <div className="draft-mode-choices" key="tactics">
-          <button type="button" className="option-chip" autoFocus disabled={busyAction} onClick={() => void chooseTacticsPolicy(false)}>
-            <strong>Locked tactics</strong><span>Keep the same tactics throughout the campaign</span>
-          </button>
-          <button type="button" className="option-chip" disabled={busyAction} onClick={() => void chooseTacticsPolicy(true)}>
-            <strong>Editable tactics</strong><span>Change mindset and playstyle between matches in Manual mode</span>
-          </button>
-        </div>}
+        </div> : draftSetupStep === 'tactics' && <SoloCampaignOptions
+          editions={bootstrap?.competitions.find(item => item.competition === pendingCupSetup?.competition)?.draftEditions}
+          chooseRange={Boolean(pendingCupSetup?.chooseRange)} showAiLegs={isBackendConfigured && pendingCupSetup?.competition === 'ucl'}
+          disabled={busyAction} onContinue={(choice, range) => void chooseTacticsPolicy(choice, range)} />}
         {errorMessage && <p role="alert">{errorMessage}</p>}
       </AppDialog>
       <PlayerDossierDialog />

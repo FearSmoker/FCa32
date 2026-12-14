@@ -144,7 +144,7 @@ const fifaNext=[
   [[89,90],[93,94],[91,92],[95,96]],[[97,98],[99,100]],[[101,102]],
 ];
 const stages=['R32','R16','QF','SF','FINAL'];
-export function createTournament(archive, humans, start, seed, preset='realistic', planAt, engineVersion=chemistryVersion) {
+export function createTournament(archive, humans, start, seed, preset='realistic', planAt, engineVersion=chemistryVersion, aiLegTactics) {
   const comp=archive.code, random=rng(seed+'|draw'), rounds=[], ties=[];
   const competition=engineCompetition(comp), cfg=engineConfig(competition,preset);
   cfg.useLegacyChemistry=engineVersion<chemistryVersion;
@@ -168,9 +168,12 @@ export function createTournament(archive, humans, start, seed, preset='realistic
       const tieId=stage+'-'+(number+i);
       const secondHome=homeIndex(i);
       const [a,b]=twoLegged&&secondHome===0?[right,left]:[left,right];
-      const first=play(a,b,tieId+'-1',stage,{decisive:!twoLegged,neutral:!twoLegged});
+      const aiFormation=twoLegged&&Boolean(aiLegTactics);
+      const lockedAiPlans=aiFormation&&aiLegTactics==='locked'?new Map():undefined;
+      const first=play(a,b,tieId+'-1',stage,{decisive:!twoLegged,neutral:!twoLegged,aiFormation,lockedAiPlans});
       first.roundLabel=first.stageLabel+(twoLegged?' · Leg 1':'');
-      const last=twoLegged?play(b,a,tieId+'-2',stage,{decisive:true,lead:first.awayGoals-first.homeGoals},rounds.length+1):first;
+      const last=twoLegged?play(b,a,tieId+'-2',stage,
+        {decisive:true,lead:first.awayGoals-first.homeGoals,aiFormation,lockedAiPlans},rounds.length+1):first;
       if(twoLegged) {
         last.roundLabel=last.stageLabel+' · Leg 2';
         first.aggregate={home:first.homeGoals,away:first.awayGoals,leg:1};

@@ -325,6 +325,10 @@ export class HttpGameApiClient implements GameApiClient {
     if (query.catalogId) params.set('catalogId', query.catalogId);
     if (query.search) params.set('search', query.search);
     if (query.editionYear) params.set('editionYear', String(query.editionYear));
+    if (query.draftRange) {
+      params.set('fromEditionYear', String(query.draftRange.from));
+      params.set('toEditionYear', String(query.draftRange.to));
+    }
     if (query.playable) params.set('playable', 'true');
     if (query.stage) params.set('stage', query.stage);
     if (query.page) params.set('page', String(query.page));

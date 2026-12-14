@@ -3,6 +3,7 @@ import { promisify } from 'node:util';
 import { FORMATIONS } from '../../../frontend/src/config/brand.ts';
 import { PLAYSTYLES } from '../../../frontend/src/config/tactics.ts';
 import { canMovePlayer } from '../../../frontend/src/config/positionRules.ts';
+import { inDraftEditionRange, MAX_FREE_SQUADS } from '../../../frontend/src/config/draftOptions.ts';
 import { Archive, completed, normalize } from '../db/catalog.mjs';
 import { createCupRecaps } from '../db/cupRecaps.mjs';
 import { createCommunity } from '../db/community.mjs';
@@ -110,39 +111,59 @@ const draftEdits=new Map([
 ]);
 const usesTurns=room=>room.mode==='free'?Boolean(room.pickSeconds):room.pickSeconds!=null;
 const needsReady=room=>usesTurns(room)||room.mode==='free';
-const availableSquad=(archive,id,season)=> {
+function validateDraftRange(archive,range,allowed) {
+  if(range==null) return undefined;
+  check(allowed,'Custom draft seasons are available for World Cup and Champions League drafts.');
+  check(typeof range==='object'&&Number.isSafeInteger(range.from)&&Number.isSafeInteger(range.to)&&range.from<=range.to&&
+    archive.editions.some(e=>e.edition_year===range.from)&&archive.editions.some(e=>e.edition_year===range.to),
+  'Choose available draft seasons in chronological order.');
+  return {from:range.from,to:range.to};
+}
+function campaignTactics(input,cup) {
+  const editableTactics=one(input.editableTactics??false,[false,true],'campaign tactics setting');
+  const aiLegTactics=input.aiLegTactics;
+  if(aiLegTactics!==undefined) {
+    one(aiLegTactics,['locked','editable'],'AI tactics between legs');
+    check(cup==='ucl'&&editableTactics,'AI tactics between legs require editable Champions League tactics.');
+  }
+  return {editableTactics,aiLegTactics};
+}
+const availableSquad=(archive,id,{season,draftRange})=> {
   const squad=archive.byId.get(id);
-  return squad&&(!season?.editionYear||(squad.edition_year===season.editionYear&&squad.draft_cards>0))?squad:undefined;
+  return squad&&inDraftEditionRange(squad.edition_year,draftRange)&&
+    (!season?.editionYear||(squad.edition_year===season.editionYear&&squad.draft_cards>0))?squad:undefined;
 };
-function freeShortlist(archive,ids,season) {
-  check(Array.isArray(ids)&&ids.length>0&&ids.length<=11,'Choose one to eleven Free Mode squads.');
-  const squads=ids.map(id=>typeof id==='string'&&availableSquad(archive,id,season));
-  check(squads.every(Boolean)&&new Set(ids).size===ids.length,'Choose distinct historical squads from this competition.');
+function freeShortlist(archive,ids,draft) {
+  check(Array.isArray(ids)&&ids.length>0&&ids.length<=MAX_FREE_SQUADS,`Choose 1 to ${MAX_FREE_SQUADS} Free Mode squads.`);
+  const squads=ids.map(id=>typeof id==='string'&&availableSquad(archive,id,draft));
+  check(squads.every(Boolean)&&new Set(ids).size===ids.length,'Choose distinct historical squads within the draft’s competition and seasons.');
   return squads;
 }
 function savedFreeSquads(archive,s) {
   if(s.freeSquads?.length) return s.freeSquads;
-  const previous=availableSquad(archive,s.manualSquadId,s.season);
+  const previous=availableSquad(archive,s.manualSquadId,s);
   return previous?[previous]:[];
 }
 
 function session(archive,input,extra={}) {
   const config=setup(input);
   const simulationPreset=one(input.simulationPreset??'realistic',PRESET_NAMES,'simulation preset');
-  const editableTactics=one(input.editableTactics??false,[false,true],'campaign tactics setting');
+  const tactics=campaignTactics(input,extra.season?null:archive.code);
+  const draftRange=validateDraftRange(archive,input.draftRange,!extra.season&&input.mode!=='daily');
+  const filters={season:extra.season,draftRange};
   const slots=emptySlots(config.formation);
   const manualSquadId=str(input.manualSquadId,'squad ID',200);
-  if(manualSquadId) check(input.mode==='free'&&availableSquad(archive,manualSquadId,extra.season),'Choose a valid free-mode squad.');
+  if(manualSquadId) check(input.mode==='free'&&availableSquad(archive,manualSquadId,filters),'Choose a valid free-mode squad.');
   let freeSquads;
   if(input.freeSquadIds!==undefined) {
     check(input.mode==='free','Squad shortlists are available in Free Mode.');
-    freeSquads=freeShortlist(archive,input.freeSquadIds,extra.season);
+    freeSquads=freeShortlist(archive,input.freeSquadIds,filters);
     check(!manualSquadId||freeSquads.some(squad=>squad.squad_id===manualSquadId),'Choose a squad from your shortlist.');
   } else if(manualSquadId) {
     freeSquads=[archive.byId.get(manualSquadId)];
   }
   return {sessionId:randomUUID(),seed:extra.seed??str(input.seed,'seed',80)??randomBytes(8).toString('hex'),
-    competition:input.competition??archive.code,mode:input.mode,...config,simulationPreset,editableTactics,teamName:str(input.teamName,'team name',40)||'My XI',
+    competition:input.competition??archive.code,mode:input.mode,...config,simulationPreset,...tactics,draftRange,teamName:str(input.teamName,'team name',40)||'My XI',
     status:'pre_roll',draftedPlayerIds:[],slots,telemetry:telemetry(archive,slots),currentDraw:null,
     featuredSquad:null,rollNumber:0,draftRevision:0,createdAt:now(),...extra,
     ...(manualSquadId?{manualSquadId}:{}),...(freeSquads?{freeSquads}:{})};
@@ -213,19 +234,21 @@ function roll(archive,s,body) {
     if(!squad) fail(409,errors.state,'None of your shortlisted squads can fill the remaining positions.');
     previews=candidates.slice(1,7);
   } else if(manual) {
-    squad=availableSquad(archive,manual,s.season);
+    squad=availableSquad(archive,manual,s);
     check(squad,'Choose a valid free-mode squad.');
     if(s.currentDraw?.squad.squad_id===squad.squad_id) return false;
   } else {
     const previous=s.currentDraw?.squad;
-    const fixedEdition=s.season?.editionYear;
-    if(fixedEdition&&action==='another_edition') fail(409,errors.state,'The league draft uses the selected season.');
-    const pool=shuffle(archive.squads.filter(sq=>(completed(sq)||(s.season?.inProgress&&sq.edition_status==='in_progress'))&&
+    const fixedEdition=s.season?.editionYear??(s.draftRange?.from===s.draftRange?.to?s.draftRange?.from:undefined);
+    if(fixedEdition&&action==='another_edition') fail(409,errors.state,'This draft uses a single season.');
+    const pool=shuffle(archive.squads.filter(sq=>(completed(sq)||(sq.edition_status==='in_progress'&&
+      (s.season?.inProgress||(!s.season&&s.mode!=='daily'&&sq.stage_reached!=='qualifying'))))&&
+      inDraftEditionRange(sq.edition_year,s.draftRange)&&
       (!fixedEdition||sq.edition_year===fixedEdition)&&
       sq.squad_id!==previous?.squad_id&&open.some(slot=>archive.hasRole(sq,slot))),random);
     const candidates=action==='another_team'
       ? pool.filter(sq=>sq.team_id!==previous.team_id&&(fixedEdition||sq.edition_year!==previous.edition_year))
-      : pool;
+      : action==='another_edition'&&s.draftRange?pool.filter(sq=>sq.edition_year!==previous.edition_year):pool;
     const preferred=action==='another_edition'
       ? candidates.filter(sq=>sq.team_id===previous.team_id&&sq.edition_year!==previous.edition_year)
       : [];
@@ -492,6 +515,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
     return {roomCode:room.roomCode,roomName:room.roomName,shareUrl:'/?room='+room.roomCode,
       competition:room.competition,formation:room.formation,style:room.style,difficulty:room.difficulty,start:room.start,mode:room.mode??'standard',
       simulationPreset:room.simulationPreset??'realistic',editableTactics:room.editableTactics??false,
+      aiLegTactics:room.aiLegTactics,draftRange:room.draftRange,
       season:room.season,capacity:capacityForRoom(room),members,host:owner===room.host,status:room.status,sessionId:own?.sessionId,
       simulationRevision:(!room.editableTactics&&own&&store.playbackView(own.sessionId)?.revision)||room.simulationRevision,
       draftRevision,pickSeconds:room.pickSeconds,roomRevision:room.roomRevision??0,
@@ -551,7 +575,8 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
     const roomName=str(body.roomName,'room name',60,{required:true});
     const settings=setup({difficulty:body.difficulty});
     const simulationPreset=one(body.simulationPreset??'realistic',PRESET_NAMES,'simulation preset');
-    const editableTactics=one(body.editableTactics??false,[false,true],'campaign tactics setting');
+    const tactics=campaignTactics(body,league?null:competition);
+    const draftRange=validateDraftRange(archives[competition],body.draftRange,!league);
     const secret=password(body.password);
     const salt=randomBytes(16).toString('hex');
     const passwordHash=secret?(await hashRoomPassword(secret,salt)).toString('hex'):null;
@@ -559,7 +584,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
       let roomCode;
       do {roomCode=Array.from({length:7},()=> 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[randomInt(32)]).join('');}
       while(store.room(roomCode)||store.tournament(roomCode));
-      return addRoomSeat({roomCode,roomName,competition,start,mode,pickSeconds,...settings,...leagueSetup(league),simulationPreset,editableTactics,
+      return addRoomSeat({roomCode,roomName,competition,start,mode,pickSeconds,...settings,...leagueSetup(league),simulationPreset,...tactics,draftRange,
         seed:randomBytes(9).toString('hex'),host:owner,status:'lobby',members:[],salt,passwordHash},owner,body,accountUserId);
     });
   }
@@ -679,7 +704,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
     draftable(draft,body.revision);
     if(draft.freeSquads?.length) fail(409,'ROOM_LOCKED','Your squad shortlist is already set.');
     const archive=draftArchive(draft);
-    draft.freeSquads=freeShortlist(archive,body.freeSquadIds,draft.season);
+    draft.freeSquads=freeShortlist(archive,body.freeSquadIds,draft);
     if(usesTurns(room)) check(freeLineupPlan(archive,draft).every(({player})=>player),
       'Choose squads that can fill every position in your formation.');
     draft.setupLocked=true;
@@ -770,7 +795,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
     }):undefined;
     return s.season
       ? createLeague(draftLeague(s),humans,seed,s.simulationPreset,s.seasonCarry,planAt,engineVersion)
-      : createTournament(a,humans,start,seed,s.simulationPreset,planAt,engineVersion);
+      : createTournament(a,humans,start,seed,s.simulationPreset,planAt,engineVersion,s.aiLegTactics);
   }
   function kickoff(s,owner,revision,ip) {
     const room=s.friendRoomCode?requireRoom(s.friendRoomCode,owner):null;
@@ -920,7 +945,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
       const counts=accountStickers
         ? [...Map.groupBy(accountStickers,row=>row.comp)].map(([comp,rows])=>({comp,n:new Set(rows.map(row=>row.team)).size}))
         : store.db.prepare('SELECT comp,count(DISTINCT team) n FROM stickers WHERE owner=? GROUP BY comp').all(owner);
-      return {competitions:Object.values(archives).map(a=>a.overview(counts.find(r=>r.comp===a.code)?.n??0)),
+      return {competitions:Object.values(archives).map(a=>({...a.overview(counts.find(r=>r.comp===a.code)?.n??0),draftEditions:a.editions})),
         dailyChallenges:{ucl:{...daily('ucl'),seed:undefined},worldcup:{...daily('worldcup'),seed:undefined}},
         squadsBuiltToday:store.db.prepare('SELECT count(*) n FROM sessions WHERE created>=? AND json_array_length(data,\'$.draftedPlayerIds\')=11').get(date()).n,
         showcaseLineups:showcase,recentCups:recaps.list(),leagues:Array.from(leagues.values(),publicLeagueCatalog)};
@@ -977,17 +1002,21 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
       const stage=one(params.get('stage')??'all',['all','main','finals','qualifying'],'stage');
       const search=normalize(str(params.get('search')??'','search',120)).split(' ').filter(Boolean);
       const year=queryInteger(params,'editionYear',null,2200,1800);
+      const from=queryInteger(params,'fromEditionYear',null,2200,1800);
+      const to=queryInteger(params,'toEditionYear',null,2200,1800);
+      const draftRange=from!==null||to!==null?validateDraftRange(a,{from,to},Boolean(archives[a.code])):undefined;
       const page=queryInteger(params,'page',1,10000);
       const pageSize=queryInteger(params,'pageSize',36,300);
       const playable=params.get('playable')==='true';
       const result=a.squads.filter(s=>{
-        if(playable&&!s.draft_cards) return false;
+        if((playable&&!s.draft_cards)||!inDraftEditionRange(s.edition_year,draftRange)) return false;
         if((stage!=='all'&&s.stage_reached!==stage)||(year&&s.edition_year!==year)) return false;
         if(!search.length) return true;
         const label=normalize([s.team_name,s.team_code,s.edition].join(' '));
         return search.every(word=>label.includes(word));
       });
-      return {items:result.slice((page-1)*pageSize,page*pageSize),total:result.length,page,pageSize,availableEditions:a.editions};
+      return {items:result.slice((page-1)*pageSize,page*pageSize),total:result.length,page,pageSize,
+        availableEditions:a.editions.filter(e=>inDraftEditionRange(e.edition_year,draftRange))};
     }
     if(method==='GET'&&path.startsWith('/archive/squads/')) {
       const id=str(decodeURIComponent(path.slice('/archive/squads/'.length)),'squad ID',200,{required:true});

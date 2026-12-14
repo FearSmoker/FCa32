@@ -3,6 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { gameApi } from '../api';
 import { ApiClientError } from '../api/httpClient';
 import { DEFAULT_PLAYBACK_SPEED, PLAYBACK_SPEEDS, type PlaybackSpeed } from '../config/playback';
+import { campaignTacticsSettings, type AiLegTactics, type CampaignTacticsChoice, type DraftEditionRange } from '../config/draftOptions';
 import { playbackFixtureKey, useLivePlayback, type LivePlaybackClock } from './playbackClock';
 import { completedResultsExpiry, forgetRecentSession, readRecentSession, resumeWindowMs, saveRecentSession } from './recentSession';
 import { translate, type TranslationKey } from '../i18n/translations';
@@ -104,11 +105,14 @@ interface GameContextValue {
     leagueClubId?: string;
     simulationPreset?: SimulationPreset;
     editableTactics?: boolean;
+    aiLegTactics?: AiLegTactics;
+    draftRange?: DraftEditionRange | null;
   }) => Promise<void>;
   draftSetupStep: 'difficulty' | 'tactics' | null;
+  pendingCupSetup?: { competition: CompetitionCode; chooseRange: boolean };
   cancelDraftMode: () => void;
   chooseDraftMode: (mode: DifficultyMode) => Promise<void>;
-  chooseTacticsPolicy: (editable: boolean) => Promise<void>;
+  chooseTacticsPolicy: (choice: CampaignTacticsChoice, range?: DraftEditionRange | null) => Promise<void>;
   restartDraft: () => Promise<void>;
   resetDraft: () => Promise<void>;
   nextLeagueSeason: () => Promise<void>;
@@ -343,6 +347,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         leagueClubId: opts.leagueClubId,
         simulationPreset: opts.simulationPreset,
         editableTactics: opts.editableTactics,
+        aiLegTactics: opts.aiLegTactics,
+        draftRange: opts.draftRange,
       };
       const created = await runAction(() => gameApi.createSession(req));
       if (created) {
@@ -355,8 +361,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const chooseDraftMode = async (difficulty: DifficultyMode) => {
     if (pendingDraft) await startNewGame({ ...pendingDraft, difficulty });
   };
-  const chooseTacticsPolicy = async (editableTactics: boolean) => {
-    if (pendingDraft) await startNewGame({ ...pendingDraft, editableTactics });
+  const chooseTacticsPolicy = async (choice: CampaignTacticsChoice, range?: DraftEditionRange | null) => {
+    if (pendingDraft) await startNewGame({ ...pendingDraft, ...campaignTacticsSettings(choice),
+      draftRange: range === undefined ? pendingDraft.draftRange : range });
   };
   const nextLeagueSeason = useCallback(async () => {
     if (!session?.season || !gameApi.nextSeason) return;
@@ -673,6 +680,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       teamName: session.teamName,
       simulationPreset: session.simulationPreset,
       editableTactics: session.editableTactics ?? false,
+      aiLegTactics: session.aiLegTactics,
+      draftRange: session.draftRange,
       dailyChallengeId: session.dailyChallengeId,
       leagueId: session.season?.id,
       leagueEditionYear: session.season?.editionYear,
@@ -730,7 +739,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   const launchSimulation = useCallback(async () => {
-    if (!session) return;
+    if (!session || (session.friendRoomCode && (room?.roomCode !== session.friendRoomCode || !room.host))) return;
     await runAction(async () => {
       try {
         await acceptSnapshot(await gameApi.startSimulation(session.sessionId, undefined, session.draftRevision));
@@ -741,7 +750,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         throw error;
       }
     });
-  }, [session, runAction, acceptSnapshot, refreshDraft]);
+  }, [session, room, runAction, acceptSnapshot, refreshDraft]);
 
   const advanceSimulation = useCallback(async (action: SimulationAction, matchId?: string) => {
     if (!session) return;
@@ -887,6 +896,10 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         restartDraft,
         resetDraft,
         draftSetupStep: getDraftSetupStep(pendingDraft),
+        pendingCupSetup: pendingDraft?.competition && !pendingDraft.leagueId ? {
+          competition: pendingDraft.competition,
+          chooseRange: pendingDraft.draftRange === undefined && pendingDraft.mode !== 'daily',
+        } : undefined,
         cancelDraftMode: () => setPendingDraft(undefined),
         chooseDraftMode,
         chooseTacticsPolicy,

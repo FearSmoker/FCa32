@@ -7,7 +7,7 @@ FCa32 is a football draft and simulation game you can play solo or with friends.
 | Mode | How it works |
 | --- | --- |
 | **Solo draft** | Choose a competition, formation, mindset, and playstyle. Roll a historical squad, pick an eligible player, and repeat until your XI is full. |
-| **Free Mode** | Each manager shortlists 1–11 archive squads. With No Timer, everyone drafts at their own pace. In timed rooms, turns begin once every manager has a shortlist. |
+| **Free Mode** | Each manager shortlists 1–30 archive squads. With No Timer, everyone drafts at their own pace. In timed rooms, turns begin once every manager has a shortlist. |
 | **With Friends** | Create a room, share the invite, and take turns drafting with No Timer or 20, 30, or 45 seconds per pick. Rooms support up to eight human managers, subject to the competition format. |
 | **Manage a club** | Choose an available club and season in a domestic league. Play that edition’s schedule and, after finishing, run the season again with your XI’s accumulated familiarity. |
 

@@ -90,9 +90,9 @@ export function aiTeam(archive,squad) {
     squad.edition_year<2004?['4-4-2','3-5-2','4-3-3','4-5-1']:['4-2-3-1','4-3-3','3-4-2-1','5-3-2'];
   const formation=[...(profile?.shapes??[profile?.shape]),...order,...shapes].find(s=>shapes.includes(s));
   const slots=filledSlots(formation,cards);
-  return makeTeam(archive,{id:squad.squad_id,name:squad.team_name,code:squad.team_code,country:squad.country_code,
+  return {...makeTeam(archive,{id:squad.squad_id,name:squad.team_name,code:squad.team_code,country:squad.country_code,
     edition:squad.edition,clubId:squad.team_id,formation},slots,profile?.mindset??'balanced',profile?.play??'mid_block',
-    profile?.source??'Archive selection');
+    profile?.source??'Archive selection'),isAi:true};
 }
 
 export function opponents(archive, count, excluded, random, pool=archive.squads) {
@@ -162,20 +162,25 @@ export function replay(home,away,id,result,ratings,cfg,penalties) {
       fouls:result.fouls?.map((event,index)=>replayEvent(event,id+'-foul-'+index))??[]}};
 }
 
-export function fixturePlans(home,away,{competition,neutral,decisive,cfg,seed}) {
+export function fixturePlans(home,away,{competition,neutral,decisive,cfg,seed,aiFormation=false,lockedAiPlans}) {
   const plan=(team,other,venue)=>{
-    if(!team.canAdapt) return team;
+    if(!team.canAdapt&&!(aiFormation&&team.isAi)) return team;
+    const locked=lockedAiPlans?.get(team.id);
+    if(locked) return {...team,plan:{...team.plan,...locked},tacticsSource:'Opponent-aware assistant'};
     const options={cfg,venue:neutral||engine.COMPETITIONS[competition].neutral?'neutral':venue,
-      objective:decisive?'win':'points',caution:6,level:.98,rng:rng(seed+'|tactics|'+team.id)};
-    return {...team,plan:engine.aiTactics(team.plan,other.plan,competition,options),tacticsSource:'Opponent-aware assistant'};
+      objective:decisive?'win':'points',caution:6,level:.98,pickFormation:aiFormation,rng:rng(seed+'|tactics|'+team.id)};
+    const chosen=engine.aiTactics(team.plan,other.plan,competition,options);
+    const {formation,players,mindset,playstyle}=chosen;
+    lockedAiPlans?.set(team.id,{formation,players,mindset,playstyle});
+    return {...team,plan:chosen,tacticsSource:'Opponent-aware assistant'};
   };
   return [plan(home,away,'home'),plan(away,home,'away')];
 }
 
 export function simulateMatch(home,away,{id,seed,competition='ucl',cfg=engineConfig(competition),
-  neutral=false,decisive=false,lead=0,halfTime,interactive=false}) {
+  neutral=false,decisive=false,lead=0,halfTime,interactive=false,aiFormation,lockedAiPlans}) {
   const random=rng(seed+'|match|'+id);
-  const sides=fixturePlans(home,away,{competition,neutral,decisive,cfg,seed:seed+'|'+id});
+  const sides=fixturePlans(home,away,{competition,neutral,decisive,cfg,seed:seed+'|'+id,aiFormation,lockedAiPlans});
   const [a,b]=sides.map(side=>side.plan);
   const ratings=[a,b].map(plan=>engine.teamRatings(plan,competition,{cfg}));
   const match=engine.createMatch(a,b,{competition,neutral,lead,cfg,rng:random,ratings:{home:ratings[0],away:ratings[1]}});

@@ -3,15 +3,17 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { gameApi } from '../api';
 import type { ArchiveSquadsResponse } from '../types/api';
+import type { DraftEditionRange } from '../config/draftOptions';
 import type { CompetitionCode, DraftSquad } from '../types/game';
 import { TeamBadge } from './icons/TeamBadge';
 
 const PAGE_SIZE = 24;
 
-export function FreeSquadBrowser({ competition, catalogId, editionYear, disabled, renderAction }: {
+export function FreeSquadBrowser({ competition, catalogId, editionYear, draftRange, disabled, renderAction }: {
   competition: CompetitionCode;
   catalogId?: string;
   editionYear?: number;
+  draftRange?: DraftEditionRange | null;
   disabled?: boolean;
   renderAction: (squad: DraftSquad) => React.ReactNode;
 }) {
@@ -25,6 +27,7 @@ export function FreeSquadBrowser({ competition, catalogId, editionYear, disabled
   const [retry, setRetry] = useState(0);
   const summary = useRef<HTMLHeadingElement>(null);
   const scrollOnLoad = useRef(false);
+  const from = draftRange?.from, to = draftRange?.to;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -32,6 +35,7 @@ export function FreeSquadBrowser({ competition, catalogId, editionYear, disabled
       try {
         const data = await gameApi.queryArchiveSquads({
           competition, catalogId, search: search.trim() || undefined, editionYear: editionYear ?? (year ? Number(year) : undefined),
+          draftRange: from !== undefined && to !== undefined ? { from, to } : undefined,
           playable: Boolean(catalogId), page, pageSize: PAGE_SIZE,
         }, controller.signal);
         if (controller.signal.aborted) return;
@@ -49,7 +53,7 @@ export function FreeSquadBrowser({ competition, catalogId, editionYear, disabled
       }
     }, search ? 150 : 0);
     return () => { controller.abort(); window.clearTimeout(timer); };
-  }, [competition, catalogId, editionYear, search, year, page, retry]);
+  }, [competition, catalogId, editionYear, search, year, page, retry, from, to]);
 
   const reset = (nextPage: number, scroll = false) => {
     scrollOnLoad.current = scroll;

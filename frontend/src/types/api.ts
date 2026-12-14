@@ -1,3 +1,4 @@
+import type { AiLegTactics, DraftEditionRange } from '../config/draftOptions';
 import type {
   ActiveSlotChemistryEdge,
   AlbumCatalogId,
@@ -76,6 +77,8 @@ export interface CupRecap {
 
 export interface CreateSessionRequest {
   editableTactics?: boolean;
+  aiLegTactics?: AiLegTactics;
+  draftRange?: DraftEditionRange | null;
   competition: CompetitionCode;
   mode: GameMode;
   formation: FormationId;
@@ -134,6 +137,8 @@ export type RoomPickSeconds = 0 | 20 | 30 | 45;
 
 export interface CreateFriendRoomRequest {
   editableTactics?: boolean;
+  aiLegTactics?: AiLegTactics;
+  draftRange?: DraftEditionRange | null;
   mode?: FriendRoomMode;
   roomName?: string;
   password?: string;
@@ -168,6 +173,8 @@ export interface RoomLineupResponse {
 
 export interface FriendRoomResponse {
   editableTactics?: boolean;
+  aiLegTactics?: AiLegTactics;
+  draftRange?: DraftEditionRange;
   mode?: FriendRoomMode;
   roomRevision?: number;
   draftRevision?: number;
@@ -251,6 +258,7 @@ export interface ArchiveSquadsQuery {
   catalogId?: string;
   search?: string;
   editionYear?: number;
+  draftRange?: DraftEditionRange | null;
   playable?: boolean;
   stage?: 'all' | 'main' | 'finals' | 'qualifying';
   page?: number;

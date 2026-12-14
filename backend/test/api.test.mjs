@@ -301,7 +301,7 @@ test('Free Mode friends shortlist independently after readiness and solo reset r
   origin='http://127.0.0.1:'+server.address().port;
   const host=token(),guest=token();
   const room=await get(host,'/friends/rooms','POST',{
-    competition:'worldcup',roomName:'Free Mode with friends',mode:'free',difficulty:'from_memory',start:'R16',
+    competition:'worldcup',roomName:'Free Mode with friends',mode:'free',difficulty:'from_memory',start:'R16',draftRange:{from:1998,to:2002},
   });
   assert.equal(room.mode,'free');
   assert.equal(room.pickSeconds,undefined);
@@ -325,10 +325,18 @@ test('Free Mode friends shortlist independently after readiness and solo reset r
   const brazil=options.items[0].squad_id;
   const options2=await get(guest,'/archive/squads?competition=worldcup&search=France&editionYear=1998');
   const france=options2.items[0].squad_id;
+  const pool=await get(guest,'/archive/squads?competition=worldcup&fromEditionYear=1998&toEditionYear=2002&pageSize=100');
+  assert.deepEqual(pool.availableEditions.map(e=>e.edition_year),[2002,1998]);
+  assert.ok(pool.items.every(item=>[1998,2002].includes(item.edition_year)));
+  const guestSquads=[france,brazil,...pool.items.map(s=>s.squad_id).filter(id=>id!==france&&id!==brazil)];
+  assert.ok(guestSquads.length>=31);
+  const outside=(await get(host,'/archive/squads?competition=worldcup&editionYear=2010')).items[0].squad_id;
   const team=owner=>owner===host?hostReady.draft:guestReady.draft;
   const shortlist=(owner,ids)=>request(owner,roomPath+'/squads','POST',{freeSquadIds:ids,revision:team(owner).draftRevision});
   assert.equal((await shortlist(host,[])).status,400);
-  assert.equal((await shortlist(guest,Array(12).fill(brazil))).status,400);
+  assert.deepEqual(joined.draftRange,{from:1998,to:2002});
+  assert.equal((await shortlist(guest,guestSquads.slice(0,31))).status,400);
+  assert.equal((await shortlist(guest,[outside])).status,400);
   assert.equal((await shortlist(host,[brazil,brazil])).status,400);
   assert.equal((await shortlist(host,['ucl/invalid'])).status,400);
   assert.equal((await shortlist(host,[brazil])).status,200);
@@ -354,17 +362,17 @@ test('Free Mode friends shortlist independently after readiness and solo reset r
   assert.equal((await get(host,hostPath+'/practice','POST',{action:'reset',revision})).phase,'scouting');
   assert.deepEqual(await get(host,hostPath),completedHome);
   assert.deepEqual({...await get(guest,roomPath),serverTime:beforePractice.serverTime},beforePractice);
-  assert.equal((await shortlist(guest,[france,brazil])).status,200);
+  const roomShortlist=guestSquads.slice(0,30);
+  assert.equal((await shortlist(guest,roomShortlist)).status,200);
   const guestPending=await get(guest,guestPath);
-  const outside='worldcup/2010/wc:T-73';
   assert.equal((await request(guest,guestPath+'/roll','POST',{
     rerollKind:'initial',manualSquadId:outside,revision:guestPending.draftRevision,
   })).status,400);
   const randomGuest=await get(guest,guestPath+'/roll','POST',{
     rerollKind:'initial',randomShortlistedSquad:true,includePreview:true,revision:guestPending.draftRevision,
   });
-  assert.ok([france,brazil].includes(randomGuest.currentDraw.squad.squad_id));
-  assert.ok(randomGuest.currentDraw.previewSquads.every(squad=>[france,brazil].includes(squad.squad_id)));
+  assert.ok(roomShortlist.includes(randomGuest.currentDraw.squad.squad_id));
+  assert.ok(randomGuest.currentDraw.previewSquads.every(squad=>roomShortlist.includes(squad.squad_id)));
   await get(guest,guestPath+'/roll','POST',{
     rerollKind:'initial',manualSquadId:france,revision:randomGuest.draftRevision,
   });
@@ -372,23 +380,44 @@ test('Free Mode friends shortlist independently after readiness and solo reset r
   assert.equal(completedAway.featuredSquad.squad_id,randomGuest.currentDraw.squad.squad_id);
   assert.equal((await get(host,roomPath)).status,'draft_complete');
   const fresh=await get(guest,roomPath+'/restart-draft','POST');
-  assert.deepEqual(fresh.draft.freeSquads.map(squad=>squad.squad_id),[france,brazil]);
+  assert.deepEqual(fresh.draft.freeSquads.map(squad=>squad.squad_id),roomShortlist);
+  assert.deepEqual(fresh.draft.draftRange,{from:1998,to:2002});
   assert.equal(fresh.draft.difficulty,'from_memory');
   assert.equal(fresh.room.status,'drafting');
   assert.equal(fresh.draft.telemetry.filledCount,0);
   assert.deepEqual(await get(host,hostPath),completedHome);
   assert.equal((await request(guest,guestPath+'/reset','POST')).status,409);
-  await draft(guest,joined.sessionId);
+  const guestXI=await draft(guest,joined.sessionId);
+  const guestKickoff=await request(guest,guestPath+'/simulate/start','POST',{revision:guestXI.draftRevision});
+  assert.equal(guestKickoff.status,403);
+  assert.equal(guestKickoff.data.code,'HOST_ONLY');
   const kickoff=await get(host,hostPath+'/simulate/start','POST',{revision:completedHome.draftRevision});
   assert.equal((await get(guest,guestPath+'/simulate/state')).revision,kickoff.revision);
   assert.equal((await request(host,hostPath+'/practice')).status,409);
 
-  const solo=await get(host,'/sessions','POST',{mode:'standard',competition:'worldcup'});
+  const free={mode:'free',competition:'worldcup',draftRange:{from:1998,to:2002},deferFirstDraw:true};
+  assert.equal((await request(host,'/sessions','POST',{...free,freeSquadIds:guestSquads.slice(0,31)})).status,400);
+  assert.equal((await request(host,'/sessions','POST',{...free,freeSquadIds:[outside]})).status,400);
+  assert.equal((await get(host,'/sessions','POST',{...free,freeSquadIds:roomShortlist})).freeSquads.length,30);
+  assert.equal((await request(host,'/sessions','POST',{...free,mode:'standard',draftRange:{from:2002,to:1998}})).status,400);
+  assert.equal((await request(host,'/sessions','POST',{...free,mode:'daily'})).status,400);
+  assert.equal((await request(host,'/sessions','POST',{mode:'standard',competition:'ucl',leagueId:'la-liga',
+    leagueEditionYear:2026,draftRange:{from:2002,to:2026}})).status,400);
+  const present=await get(host,'/sessions','POST',{mode:'standard',competition:'ucl',
+    draftRange:{from:2027,to:2027},editableTactics:true,aiLegTactics:'editable'});
+  assert.equal(present.aiLegTactics,'editable');
+  assert.equal((await rollTurn(host,'/sessions/'+present.sessionId)).currentDraw.squad.edition_year,2027);
+  const solo=await get(host,'/sessions','POST',{mode:'standard',competition:'worldcup',draftRange:{from:2026,to:2026}});
   const soloPath='/sessions/'+solo.sessionId;
   const rolled=await rollTurn(host,soloPath);
-  const card=rolled.currentDraw.cards.find(item=>rolled.currentDraw.eligibleSlotIndicesByCard[item.card_id]?.length);
-  await get(host,soloPath+'/picks','POST',{cardId:card.card_id,slotIndex:rolled.currentDraw.eligibleSlotIndicesByCard[card.card_id][0],
-    revision:rolled.draftRevision});
+  assert.equal(rolled.currentDraw.squad.edition_year,2026);
+  assert.equal((await request(host,soloPath+'/roll','POST',{rerollKind:'another_edition',revision:rolled.draftRevision})).status,409);
+  const rerolled=await get(host,soloPath+'/roll','POST',{rerollKind:'another_team',revision:rolled.draftRevision});
+  assert.equal(rerolled.currentDraw.squad.edition_year,2026);
+  assert.notEqual(rerolled.currentDraw.squad.team_id,rolled.currentDraw.squad.team_id);
+  const card=rerolled.currentDraw.cards.find(item=>rerolled.currentDraw.eligibleSlotIndicesByCard[item.card_id]?.length);
+  await get(host,soloPath+'/picks','POST',{cardId:card.card_id,slotIndex:rerolled.currentDraw.eligibleSlotIndicesByCard[card.card_id][0],
+    revision:rerolled.draftRevision});
   assert.equal((await request(guest,soloPath+'/reset','POST')).status,404);
   assert.deepEqual(await get(host,soloPath+'/reset','POST'),{reset:true});
   assert.equal((await request(host,soloPath)).status,404);
@@ -707,9 +736,11 @@ test('shared rooms, permissions, archive, replay identity, concurrency and persi
   // A 45-second room shows human fixtures in both legs and can skip the two-legged round.
   const host=token();
   const peers=[token(),token()];
-  const quarter=await get(host,'/friends/rooms','POST',{competition:'ucl',roomName:'Two legs',start:'QF',pickSeconds:45,editableTactics:true});
+  const quarter=await get(host,'/friends/rooms','POST',{competition:'ucl',roomName:'Two legs',start:'QF',pickSeconds:45,
+    editableTactics:true,aiLegTactics:'locked',draftRange:{from:2004,to:2027}});
   const quarterPath='/friends/rooms/'+quarter.roomCode;
   const joins=await Promise.all(peers.map(owner=>get(owner,quarterPath+'/join','POST',{})));
+  assert.ok(joins.every(room=>room.aiLegTactics==='locked'&&room.draftRange.from===2004&&room.draftRange.to===2027));
   const owners=new Map([[quarter.sessionId,host],...joins.map((guest,i)=>[guest.sessionId,peers[i]])]);
   await get(host,quarterPath+'/ready','POST',homeSetup);
   for(const [i,owner] of peers.entries()) {
@@ -724,6 +755,7 @@ test('shared rooms, permissions, archive, replay identity, concurrency and persi
     const path='/sessions/'+turn.turnSessionId;
     const lineup=await rollTurn(owner,path);
     const draw=lineup.currentDraw;
+    assert.ok(draw.squad.edition_year>=2004&&draw.squad.edition_year<=2027);
     const card=draw.cards.find(c=>draw.eligibleSlotIndicesByCard[c.card_id]?.length);
     await get(owner,path+'/picks','POST',{
       revision:lineup.draftRevision,cardId:card.card_id,slotIndex:draw.eligibleSlotIndicesByCard[card.card_id][0],
@@ -785,6 +817,16 @@ test('shared rooms, permissions, archive, replay identity, concurrency and persi
   assert.equal((await request(host,quarterDraft+'/simulate/tactics','POST',{revision:preparing.preMatch.revision})).data.code,'TACTICS_LOCKED');
   assert.deepEqual((await get(host,quarterDraft+'/simulate/replays')).rounds[0].matches,leg1.roundMatches);
   assert.equal(leg2.roundMatches[0].aggregate.leg,2);
+  for(const match of leg1.roundMatches) {
+    const reverse=leg2.roundMatches.find(m=>m.homeId===match.awayId&&m.awayId===match.homeId);
+    assert.ok(reverse);
+    for(const [first,second] of [['home','away'],['away','home']]) {
+      if(owners.has(match[first+'Id'])) continue;
+      assert.deepEqual(match[first+'Tactics'],reverse[second+'Tactics']);
+      assert.equal(match.metrics[first].playstyle,reverse.metrics[second].playstyle);
+      assert.equal(match.pitch[first].mindset,reverse.pitch[second].mindset);
+    }
+  }
   assert.equal(leg2.playbackIndex,0);
   assert.deepEqual(leg2.skippedMatchIds,[]);
   assert.equal(leg2.playbackMatchId,

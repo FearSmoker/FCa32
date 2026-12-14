@@ -4,11 +4,13 @@ import { ArrowLeft, ChevronDown, DoorOpen, Plus } from 'lucide-react';
 import { gameApi } from '../../api';
 import { ApiClientError } from '../../api/httpClient';
 import { SIMULATION_PRESETS, START_LABELS } from '../../config/tactics';
+import { campaignTacticsSettings, type CampaignTacticsChoice, type DraftEditionRange } from '../../config/draftOptions';
 import { useGame } from '../../state/GameContext';
 import type { RoomPickSeconds } from '../../types/api';
 import type { CompetitionTab, DifficultyMode, SimulationPreset, TournamentStart } from '../../types/game';
 import { AppDialog } from './AppDialog';
 import { LeaguePicker, resolveLeague } from '../LeaguePicker';
+import { CampaignTacticsPicker, DraftEditionPicker } from '../DraftOptions';
 
 export function FriendsLobbyDialog() {
   const { friendsLobbyMode, setFriendsLobbyMode, competitionTab, leagueChoice, bootstrap, enterRoom } = useGame();
@@ -22,7 +24,8 @@ export function FriendsLobbyDialog() {
   const [code, setCode] = useState('');
   const [pickSeconds, setPickSeconds] = useState<RoomPickSeconds>(30);
   const [difficulty, setDifficulty] = useState<DifficultyMode>('classic');
-  const [editableTactics, setEditableTactics] = useState(false);
+  const [tactics, setTactics] = useState<CampaignTacticsChoice>('locked');
+  const [draftRange, setDraftRange] = useState<DraftEditionRange | null>(null);
   const [simulationPreset, setSimulationPreset] = useState<SimulationPreset>('realistic');
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
@@ -36,7 +39,8 @@ export function FriendsLobbyDialog() {
     setRoomLeagueChoice(leagueChoice);
     setStart('full');
     setDifficulty('classic');
-    setEditableTactics(false);
+    setTactics('locked');
+    setDraftRange(null);
     setSimulationPreset('realistic');
     setPickSeconds(isFreeRoom ? 0 : 30);
     setRoomName('');
@@ -61,7 +65,8 @@ export function FriendsLobbyDialog() {
     try {
       await enterRoom(await gameApi.createFriendRoom({ roomName, competition: comp === 'leagues' ? 'ucl' : comp,
         mode: friendsLobbyMode ?? undefined, start: isLeague ? 'full' : start,
-        pickSeconds, difficulty, password, simulationPreset, editableTactics,
+        pickSeconds, difficulty, password, simulationPreset, ...campaignTacticsSettings(tactics),
+        draftRange: isLeague ? undefined : draftRange,
         leagueId: isLeague ? league?.id : undefined, leagueEditionYear: isLeague ? edition?.editionYear : undefined }));
     } catch (error) {
       setFailure(userFacingError(error, 'Could not create the room.'));
@@ -122,6 +127,9 @@ export function FriendsLobbyDialog() {
                   <label>Tournament<select value={comp} onChange={e => {
                     const next = e.target.value as CompetitionTab;
                     setComp(next);
+                    setDraftRange(null);
+                    if (tactics !== 'locked')
+                      setTactics(next === 'ucl' ? 'editable-ai-locked' : 'editable');
                     if (next === 'worldcup' && start === 'KO_PO') setStart('full');
                   }}>
                     <option value="ucl">Champions League</option>
@@ -149,11 +157,10 @@ export function FriendsLobbyDialog() {
                 <label>Simulation preset<select value={simulationPreset} onChange={e => setSimulationPreset(e.target.value as SimulationPreset)}>
                   {Object.entries(SIMULATION_PRESETS).map(([id,label]) => <option key={id} value={id}>{label}</option>)}
                 </select></label>
-                <label>Campaign tactics<select value={editableTactics ? 'editable' : 'locked'}
-                  onChange={event => setEditableTactics(event.target.value === 'editable')}>
-                  <option value="locked">Locked tactics</option>
-                  <option value="editable">Editable between matches in Manual mode</option>
-                </select></label>
+                {!isLeague && <DraftEditionPicker
+                  editions={bootstrap?.competitions.find(item => item.competition === comp)?.draftEditions}
+                  range={draftRange} onChange={setDraftRange} disabled={busy} />}
+                <CampaignTacticsPicker value={tactics} onChange={setTactics} showAiLegs={comp === 'ucl'} disabled={busy} />
                 {isLeague && league && !canCreate && <p role="status">This season has too few recorded players for a draft. Choose another season.</p>}
                 <button className="btn btn-primary" disabled={busy || !roomName.trim() || !canCreate}>Create room</button>
               </form>

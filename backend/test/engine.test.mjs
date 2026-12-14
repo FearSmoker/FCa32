@@ -75,6 +75,36 @@ test('full and direct-start competitions use unique opponents, correct fixture c
   }
 });
 
+test('AI tactics follow the two-leg policy by team, with single matches unaffected',()=>{
+  const ucl=new Archive('ucl'), worldcup=new Archive('worldcup');
+  try {
+    const run=(archive,start,policy)=>createTournament(archive,[],start,'ai-leg-policy',
+      'realistic',undefined,undefined,policy);
+    const plans=match=>Object.fromEntries(['home','away'].map(side=>[match[side+'Id'],{
+      ...match[side+'Tactics'],mindset:match.pitch[side].mindset,playstyle:match.metrics[side].playstyle,
+    }]).sort(([a],[b])=>a.localeCompare(b)));
+    const legs=campaign=>campaign.ties.filter(tie=>tie.firstIndex!==tie.doneIndex).map(tie=>
+      [campaign.rounds[tie.firstIndex].matches.find(m=>m.matchId===tie.tieId+'-1'),
+       campaign.rounds[tie.doneIndex].matches.find(m=>m.matchId===tie.tieId+'-2')]);
+    const locked=legs(run(ucl,'QF','locked'));
+    assert.equal(locked.length,6);
+    for(const [first,last] of locked) {
+      assert.equal(first.homeId,last.awayId);
+      assert.equal(first.awayId,last.homeId);
+      assert.deepEqual(plans(first),plans(last));
+    }
+    const editable=legs(run(ucl,'QF','editable'));
+    assert.ok(editable.some(([first,last])=>Object.entries(plans(first)).some(([id,plan])=>
+      plans(last)[id].formation!==plan.formation)));
+    assert.deepEqual(run(ucl,'FINAL','locked'),run(ucl,'FINAL'));
+    assert.deepEqual(run(ucl,'FINAL','editable'),run(ucl,'FINAL'));
+    assert.deepEqual(run(worldcup,'QF','locked'),run(worldcup,'QF'));
+  } finally {
+    ucl.db.close();
+    worldcup.db.close();
+  }
+});
+
 test('gold podium cards distinguish players who share a mononym',()=>{
   const archive=new Archive('ucl');
   const named=(team,year,name)=>archive.roster(archive.squads.find(s=>s.team_id===team&&s.edition_year===year)).find(c=>c.player_name===name);

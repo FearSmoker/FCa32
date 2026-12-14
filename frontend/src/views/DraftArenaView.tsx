@@ -270,8 +270,11 @@ export const DraftArenaView: React.FC = () => {
   const filledCount = session.telemetry.filledCount;
   const readyToSim = filledCount >= 11;
   const motion = draftMotion?.sessionId === session.sessionId ? draftMotion : undefined;
-  const canKickoff = !session.friendRoomCode || Boolean(room?.host &&
+  const canHostKickoff = !session.friendRoomCode || (room?.roomCode === session.friendRoomCode && room.host);
+  const canKickoff = !session.friendRoomCode || Boolean(canHostKickoff && room &&
     (managedRoom ? room.status === 'draft_complete' : room.members?.every(member => member.ready)));
+  const fixedEdition = Boolean(session.season?.editionYear ||
+    (session.draftRange && session.draftRange.from === session.draftRange.to));
 
   return (
     <div>
@@ -412,7 +415,7 @@ export const DraftArenaView: React.FC = () => {
                       <RotateCcw size={13} aria-hidden="true" />
                       <span>{t('draft.anotherTeam')}</span>
                     </button>
-                    {!session.season?.editionYear && <button
+                    {!fixedEdition && <button
                       type="button"
                       className="btn btn-sm btn-secondary squad-roll-btn"
                       disabled={session.currentDraw.rerollsRemaining <= 0 || busyAction || rolling !== null || !isTurn}
@@ -594,7 +597,7 @@ export const DraftArenaView: React.FC = () => {
                 {room?.host ? 'Waiting for every manager to finish drafting.' : 'Waiting for the host to start.'}
               </p>}
               {!!session.startingFamiliarity && <p>{session.startingFamiliarity} matches together carried over.</p>}
-              <button
+              {canHostKickoff && <button
                 type="button"
                 className="btn btn-primary btn-lg xi-kickoff-btn"
                 disabled={busyAction || !canKickoff}
@@ -602,7 +605,7 @@ export const DraftArenaView: React.FC = () => {
               >
                 <Play size={18} aria-hidden="true" />
                 <span>{session.season ? 'Lock XI & Simulate Season' : t('draft.lockAndSimulate')}</span>
-              </button>
+              </button>}
               <button type="button" className="btn btn-secondary" disabled={busyAction}
                 onClick={() => setPracticeOpen(true)}>Tactics lab</button>
               {session.status === 'ready_to_simulate' && <button
@@ -681,7 +684,7 @@ export const DraftArenaView: React.FC = () => {
                   : t('draft.tapGuidance')}
             </span>
 
-            {readyToSim && (
+            {readyToSim && canHostKickoff && (
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
