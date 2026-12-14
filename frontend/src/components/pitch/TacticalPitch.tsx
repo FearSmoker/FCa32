@@ -1,24 +1,23 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { FORMATIONS } from '../../config/brand';
 import type {
   ActiveSlotChemistryEdge,
   CompetitionCode,
   DifficultyMode,
-  DraftCard,
-  DraftSlotAssignment,
   FormationId,
+  PitchCard,
 } from '../../types/game';
 
-interface TacticalPitchProps {
+interface TacticalPitchProps<Card extends PitchCard> {
   competition: CompetitionCode;
   formation: FormationId;
-  slots: DraftSlotAssignment[];
+  slots: Array<{ slotIndex: number; card: Card | null }>;
   difficulty?: DifficultyMode;
   activeEdges?: ActiveSlotChemistryEdge[];
   eligibleSlotIndices?: number[];
   moveTargetIndices?: number[];
   selectedSlotIndex?: number | null;
-  onSlotClick?: (slotIndex: number, currentCard: DraftCard | null) => void;
+  onSlotClick?: (slotIndex: number, currentCard: Card | null) => void;
   compact?: boolean;
   animatedSlotIndices?: number[];
   pitchLabel?: string;
@@ -35,7 +34,7 @@ function getSurname(fullName: string): string {
   return parts[parts.length - 1];
 }
 
-export const TacticalPitch: React.FC<TacticalPitchProps> = ({
+export function TacticalPitch<Card extends PitchCard>({
   competition,
   formation,
   slots,
@@ -48,18 +47,19 @@ export const TacticalPitch: React.FC<TacticalPitchProps> = ({
   compact = false,
   animatedSlotIndices = [],
   pitchLabel = 'Tactical Formation Pitch',
-}) => {
+}: TacticalPitchProps<Card>) {
+  const floodlightId = useId();
   const formConfig = FORMATIONS[formation];
   const hideRatings = difficulty === 'from_memory';
   const eligibleSet = new Set(eligibleSlotIndices);
   const moveTargets = new Set(moveTargetIndices);
+  const SlotMarker = onSlotClick ? 'button' : 'div';
 
   return (
     <div
       className="pitch-board"
       role="region"
       aria-label={`${pitchLabel} (${formation})`}
-      style={compact ? { maxInlineSize: '430px', marginInline: 'auto' } : undefined}
     >
       {/* Crisp Vector Football Pitch Markings + Chemistry Beams */}
       <svg
@@ -69,12 +69,12 @@ export const TacticalPitch: React.FC<TacticalPitchProps> = ({
         aria-hidden="true"
       >
         <defs>
-          <radialGradient id="pitchFloodlight" cx="50%" cy="40%" r="70%">
+          <radialGradient id={floodlightId} cx="50%" cy="40%" r="70%">
             <stop offset="0%" stopColor="rgba(255,255,255,0.12)" />
             <stop offset="100%" stopColor="rgba(0,0,0,0.22)" />
           </radialGradient>
         </defs>
-        <rect x="0" y="0" width="300" height="405" fill="url(#pitchFloodlight)" />
+        <rect x="0" y="0" width="300" height="405" fill={`url(#${floodlightId})`} />
 
         {/* Outer touchline & goal lines */}
         <rect
@@ -200,6 +200,7 @@ export const TacticalPitch: React.FC<TacticalPitchProps> = ({
         const isMoveTarget = moveTargets.has(spec.slotIndex);
         const isSelected = selectedSlotIndex === spec.slotIndex;
         const shirt = card?.shirt_numbers?.[0];
+        const rating = hideRatings ? undefined : card?.ovr;
         const arriving = card && animatedSlotIndices.includes(spec.slotIndex);
         const nameWidth = formConfig.slots.reduce((width, neighbor) => {
           if (neighbor === spec || Math.abs(neighbor.y - spec.y) > 5) return width;
@@ -207,7 +208,7 @@ export const TacticalPitch: React.FC<TacticalPitchProps> = ({
         }, Math.min(27, spec.x * 2 - 4, (100 - spec.x) * 2 - 4));
 
         const buttonLabel = card
-          ? `${spec.role}: ${card.player_name} (${card.team_code} ${card.edition})${hideRatings ? '' : `, OVR ${card.ovr}`}`
+          ? `${spec.role}: ${card.player_name} (${card.team_code} ${card.edition})${rating === undefined ? '' : `, OVR ${rating}`}`
           : `Empty ${spec.role} slot${isEligible ? ' — compatible with selected player' : ''}`;
 
         return (
@@ -216,8 +217,9 @@ export const TacticalPitch: React.FC<TacticalPitchProps> = ({
             className="pitch-node-wrapper"
             style={{ left: `${spec.x}%`, top: `${spec.y}%`, '--pitch-name-width': `${nameWidth}cqi` } as React.CSSProperties}
           >
-            <button
-              type="button"
+            <SlotMarker
+              type={onSlotClick ? 'button' : undefined}
+              role={onSlotClick ? undefined : 'img'}
               className={[
                 'pitch-slot-btn',
                 card ? 'is-filled' : '',
@@ -229,8 +231,9 @@ export const TacticalPitch: React.FC<TacticalPitchProps> = ({
                 .filter(Boolean)
                 .join(' ')}
               aria-label={isMoveTarget ? `${buttonLabel} — ${card ? 'swap' : 'move'} selected player here` : buttonLabel}
-              aria-pressed={isSelected}
-              onClick={() => onSlotClick?.(spec.slotIndex, card)}
+              aria-pressed={onSlotClick ? isSelected : undefined}
+              title={onSlotClick ? undefined : buttonLabel}
+              onClick={onSlotClick ? () => onSlotClick(spec.slotIndex, card) : undefined}
             >
               {card ? (
                 <>
@@ -239,16 +242,16 @@ export const TacticalPitch: React.FC<TacticalPitchProps> = ({
                     style={{ fontSize: '0.96rem' }}>
                     {shirt ?? spec.role}
                   </span>
-                  {!compact && !hideRatings && (
+                  {!compact && rating !== undefined && (
                     <span className="pitch-ovr-tag" aria-hidden="true">
-                      {card.ovr}
+                      {rating}
                     </span>
                   )}
                 </>
               ) : (
                 <span>{spec.role}</span>
               )}
-            </button>
+            </SlotMarker>
 
             {card && (
               <div
@@ -269,4 +272,4 @@ export const TacticalPitch: React.FC<TacticalPitchProps> = ({
       })}
     </div>
   );
-};
+}

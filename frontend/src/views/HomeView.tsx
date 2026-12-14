@@ -118,20 +118,12 @@ export const HomeView: React.FC = () => {
         </div>
 
         {/* Interactive Legend Showcase Pitch */}
-        <div>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '0.5rem',
-              paddingInline: '0.25rem',
-            }}
-          >
+        <div className="hero-showcase">
+          <div className="hero-showcase-caption">
             <span className="section-kicker">
               {showcase?.teamLabel ?? 'Loading historical XI…'}
             </span>
-            <span style={{ fontSize: '0.73rem', color: 'var(--ink-muted)' }}>
+            <span className="hero-showcase-hint">
               Select a player to view their card
             </span>
           </div>
@@ -147,17 +139,8 @@ export const HomeView: React.FC = () => {
               }}
             />
           ) : (
-            <div
-              className="surface-card"
-              style={{
-                maxInlineSize: '430px',
-                aspectRatio: '3 / 4.05',
-                marginInline: 'auto',
-                display: 'grid',
-                placeItems: 'center',
-              }}
-            >
-              <span style={{ color: 'var(--ink-muted)' }}>
+            <div className="surface-card hero-showcase-placeholder">
+              <span>
                 {bootstrapLoading ? 'Loading archive showcase…' : 'Showcase unavailable'}
               </span>
             </div>

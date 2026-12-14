@@ -32,11 +32,8 @@ export const AppHeader: React.FC = () => {
   const playLabel = playView === 'simulation' ? session?.season ? 'Live Season' : 'Live Tournament'
     : playView === 'sticker' ? session?.season ? 'Season Results' : 'Tournament Results'
     : t('nav.draft') + (session ? ` (${session.telemetry.filledCount}/11)` : '');
-  const destinations: Array<{ view: AppView; label: string }> = [
-    { view: 'home', label: t('nav.home') },
-    { view: playView, label: playLabel },
-    { view: 'album', label: t('nav.album') },
-    { view: 'archive', label: t('nav.archive') },
+  const playShort = playView === 'simulation' ? 'Live' : playView === 'sticker' ? 'Results' : t('nav.draftShort');
+  const menuDestinations: Array<{ view: AppView; label: string }> = [
     { view: 'scorers', label: 'Scorers' },
     ...(isBackendConfigured ? [{view: 'ratings' as const, label: 'Ratings'}] : []),
   ];
@@ -46,7 +43,6 @@ export const AppHeader: React.FC = () => {
   };
 
   const selectDestination = (destination: AppView) => {
-    navigationRef.current?.hidePopover();
     if (destination === 'draft') openDraftArena();
     else setView(destination);
     window.scrollTo(0, 0);
@@ -64,21 +60,21 @@ export const AppHeader: React.FC = () => {
   return (
     <header ref={headerRef} className="app-header">
       <div className={`app-header-inner ${streamerMode ? 'streamer-safe' : ''}`}>
-        <div className="brand-group">
-          <button
-            type="button"
-            className="brand-btn"
-            aria-label={`${BRAND_CONFIG.appName} — Return to hub`}
-            onClick={() => setView('home')}
-          >
-            <span className="brand-mark">{BRAND_CONFIG.appName}</span>
-            <span className="brand-divider" aria-hidden="true" />
-            <span className="brand-sub">
-              <span className="brand-sub-title">Matchday Studio</span>
-              <span className="brand-sub-tag">{BRAND_CONFIG.appSubtitle}</span>
-            </span>
-          </button>
+        <button
+          type="button"
+          className="brand-btn"
+          aria-label={`${BRAND_CONFIG.appName} — Return to hub`}
+          onClick={() => setView('home')}
+        >
+          <span className="brand-mark">{BRAND_CONFIG.appName}</span>
+          <span className="brand-divider" aria-hidden="true" />
+          <span className="brand-sub">
+            <span className="brand-sub-title">Matchday Studio</span>
+            <span className="brand-sub-tag">{BRAND_CONFIG.appSubtitle}</span>
+          </span>
+        </button>
 
+        <div className="header-game-controls">
           <div className="comp-switcher" role="group" aria-label="Competition">
             {([['worldcup', 'World Cup'], ['ucl', 'UCL'], ['leagues', 'Leagues']] as const).map(([id, label]) =>
               <button key={id} type="button" className="comp-pill" data-comp={id} aria-pressed={competitionTab === id}
@@ -89,6 +85,20 @@ export const AppHeader: React.FC = () => {
                     view !== 'ratings' && view !== 'rating-review' && view !== 'album')) setView('home');
                 }}>{label}</button>)}
           </div>
+
+          <nav className="header-game-nav" aria-label="Primary">
+            <button type="button" className="nav-link-btn"
+              aria-current={view === 'home' || view === 'league-setup' ? 'page' : undefined}
+              onClick={() => selectDestination('home')}>
+              {t('nav.home')}
+            </button>
+            <button type="button" className="nav-link-btn" aria-label={playLabel}
+              aria-current={view === playView ? 'page' : undefined}
+              onClick={() => selectDestination(playView)}>
+              <span className="header-play-full">{playLabel}</span>
+              <span className="header-play-short" aria-hidden="true">{playShort}</span>
+            </button>
+          </nav>
         </div>
 
         <div className="header-actions">
@@ -145,16 +155,19 @@ export const AppHeader: React.FC = () => {
         </div>
       </div>
 
-      <nav ref={navigationRef} id="primary-navigation" popover="auto" className="navigation-popover" aria-label="Primary"
+      <nav ref={navigationRef} id="primary-navigation" popover="auto" className="navigation-popover" aria-label="More pages"
         onToggle={({ currentTarget, newState }) => {
           if (newState === 'open') currentTarget.querySelector('button')?.focus({ preventScroll: true });
         }}
         onKeyDown={handleNavigationKey}>
-        {destinations.map(destination => (
+        {menuDestinations.map(destination => (
           <button key={destination.view} type="button" className="nav-link-btn"
-            aria-current={view === destination.view || (view === 'league-setup' && destination.view === 'home') ||
+            aria-current={view === destination.view ||
               (view === 'rating-review' && destination.view === 'ratings') ? 'page' : undefined}
-            onClick={() => selectDestination(destination.view)}>
+            onClick={() => {
+              navigationRef.current?.hidePopover();
+              selectDestination(destination.view);
+            }}>
             {destination.label}
           </button>
         ))}

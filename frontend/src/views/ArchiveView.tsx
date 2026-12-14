@@ -408,7 +408,8 @@ export const ArchiveView: React.FC = () => {
                     <strong>{card.player_name}</strong>
                     <PlayerPositions card={card} />
                     <small>
-                      Apps {card.appearances} · Goals {card.historical_stat_coverage?.goals === 0 ? '—' : card.goals}
+                      Apps {card.historical_stat_coverage?.appearances === 0 ? '—' : card.appearances}
+                      {' · Goals '}{card.historical_stat_coverage?.goals === 0 ? '—' : card.goals}
                       {' · Assists '}{card.historical_stat_coverage?.assists === 0 ? '—' : card.recorded_assists}
                       {' · Mins '}{card.historical_stat_coverage?.minutes === 0 ? '—' : card.minutes_played}
                     </small>

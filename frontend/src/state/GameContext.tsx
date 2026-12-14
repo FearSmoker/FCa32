@@ -27,6 +27,7 @@ export type AppView = 'home' | 'league-setup' | 'free' | 'draft' | 'simulation' 
 
 export type PlaybackMode = 'manual' | 'automatic';
 type PublishedSimulation = { snapshot: SimulationSnapshot; sticker: TournamentSticker | null };
+type RoomPlaybackSkips = { sessionId: string; matchIds: string[]; stageId?: string; rest?: boolean };
 const RESULT_PAUSE_MS = 350;
 const PLAYBACK_SPEED_KEY = 'fca32.playbackSpeed';
 const DEFAULT_LEAGUE_CHOICE: LeagueChoice = { id: 'premier-league' };
@@ -81,6 +82,9 @@ interface GameContextValue {
   setPlaybackSpeed: (speed: PlaybackSpeed) => void;
   livePlaybackClock: LivePlaybackClock | null;
   playbackFinished: boolean;
+  sharedPlaybackFinished: boolean;
+  skippingRoomPlayback: boolean;
+  resumeRoomPlayback: () => void;
 
   startNewGame: (opts?: {
     competition?: CompetitionCode;
@@ -117,6 +121,8 @@ interface GameContextValue {
   advanceSimulation: (action: SimulationAction, matchId?: string) => Promise<void>;
   submitPreMatchTactics: (request: PreMatchTactics) => Promise<void>;
   room: FriendRoomResponse | null;
+  roomLineupMemberId: string | null;
+  setRoomLineupMemberId: (memberId: string | null) => void;
   enterRoom: (room: FriendRoomResponse) => Promise<void>;
   leaveRoom: (dissolve?: boolean) => Promise<void>;
   markRoomReady: (setup: RoomReadyRequest) => Promise<void>;
@@ -166,6 +172,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [simulation, setSimulation] = useState<SimulationSnapshot | null>(null);
   const [queuedSimulation, setQueuedSimulation] = useState<PublishedSimulation[]>([]);
   const [room, setRoom] = useState<FriendRoomResponse | null>(null);
+  const [roomLineupMemberId, setRoomLineupMemberId] = useState<string | null>(null);
   const [sticker, setSticker] = useState<TournamentSticker | null>(null);
   const [resumeExpiresAt, setResumeExpiresAt] = useState<number | null>(null);
   const [pendingDraft, setPendingDraft] = useState<Parameters<GameContextValue['startNewGame']>[0]>(undefined);
@@ -199,6 +206,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const resetChannel = useRef<BroadcastChannel | null>(null);
 
   const [playbackMode, setPlaybackMode] = useState<PlaybackMode>('manual');
+  const [roomPlaybackSkips, setRoomPlaybackSkips] = useState<RoomPlaybackSkips | null>(null);
   const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(() => {
     try {
       const saved = sessionStorage.getItem(PLAYBACK_SPEED_KEY);
@@ -208,7 +216,14 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     return DEFAULT_PLAYBACK_SPEED;
   });
-  const { clock: livePlaybackClock, finished: playbackFinished, endAt } = useLivePlayback(simulation, playbackSpeed, view === 'simulation');
+  const { clock: livePlaybackClock, finished: sharedPlaybackFinished, endAt } = useLivePlayback(simulation, playbackSpeed, view === 'simulation');
+  const localSkips = simulation?.sessionId === roomPlaybackSkips?.sessionId ? roomPlaybackSkips : null;
+  const stageId = simulation?.roundMatches?.[0]?.stageId;
+  const skipRoundPlayback = Boolean(localSkips?.rest || (localSkips?.stageId && localSkips.stageId === stageId));
+  const localSkippedMatches = skipRoundPlayback
+    ? simulation?.roundMatches?.map(match => match.matchId) ?? [] : localSkips?.matchIds ?? [];
+  const skippedCurrent = Boolean(simulation?.playbackMatchId && localSkippedMatches.includes(simulation.playbackMatchId));
+  const playbackFinished = sharedPlaybackFinished || skippedCurrent;
   useEffect(() => {
     try { sessionStorage.setItem(PLAYBACK_SPEED_KEY, playbackSpeed); } catch { /* In-memory preference is still active. */ }
   }, [playbackSpeed]);
@@ -292,6 +307,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setSession(created);
     rememberSession(created.sessionId);
     setRoom(null);
+    setRoomLineupMemberId(null);
     setSimulation(null);
     setQueuedSimulation([]);
     setSticker(null);
@@ -356,6 +372,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setResumeExpiresAt(null);
     setSession(null);
     setRoom(null);
+    setRoomLineupMemberId(null);
     setSimulation(null);
     setQueuedSimulation([]);
     setSticker(null);
@@ -378,6 +395,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     rememberSession(draft.sessionId);
     setSession(draft);
     setRoom(joined);
+    setRoomLineupMemberId(null);
     selectDraftCompetition(draft);
     setSimulation(null);
     setQueuedSimulation([]);
@@ -402,6 +420,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setResumeExpiresAt(null);
     setSession(null);
     setRoom(null);
+    setRoomLineupMemberId(null);
     setSimulation(null);
     setQueuedSimulation([]);
     setSticker(null);
@@ -488,7 +507,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     lastSnapshot.current = snap;
     const published = { snapshot: snap, sticker: result };
     const reset = (snap.playbackResetRevision ?? 0) > (previous?.playbackResetRevision ?? 0);
-    if (snap.canControl !== false || previous?.sessionId !== id || reset) {
+    if (snap.personalPlayback || snap.canControl !== false || previous?.sessionId !== id || reset) {
       setQueuedSimulation([]);
       showSimulation(published);
       return;
@@ -510,13 +529,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       showSimulation(nextPublished);
       setQueuedSimulation(queue => queue[0] === nextPublished ? queue.slice(1) : queue);
     };
-    const delay = sameFixture || endAt === undefined ? 0 : endAt + RESULT_PAUSE_MS - performance.now();
+    const delay = sameFixture || skippedCurrent || endAt === undefined ? 0 : endAt + RESULT_PAUSE_MS - performance.now();
     if (delay <= 0) advance();
     else {
       const timer = window.setTimeout(advance, delay);
       return () => window.clearTimeout(timer);
     }
-  }, [view, nextPublished, simulation, playbackFinished, endAt, showSimulation]);
+  }, [view, nextPublished, simulation, playbackFinished, skippedCurrent, endAt, showSimulation]);
 
   useEffect(() => {
     if (!gameApi.getSession) return;
@@ -571,6 +590,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setQueuedSimulation([]);
       setSticker(null);
       setRoom(null);
+      setRoomLineupMemberId(null);
       if (view === 'sticker' || playing) {
         setInspectedCard(null);
         setDisputeTargetCard(null);
@@ -725,11 +745,23 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const advanceSimulation = useCallback(async (action: SimulationAction, matchId?: string) => {
     if (!session) return;
+    if (session.friendRoomCode && simulation && !simulation.personalPlayback && action.startsWith('skip_')) {
+      const { sessionId, roundMatches, playbackMatchId, season } = simulation;
+      setRoomPlaybackSkips(previous => {
+        const skips = previous?.sessionId === sessionId ? previous : { sessionId, matchIds: [] };
+        const selected = matchId ?? playbackMatchId;
+        if (action === 'skip_match' && selected) return { ...skips, matchIds: [...new Set([...skips.matchIds, selected])] };
+        if (action === 'skip_round') return { ...skips, stageId: season ? undefined : roundMatches?.[0]?.stageId,
+          matchIds: [...new Set([...skips.matchIds, ...(roundMatches?.map(match => match.matchId) ?? [])])] };
+        return { ...skips, rest: true };
+      });
+      return;
+    }
     await runAction(async () => {
       const snap = await gameApi.advanceSimulation(session.sessionId, action, undefined, simulation?.revision, matchId, playbackMode);
       await acceptSnapshot(snap);
     });
-  }, [session, simulation?.revision, playbackMode, runAction, acceptSnapshot]);
+  }, [session, simulation, playbackMode, runAction, acceptSnapshot]);
 
   const submitPreMatchTactics = useCallback(async (request: PreMatchTactics) => {
     if (!session || !gameApi.submitPreMatchTactics) return;
@@ -781,7 +813,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     if (view !== 'simulation' || playbackMode !== 'automatic' || !simulation ||
-        simulation.canControl === false || simulation.phase === 'completed' || busyAction) return;
+        (!simulation.personalPlayback && simulation.canControl === false) || simulation.phase === 'completed' || busyAction) return;
     if (simulation.preMatch) {
       void advanceSimulation('kickoff_prepared');
       return;
@@ -822,7 +854,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         bootstrapLoading,
         session,
         draftForCompetition,
-        simulation,
+        simulation: simulation && localSkippedMatches.length ? { ...simulation,
+          skippedMatchIds: [...new Set([...(simulation.skippedMatchIds ?? []), ...localSkippedMatches])] } : simulation,
         sticker,
         busyAction,
         errorMessage,
@@ -847,6 +880,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setPlaybackSpeed,
         livePlaybackClock,
         playbackFinished,
+        sharedPlaybackFinished,
+        skippingRoomPlayback: Boolean(localSkips?.rest),
+        resumeRoomPlayback: () => setRoomPlaybackSkips(null),
         startNewGame,
         restartDraft,
         resetDraft,
@@ -864,6 +900,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         advanceSimulation,
         submitPreMatchTactics,
         room,
+        roomLineupMemberId,
+        setRoomLineupMemberId,
         enterRoom,
         leaveRoom,
         markRoomReady,

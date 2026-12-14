@@ -2,12 +2,13 @@ import React, { useEffect, useRef } from 'react';
 import { AlertCircle, RotateCcw, X } from 'lucide-react';
 import { AppDialog } from './components/overlays/AppDialog';
 import { AppHeader } from './components/layout/AppHeader';
-import { RoomActions } from './components/RoomDraftPanel';
+import { RoomActions, RoomLineupsButton } from './components/RoomDraftPanel';
 import { FriendsLobbyDialog } from './components/overlays/FriendsLobbyDialog';
 import { HowToPlayDialog } from './components/overlays/HowToPlayDialog';
 import { PlayerDossierDialog } from './components/overlays/PlayerDossierDialog';
 import { RatingDisputeDialog } from './components/overlays/RatingDisputeDialog';
 import { ProfileDialog } from './components/overlays/ProfileDialog';
+import { RoomLineupDialog } from './components/overlays/RoomLineupDialog';
 import { isBackendConfigured } from './api';
 import { AccountProvider, useAccount } from './state/AccountContext';
 import { GameProvider, useGame } from './state/GameContext';
@@ -24,7 +25,7 @@ import { SummaryStickerView } from './views/SummaryStickerView';
 
 const AppContent: React.FC = () => {
   const { view, competitionTab, draftForCompetition: session, room, errorMessage, clearError, setView, t, draftSetupStep,
-    chooseDraftMode, chooseTacticsPolicy,
+    chooseDraftMode, chooseTacticsPolicy, roomLineupMemberId, setRoomLineupMemberId,
     cancelDraftMode, busyAction, resetDraft, freeModeOpen, setFreeModeOpen, setFriendsLobbyMode, refreshBootstrap } = useGame();
   const accountId = useAccount().state?.user?.id;
   const previousAccountId = useRef<string | undefined>(undefined);
@@ -77,6 +78,7 @@ const AppContent: React.FC = () => {
 
         {room && (view !== 'draft' || !session) && <section className="room-quick-actions" aria-label="Current room">
           <strong>{room.roomName}</strong>
+          <RoomLineupsButton room={room} />
           <RoomActions room={room} />
         </section>}
         {view === 'draft' && session && !session.friendRoomCode &&
@@ -189,6 +191,8 @@ const AppContent: React.FC = () => {
       <PlayerDossierDialog />
       <HowToPlayDialog />
       <FriendsLobbyDialog />
+      {room && roomLineupMemberId && <RoomLineupDialog room={room} initialMemberId={roomLineupMemberId}
+        onClose={() => setRoomLineupMemberId(null)} />}
       <RatingDisputeDialog />
       <ProfileDialog />
     </div>

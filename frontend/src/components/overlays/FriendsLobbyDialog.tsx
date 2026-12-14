@@ -1,10 +1,11 @@
 import { userFacingError } from '../../api/userFacingError';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, DoorOpen, Plus } from 'lucide-react';
+import { ArrowLeft, ChevronDown, DoorOpen, Plus } from 'lucide-react';
 import { gameApi } from '../../api';
 import { ApiClientError } from '../../api/httpClient';
 import { SIMULATION_PRESETS, START_LABELS } from '../../config/tactics';
 import { useGame } from '../../state/GameContext';
+import type { RoomPickSeconds } from '../../types/api';
 import type { CompetitionTab, DifficultyMode, SimulationPreset, TournamentStart } from '../../types/game';
 import { AppDialog } from './AppDialog';
 import { LeaguePicker, resolveLeague } from '../LeaguePicker';
@@ -19,7 +20,7 @@ export function FriendsLobbyDialog() {
   const [roomName, setRoomName] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
-  const [pickSeconds, setPickSeconds] = useState<20 | 30 | 45>(30);
+  const [pickSeconds, setPickSeconds] = useState<RoomPickSeconds>(30);
   const [difficulty, setDifficulty] = useState<DifficultyMode>('classic');
   const [editableTactics, setEditableTactics] = useState(false);
   const [simulationPreset, setSimulationPreset] = useState<SimulationPreset>('realistic');
@@ -37,11 +38,11 @@ export function FriendsLobbyDialog() {
     setDifficulty('classic');
     setEditableTactics(false);
     setSimulationPreset('realistic');
-    setPickSeconds(30);
+    setPickSeconds(isFreeRoom ? 0 : 30);
     setRoomName('');
     setPassword('');
     setFailure('');
-  }, [friendsLobbyMode, competitionTab, leagueChoice]);
+  }, [friendsLobbyMode, isFreeRoom, competitionTab, leagueChoice]);
 
   const { league, edition } = resolveLeague(bootstrap?.leagues, roomLeagueChoice);
   const isLeague = comp === 'leagues';
@@ -60,7 +61,7 @@ export function FriendsLobbyDialog() {
     try {
       await enterRoom(await gameApi.createFriendRoom({ roomName, competition: comp === 'leagues' ? 'ucl' : comp,
         mode: friendsLobbyMode ?? undefined, start: isLeague ? 'full' : start,
-        pickSeconds: isFreeRoom ? undefined : pickSeconds, difficulty, password, simulationPreset, editableTactics,
+        pickSeconds, difficulty, password, simulationPreset, editableTactics,
         leagueId: isLeague ? league?.id : undefined, leagueEditionYear: isLeague ? edition?.editionYear : undefined }));
     } catch (error) {
       setFailure(userFacingError(error, 'Could not create the room.'));
@@ -131,9 +132,15 @@ export function FriendsLobbyDialog() {
                     : <label>Start at<select value={start} onChange={e => setStart(e.target.value as TournamentStart)}>
                     {starts.map(round => <option key={round} value={round}>{START_LABELS[round]}</option>)}
                   </select></label>}
-                  {!isFreeRoom && <label>Time per pick<select value={pickSeconds} onChange={e => setPickSeconds(Number(e.target.value) as 20 | 30 | 45)}>
-                    {[20, 30, 45].map(seconds => <option key={seconds} value={seconds}>{seconds} seconds</option>)}
-                  </select></label>}
+                  <label>Time per pick
+                    <span className="room-select">
+                      <select value={pickSeconds} onChange={e => setPickSeconds(Number(e.target.value) as RoomPickSeconds)}>
+                        <option value={0}>No timer</option>
+                        {[20, 30, 45].map(seconds => <option key={seconds} value={seconds}>{seconds} seconds</option>)}
+                      </select>
+                      <ChevronDown size={14} aria-hidden="true" />
+                    </span>
+                  </label>
                 </div>
                 <label>Draft mode<select value={difficulty} onChange={e => setDifficulty(e.target.value as DifficultyMode)}>
                   <option value="classic">Classic · Ratings visible</option>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Check, Clock3, Link2, Play, Users } from 'lucide-react';
+import { gameApi } from '../api';
 import { useGame } from '../state/GameContext';
 import { FORMATION_LIST } from '../config/brand';
 import { MINDSET_LABELS, PLAYSTYLES, SIMULATION_PRESETS, START_LABELS } from '../config/tactics';
@@ -21,18 +22,29 @@ export function useTurnSeconds(room: FriendRoomResponse | null) {
   return Math.max(0, Math.ceil((turnDeadline - estimate) / 1000));
 }
 
-function Roster({ room }: { room: FriendRoomResponse }) {
-  const { session } = useGame();
+export function RoomRoster({ room }: { room: FriendRoomResponse }) {
+  const { setRoomLineupMemberId } = useGame();
   return <ul className="room-roster">
     {room.members?.map(member => (
       <li key={member.memberId} className={member.memberId === room.turnSessionId ? 'room-active-manager' : undefined}>
-        <span>{member.teamName}{member.host && <small> Host</small>}
-          {member.memberId === session?.sessionId && <small> You</small>}</span>
-        <strong>{room.status === 'lobby' ? member.ready ? 'Ready' : 'Setting up'
-          : member.squadsSelected === false ? 'Choosing squads' : `${member.filledCount ?? 0}/11`}</strong>
+        <div className="room-roster-manager">
+          <span>{member.teamName}{member.host && <small> Host</small>}
+            {member.memberId === room.sessionId && <small> You</small>}</span>
+          <strong>{room.status === 'lobby' ? member.ready ? 'Ready' : 'Setting up'
+            : member.squadsSelected === false ? 'Choosing squads' : `${member.filledCount ?? 0}/11`}</strong>
+        </div>
+        {gameApi.getRoomLineup && <button type="button" className="btn btn-sm room-view-xi"
+          aria-label={`View XI for ${member.teamName}`} onClick={() => setRoomLineupMemberId(member.memberId)}>View XI</button>}
       </li>
     ))}
   </ul>;
+}
+
+export function RoomLineupsButton({ room }: { room: FriendRoomResponse }) {
+  const { setRoomLineupMemberId } = useGame();
+  if (!gameApi.getRoomLineup || !room.members?.length) return null;
+  const manager = room.members.find(member => member.memberId !== room.sessionId) ?? room.members[0];
+  return <button type="button" className="btn btn-sm" onClick={() => setRoomLineupMemberId(manager.memberId)}>View room lineups</button>;
 }
 
 export function RoomActions({ room }: { room: FriendRoomResponse }) {
@@ -66,6 +78,7 @@ export function RoomSetup({ room, draft }: { room: FriendRoomResponse; draft: Dr
   const ownReady = room.members?.find(m => m.memberId === draft.sessionId)?.ready;
   const allReady = !!room.members?.length && room.members.every(member => member.ready);
   const invite = new URL(room.shareUrl, location.href).href;
+  const timerLabel = room.pickSeconds ? `${room.pickSeconds}s per pick` : 'No timer';
 
   async function copyInvite() {
     setShowInvite(true);
@@ -102,13 +115,13 @@ export function RoomSetup({ room, draft }: { room: FriendRoomResponse; draft: Dr
     <section className="surface-card panel-card room-inputs" aria-label="Room roster">
       <div className="room-heading"><div><h2>{room.roomName}</h2>
         <p>{room.season ? [room.season.competitionName ?? room.season.name, room.season.edition].filter(Boolean).join(' · ')
-          : START_LABELS[room.start ?? 'full']} · {room.mode === 'free' ? 'Free Mode' : `${room.pickSeconds}s per pick`} · {room.difficulty === 'from_memory' ? 'From Memory' : 'Classic'} · {SIMULATION_PRESETS[room.simulationPreset ?? 'realistic']}</p></div>
+          : START_LABELS[room.start ?? 'full']} · {room.mode === 'free' && 'Free Mode · '}{timerLabel} · {room.difficulty === 'from_memory' ? 'From Memory' : 'Classic'} · {SIMULATION_PRESETS[room.simulationPreset ?? 'realistic']}</p></div>
         <div className="room-code"><small>Room code</small><strong>{room.roomCode}</strong></div></div>
       <span className="room-manager-count">
         <Users size={15} aria-hidden="true" />
         <span>{room.members?.length}/{room.capacity} managers</span>
       </span>
-      <Roster room={room} />
+      <RoomRoster room={room} />
       {room.host ? <button type="button" className={`btn ${allReady ? 'btn-primary' : 'btn-secondary'}`}
         disabled={!allReady || busyAction} onClick={() => void startRoomDraft()}>
         {allReady ? <><Play size={16} /> Start drafting</> : <><Clock3 size={16} /> Waiting for managers</>}
@@ -128,14 +141,19 @@ export function RoomSetup({ room, draft }: { room: FriendRoomResponse; draft: Dr
 export function RoomTurn({ room, seconds }: { room: FriendRoomResponse; seconds: number }) {
   const { session } = useGame();
   const active = room.members?.find(member => member.memberId === room.turnSessionId);
+  const own = room.members?.find(member => member.memberId === session?.sessionId);
+  let message = active?.memberId === session?.sessionId ? 'Your pick' : `${active?.teamName ?? 'Next manager'} is picking`;
+  if (room.status === 'draft_complete') message = 'All starting XIs are ready';
+  else if (room.mode === 'free') {
+    if (!own?.squadsSelected) message = 'Choose squads for your XI';
+    else if (!room.pickSeconds) message = 'Managers draft at their own pace';
+    else if (!active) message = 'Waiting for every manager to choose squads';
+  }
   return <section className="surface-card panel-card room-inputs" aria-label="Shared draft turns">
     <div className="room-heading"><strong>{room.roomName}</strong>
-      {room.status === 'drafting' && room.pickSeconds && <span className="room-turn-clock"><Clock3 size={16} /> {seconds}s</span>}</div>
-    <p role="status">{room.status === 'draft_complete' ? 'All starting XIs are ready' :
-      room.mode === 'free' ? room.members?.find(member => member.memberId === session?.sessionId)?.squadsSelected
-        ? 'Managers draft at their own pace' : 'Choose squads for your XI' :
-      active?.memberId === session?.sessionId ? 'Your pick' : `${active?.teamName ?? 'Next manager'} is picking`}</p>
-    <Roster room={room} />
+      {room.status === 'drafting' && room.turnDeadline !== undefined && <span className="room-turn-clock"><Clock3 size={16} /> {seconds}s</span>}</div>
+    <p role="status">{message}</p>
+    <RoomRoster room={room} />
     {room.lastPick && <small>Last pick · {room.lastPick.playerName} · {room.lastPick.role}{room.lastPick.isAuto ? ' (auto-pick)' : ''}</small>}
     <RoomActions room={room} />
   </section>;

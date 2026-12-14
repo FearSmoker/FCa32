@@ -85,6 +85,7 @@ export type DraftRosterStatus =
   | 'archive_listed_role_unverified'
   | 'alternate_roster'
   | 'recorded_appearance'
+  | 'transferred_out'
   | 'documented_roster';
 
 /** Mirrors `game_formations` + frontend tactical pitch coordinates */
@@ -145,7 +146,7 @@ export interface DraftCard {
   archive_ovr?: number;
   game_rating_basis?: string;
   game_rating_evidence?: string;
-  historical_stat_coverage?: { goals: number; assists: number; minutes: number; starts: number } | null;
+  historical_stat_coverage?: { appearances?: number; goals: number; assists: number; minutes: number; starts: number } | null;
   rating_provisional?: boolean;
   legend?: boolean;
   competition: CompetitionCode | DomesticLeagueId;
@@ -211,6 +212,8 @@ export interface ActiveSlotChemistryEdge {
   sharedMatches: number;
   tier: 'edition' | 'career';
 }
+
+export type PitchCard = Pick<DraftCard, 'card_id' | 'player_name' | 'team_code' | 'edition' | 'shirt_numbers' | 'legend'> & { ovr?: number };
 
 export interface DraftSlotAssignment {
   slotIndex: number;
@@ -433,6 +436,7 @@ export interface SimulationSnapshot {
   clockReference?: number;
   playbackResetRevision?: number;
   canControl?: boolean;
+  personalPlayback?: boolean;
   roundMatches?: MatchReplay[];
   playbackIndex?: number;
   playbackCount?: number;

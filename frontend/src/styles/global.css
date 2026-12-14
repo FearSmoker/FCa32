@@ -131,25 +131,31 @@ ol {
   inline-size: min(1380px, 100%);
   margin-inline: auto;
   padding: 0.6rem clamp(0.75rem, 2vw, 1.5rem);
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: 0.55rem 0.75rem;
   min-block-size: 3.6rem;
 }
 
-@media (width > 920px) {
+@media (width > 980px) {
   .app-header-inner.streamer-safe {
-    padding-inline-end: clamp(1rem, 16vw, 14rem);
+    padding-inline-end: clamp(1.5rem, 100vw - 73.5rem, 14rem);
   }
 }
 
-.brand-group {
+.header-game-controls,
+.header-game-nav {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
   min-inline-size: 0;
 }
+
+.header-game-controls { gap: 0.75rem; }
+.header-game-controls .comp-switcher { flex: none; flex-wrap: nowrap; }
+.header-game-nav { gap: 0.2rem; }
+.header-game-nav .nav-link-btn { inline-size: auto; text-align: center; }
+.header-play-short { display: none; }
 
 .brand-btn {
   display: inline-flex;
@@ -616,6 +622,38 @@ dialog.app-dialog::backdrop {
   gap: 2rem;
   align-items: start;
   padding: clamp(1rem, 2vw, 2rem) 0 0.5rem;
+}
+
+.hero-showcase {
+  inline-size: min(100%, 430px);
+  margin-inline: auto;
+}
+
+.hero-showcase-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-end: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.hero-showcase-caption .section-kicker {
+  flex-shrink: 0;
+  max-inline-size: 58%;
+}
+
+.hero-showcase-hint {
+  color: var(--ink-muted);
+  font-size: 0.73rem;
+  text-align: end;
+}
+
+.hero-showcase-placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4.05;
+  color: var(--ink-muted);
 }
 
 .hero-copy {
@@ -1391,7 +1429,7 @@ dialog.app-dialog::backdrop {
   transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
 }
 
-.pitch-slot-btn:hover {
+button.pitch-slot-btn:hover {
   transform: scale(1.07);
 }
 
@@ -1601,6 +1639,8 @@ dialog.app-dialog::backdrop {
   .standings-table[data-layout='league'] .standings-record-column { display: none; }
   .standings-table :is(th, td) { padding-inline: .35rem; }
 }
+
+.room-skip-status { margin-block-end: 0.85rem; color: var(--ink-secondary); font-size: 0.85rem; }
 
 .sim-bottom-bar {
   position: sticky;
@@ -1869,7 +1909,7 @@ dialog.app-dialog::backdrop {
 }
 
 /* Responsive Breakpoints */
-@media (max-width: 1120px) {
+@media (max-width: 1180px) {
   .brand-divider,
   .brand-sub {
     display: none;
@@ -1893,17 +1933,15 @@ dialog.app-dialog::backdrop {
   }
 }
 
-@media (max-width: 780px) {
+@media (max-width: 980px) {
   .app-header-inner {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    grid-template-areas: 'brand actions' 'competition competition';
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'brand actions' 'game game';
     gap: 0.4rem 0.35rem;
   }
 
-  .brand-group { display: contents; }
   .app-header .brand-btn { grid-area: brand; }
-  .app-header .comp-switcher { grid-area: competition; justify-self: center; }
+  .header-game-controls { grid-area: game; justify-content: center; flex-wrap: wrap; gap: 0.25rem 0.55rem; }
   .header-actions { grid-area: actions; justify-self: end; gap: 0.3rem; }
   .header-actions .icon-pill-btn { min-inline-size: 2.75rem; min-block-size: 2.75rem; padding-inline: 0.5rem; }
   .header-settings-trigger :is(span, .header-settings-chevron) { display: none; }
@@ -1937,6 +1975,14 @@ dialog.app-dialog::backdrop {
   }
 }
 
+@media (max-width: 460px) {
+  .header-game-controls { column-gap: 0.3rem; }
+  .header-game-controls .comp-pill { padding-inline: 0.4rem; }
+  .header-game-nav .nav-link-btn { padding-inline: 0.4rem; }
+  .header-play-full { display: none; }
+  .header-play-short { display: inline; }
+}
+
 @media (max-width: 430px) {
   .header-album-count { display: none; }
   .header-actions { gap: 0.2rem; }
@@ -1946,6 +1992,10 @@ dialog.app-dialog::backdrop {
   .app-header-inner { padding-inline: 0.5rem; }
   .app-header .brand-btn { padding-inline: 0.15rem; }
   .app-header .brand-mark { font-size: 1.35rem; }
+  .header-game-controls { column-gap: 0.25rem; }
+  .header-game-controls .comp-switcher { gap: 0.12rem; }
+  .header-game-controls .comp-pill { padding-inline: 0.3rem; }
+  .header-game-nav .nav-link-btn { padding-inline: 0.3rem; font-size: 0.78rem; }
   .app-header .header-actions { gap: 0.125rem; }
   .app-header .header-actions .icon-pill-btn { min-inline-size: 2.5rem; }
 }
@@ -1964,6 +2014,10 @@ dialog.app-dialog::backdrop {
 .room-inputs { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
 .room-inputs label, .room-input-row label { display: grid; gap: .3rem; font-size: .84rem; font-weight: 650; }
 .room-inputs input, .room-inputs select, .room-input-row select { width: 100%; min-width: 0; padding: .55rem .65rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--ink-primary); }
+.room-select { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
+.room-select > * { grid-area: 1 / 1; }
+.room-select select { appearance: none; min-block-size: 2.75rem; padding-inline-end: 2rem; text-overflow: ellipsis; }
+.room-select svg { justify-self: end; margin-inline-end: 0.65rem; pointer-events: none; }
 .room-input-row { display: flex; flex-wrap: wrap; gap: .55rem; align-items: end; }
 .room-quick-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-block-end: 1rem; }
 .draft-reset-row { display: flex; justify-content: flex-end; margin-block-end: .75rem; }
@@ -2241,13 +2295,25 @@ dialog.app-dialog::backdrop {
 .room-code small { display: block; color: var(--ink-muted); }
 .room-code strong { font-size: 1.2rem; letter-spacing: .1em; }
 .room-roster { list-style: none; display: grid; padding: 0; margin: 0; gap: .25rem; }
-.room-roster li { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding: .55rem .5rem; gap: .4rem; overflow-wrap: anywhere; }
+.room-roster li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid var(--border-subtle); padding: .45rem .5rem; gap: .5rem; }
+.room-roster-manager { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .15rem .5rem; overflow-wrap: anywhere; }
 .room-roster small { margin-inline-start: .25rem; color: var(--ink-muted); }
-.room-roster strong { flex-shrink: 0; font-size: .85rem; }
+.room-roster strong { font-size: .85rem; }
+.room-view-xi { min-block-size: 2.75rem; white-space: nowrap; }
 .room-manager-count { display: flex; align-items: center; gap: .4rem; }
 .room-active-manager { background: var(--bg-elevated); border-inline-start: 3px solid var(--cta-primary); }
 .room-turn-clock { display: inline-flex; align-items: center; gap: .3rem; font-variant-numeric: tabular-nums; }
 .room-status { display: flex; align-items: center; gap: .4rem; color: var(--ink-muted); }
+
+.room-lineup-dialog { inline-size: min(100%, clamp(17rem, calc(65dvb - 11.75rem), 460px)); margin-inline: auto; }
+.room-lineup-dialog label { min-inline-size: 0; grid-template-columns: minmax(0, 1fr); }
+.room-lineup-dialog .room-select { overflow: hidden; }
+.room-lineup-dialog select:focus-visible { outline-offset: -3px; }
+.room-lineup-preview { display: grid; gap: .65rem; min-inline-size: 0; }
+.room-lineup-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem .75rem; }
+.room-lineup-heading h2 { font-size: 1.02rem; }
+.room-lineup-heading span, .room-lineup-message { font-size: .84rem; color: var(--ink-secondary); }
+.room-lineup-message .btn { margin-block-start: .5rem; }
 
 .free-mode-page, .scorers-page { display: grid; gap: 1rem; }
 .workspace-title { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; }

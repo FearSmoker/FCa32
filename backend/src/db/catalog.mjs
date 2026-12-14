@@ -42,6 +42,16 @@ function card(row) {
   for (const key of ['played_in_edition','ovr_is_modeled','position_is_estimated'])
     result[key] = Boolean(result[key]);
   if(result.historical_stat_coverage) result.historical_stat_coverage=JSON.parse(result.historical_stat_coverage);
+  if (result.rating_source === 'Top-five squad supplement') {
+    const evidence = JSON.parse(result.rating_match_evidence);
+    result.historical_stat_coverage = {
+      appearances: Number(evidence.apps_known === true),
+      starts: Number(evidence.starts != null),
+      minutes: Number(evidence.minutes != null),
+      goals: Number(evidence.goals != null),
+      assists: Number(evidence.assists != null),
+    };
+  }
   if(result.positions) {
     result.positions=JSON.parse(result.positions);
     result.archive_ovr=result.ovr;
@@ -75,7 +85,8 @@ export class Archive {
     const cardTable=enriched?'game_enriched_cards':'game_draft_cards';
     this.cards = this.db.prepare(`
       SELECT c.*,p.aliases${historicFields} FROM ${cardTable} c JOIN players p USING(player_id)${historicJoin}
-      WHERE c.edition_year=? AND c.team_id=? ORDER BY c.${enriched?'game_ovr':'ovr'} DESC,c.player_id
+      WHERE c.edition_year=? AND c.team_id=? AND c.draft_roster_status<>'transferred_out'
+      ORDER BY c.${enriched?'game_ovr':'ovr'} DESC,c.player_id
     `);
     this.oneCard = this.db.prepare(`
       SELECT c.*,p.aliases${historicFields} FROM ${cardTable} c JOIN players p USING(player_id)${historicJoin}
@@ -89,9 +100,12 @@ export class Archive {
       ? this.db.prepare('SELECT * FROM historical_clubs WHERE edition_year=? AND team_id=?') : null;
     this.cache = new Map();
     this.squadRoles = new Map();
+    const departures = this.db.prepare("SELECT 1 FROM sqlite_master WHERE name='draft_roster_departures'").get();
     if(enriched) for(const row of this.db.prepare(`
-      SELECT edition_year,team_id,j.value role,count(*) n FROM game_card_profiles,json_each(positions) j
-      GROUP BY edition_year,team_id,j.value`).all()) {
+      SELECT g.edition_year,g.team_id,j.value role,count(*) n FROM game_card_profiles g,json_each(g.positions) j
+      ${departures?`WHERE NOT EXISTS (SELECT 1 FROM draft_roster_departures d
+        WHERE d.edition_year=g.edition_year AND d.team_id=g.team_id AND d.player_id=g.player_id)`:''}
+      GROUP BY g.edition_year,g.team_id,j.value`).all()) {
       const id=`${row.edition_year}/${row.team_id}`;
       if(!this.squadRoles.has(id)) this.squadRoles.set(id,new Map());
       this.squadRoles.get(id).set(row.role,row.n);

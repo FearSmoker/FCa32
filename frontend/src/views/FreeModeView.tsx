@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, Check, Plus, X } from 'lucide-react';
 import { FreeSquadBrowser } from '../components/FreeSquadBrowser';
 import { LeaguePicker, resolveLeague } from '../components/LeaguePicker';
-import { RoomTurn } from '../components/RoomDraftPanel';
+import { RoomTurn, useTurnSeconds } from '../components/RoomDraftPanel';
 import { COMPETITIONS_META } from '../config/brand';
 import { useGame } from '../state/GameContext';
 import type { FriendRoomResponse } from '../types/api';
@@ -11,6 +11,7 @@ import type { DraftSquad } from '../types/game';
 export function FreeModeView({ room }: { room?: FriendRoomResponse }) {
   const { competition, competitionTab, setCompetitionTab, leagueChoice, setLeagueChoice, bootstrap,
     startNewGame, chooseRoomSquads, busyAction } = useGame();
+  const seconds = useTurnSeconds(room ?? null);
   const inLeague = room ? Boolean(room.season) : competitionTab === 'leagues';
   const { league, edition } = resolveLeague(bootstrap?.leagues, leagueChoice);
   const sourceCompetition = room?.competition ?? competition;
@@ -41,8 +42,9 @@ export function FreeModeView({ room }: { room?: FriendRoomResponse }) {
     <header>
       <h1 className="workspace-title">{room ? 'Free Mode with friends' : 'Free mode'}</h1>
       <p>Choose historical squads, then build your XI by picking directly from their rosters.</p>
+      {!!room?.pickSeconds && <p>Choose squads that cover every position in your formation. The pick timer starts after every manager submits a shortlist.</p>}
     </header>
-    {room ? <RoomTurn room={room} seconds={0} /> : <div className="comp-switcher" role="group" aria-label="Free mode competition">
+    {room ? <RoomTurn room={room} seconds={seconds} /> : <div className="comp-switcher" role="group" aria-label="Free mode competition">
       {(['worldcup', 'ucl', 'leagues'] as const).map(code => <button type="button" key={code} className="comp-pill"
         data-comp={code} aria-pressed={competitionTab === code} disabled={busyAction}
         onClick={() => setCompetitionTab(code)}>{code === 'leagues' ? 'Leagues' : COMPETITIONS_META[code].shortName}</button>)}

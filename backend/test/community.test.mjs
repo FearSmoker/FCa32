@@ -220,6 +220,9 @@ test('membership, ratings and account stickers use real MongoDB', {skip:!mongoUr
   assert.equal(hostDraft.telemetry.filledCount,11);
   const roomResult=await finish(member,hostDraft,true);
   assert.equal((await get(otherDevice,'/account/stickers/'+roomResult.stickerId)).stickerId,roomResult.stickerId);
+  assert.equal((await request(anon,'/sessions/'+joined.sessionId+'/sticker')).status,409);
+  const guestLive=await get(anon,'/sessions/'+joined.sessionId+'/simulate/state');
+  await get(anon,'/sessions/'+joined.sessionId+'/simulate/advance',{action:'next_match',revision:guestLive.revision});
   assert.equal((await get(anon,'/sessions/'+joined.sessionId+'/sticker')).stickerId,joined.sessionId);
   assert.equal((await get(anon,'/album?competition=worldcup')).collectedCount,0);
   assert.equal((await request(otherDevice,'/account/stickers/'+joined.sessionId)).status,404);

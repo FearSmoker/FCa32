@@ -24,7 +24,7 @@ import { PlayerPositions } from '../components/PlayerPositions';
 import { DraftSetupPanel } from '../components/DraftSetupPanel';
 import { SquadDrawReel } from '../components/SquadDrawReel';
 import { TacticalPitch } from '../components/pitch/TacticalPitch';
-import { RoomActions, RoomSetup, RoomTurn, useTurnSeconds } from '../components/RoomDraftPanel';
+import { RoomActions, RoomRoster, RoomSetup, RoomTurn, useTurnSeconds } from '../components/RoomDraftPanel';
 import { canMovePlayer } from '../config/positionRules';
 import { FreeModeView } from './FreeModeView';
 import { LeagueSetupView } from './LeagueSetupView';
@@ -78,14 +78,16 @@ export const DraftArenaView: React.FC = () => {
   const seconds = useTurnSeconds(room);
   const timed = !!room?.pickSeconds;
   const freeRoom = room?.mode === 'free';
-  const isTurn = !timed || (room?.status === 'drafting' && room.turnSessionId === session?.sessionId && seconds > 0);
+  const alternating = freeRoom ? timed : room?.pickSeconds != null;
+  const managedRoom = alternating || freeRoom;
+  const isTurn = !alternating || (room?.status === 'drafting' && room.turnSessionId === session?.sessionId && (!timed || seconds > 0));
   const roll = pendingRoll?.sessionId === session?.sessionId ? pendingRoll : null;
   const rolling = roll?.kind ?? null;
   const freeChoice = queuedSquad?.pick === session?.telemetry.filledCount ? queuedSquad?.value ?? '' : '';
   const switchingSquad = Boolean(freeChoice && freeChoice !== session?.currentDraw?.squad.squad_id);
   const showReel = Boolean(roll?.animate && (!timed || (isTurn && seconds > 2)));
   const canArrange = !busyAction && !rolling && session?.status !== 'simulating' && session?.status !== 'completed'
-    && (!timed || room?.status === 'drafting' || room?.status === 'draft_complete');
+    && (!managedRoom || room?.status === 'drafting' || room?.status === 'draft_complete');
 
   const finishRoll = useCallback((finished: SquadRoll) => {
     if (finished.draw) setRevealedRoll({ sessionId: finished.sessionId, rollNumber: finished.draw.rollNumber });
@@ -242,7 +244,7 @@ export const DraftArenaView: React.FC = () => {
     );
   }
   if (session.friendRoomCode && !room) return <p role="status">Reconnecting to your room…</p>;
-  if (room?.status === 'lobby' && (timed || freeRoom)) return <RoomSetup key={session.sessionId} room={room} draft={session} />;
+  if (room?.status === 'lobby' && managedRoom) return <RoomSetup key={session.sessionId} room={room} draft={session} />;
   if (room && freeRoom && !session.freeSquads?.length) return <FreeModeView key={session.sessionId} room={room} />;
 
   if (session.historicalClub) return (
@@ -261,7 +263,7 @@ export const DraftArenaView: React.FC = () => {
   );
 
   const setupLocked = session.setupLocked ?? Boolean(session.currentDraw || session.draftedPlayerIds.length || session.mode === 'daily');
-  if (!timed && !setupLocked) return <DraftSetupPanel key={session.sessionId} draft={session} />;
+  if (!managedRoom && !setupLocked) return <DraftSetupPanel key={session.sessionId} draft={session} />;
 
   const hideOvr = session.difficulty === 'from_memory';
   const freeMode = session.mode === 'free';
@@ -269,7 +271,7 @@ export const DraftArenaView: React.FC = () => {
   const readyToSim = filledCount >= 11;
   const motion = draftMotion?.sessionId === session.sessionId ? draftMotion : undefined;
   const canKickoff = !session.friendRoomCode || Boolean(room?.host &&
-    (timed || freeRoom ? room.status === 'draft_complete' : room.members?.every(member => member.ready)));
+    (managedRoom ? room.status === 'draft_complete' : room.members?.every(member => member.ready)));
 
   return (
     <div>
@@ -294,11 +296,11 @@ export const DraftArenaView: React.FC = () => {
         {/* LEFT COLUMN: Tactical Setup OR Drawn Squad Pool */}
         <aside className="draft-controls" aria-label="Squad controls and draft pool">
           {/* Pre-Roll Box */}
-          {room && (timed || freeRoom) && <RoomTurn room={room} seconds={seconds} />}
-          {room && !timed && !freeRoom && <section className="surface-card panel-card room-inputs" aria-label="Room">
+          {room && managedRoom && <RoomTurn room={room} seconds={seconds} />}
+          {room && !managedRoom && <section className="surface-card panel-card room-inputs" aria-label="Room">
             <strong>{room.roomName} · <span className="font-mono">{room.roomCode}</span></strong>
             <span>{room.members?.length}/{room.capacity} managers · open slots filled by AI at kickoff</span>
-            <ul>{room.members?.map(m => <li key={m.memberId}>{m.teamName}{m.host ? ' · Host' : ''} · {m.ready ? 'Ready' : 'Drafting'}</li>)}</ul>
+            <RoomRoster room={room} />
             <div className="room-input-row">
               <button className="btn btn-sm" onClick={() => {
                 void navigator.clipboard?.writeText(new URL(room.shareUrl, location.href).href).catch(() => undefined);

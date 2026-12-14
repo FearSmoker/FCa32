@@ -19,6 +19,7 @@ import type {
   RollSquadRequest,
   PreMatchTactics,
   TacticsAnalysis,
+  RoomLineupResponse,
   RoomReadyRequest,
   ScorerCompetition,
   ScorersResponse,
@@ -230,6 +231,11 @@ export class HttpGameApiClient implements GameApiClient {
 
   getRoom(code: string, signal?: AbortSignal) {
     return this.request<FriendRoomResponse>(`/friends/rooms/${encodeURIComponent(code)}`, {}, signal,true);
+  }
+
+  getRoomLineup(code: string, memberId: string, signal?: AbortSignal) {
+    return this.request<RoomLineupResponse>(
+      `/friends/rooms/${encodeURIComponent(code)}/members/${encodeURIComponent(memberId)}/lineup`, {}, signal);
   }
 
   previewRoom(code: string, signal?: AbortSignal) {

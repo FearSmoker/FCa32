@@ -1,10 +1,10 @@
 {
-  "release": "catalogs-2026-12-11",
+  "release": "catalogs-2026-12-14",
   "files": [
     {
       "name": "UCL_Player_Dataset.sqlite",
-      "bytes": 242466816,
-      "sha256": "6ed5dbb8b2dbe61dc9c5cde3977a63682c507b99f11da351877b9a9769224537"
+      "bytes": 243937280,
+      "sha256": "feb9144fb01e5c478395fcfa2c0bcb530f8df70e6e8109862f4bf92845d9eaee"
     },
     {
       "name": "WorldCup_Player_Dataset.sqlite",
@@ -13,28 +13,28 @@
     },
     {
       "name": "premier-league.sqlite",
-      "bytes": 90570752,
-      "sha256": "82cb98e3cace2f6149140b2c6b2049bc5787c7295a91f24f47e8fa757375469d"
+      "bytes": 98631680,
+      "sha256": "7a85cd97af4bc99430eeac68de52bc096b289bfb8d8745c674601b5b951979b0"
     },
     {
       "name": "la-liga.sqlite",
-      "bytes": 62259200,
-      "sha256": "de7f8ed1c1c5e6bae23ac3e238d4840fc41185ac2585564ab92f6d394d7b17f3"
+      "bytes": 72282112,
+      "sha256": "d196a5ea0f9dccaf697fcbb6daac0c6c43ea89536935f54f7e73d1cf435df2e1"
     },
     {
       "name": "bundesliga.sqlite",
-      "bytes": 62070784,
-      "sha256": "5d598278caaf0d63904718e72a7da3365363c82c76aa543f7d7064a162c2b44d"
+      "bytes": 67375104,
+      "sha256": "cd5db3a07abce891005df8dca80dcdcec6646fd1788e333ffba61c92f417ee3e"
     },
     {
       "name": "serie-a.sqlite",
-      "bytes": 72810496,
-      "sha256": "6f2e3511684c49c9b2dd36ed32ecf09c5f080ab9083fd33a4c10b672be20d104"
+      "bytes": 79421440,
+      "sha256": "e1fd480ee47ae301ba821047afd18b0ff2f20300ba501c2355fe5e2dd66cc43e"
     },
     {
       "name": "ligue-1.sqlite",
-      "bytes": 57171968,
-      "sha256": "5181fc1dfbdb3c7ef44a9ca8e6e816355cd8ee384bdf3bbe01ebc116ff23887d"
+      "bytes": 68313088,
+      "sha256": "572676fd2c2b53eedfe3291e52f9f4a2040f0338b938f5d9e078048a305e7c0c"
     }
   ]
 }

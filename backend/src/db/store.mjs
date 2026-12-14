@@ -28,6 +28,7 @@ export class Store {
       CREATE TABLE IF NOT EXISTS disputes(id TEXT PRIMARY KEY,owner TEXT NOT NULL,data TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS draft_numbers(number INTEGER PRIMARY KEY AUTOINCREMENT,session TEXT NOT NULL UNIQUE);
       CREATE TABLE IF NOT EXISTS tournament_versions(id TEXT PRIMARY KEY,revision INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS playback_views(session TEXT PRIMARY KEY,data TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS room_deadlines ON rooms(json_extract(data,'$.turnDeadline'))
         WHERE json_extract(data,'$.status')='drafting';
       INSERT INTO draft_numbers(session)
@@ -67,6 +68,11 @@ export class Store {
   removeDraft(id) {
     this.db.prepare('DELETE FROM sessions WHERE id=?').run(id);
     this.db.prepare('DELETE FROM draft_numbers WHERE session=?').run(id);
+    this.db.prepare('DELETE FROM playback_views WHERE session=?').run(id);
+  }
+  playbackView(id) {return decode(this.db.prepare('SELECT data FROM playback_views WHERE session=?').get(id));}
+  savePlaybackView(id,view) {
+    this.db.prepare('INSERT OR REPLACE INTO playback_views VALUES(?,?)').run(id,JSON.stringify(view));
   }
   room(code) {return decode(this.db.prepare('SELECT data FROM rooms WHERE code=?').get(code));}
   saveRoom(room) {

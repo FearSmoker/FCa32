@@ -32,6 +32,10 @@ function draftSetupLocked(s) {
   return Boolean(s.setupLocked || s.mode==='daily' || s.rollNumber>0 || s.draftedPlayerIds.length || s.historicalClub);
 }
 
+function draftRatingsHidden(s) {
+  return s.difficulty==='from_memory'&&!s.locked&&!['simulating','completed'].includes(s.status);
+}
+
 function draftResponse(s,archive) {
   const {practice,seasonCarry,completedTournamentId,accountUserId,...publicDraft}=s;
   if(archive&&s.mode==='free'&&!publicDraft.freeSquads?.length) {
@@ -39,14 +43,14 @@ function draftResponse(s,archive) {
     if(shortlist.length) publicDraft.freeSquads=shortlist;
   }
   const draft=numbered({...publicDraft,setupLocked:draftSetupLocked(s),startingFamiliarity:seasonCarry?.matchesTogether});
-  if(s.difficulty!=='from_memory'||s.locked||['simulating','completed'].includes(s.status)) return draft;
+  if(!draftRatingsHidden(s)) return draft;
   if(s.currentDraw) draft.currentDraw={...s.currentDraw,
     cards:s.currentDraw.cards.map(unratedCard).sort((a,b)=>a.player_name.localeCompare(b.player_name))};
   draft.slots=s.slots.map(slot=>slot.card?{...slot,card:unratedCard(slot.card)}:slot);
   draft.telemetry={...s.telemetry,overallRating:null,attackRating:null,midfieldRating:null,defenseRating:null};
   return draft;
 }
-const PICK_SECONDS=[20,30,45];
+const PICK_SECONDS=[0,20,30,45];
 const ROOM_JOIN=/^\/friends\/rooms\/([A-Z2-9]{7})\/join$/;
 const hashPassword=promisify(scrypt);
 function str(value,label,max,{required=false}={}) {
@@ -104,7 +108,8 @@ const emptySlots=formation=>FORMATIONS[formation].slots.map(({slotIndex,role,lin
 const draftEdits=new Map([
   ['PATCH /setup',updateSetup],['POST /roll',roll],['POST /picks',pick],['POST /slots/swap',swap],
 ]);
-const needsReady=room=>Boolean(room.pickSeconds||room.mode==='free');
+const usesTurns=room=>room.mode==='free'?Boolean(room.pickSeconds):room.pickSeconds!=null;
+const needsReady=room=>usesTurns(room)||room.mode==='free';
 const availableSquad=(archive,id,season)=> {
   const squad=archive.byId.get(id);
   return squad&&(!season?.editionYear||(squad.edition_year===season.editionYear&&squad.draft_cards>0))?squad:undefined;
@@ -270,6 +275,23 @@ function swap(archive,s,body) {
   if(s.currentDraw) Object.assign(s.currentDraw,eligibility(archive,s,s.currentDraw.cards));
 }
 
+function freeLineupPlan(archive,draft) {
+  const open=draft.slots.filter(slot=>!slot.card);
+  const drafted=new Set(draft.draftedPlayerIds);
+  const players=new Map();
+  for(const squad of draft.freeSquads) {
+    for(const card of archive.roster(squad)) {
+      if(drafted.has(card.player_id)) continue;
+      const player=players.get(card.player_id)??{player_id:card.player_id,positions:[]};
+      // Different archive editions of the same player can cover different roles.
+      player.positions.push(...open.filter(slot=>playsRole(card,slot)).map(slot=>slot.role));
+      players.set(card.player_id,player);
+    }
+  }
+  const assigned=assignRoles(open,[...players.values()]);
+  return open.map((slot,index)=>({slot,player:assigned[index]}));
+}
+
 function refreshChemistry(archive,s) {
   if(s.telemetry.chemistryVersion===chemistryVersion) return;
   s.telemetry=telemetry(archive,s.slots,s);
@@ -360,6 +382,7 @@ function snapshot(t,s,owner) {
         label:r.label,status:i===cursor?'current':own?({W:'won',D:'drawn',L:'lost'})[viewerMatch(own,id,[]).outcome]:'pending'};
     }),
     revision:t.revision,startedAt:t.startedAt,serverTime:Date.now(),canControl:owner===t.host,
+    personalPlayback:t.personalPlayback||undefined,
     playbackResetRevision:t.playbackResetRevision,
     roundMatches:matches,playbackIndex,playbackCount:ordered.length,playbackMatchId:ordered[playbackIndex]?.matchId,
     finishedPlaybackMatchIds:ordered.slice(0,playbackIndex).map(match=>match.matchId),
@@ -462,20 +485,41 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
       const draft=store.memberDraft(m.sessionId);
       if(m.owner===owner) draftRevision=draft.revision;
       return {memberId:m.sessionId,teamName:draft.teamName||`Manager ${index+1}`,ready:needsReady(room)?!!m.ready:draft.filled===11,
-        filledCount:draft.filled,host:m.owner===room.host,squadsSelected:room.mode==='free'?draft.shortlistSize>0:undefined};
+        filledCount:draft.filled,draftRevision:draft.revision,host:m.owner===room.host,
+        squadsSelected:room.mode==='free'?draft.shortlistSize>0:undefined};
     });
     const own=room.members.find(m=>m.owner===owner);
     return {roomCode:room.roomCode,roomName:room.roomName,shareUrl:'/?room='+room.roomCode,
       competition:room.competition,formation:room.formation,style:room.style,difficulty:room.difficulty,start:room.start,mode:room.mode??'standard',
       simulationPreset:room.simulationPreset??'realistic',editableTactics:room.editableTactics??false,
       season:room.season,capacity:capacityForRoom(room),members,host:owner===room.host,status:room.status,sessionId:own?.sessionId,
-      simulationRevision:room.simulationRevision,draftRevision,pickSeconds:room.pickSeconds,roomRevision:room.roomRevision??0,
+      simulationRevision:(!room.editableTactics&&own&&store.playbackView(own.sessionId)?.revision)||room.simulationRevision,
+      draftRevision,pickSeconds:room.pickSeconds,roomRevision:room.roomRevision??0,
       turnSessionId:room.turnSessionId,turnDeadline:room.turnDeadline,serverTime:clock(),lastPick:room.lastPick};
   }
   function requireRoom(code,owner) {
     const room=store.room(code);
     if(!room||!room.members.some(m=>m.owner===owner)) fail(404,'ROOM_NOT_FOUND','Room membership was not found.');
     return room;
+  }
+  function viewerTournament(t,draft) {
+    if(!t.personalPlayback&&(t.editableTactics||(!draft.friendRoomCode&&!draft.completedTournamentId))) return t;
+    const view=store.playbackView(draft.sessionId);
+    if(!view&&!t.personalPlayback&&(t.completedAt||!draft.friendRoomCode)) return t;
+    return {...t,...view,personalPlayback:true};
+  }
+  function roomLineup(room,memberId) {
+    const member=room.members.find(item=>item.sessionId===memberId);
+    if(!member) fail(404,errors.notFound,'That manager is no longer in this room.');
+    const draft=store.session(member.sessionId,member.owner);
+    if(!draft.locked&&draft.status!=='completed') refreshChemistry(draftArchive(draft),draft);
+    const ratingsHidden=draftRatingsHidden(draft);
+    const slots=draft.slots.map(({slotIndex,card})=>{
+      if(!card) return {slotIndex,card:null};
+      const {card_id,player_name,team_code,edition,shirt_numbers,ovr,legend}=card;
+      return {slotIndex,card:{card_id,player_name,team_code,edition,shirt_numbers,...(ratingsHidden?{}:{ovr,legend})}};
+    });
+    return {formation:draft.formation,competition:draft.competition,ratingsHidden,slots,activeEdges:draft.telemetry.activeEdges};
   }
   function checkRoomSeat(room) {
     if(room.status!=='lobby') fail(409,errors.state,'This tournament has already started.');
@@ -502,7 +546,8 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
     check(!league||start==='full','A league room starts on the first matchday.');
     check(league?.draftAvailable!==false,'Choose a league season with enough player records for a draft.');
     const mode=one(body.mode??'standard',['standard','free'],'room mode');
-    const pickSeconds=mode==='standard'?one(body.pickSeconds??30,PICK_SECONDS,'time per pick'):undefined;
+    const requestedTime=body.pickSeconds??(mode==='free'?undefined:30);
+    const pickSeconds=requestedTime===undefined?undefined:one(requestedTime,PICK_SECONDS,'time per pick');
     const roomName=str(body.roomName,'room name',60,{required:true});
     const settings=setup({difficulty:body.difficulty});
     const simulationPreset=one(body.simulationPreset??'realistic',PRESET_NAMES,'simulation preset');
@@ -546,7 +591,8 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
       if(store.memberDraft(member.sessionId).filled===11) continue;
       room.status='drafting';
       room.turnSessionId=member.sessionId;
-      room.turnDeadline=clock()+room.pickSeconds*1000;
+      if(room.pickSeconds) room.turnDeadline=clock()+room.pickSeconds*1000;
+      else delete room.turnDeadline;
       store.saveRoom(room);
       return;
     }
@@ -555,17 +601,37 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
     delete room.turnDeadline;
     store.saveRoom(room);
   }
-  function updateFreeRoomProgress(room) {
+  function updateIndependentRoomProgress(room) {
     room.status=room.members.every(member=>store.memberDraft(member.sessionId).filled===11)?'draft_complete':'drafting';
     store.saveRoom(room);
+  }
+  function startShortlistedTurns(room) {
+    if(room.members.every(member=>store.memberDraft(member.sessionId).shortlistSize>0)) setTurn(room);
+    else store.saveRoom(room);
   }
   function commitRoomPick(room,s,owner,isAuto) {
     const selected=s.slots.find(slot=>slot.pickOrder===s.draftedPlayerIds.length);
     room.lastPick={sessionId:s.sessionId,playerName:selected.card.player_name,role:selected.role,isAuto};
     s.draftRevision++;
     store.save(s,owner);
-    if(room.mode==='free') updateFreeRoomProgress(room);
-    else setTurn(room,room.members.findIndex(m=>m.sessionId===s.sessionId));
+    if(usesTurns(room)) setTurn(room,room.members.findIndex(m=>m.sessionId===s.sessionId));
+    else updateIndependentRoomProgress(room);
+  }
+  function autoPickFree(archive,draft) {
+    const slotsByPlayer=new Map(freeLineupPlan(archive,draft).filter(({player})=>player)
+      .map(({slot,player})=>[player.player_id,slot]));
+    const eligible=cards=>cards.find(card=>{
+      const slot=slotsByPlayer.get(card.player_id);
+      return slot&&playsRole(card,slot);
+    });
+    let candidate=draft.currentDraw&&eligible(draft.currentDraw.cards);
+    if(!candidate) {
+      const squad=draft.freeSquads.find(item=>eligible(archive.roster(item)));
+      check(squad,'No eligible player in the shortlist.');
+      roll(archive,draft,{rerollKind:'initial',manualSquadId:squad.squad_id});
+      candidate=eligible(draft.currentDraw.cards);
+    }
+    pick(archive,draft,{cardId:candidate.card_id,slotIndex:slotsByPlayer.get(candidate.player_id).slotIndex});
   }
   function expireTurn(code) {
     const observed=store.room(code);
@@ -575,10 +641,13 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
       if(room?.status!=='drafting'||!room.turnDeadline||room.turnDeadline>clock()) return;
       const member=room.members.find(m=>m.sessionId===room.turnSessionId);
       const draft=store.session(member.sessionId,member.owner), a=draftArchive(draft);
-      if(!draft.currentDraw) roll(a,draft,{rerollKind:'initial'});
-      const candidate=draft.currentDraw.cards.find(c=>draft.currentDraw.eligibleSlotIndicesByCard[c.card_id]?.length);
-      const slotIndex=draft.currentDraw.eligibleSlotIndicesByCard[candidate.card_id][0];
-      pick(a,draft,{cardId:candidate.card_id,slotIndex});
+      if(room.mode==='free') autoPickFree(a,draft);
+      else {
+        if(!draft.currentDraw) roll(a,draft,{rerollKind:'initial'});
+        const candidate=draft.currentDraw.cards.find(c=>draft.currentDraw.eligibleSlotIndicesByCard[c.card_id]?.length);
+        const slotIndex=draft.currentDraw.eligibleSlotIndicesByCard[candidate.card_id][0];
+        pick(a,draft,{cardId:candidate.card_id,slotIndex});
+      }
       commitRoomPick(room,draft,member.owner,true);
     });
   }
@@ -609,11 +678,15 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
     const draft=store.session(member.sessionId,owner);
     draftable(draft,body.revision);
     if(draft.freeSquads?.length) fail(409,'ROOM_LOCKED','Your squad shortlist is already set.');
-    draft.freeSquads=freeShortlist(draftArchive(draft),body.freeSquadIds,draft.season);
+    const archive=draftArchive(draft);
+    draft.freeSquads=freeShortlist(archive,body.freeSquadIds,draft.season);
+    if(usesTurns(room)) check(freeLineupPlan(archive,draft).every(({player})=>player),
+      'Choose squads that can fill every position in your formation.');
     draft.setupLocked=true;
     draft.draftRevision++;
     store.save(draft,owner);
-    store.saveRoom(room);
+    if(usesTurns(room)) startShortlistedTurns(room);
+    else store.saveRoom(room);
     return {room:roomView(room,owner),draft:draftResponse(draft)};
   }
   function restartRoomDraft(room,owner,accountUserId) {
@@ -630,8 +703,8 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
     store.removeDraft(old.sessionId);
     store.save(fresh,owner);
     if(room.lastPick?.sessionId===old.sessionId) delete room.lastPick;
-    if(room.mode==='free') updateFreeRoomProgress(room);
-    else if(room.pickSeconds&&room.status==='draft_complete') setTurn(room,index-1);
+    if(!usesTurns(room)&&room.mode==='free') updateIndependentRoomProgress(room);
+    else if(usesTurns(room)&&room.status==='draft_complete') setTurn(room,index-1);
     else store.saveRoom(room);
     return {room:roomView(room,owner),draft:draftResponse(fresh)};
   }
@@ -645,8 +718,8 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
         tournament.departedDrafts??={};
         tournament.departedDrafts[member.sessionId]=store.session(member.sessionId,member.owner);
       }
-      if(tournament?.completedAt) {
-        const draft=store.session(member.sessionId,member.owner);
+      const draft=tournament&&store.session(member.sessionId,member.owner);
+      if(draft?.status==='completed') {
         delete draft.friendRoomCode;
         draft.completedTournamentId=tournament.id;
         store.save(draft,member.owner);
@@ -654,7 +727,11 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
     }
     if(dissolve||room.members.length===1) {
       store.db.prepare('DELETE FROM rooms WHERE code=?').run(room.roomCode);
-      if(!tournament?.completedAt) store.removeTournament(room.roomCode);
+      if(tournament&&!tournament.completedAt) {
+        const savedResult=tournament.members.some(member=>store.playbackView(member.sessionId)?.cursor===tournament.engine.rounds.length);
+        if(savedResult) finishPersonalRoom(tournament);
+        else store.removeTournament(room.roomCode);
+      }
     } else {
       const [member]=room.members.splice(index,1);
       if(room.host===owner) room.host=room.members[0].owner;
@@ -662,11 +739,17 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
       if(tournament&&!tournament.completedAt) {
         tournament.host=room.host;
         tournament.members.find(entrant=>entrant.sessionId===member.sessionId).departed=true;
-        room.simulationRevision=++tournament.revision;
-        store.saveTournament(tournament);
+        if(!tournament.editableTactics&&everyoneFinished(tournament)) finishPersonalRoom(tournament,room);
+        else {
+          room.simulationRevision=++tournament.revision;
+          store.saveTournament(tournament);
+        }
       }
-      if(room.status==='drafting'&&room.mode==='free') updateFreeRoomProgress(room);
-      else if(room.status==='drafting'&&room.turnSessionId===member.sessionId) setTurn(room,index-1);
+      if(room.status==='drafting'&&room.turnSessionId===member.sessionId) setTurn(room,index-1);
+      else if(room.status==='drafting'&&room.mode==='free'&&!room.turnSessionId) {
+        if(usesTurns(room)) startShortlistedTurns(room);
+        else updateIndependentRoomProgress(room);
+      }
       else store.saveRoom(room);
     }
     return {left:true};
@@ -693,7 +776,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
     const room=s.friendRoomCode?requireRoom(s.friendRoomCode,owner):null;
     if(room&&room.host!==owner) fail(403,'HOST_ONLY','The host starts the tournament.');
     const existing=store.tournament(s.friendRoomCode??s.sessionId);
-    if(existing) return snapshot(existing,s,owner);
+    if(existing) return snapshot(viewerTournament(existing,s),s,owner);
     draftable(s,revision);
     if(room&&needsReady(room)&&room.status!=='draft_complete')
       fail(409,'SESSION_INCOMPLETE','Every manager must finish their XI before kickoff.');
@@ -711,6 +794,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
     const engine=buildCampaign(s,members,seed,start);
     const t={id,host:owner,members,engine,seed,editableTactics:room?.editableTactics??s.editableTactics??false,
       cursor:0,revision:1,startedAt:Date.now()+450};
+    if(room&&!t.editableTactics) t.personalPlayback=true;
     for(const [i,d] of drafts.entries()) {
       d.status='simulating';
       d.locked=true;
@@ -725,21 +809,53 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
     store.saveTournament(t);
     return snapshot(t,s,owner);
   }
+  function saveResult(t,s,owner,completedAt) {
+    if(s.status==='completed') return;
+    s.status='completed';
+    s.draftRevision++;
+    store.save(s,owner);
+    const result=sticker(leagues.get(s.season?.id)?.archive??archives[s.competition],{...t,completedAt},s);
+    store.db.prepare('INSERT OR IGNORE INTO stickers VALUES(?,?,?,?,?)').run(s.sessionId,owner,s.season?.editionYear?s.season.id:s.competition,s.featuredSquad.team_id,JSON.stringify(result));
+    community.saveSticker(s.accountUserId,s.season?.id??s.competition,s.featuredSquad.team_id,result);
+  }
   function finish(t,room) {
     if(t.completedAt) return;
     t.completedAt=now();
     for(const member of t.members) {
       if(member.departed) continue;
-      const s=store.session(member.sessionId,member.owner);
-      s.status='completed';
-      s.draftRevision++;
-      store.save(s,member.owner);
-      const result=sticker(leagues.get(s.season?.id)?.archive??archives[s.competition],t,s);
-      store.db.prepare('INSERT OR IGNORE INTO stickers VALUES(?,?,?,?,?)').run(s.sessionId,member.owner,s.season?.editionYear?s.season.id:s.competition,s.featuredSquad.team_id,JSON.stringify(result));
-      community.saveSticker(s.accountUserId,s.season?.id??s.competition,s.featuredSquad.team_id,result);
+      saveResult(t,store.session(member.sessionId,member.owner),member.owner,t.completedAt);
     }
     if(room) room.status='completed';
     if(!t.engine.season) recaps.record(t);
+  }
+
+  function everyoneFinished(t) {
+    return t.members.every(member=>member.departed||store.playbackView(member.sessionId)?.cursor===t.engine.rounds.length);
+  }
+
+  function finishPersonalRoom(t,room) {
+    t.completedAt=now();
+    t.cursor=t.engine.rounds.length;
+    t.personalPlayback=true;
+    if(room) room.status='completed';
+    store.saveTournament(t);
+    if(!t.engine.season) recaps.record(t);
+  }
+
+  function savePersonalPlayback(t,view,s,owner) {
+    const {cursor,startedAt,playbackResetRevision}=view;
+    view.revision++;
+    store.savePlaybackView(s.sessionId,{cursor,startedAt,revision:view.revision,playbackResetRevision,
+      playbackIndex:view.playbackIndex??0,skippedMatchIds:view.skippedMatchIds??[]});
+    if(cursor===t.engine.rounds.length) {
+      saveResult(t,s,owner,now());
+      const room=store.room(s.friendRoomCode);
+      if(room&&everyoneFinished(t)) {
+        finishPersonalRoom(t,room);
+        store.saveRoom(room);
+      }
+    }
+    return snapshot(view,s,owner);
   }
 
   function savePlayback(t,s,owner) {
@@ -908,6 +1024,8 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
       if(startingSquad&&body.deferFirstDraw!==true) roll(a,s,{rerollKind:'initial',manualSquadId:startingSquad});
       store.save(s,owner);return draftResponse(s);
     }
+    const lineupPath=/^\/friends\/rooms\/([A-Z2-9]{7})\/members\/([a-f0-9-]{36})\/lineup$/.exec(path);
+    if(method==='GET'&&lineupPath) return roomLineup(requireRoom(lineupPath[1],owner),lineupPath[2]);
     const roomPath=/^\/friends\/rooms\/([A-Z2-9]{7})(\/leave|\/dissolve|\/preview|\/ready|\/start-draft|\/restart-draft|\/squads)?$/.exec(path);
     if(roomPath) {
       const [,code,action]=roomPath;
@@ -926,7 +1044,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
         if(room.status==='drafting'||room.status==='draft_complete') return roomView(room,owner);
         if(room.status!=='lobby'||!needsReady(room)||!room.members.every(m=>m.ready))
           fail(409,'ROOM_LOCKED','Wait until each manager is ready.');
-        if(room.mode==='free') updateFreeRoomProgress(room);
+        if(room.mode==='free') updateIndependentRoomProgress(room);
         else setTurn(room);
         return roomView(room,owner);
       }
@@ -1044,25 +1162,18 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
         draftable(s,body.revision);
         const a=draftArchive(s);
         const activeRoom=s.friendRoomCode?requireRoom(s.friendRoomCode,owner):null;
-        if(activeRoom?.mode==='free') {
+        const freeRoom=activeRoom?.mode==='free';
+        const alternating=activeRoom&&usesTurns(activeRoom);
+        if(freeRoom) {
           if(part==='/setup'||!['drafting','draft_complete'].includes(activeRoom.status)||!s.freeSquads?.length)
             fail(409,'ROOM_LOCKED','Complete your squad shortlist to draft in this room.');
-          if(part==='/picks') {
-            pick(a,s,body);
-            commitRoomPick(activeRoom,s,owner,false);
-            return draftResponse(s,a);
-          }
         }
-        if(activeRoom?.pickSeconds) {
+        if(alternating) {
           if(part==='/setup') fail(409,'ROOM_LOCKED','Use the room readiness screen to set your tactics.');
           const arranging=part==='/slots/swap'&&['drafting','draft_complete'].includes(activeRoom.status);
-          if(!arranging&&(activeRoom.status!=='drafting'||activeRoom.turnSessionId!==id||activeRoom.turnDeadline<=clock())) {
+          if(!arranging&&(activeRoom.status!=='drafting'||activeRoom.turnSessionId!==id||
+            (activeRoom.turnDeadline!==undefined&&activeRoom.turnDeadline<=clock()))) {
             fail(409,'NOT_YOUR_TURN','Wait for your next pick.');
-          }
-          if(part==='/picks') {
-            pick(a,s,body);
-            commitRoomPick(activeRoom,s,owner,false);
-            return draftResponse(s,a);
           }
         }
         if(part==='/setup') {
@@ -1075,6 +1186,12 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
           }
         }
         if(edit(a,s,body)!==false) {
+          if(freeRoom&&alternating&&['/picks','/slots/swap'].includes(part))
+            check(freeLineupPlan(a,s).every(({player})=>player),'Choose a player and slot that leave every remaining position fillable from your shortlist.');
+          if((freeRoom||alternating)&&part==='/picks') {
+            commitRoomPick(activeRoom,s,owner,false);
+            return draftResponse(s,a);
+          }
           if(part==='/setup'&&body.lockSetup===true) s.setupLocked=true;
           s.draftRevision++;
           store.save(s,owner);
@@ -1083,17 +1200,20 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
       }
       if(method==='POST'&&part==='/simulate/start') return kickoff(s,owner,body.revision,ip);
       if(part?.startsWith('/simulate/')) {
-        const t=store.tournament(s.completedTournamentId??s.friendRoomCode??id,method==='GET');
-        if(!t) fail(409,'SIMULATION_NOT_STARTED','The tournament has not started.');
+        const shared=store.tournament(s.completedTournamentId??s.friendRoomCode??id,method==='GET');
+        if(!shared) fail(409,'SIMULATION_NOT_STARTED','The tournament has not started.');
+        const t=viewerTournament(shared,s);
         if(method==='GET'&&part==='/simulate/state') return snapshot(t,s,owner);
         if(method==='GET'&&part==='/simulate/replays') return {rounds:t.engine.rounds.slice(0,t.cursor+1)
           .filter(r=>r.matches.length).map(r=>({label:r.label,matches:r.matches}))};
-        if(method==='POST'&&part==='/simulate/tactics') return savePreMatchTactics(t,s,owner,body);
+        if(method==='POST'&&part==='/simulate/tactics') return savePreMatchTactics(shared,s,owner,body);
         if(method!=='POST'||part!=='/simulate/advance') fail(404,'NOT_FOUND','Endpoint was not found.');
-        if(t.host!==owner) fail(403,'HOST_ONLY','The host controls shared playback.');
         const action=one(body.action,['next_match','continue_stage','skip_to_end','skip_match','skip_round','kickoff_prepared'],'simulation action');
+        if(!t.personalPlayback&&t.host!==owner) fail(403,'HOST_ONLY','The host controls shared playback.');
+        if(s.friendRoomCode&&!t.personalPlayback&&action.startsWith('skip_'))
+          fail(409,errors.state,'Use your personal skip controls during shared playback.');
         int(body.revision,'simulation revision',1,Number.MAX_SAFE_INTEGER);
-        if(body.revision!==t.revision||t.completedAt) return snapshot(t,s,owner);
+        if(body.revision!==t.revision||t.cursor===t.engine.rounds.length) return snapshot(t,s,owner);
         if(t.preparing) {
           if(action!=='kickoff_prepared') fail(409,'TACTICS_LOCKED','Start the prepared match to continue.');
           return startPreparedMatch(t,s,owner,body);
@@ -1102,7 +1222,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
         const time=Date.now();
         const active=t.engine.rounds[t.cursor];
         const fixtures=playbackFixtures(t,active.matches);
-        if(action==='continue_stage' ? active.phase!=='stage_transition' : !active.matches.length)
+        if(action==='continue_stage' ? active.phase!=='stage_transition' : !active.matches.length&&!(t.personalPlayback&&action==='skip_to_end'))
           fail(409,errors.state,'That playback action does not apply to this round.');
         const stage=active.matches[0]?.stageId;
         if((stage==='FINAL'||stage==='HISTORICAL_FINAL')&&(action==='skip_round'||action==='skip_to_end'))
@@ -1135,7 +1255,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
           delete t.playbackIndex;
           t.startedAt=time+450;
         }
-        return savePlayback(t,s,owner);
+        return t.personalPlayback?savePersonalPlayback(shared,t,s,owner):savePlayback(t,s,owner);
       } else if(method==='GET'&&part==='/sticker') {
         const result=decode(store.db.prepare('SELECT data FROM stickers WHERE session=? AND owner=?').get(id,owner));
         if(!result) fail(409,errors.state,'Finish the tournament to collect a sticker.');

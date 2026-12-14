@@ -75,6 +75,9 @@ export const SimulationView: React.FC = () => {
     setPlaybackSpeed,
     livePlaybackClock,
     playbackFinished,
+    sharedPlaybackFinished,
+    skippingRoomPlayback,
+    resumeRoomPlayback,
     busyAction,
     setView,
     t,
@@ -83,7 +86,9 @@ export const SimulationView: React.FC = () => {
   const [fullTableOpen, setFullTableOpen] = useState(false);
   const [graphicsOpen, setGraphicsOpen] = useState(false);
   const moreFixtures = (simulation?.playbackIndex ?? 0) + 1 < (simulation?.playbackCount ?? 0);
-  const resultsVisible = playbackFinished && !moreFixtures;
+  const entireRoundSkipped = simulation?.roundMatches?.length &&
+    simulation.roundMatches.every(match => simulation.skippedMatchIds?.includes(match.matchId));
+  const resultsVisible = playbackFinished && (!moreFixtures || Boolean(entireRoundSkipped));
 
   if (!session || !simulation) {
     return (
@@ -102,6 +107,7 @@ export const SimulationView: React.FC = () => {
   const userRow = simulation.fullStandingsRows.find((r) => r.isUserTeam);
   const authoritative = simulation.revision !== undefined;
   const canControl = simulation.canControl !== false;
+  const canAdvance = canControl || simulation.personalPlayback;
   const match = authoritative ? null : simulation.currentMatch;
   const roundCode = simulation.roundMatches?.[0]?.stageId ?? simulation.currentMatch?.stageId;
   const isFinal = isFinalStage(roundCode) || (!roundCode && /^final$/i.test(simulation.phaseTitle));
@@ -110,8 +116,9 @@ export const SimulationView: React.FC = () => {
     ? simulation.knockoutBracket.filter(tie => tie.roundCode === roundCode) : [];
   const showStandings = simulation.phase === 'league_phase' || Boolean(simulation.season && !isFinal);
   const showRoundDetails = !authoritative || showStandings || roundTies.length > 0;
-  const canSkipStage = canControl && !isFinal && simulation.phase !== 'stage_transition'
+  const canSkipStage = !isFinal && simulation.phase !== 'stage_transition'
     && simulation.phase !== 'completed' && Boolean(simulation.roundMatches?.length || match);
+  const canSkipCampaign = !isFinal && (canSkipStage || (session.friendRoomCode && simulation.phase === 'stage_transition'));
   const playbackKey = playbackFixtureKey(simulation) ?? `${simulation.sessionId}:${simulation.phase}`;
 
   if (simulation.preMatch) return <PreMatchTacticsPanel key={simulation.preMatch.revision}
@@ -146,7 +153,7 @@ export const SimulationView: React.FC = () => {
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem' }}>
-          {canControl && simulation.phase !== 'completed' && <div className="comp-switcher" role="group" aria-label="Simulation playback mode">
+          {canAdvance && simulation.phase !== 'completed' && <div className="comp-switcher" role="group" aria-label="Simulation playback mode">
             <button
               type="button"
               className="option-chip"
@@ -169,22 +176,29 @@ export const SimulationView: React.FC = () => {
           </div>}
           {simulation.phase !== 'completed' && <PlaybackSpeedSelect speed={playbackSpeed}
             onChange={setPlaybackSpeed} />}
-          {canSkipStage && <>
+          {canSkipStage && !skippingRoomPlayback &&
           <button type="button" className="btn btn-sm" disabled={busyAction}
             onClick={() => void advanceSimulation('skip_round')}>
             {simulation.season ? 'Skip matchday' : 'Skip round'}
-          </button>
+          </button>}
+          {canSkipCampaign && !skippingRoomPlayback &&
           <button
             type="button"
             className="btn btn-sm"
-            disabled={busyAction || !canControl}
+            disabled={busyAction}
             onClick={() => void advanceSimulation('skip_to_end')}
           >
             <FastForward size={14} aria-hidden="true" />
             <span>{simulation.season ? 'Skip to season result' : 'Skip cup'}</span>
-          </button></>}
+          </button>}
+          {skippingRoomPlayback && <button type="button" className="btn btn-sm" onClick={resumeRoomPlayback}>
+            Show match playback
+          </button>}
         </div>
       </div>
+      {skippingRoomPlayback && <p className="room-skip-status" role="status">
+        Playback is skipped on your screen. Tactics decisions stay available and results appear when the room finishes.
+      </p>}
 
       {/* Status Banner */}
       <div
@@ -212,7 +226,7 @@ export const SimulationView: React.FC = () => {
 
       {authoritative && <MatchPlayback key={playbackKey} snapshot={simulation} playbackFinished={playbackFinished}
         speed={playbackSpeed} clock={livePlaybackClock} graphicsOpen={graphicsOpen} setGraphicsOpen={setGraphicsOpen}
-        onSkipMatch={canControl && !busyAction ? matchId => void advanceSimulation('skip_match', matchId) : undefined} />}
+        onSkipMatch={!busyAction ? matchId => void advanceSimulation('skip_match', matchId) : undefined} />}
       {simulation.championName && <p className="panel-card"><strong>Champion</strong> · {simulation.championName}</p>}
 
       {/* Stage Transition Card */}
@@ -236,7 +250,7 @@ export const SimulationView: React.FC = () => {
             type="button"
             className="btn btn-primary btn-lg"
             style={{ marginTop: '1.5rem' }}
-            disabled={busyAction || !canControl}
+            disabled={busyAction || !canAdvance}
             onClick={() => void advanceSimulation('continue_stage')}
           >
             <span>{t('sim.continue')}</span>
@@ -391,10 +405,10 @@ export const SimulationView: React.FC = () => {
             </span>
           </div> : <span> Standings update at full time</span>}
 
-          {canControl ? <button
+          {canAdvance ? <button
             type="button"
             className="btn btn-primary"
-            disabled={busyAction || !playbackFinished}
+            disabled={busyAction || !sharedPlaybackFinished}
             onClick={() => void advanceSimulation('next_match')}
           >
             <span>

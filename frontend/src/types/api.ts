@@ -1,4 +1,5 @@
 import type {
+  ActiveSlotChemistryEdge,
   AlbumCatalogId,
   AlbumStickerEntry,
   CompetitionCode,
@@ -11,6 +12,7 @@ import type {
   FormationId,
   GameMode,
   LeagueFormat,
+  PitchCard,
   PitchSlotRole,
   SimulationSnapshot,
   SimulationPreset,
@@ -128,6 +130,7 @@ export interface SwapSlotsRequest {
 }
 
 export type FriendRoomMode = 'standard' | 'free';
+export type RoomPickSeconds = 0 | 20 | 30 | 45;
 
 export interface CreateFriendRoomRequest {
   editableTactics?: boolean;
@@ -135,7 +138,7 @@ export interface CreateFriendRoomRequest {
   roomName?: string;
   password?: string;
   start?: TournamentStart;
-  pickSeconds?: 20 | 30 | 45;
+  pickSeconds?: RoomPickSeconds;
   difficulty?: DifficultyMode;
   simulationPreset?: SimulationPreset;
   competition: CompetitionCode;
@@ -144,6 +147,24 @@ export interface CreateFriendRoomRequest {
 }
 
 export type RoomReadyRequest = UpdateSetupRequest & { ready: boolean };
+
+export interface FriendRoomMember {
+  memberId: string;
+  teamName: string;
+  ready: boolean;
+  host: boolean;
+  filledCount?: number;
+  draftRevision?: number;
+  squadsSelected?: boolean;
+}
+
+export interface RoomLineupResponse {
+  formation: FormationId;
+  competition: CompetitionCode;
+  ratingsHidden: boolean;
+  slots: Array<{ slotIndex: number; card: PitchCard | null }>;
+  activeEdges: ActiveSlotChemistryEdge[];
+}
 
 export interface FriendRoomResponse {
   editableTactics?: boolean;
@@ -157,9 +178,9 @@ export interface FriendRoomResponse {
   sessionId?: string;
   host?: boolean;
   status?: 'lobby' | 'drafting' | 'draft_complete' | 'simulating' | 'completed';
-  members?: Array<{ memberId: string; teamName: string; ready: boolean; host: boolean; filledCount?: number; squadsSelected?: boolean }>;
+  members?: FriendRoomMember[];
   roomCode: string;
-  pickSeconds?: number;
+  pickSeconds?: RoomPickSeconds;
   turnSessionId?: string;
   turnDeadline?: number;
   serverTime?: number;
@@ -340,6 +361,7 @@ export interface GameApiClient {
 
   getSession?(id: string, signal?: AbortSignal): Promise<DraftSession>;
   getRoom?(code: string, signal?: AbortSignal): Promise<FriendRoomResponse>;
+  getRoomLineup?(code: string, memberId: string, signal?: AbortSignal): Promise<RoomLineupResponse>;
   previewRoom?(code: string, signal?: AbortSignal): Promise<{ requiresPassword: boolean; mode?: FriendRoomMode }>;
   readyRoom?(code: string, req: RoomReadyRequest): Promise<{ room: FriendRoomResponse; draft: DraftSession }>;
   startRoomDraft?(code: string): Promise<FriendRoomResponse>;

@@ -58,7 +58,7 @@ export function PlayerDossierDialog() {
 
         <div className="dossier-stats">
           {[
-            ['Apps', card.appearances],
+            ['Apps', card.historical_stat_coverage?.appearances === 0 ? '—' : card.appearances],
             ['Starts', card.historical_stat_coverage?.starts === 0 ? '—' : card.starts],
             ['Minutes', card.historical_stat_coverage?.minutes === 0 ? '—' : card.minutes_played],
             ['Goals', card.historical_stat_coverage?.goals === 0 ? '—' : card.goals],
