@@ -214,7 +214,8 @@ export const gegenpressRebalanceVersion = 9;
 export const contextualTacticsVersion = 10;
 export const historicalCampaignTacticsVersion = 11;
 export const leagueTacticsFallbackVersion = 12;
-export const tacticsEngineVersion = leagueTacticsFallbackVersion;
+export const internationalCupCalibrationVersion = 13;
+export const tacticsEngineVersion = internationalCupCalibrationVersion;
 export const FORMATION_LIST = Object.keys(FORMATIONS);
 
 // how much each position contributes to [attack, midfield, defence]

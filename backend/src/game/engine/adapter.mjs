@@ -47,7 +47,9 @@ export function engineConfig(competition, preset = 'realistic', calibration = st
   const local = historical ? {} : domesticProfile ?? calibration[competition] ?? calibration.ucl ?? {};
   const season = historical || local.editions?.[editionYear];
   const legacyTactics = engineVersion < engine.expandedTacticsVersion;
-  const replay = calibration===stored && engineVersion>=engine.cupReplayCalibrationVersion && preset==='realistic'
+  const replayVersion = competition==='euro'||competition==='copaAmerica'
+    ? engine.internationalCupCalibrationVersion : engine.cupReplayCalibrationVersion;
+  const replay = calibration===stored && engineVersion>=replayVersion && preset==='realistic'
     ? calibration[competition]?.historicalReplay : undefined;
   const replayEra = editionYear && replay?.eras?.find(era => editionYear <= era.through);
   const playstyleCalibration = engineVersion>=engine.attributeFitVersion && replay?.attributePlaystyleCalibration

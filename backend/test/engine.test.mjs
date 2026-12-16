@@ -35,6 +35,10 @@ test('historical cup calibration applies to new Realistic campaigns and preserve
   for(const competition of ['premierLeague','archiveLeague','euro','copaAmerica'])
     assert.deepEqual(engineConfig(competition,'realistic',undefined,2026,uclPlaystyleCalibrationVersion),
       engineConfig(competition,'realistic',undefined,2026,expandedTacticsVersion));
+  assert.equal(engineConfig('euro').competition.goals,1.01);
+  assert.equal(engineConfig('copaAmerica','realistic',undefined,1956).competition.goals,1.16);
+  assert.equal(engineConfig('copaAmerica','realistic',undefined,2024).competition.goals,0.99);
+  assert.equal(engineConfig('copaAmerica','arcade',undefined,1956).competition,undefined);
 });
 
 test('UCL Gegenpressing rewards fit while direct counters can still bypass it',()=>{
