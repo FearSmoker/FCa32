@@ -5,7 +5,7 @@ import { Archive } from '../src/db/catalog.mjs';
 import { loadLeagues } from '../src/db/leagues.mjs';
 import { createLeague, createTournament, leagueSchedule, roomCapacity, validStart } from '../src/game/tournament.mjs';
 import { opponents, rng, simulateMatch, telemetry } from '../src/game/simulation.mjs';
-import { attributeFitVersion, cupReplayCalibrationVersion, expandedTacticsVersion, gegenpressRebalanceVersion, tacticsEngineVersion, uclPlaystyleCalibrationVersion, FORMATION_LIST, PLAYSTYLES, PLAYSTYLE_LIST, chemistryMeter, expectedGoals, lineupChemistry, pairChemistry, shapeMatch, styleEdge, styleFitParts,
+import { attributeFitVersion, cupReplayCalibrationVersion, expandedTacticsVersion, gegenpressRebalanceVersion, internationalCupCalibrationVersion, tacticsEngineVersion, uclPlaystyleCalibrationVersion, FORMATION_LIST, PLAYSTYLES, PLAYSTYLE_LIST, chemistryMeter, expectedGoals, lineupChemistry, pairChemistry, shapeMatch, styleEdge, styleFitParts,
   teamChemistry, teamRatings } from '../src/game/engine/football-engine.mjs';
 import { appPlaystyle, engineCard, engineConfig, engineTeam, formations, prepareHistories } from '../src/game/engine/adapter.mjs';
 import { historicalTacticsLookup, originalAiTactics, OriginalTacticsUnavailable } from '../src/game/engine/historical-ai-tactics.mjs';
@@ -36,9 +36,51 @@ test('historical cup calibration applies to new Realistic campaigns and preserve
     assert.deepEqual(engineConfig(competition,'realistic',undefined,2026,uclPlaystyleCalibrationVersion),
       engineConfig(competition,'realistic',undefined,2026,expandedTacticsVersion));
   assert.equal(engineConfig('euro').competition.goals,1.01);
-  assert.equal(engineConfig('copaAmerica','realistic',undefined,1956).competition.goals,1.16);
+  assert.equal(engineConfig('euro').match.tied,0.94);
+  assert.equal(engineConfig('euro','realistic',undefined,undefined,internationalCupCalibrationVersion).match.tied,0.77);
+  assert.equal(engineConfig('copaAmerica','realistic',undefined,1956).competition.goals,1.07);
+  assert.equal(engineConfig('copaAmerica','realistic',undefined,1956,internationalCupCalibrationVersion).competition.goals,1.16);
   assert.equal(engineConfig('copaAmerica','realistic',undefined,2024).competition.goals,0.99);
   assert.equal(engineConfig('copaAmerica','arcade',undefined,1956).competition,undefined);
+});
+
+test('EURO and Copa América catalogs retain verified player stats and formation evidence',()=>{
+  const euro=new Archive('euro'),copa=new Archive('copa');
+  try {
+    for(const archive of [euro,copa]) {
+      assert.equal(archive.db.prepare('PRAGMA quick_check').get().quick_check,'ok');
+      assert.equal(archive.db.prepare(`SELECT count(*) count FROM (
+        SELECT squad_id,player_id FROM game_draft_cards GROUP BY squad_id,player_id HAVING count(*)>1)`).get().count,0);
+      assert.equal(archive.db.prepare(`SELECT count(*) count FROM appearances
+        WHERE interval_end<interval_start OR duration_seconds<0 OR duration_seconds>7200`).get().count,0);
+      assert.equal(archive.db.prepare(`SELECT count(*) count FROM game_draft_cards
+        WHERE starts>appearances OR minutes_played>120*appearances OR ovr<tier_min OR ovr>tier_max`).get().count,0);
+    }
+    const portugal=euro.roster(euro.byId.get('euro/2024/nat:POR'));
+    const ronaldo=portugal.find(card=>card.player_name==='Cristiano Ronaldo');
+    assert.deepEqual([ronaldo.appearances,ronaldo.starts,ronaldo.minutes_played,ronaldo.goals],[5,5,486,0]);
+    assert.equal(ronaldo.historical_stat_coverage.minutes,1);
+    assert.ok(ronaldo.ovr>=86);
+    const russia=euro.roster(euro.byId.get('euro/2016/nat:RUS'));
+    const smolov=russia.filter(card=>card.player_name.endsWith(' Smolov'));
+    assert.equal(smolov.length,1);
+    assert.deepEqual([smolov[0].date_of_birth,smolov[0].starts],['1990-02-09',3]);
+    const argentina=copa.byId.get('copa/2024/nat:ARG');
+    const messi=copa.roster(argentina).find(card=>card.player_name==='Lionel Messi');
+    assert.deepEqual([messi.appearances,messi.goals],[5,1]);
+    assert.ok(copa.tactics(argentina).formation_matches>=5);
+    const colombia=copa.roster(copa.byId.get('copa/1997/nat:COL'));
+    const mosquera=colombia.find(card=>card.player_name==='Francisco Mosquera');
+    assert.equal(mosquera.position,'DF');
+    assert.deepEqual(mosquera.positions,['LB','LWB']);
+    assert.equal(mosquera.position_is_estimated,false);
+    assert.match(mosquera.position_evidence,/revista-conmebol_049\.pdf#page=36$/);
+    assert.equal(copa.db.prepare(`SELECT count(*) count FROM matches
+      WHERE edition_year=2024 AND stage<>'final' AND nominal_duration>90`).get().count,0);
+  } finally {
+    euro.db.close();
+    copa.db.close();
+  }
 });
 
 test('UCL Gegenpressing rewards fit while direct counters can still bypass it',()=>{

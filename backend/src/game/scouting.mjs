@@ -18,15 +18,17 @@ export function historicalOutcomes(archive,mindset,playstyle) {
     const draws=baseline.draws??0;
     const aggregate={matches:baseline.matches*2,wins:baseline.matches-draws,losses:baseline.matches-draws,draws:draws*2};
     const profiles=new Map();
-    if(archive.clubTactics) {
+    if(archive.clubTactics||archive.international) {
+      const tacticsTable=archive.international?'national_tactics':'club_tactics';
+      const evidenceType=archive.international?'documented_tactical_profile':'documented_coach_season';
       const sql=`WITH sides AS (
         SELECT edition_year,home_team_id team_id,${home} gf,${away} ga FROM matches WHERE ${played}
         UNION ALL
         SELECT edition_year,away_team_id team_id,${away} gf,${home} ga FROM matches WHERE ${played}
       ) SELECT mindset,playstyle,count(*) matches,sum(gf>ga) wins,sum(gf=ga) draws,sum(gf<ga) losses
-        FROM sides JOIN club_tactics USING(edition_year,team_id)
-        WHERE evidence_type='documented_coach_season' GROUP BY mindset,playstyle`;
-      for(const profile of archive.db.prepare(sql).all()) profiles.set(profile.mindset+'|'+profile.playstyle,profile);
+        FROM sides JOIN ${tacticsTable} USING(edition_year,team_id)
+        WHERE evidence_type=? GROUP BY mindset,playstyle`;
+      for(const profile of archive.db.prepare(sql).all(evidenceType)) profiles.set(profile.mindset+'|'+profile.playstyle,profile);
     }
     stored={aggregate,profiles};
     archiveOutcomes.set(archive,stored);

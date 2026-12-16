@@ -52,6 +52,8 @@ export function engineConfig(competition, preset = 'realistic', calibration = st
   const replay = calibration===stored && engineVersion>=replayVersion && preset==='realistic'
     ? calibration[competition]?.historicalReplay : undefined;
   const replayEra = editionYear && replay?.eras?.find(era => editionYear <= era.through);
+  const drawCalibration = engineVersion>=engine.internationalCupDrawCalibrationVersion ? replay?.drawCalibration : undefined;
+  const drawEra = editionYear && drawCalibration?.eras?.find(era => editionYear <= era.through);
   const playstyleCalibration = engineVersion>=engine.attributeFitVersion && replay?.attributePlaystyleCalibration
     ? replay.attributePlaystyleCalibration
     : engineVersion>=engine.uclPlaystyleCalibrationVersion ? replay?.playstyleCalibration : undefined;
@@ -66,8 +68,10 @@ export function engineConfig(competition, preset = 'realistic', calibration = st
       ...engine.expandedStyleBaselines[competition],...(season?.styleBase ?? local.styleBase)},
       ...(engineVersion>=engine.contextualTacticsVersion && {contextualTactics:true}),
       attributeFitRange:engineVersion>=engine.attributeFitVersion ? 0.27 : 0},
-    match: {...engine.CONFIG.match, ...calibration[competition]?.match, ...season?.match, ...replay?.match, ...replayEra?.match},
-    competition: replay ? {...baseline,...replay.competition,...replayEra?.competition} : baseline,
+    match: {...engine.CONFIG.match, ...calibration[competition]?.match, ...season?.match, ...replay?.match,
+      ...replayEra?.match, ...drawCalibration?.match, ...drawEra?.match},
+    competition: replay ? {...baseline,...replay.competition,...replayEra?.competition,
+      ...drawCalibration?.competition,...drawEra?.competition} : baseline,
     playstyleCalibration: gegenpressRebalance ? {
       ...playstyleCalibration,
       gegenpress: {...playstyleCalibration.gegenpress,...gegenpressRebalance},

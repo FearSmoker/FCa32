@@ -102,6 +102,11 @@
         "tied": 0.77,
         "kAttackDefence": 0.035,
         "kMidfield": 0.015
+      },
+      "drawCalibration": {
+        "match": {
+          "tied": 0.94
+        }
       }
     }
   },
@@ -114,6 +119,27 @@
         "tied": 0.80,
         "kAttackDefence": 0.035,
         "kMidfield": 0.015
+      },
+      "drawCalibration": {
+        "match": {
+          "stateAfter": 48,
+          "tied": 1.03,
+          "leading": 1.11,
+          "trailing": 0.90
+        },
+        "eras": [
+          {
+            "through": 1967,
+            "competition": {
+              "goals": 1.07
+            },
+            "match": {
+              "tied": 1.13,
+              "leading": 1.17,
+              "trailing": 0.85
+            }
+          }
+        ]
       },
       "eras": [
         {

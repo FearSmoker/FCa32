@@ -1,5 +1,5 @@
-// Replay the actual matchups with roster-based XIs. Starting elevens are
-// estimated from the squad export when the lineup evidence is incomplete.
+// Replay historical fixtures with XIs reconstructed from edition rosters and
+// available minutes and starts. This tests the game's squad selection, too.
 import { Archive } from '../../src/db/catalog.mjs';
 import { engineCompetition, engineConfig, prepareHistories } from '../../src/game/engine/adapter.mjs';
 import { createMatch, teamRatings } from '../../src/game/engine/football-engine.mjs';

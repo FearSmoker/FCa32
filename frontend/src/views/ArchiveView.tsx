@@ -389,9 +389,14 @@ export const ArchiveView: React.FC = () => {
               <strong>{detail.tactics.manager ?? 'Season tactics'}</strong>
               <span>{Object.values(PLAYSTYLES).flat().filter(([id]) =>
                 (detail.tactics?.playstyles ?? [detail.tactics?.playstyle]).includes(id)).map(([,name])=>name).join(' · ')}</span>
+              {detail.tactics.playstyles && <small>{detail.tactics.evidence_type === 'documented_tactical_profile'
+                ? 'Playstyles from technical analysis' : 'Playstyles from supplied squad profile'}</small>}
               {Object.keys(detail.tactics.formation_counts).length > 0 &&
-                <span>{detail.tactics.playstyles ? Object.keys(detail.tactics.formation_counts).join(' · ')
+                <span>{detail.tactics.playstyles ? Object.entries(detail.tactics.formation_counts).map(([formation, matches]) =>
+                  detail.tactics?.formation_matches ? `${formation} (${matches})` : formation).join(' · ')
                   : `${Object.keys(detail.tactics.formation_counts)[0]} · ${detail.tactics.formation_matches} recorded formations`}</span>}
+              {detail.tactics.playstyles && detail.tactics.formation_matches > 0 &&
+                <small>{detail.tactics.formation_matches} recorded starting formations</small>}
               {detail.tactics.shot_share !== null &&
                 <span>{Math.round(detail.tactics.shot_share * 100)}% shot share · {detail.tactics.shot_matches} matches</span>}
             </div>}
