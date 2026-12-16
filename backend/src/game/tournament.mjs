@@ -99,9 +99,22 @@ function compareAxes(a,b,keys) {
   for(const key of keys) if(a[key]!==b[key]) return b[key]-a[key];
   return 0;
 }
-function tieBreakGroup(rows,matches,seedOrder) {
-  const byPoints=Map.groupBy(rows,r=>r.points);
-  const final=(a,b)=>compareAxes(a,b,['goalDifference','gf'])||a.discipline-b.discipline||seedOrder[a.squadId]-seedOrder[b.squadId];
+function tieBreakGroup(rows,matches,seedOrder,comp) {
+  // CONMEBOL 2024, Article 24. Overall goal difference and goals precede head-to-head.
+  const copa=comp==='copa';
+  const overall=copa?['points','goalDifference','gf']:['points'];
+  const byOverall=Map.groupBy(rows,row=>overall.map(key=>row[key]).join('/'));
+  const order=(a,b)=>seedOrder[a.squadId]-seedOrder[b.squadId];
+  const discipline=copa?new Map(rows.map(row=>[row.squadId,[0,0]])):null;
+  if(discipline) for(const match of matches) for(const event of match.events) {
+    const count=discipline.get(event.side==='home'?match.homeId:match.awayId);
+    if(count&&event.type==='red_card') count[0]++;
+    else if(count&&event.type==='yellow_card') count[1]++;
+  }
+  const final=copa ? (a,b)=>{
+    const [aRed,aYellow]=discipline.get(a.squadId),[bRed,bYellow]=discipline.get(b.squadId);
+    return aRed-bRed||aYellow-bYellow||order(a,b);
+  } : (a,b)=>compareAxes(a,b,['goalDifference','gf'])||a.discipline-b.discipline||order(a,b);
   function headToHead(tied) {
     if(tied.length<2) return tied;
     const mini=new Map(tied.map(r=>[r.squadId,{...r,played:0,won:0,drawn:0,lost:0,gf:0,goalDifference:0,points:0}]));
@@ -109,15 +122,17 @@ function tieBreakGroup(rows,matches,seedOrder) {
       addResult(mini.get(m.homeId),m,true);
       addResult(mini.get(m.awayId),m,false);
     }
+    const direct=(a,b)=>compareAxes(mini.get(a.squadId),mini.get(b.squadId),['points','goalDifference','gf']);
+    if(copa) return tied.sort((a,b)=>direct(a,b)||final(a,b));
     const groups=Map.groupBy(tied,r=>{
       const t=mini.get(r.squadId);
       return [t.points,t.goalDifference,t.gf].join('/');
     });
     if(groups.size===1) return tied.sort(final);
-    return [...groups.values()].sort(([a],[b])=>compareAxes(mini.get(a.squadId),mini.get(b.squadId),['points','goalDifference','gf']))
+    return [...groups.values()].sort(([a],[b])=>direct(a,b))
       .flatMap(headToHead);
   }
-  return [...byPoints.entries()].sort(([a],[b])=>b-a).flatMap(([,r])=>headToHead(r));
+  return [...byOverall.values()].sort(([a],[b])=>compareAxes(a,b,overall)).flatMap(headToHead);
 }
 
 function standings(teams,matches,comp,seedOrder) {
@@ -131,7 +146,7 @@ function standings(teams,matches,comp,seedOrder) {
   }
   const all=[...lookup.values()];
   if(isNationalCup(comp)) return [...Map.groupBy(all,r=>r.group)].sort(([a],[b])=>a.localeCompare(b))
-    .flatMap(([,rows])=>tieBreakGroup(rows,matches,seedOrder).map((r,i)=>({...r,rank:i+1})));
+    .flatMap(([,rows])=>tieBreakGroup(rows,matches,seedOrder,comp).map((r,i)=>({...r,rank:i+1})));
   for(const r of all) for(const key of ['points','goalDifference','gf'])
     r['opp_'+key]=schedule.get(r.squadId).reduce((sum,id)=>sum+lookup.get(id)[key],0);
   all.sort((a,b)=>compareAxes(a,b,['points','goalDifference','gf','awayGoals','won','awayWins','opp_points','opp_goalDifference','opp_gf'])||
@@ -176,7 +191,8 @@ export function createTournament(archive, humans, start, seed, preset='realistic
   const teams=shuffle([...humans,...ai.slice(0,size-humans.length)],random);
   const map=new Map(teams.map(t=>[t.id,t]));
   const seeded=[...teams].sort((a,b)=>b.ovr-a.ovr);
-  const seedOrder=Object.fromEntries(seeded.map((t,i)=>[t.id,i]));
+  const groupTieOrder=comp==='copa'?shuffle(teams,rng(seed+'|group-ties')):seeded;
+  const seedOrder=Object.fromEntries(groupTieOrder.map((t,i)=>[t.id,i]));
   const games=new Map();
   const useWorldCupPolicy=isNationalCup(comp)&&engineVersion>=historicalCampaignTacticsVersion&&Boolean(aiLegTactics);
   const fixtureOptions=(historical||useWorldCupPolicy) ? campaignFixtureOptions(aiLegTactics??'locked',{

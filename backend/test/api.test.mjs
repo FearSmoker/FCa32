@@ -1309,6 +1309,9 @@ test('international cups use their own archives, ranges, campaign formats, repla
     const kickoff=await get(host,path+'/simulate/start','POST',{revision:lineup.draftRevision});
     const done=await get(host,path+'/simulate/advance','POST',{action:'skip_to_end',revision:kickoff.revision});
     assert.equal(done.phase,'completed');
+    if(competition==='copa') for(const group of Map.groupBy(done.fullStandingsRows,row=>row.group).values()) {
+      assert.deepEqual(group,[...group].sort((a,b)=>b.points-a.points||b.goalDifference-a.goalDifference||b.gf-a.gf));
+    }
     const replays=await get(host,path+'/simulate/replays');
     const fixtures=replays.rounds.flatMap(round=>round.matches);
     assert.equal(fixtures.length,matchCount);
