@@ -23,14 +23,14 @@ export function DraftSetupPanel({ draft }: { draft: DraftSession }) {
         event.preventDefault();
         if (!busyAction && teamName.trim()) {
           void lockDraftSetup({
-            teamName: teamName.trim(), formation, style, playstyle,
+            teamName: draft.historicalClub ? undefined : teamName.trim(), formation, style, playstyle,
             simulationPreset: showPreset ? simulationPreset : undefined,
           });
         }
       }}>
         <label className="room-inputs">
           <span className="section-kicker">Team name</span>
-          <input maxLength={40} required value={teamName} disabled={busyAction}
+          <input maxLength={40} required value={teamName} disabled={busyAction} readOnly={draft.historicalClub}
             onChange={event => setTeamName(event.target.value)} />
         </label>
         <fieldset className="draft-setup-options" disabled={busyAction}>

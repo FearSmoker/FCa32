@@ -60,11 +60,13 @@ const formMessages = new Set([
   'Use a public HTTP or HTTPS evidence link.',
   'Suggest a rating above the current OVR.',
   'Suggest a rating below the current OVR.',
+  'Choose available AI opponent seasons in chronological order.',
 ]);
 
 export function userFacingError(error: unknown, fallback: string) {
   if (!(error instanceof ApiClientError)) return fallback;
   const { code, message } = error.payload;
+  if (code === 'OPPONENT_RANGE_TOO_SMALL' || code === 'HISTORICAL_TACTICS_UNAVAILABLE') return message;
   if (Object.hasOwn(messages, code)) return messages[code];
   if (error.status < 500 && (code === 'INVALID_REQUEST' || code === 'INVALID_STATE') && formMessages.has(message)) return message;
   return fallback;

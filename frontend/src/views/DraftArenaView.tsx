@@ -1,3 +1,4 @@
+import { isNationalCup } from '../config/brand';
 import { MINDSET_LABELS, PLAYSTYLES } from '../config/tactics';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -249,6 +250,9 @@ export const DraftArenaView: React.FC = () => {
   if (room?.status === 'lobby' && managedRoom) return <RoomSetup key={session.sessionId} room={room} draft={session} />;
   if (room && freeRoom && !session.freeSquads?.length) return <FreeModeView key={session.sessionId} room={room} />;
 
+  const setupLocked = session.setupLocked ?? Boolean(session.currentDraw || session.draftedPlayerIds.length);
+  if (!managedRoom && !setupLocked) return <DraftSetupPanel key={session.sessionId} draft={session} />;
+
   if (session.historicalClub) return (
     <section className="surface-card panel-card">
       <h1 className="font-display">{session.teamName}</h1>
@@ -263,9 +267,6 @@ export const DraftArenaView: React.FC = () => {
       {practiceOpen && <TacticsLabDialog session={session} onClose={() => setPracticeOpen(false)} />}
     </section>
   );
-
-  const setupLocked = session.setupLocked ?? Boolean(session.currentDraw || session.draftedPlayerIds.length || session.mode === 'daily');
-  if (!managedRoom && !setupLocked) return <DraftSetupPanel key={session.sessionId} draft={session} />;
 
   const hideOvr = session.difficulty === 'from_memory';
   const LineupPlayerName = hideOvr ? 'span' : 'button';
@@ -384,7 +385,7 @@ export const DraftArenaView: React.FC = () => {
                         <div
                           className="font-mono drawn-squad-edition"
                         >
-                          {activeComp === 'worldcup' ? 'Cup' : 'Season'} {session.currentDraw.squad.edition}
+                          {isNationalCup(activeComp) ? 'Cup' : 'Season'} {session.currentDraw.squad.edition}
                         </div>
                       </div>
                     </div>

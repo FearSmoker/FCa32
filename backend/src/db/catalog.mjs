@@ -1,9 +1,10 @@
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { COMPETITIONS_META, FORMATIONS } from '../../../frontend/src/config/brand.ts';
+import { slotPositions } from '../../../frontend/src/config/positionRules.ts';
 import { assignRoles } from '../game/positions.mjs';
 
-const paths = { ucl: 'UCL_Player_Dataset.sqlite', worldcup: 'WorldCup_Player_Dataset.sqlite' };
+const paths = { ucl: 'UCL_Player_Dataset.sqlite', worldcup: 'WorldCup_Player_Dataset.sqlite', euro:'euro.sqlite', copa:'copa.sqlite' };
 const dbDirectory = new URL('../../db/', import.meta.url);
 export const normalize = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, ' ').trim();
@@ -64,7 +65,7 @@ function card(row) {
 
 export const roles = { GK: 'goalkeepers', DF: 'defenders', MF: 'midfielders', FW: 'forwards' };
 export const fits = (squad, f) => Object.values(roles).every(key => squad[key] >= f[key]);
-export const completed = squad => squad.edition_status === 'completed' && squad.stage_reached !== 'qualifying';
+export const completed = squad => squad.edition_status === 'completed' && !['qualifying','withdrawn'].includes(squad.stage_reached);
 
 export class Archive {
   constructor(code, filename = paths[code]) {
@@ -96,6 +97,8 @@ export class Archive {
     this.editionLink = this.db.prepare('SELECT shared_matches FROM edition_chemistry_links WHERE edition_year=? AND team_id=? AND player_a=? AND player_b=?');
     this.clubTactics = this.db.prepare("SELECT 1 FROM sqlite_master WHERE name='club_tactics'").get()
       ? this.db.prepare('SELECT * FROM club_tactics WHERE edition_year=? AND team_id=?') : null;
+    this.international = ['euro','copa'].includes(code);
+    this.nationalTactics = this.international ? this.db.prepare('SELECT * FROM national_tactics WHERE edition_year=? AND team_id=?') : null;
     this.clubHistory = this.historical
       ? this.db.prepare('SELECT * FROM historical_clubs WHERE edition_year=? AND team_id=?') : null;
     this.cache = new Map();
@@ -139,26 +142,29 @@ export class Archive {
   }
 
   tactics(squad) {
-    const row=this.clubTactics?.get(squad.edition_year,squad.team_id);
-    return row ? {...row,formation_counts:JSON.parse(row.formation_counts)} : null;
+    const row=(this.clubTactics??this.nationalTactics)?.get(squad.edition_year,squad.team_id);
+    return row ? {...row,formation_counts:JSON.parse(row.formation_counts),
+      ...(this.international&&{playstyles:JSON.parse(row.playstyles)})} : null;
   }
 
-  compatibility(squad) {
-    const candidates=Object.values(FORMATIONS).filter(f=>this.coversRoles(squad,f.slots));
+  compatibility(squad, formations=FORMATIONS) {
+    const candidates=Object.values(formations).filter(f=>this.coversRoles(squad,f.slots));
     if(!candidates.length) return [];
     const cards=this.roster(squad);
     return candidates.filter(f=>assignRoles(f.slots,cards).every(Boolean)).map(f=>f.formation);
   }
 
   hasRole(squad,slot) {
-    return this.squadRoles.get(`${squad.edition_year}/${squad.team_id}`)?.get(slot.role)>0 ||
+    const counts=this.squadRoles.get(`${squad.edition_year}/${squad.team_id}`);
+    return slotPositions(slot.role).some(role=>(counts?.get(role)??0)>0) ||
       (!this.squadRoles.size&&squad[roles[slot.line]]>0);
   }
 
   coversRoles(squad,slots) {
     const counts=this.squadRoles.get(`${squad.edition_year}/${squad.team_id}`);
     if(!counts) return slots.every(slot=>this.hasRole(squad,slot));
-    return [...Map.groupBy(slots,slot=>slot.role)].every(([role,group])=>(counts.get(role)??0)>=group.length);
+    return [...Map.groupBy(slots,slot=>slot.role)].every(([role,group])=>
+      slotPositions(role).reduce((total,position)=>total+(counts.get(position)??0),0)>=group.length);
   }
 
   chem(a,b) {

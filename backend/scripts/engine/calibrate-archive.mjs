@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { Archive, completed } from '../../src/db/catalog.mjs';
 import { loadLeagues } from '../../src/db/leagues.mjs';
 import { engineCompetition, engineConfig, engineTeam, prepareHistories } from '../../src/game/engine/adapter.mjs';
@@ -131,6 +131,12 @@ for(const league of leagues.values()) {
   console.log(JSON.stringify({competition,seasons:groups.length,historical:history,initial,holdout,profile:seasonProfile}));
 }
 if(process.argv.includes('--write')) {
-  writeFileSync(new URL('../../db/reference/engine-calibration.json',import.meta.url),JSON.stringify(profiles,null,2)+'\n');
+  const output = new URL('../../db/reference/engine-calibration.json', import.meta.url);
+  const previous = JSON.parse(readFileSync(output, 'utf8'));
+  for (const [competition, profile] of Object.entries(profiles)) {
+    const historicalReplay = previous[competition]?.historicalReplay;
+    if (historicalReplay) profile.historicalReplay = historicalReplay;
+  }
+  writeFileSync(output, JSON.stringify(profiles, null, 2) + '\n');
 }
 for(const archive of all) archive.db.close();

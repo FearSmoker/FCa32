@@ -13,7 +13,7 @@ function recentRows(rows, cutoff) {
     if (!row || typeof row !== 'object') continue;
     const { id, competition, start, managers, matches, goals, completedAt } = row;
     if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/.test(id)) continue;
-    if (!['ucl', 'worldcup'].includes(competition) || !validStart(competition, start)) continue;
+    if (!validStart(competition, start)) continue;
     if (!Number.isInteger(managers) || managers < 1 || managers > 8) continue;
     if (!Number.isInteger(matches) || matches < 1 || matches > 200) continue;
     if (!Number.isInteger(goals) || goals < 0 || goals > 10_000) continue;

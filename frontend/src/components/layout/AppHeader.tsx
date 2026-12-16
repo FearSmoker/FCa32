@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { BookOpen, ChevronDown, HelpCircle, Menu, Settings, Trophy, UserRound } from 'lucide-react';
-import { BRAND_CONFIG } from '../../config/brand';
+import { BRAND_CONFIG, COMPETITION_TABS } from '../../config/brand';
 import { useGame, type AppView } from '../../state/GameContext';
 import { useAccount } from '../../state/AccountContext';
 import { isBackendConfigured } from '../../api';
@@ -76,7 +76,7 @@ export const AppHeader: React.FC = () => {
 
         <div className="header-game-controls">
           <div className="comp-switcher" role="group" aria-label="Competition">
-            {([['worldcup', 'World Cup'], ['ucl', 'UCL'], ['leagues', 'Leagues']] as const).map(([id, label]) =>
+            {COMPETITION_TABS.filter(([id]) => isBackendConfigured || (id !== 'euro' && id !== 'copa')).map(([id, label]) =>
               <button key={id} type="button" className="comp-pill" data-comp={id} aria-pressed={competitionTab === id}
                 onClick={() => {
                   setCompetitionTab(id);

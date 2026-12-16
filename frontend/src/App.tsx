@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { AlertCircle, RotateCcw, X } from 'lucide-react';
 import { AppDialog } from './components/overlays/AppDialog';
 import { AppHeader } from './components/layout/AppHeader';
-import { SoloCampaignOptions } from './components/DraftOptions';
+import { leagueOpponentEditions, SoloCampaignOptions } from './components/DraftOptions';
 import { RoomActions, RoomLineupsButton } from './components/RoomDraftPanel';
 import { FriendsLobbyDialog } from './components/overlays/FriendsLobbyDialog';
 import { HowToPlayDialog } from './components/overlays/HowToPlayDialog';
@@ -26,9 +26,14 @@ import { SummaryStickerView } from './views/SummaryStickerView';
 
 const AppContent: React.FC = () => {
   const { view, competitionTab, draftForCompetition: session, room, errorMessage, clearError, setView, t, draftSetupStep,
-    chooseDraftMode, chooseTacticsPolicy, pendingCupSetup, bootstrap, roomLineupMemberId, setRoomLineupMemberId,
+    chooseDraftMode, chooseTacticsPolicy, pendingCampaignSetup, bootstrap, roomLineupMemberId, setRoomLineupMemberId,
     cancelDraftMode, busyAction, resetDraft, freeModeOpen, setFreeModeOpen, setFriendsLobbyMode, refreshBootstrap } = useGame();
   const accountId = useAccount().state?.user?.id;
+  const campaignEditions = bootstrap?.competitions.find(item => item.competition === pendingCampaignSetup?.competition)?.draftEditions;
+  const campaignLeague = pendingCampaignSetup?.leagueId;
+  const opponentEditions = campaignLeague
+    ? leagueOpponentEditions(bootstrap?.leagues?.find(league => league.id === campaignLeague), campaignEditions)
+    : campaignEditions;
   const previousAccountId = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (previousAccountId.current === accountId) return;
@@ -180,9 +185,10 @@ const AppContent: React.FC = () => {
             <strong>{t('difficulty.fromMemory')}</strong><span>Draft with player ratings hidden</span>
           </button>
         </div> : draftSetupStep === 'tactics' && <SoloCampaignOptions
-          editions={bootstrap?.competitions.find(item => item.competition === pendingCupSetup?.competition)?.draftEditions}
-          chooseRange={Boolean(pendingCupSetup?.chooseRange)} showAiLegs={isBackendConfigured && pendingCupSetup?.competition === 'ucl'}
-          disabled={busyAction} onContinue={(choice, range) => void chooseTacticsPolicy(choice, range)} />}
+          editions={campaignEditions} opponentEditions={opponentEditions} league={Boolean(campaignLeague)}
+          chooseRange={Boolean(pendingCampaignSetup?.chooseRange)}
+          showAiOptions={isBackendConfigured}
+          disabled={busyAction} onContinue={(choice, range, opponents) => void chooseTacticsPolicy(choice, range, opponents)} />}
         {errorMessage && <p role="alert">{errorMessage}</p>}
       </AppDialog>
       <PlayerDossierDialog />

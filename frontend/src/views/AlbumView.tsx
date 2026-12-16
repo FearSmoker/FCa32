@@ -1,3 +1,4 @@
+import { isCupCompetition, isNationalCup } from '../config/brand';
 import { userFacingError } from '../api/userFacingError';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Lock, Search, Trophy } from 'lucide-react';
@@ -112,10 +113,10 @@ export const AlbumView: React.FC = () => {
               role="tab"
               aria-selected={activeTab === code}
               className="comp-pill"
-              data-comp={code === 'worldcup' || code === 'ucl' ? code : 'leagues'}
+              data-comp={isCupCompetition(code) ? code : 'leagues'}
               onClick={() => {
                 setActiveTab(code);
-                if (code === 'worldcup' || code === 'ucl') setCompetition(code);
+                if (isCupCompetition(code)) setCompetition(code);
                 setPage(1);
               }}
             >
@@ -148,7 +149,7 @@ export const AlbumView: React.FC = () => {
             </div>
             <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
               All {album ? album.totalCount : '—'}{' '}
-              {activeTab === 'worldcup' ? 'nations' : 'clubs'} from the archive
+              {isNationalCup(activeTab) ? 'nations' : 'clubs'} from the archive
             </div>
           </div>
         </div>
@@ -242,7 +243,7 @@ export const AlbumView: React.FC = () => {
                   <TeamBadge
                     teamCode={item.teamCode}
                     countryCode={item.countryCode}
-                    competition={activeTab === 'worldcup' ? 'worldcup' : 'ucl'}
+                    competition={isCupCompetition(activeTab) ? activeTab : 'ucl'}
                     size={28}
                   />
                   {item.collected ? (
@@ -276,9 +277,9 @@ export const AlbumView: React.FC = () => {
                       setStickerError('');
                       setOpenedId(item.stickerId);
                     } else if (item.startingSquadId) {
-                      const leagueId = activeTab === 'ucl' || activeTab === 'worldcup' ? undefined : activeTab;
+                      const leagueId = isCupCompetition(activeTab) ? undefined : activeTab;
                       const year = Number(item.startingSquadId?.split('/')[1]);
-                      void startNewGame({ competition: activeTab === 'worldcup' ? 'worldcup' : 'ucl', mode: 'free',
+                      void startNewGame({ competition: isCupCompetition(activeTab) ? activeTab : 'ucl', mode: 'free',
                         manualSquadId: item.startingSquadId, leagueId,
                         leagueEditionYear: leagueId && leagueId !== 'archive' ? year : undefined });
                     }
@@ -310,7 +311,7 @@ export const AlbumView: React.FC = () => {
               </button>
               <span className="font-mono tabular-nums" style={{ fontSize: '0.84rem', fontWeight: 700 }}>
                 Page {page} of {totalPages} ({filteredEntries.length.toLocaleString()}{' '}
-                {activeTab === 'worldcup' ? 'nations' : 'clubs'})
+                {isNationalCup(activeTab) ? 'nations' : 'clubs'})
               </span>
               <button
                 type="button"

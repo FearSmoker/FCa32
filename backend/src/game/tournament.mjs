@@ -1,16 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { START_LABELS } from '../../../frontend/src/config/tactics.ts';
+import { isCupCompetition, isNationalCup, supportsCupStart } from '../../../frontend/src/config/brand.ts';
+import { completed } from '../db/catalog.mjs';
 import { engineCompetition, engineConfig } from './engine/adapter.mjs';
-import { aiTeam, chemistryVersion, opponents, replay, rng, shuffle, simulateMatch } from './simulation.mjs';
+import { archivedAiTactics, originalAiTactics, OriginalTacticsUnavailable } from './engine/historical-ai-tactics.mjs';
+import { aiTeam, campaignFixtureOptions, chemistryVersion, fixturePlans, opponentRangePool, opponents, OpponentPoolError, replay, rng, shuffle, simulateMatch } from './simulation.mjs';
 import { historicalClubTeam, legacyLeagueConfig } from './historical-clubs.mjs';
-import { aiTactics, simulateLeague } from './engine/football-engine.mjs';
+import { aiTactics, historicalCampaignTacticsVersion, leagueTacticsFallbackVersion, simulateLeague, tacticsEngineVersion } from './engine/football-engine.mjs';
 
 const thirdTable=JSON.parse(readFileSync(new URL('../../db/reference/worldcup-third-places.json',import.meta.url),'utf8'));
 const GROUPS='ABCDEFGHIJKL';
 const THIRD_COLUMNS='ABDEGIKL';
 const sizes={full:0,KO_PO:24,R32:32,R16:16,QF:8,SF:4,FINAL:2};
-export const roomCapacity=start=>Math.min(8,sizes[start] || 48);
-export const validStart=(comp,start)=>typeof start==='string'&&Object.hasOwn(sizes,start)&&(start!=='KO_PO'||comp==='ucl');
+const fullSize={ucl:36,worldcup:48,euro:24,copa:16};
+export const roomCapacity=(start,competition)=>Math.min(8,sizes[start] || fullSize[competition] || 48);
+export const validStart=(comp,start)=>isCupCompetition(comp)&&typeof start==='string'&&Object.hasOwn(sizes,start)&&supportsCupStart(comp,start);
 
 const dayVenue=(edge,id)=>edge[0]===id?1:edge[1]===id?-1:0;
 export function leagueSchedule(teams,random) {
@@ -126,7 +130,7 @@ function standings(teams,matches,comp,seedOrder) {
     schedule.get(m.awayId).push(m.homeId);
   }
   const all=[...lookup.values()];
-  if(comp==='worldcup') return [...Map.groupBy(all,r=>r.group)].sort(([a],[b])=>a.localeCompare(b))
+  if(isNationalCup(comp)) return [...Map.groupBy(all,r=>r.group)].sort(([a],[b])=>a.localeCompare(b))
     .flatMap(([,rows])=>tieBreakGroup(rows,matches,seedOrder).map((r,i)=>({...r,rank:i+1})));
   for(const r of all) for(const key of ['points','goalDifference','gf'])
     r['opp_'+key]=schedule.get(r.squadId).reduce((sum,id)=>sum+lookup.get(id)[key],0);
@@ -144,21 +148,45 @@ const fifaNext=[
   [[89,90],[93,94],[91,92],[95,96]],[[97,98],[99,100]],[[101,102]],
 ];
 const stages=['R32','R16','QF','SF','FINAL'];
-export function createTournament(archive, humans, start, seed, preset='realistic', planAt, engineVersion=chemistryVersion, aiLegTactics) {
+// UEFA EURO regulations 21.05, in the order WB, WC, WE, WF.
+const euroThirds={ABCD:'ADBC',ABCE:'AEBC',ABCF:'AFBC',ABDE:'DEAB',ABDF:'DFAB',ABEF:'EFBA',
+  ACDE:'EDCA',ACDF:'FDCA',ACEF:'EFCA',ADEF:'EFDA',BCDE:'EDBC',BCDF:'FDCB',BCEF:'FECB',BDEF:'FEDB',CDEF:'FEDC'};
+export function createTournament(archive, humans, start, seed, preset='realistic', planAt, engineVersion=tacticsEngineVersion, aiLegTactics, aiOpponentRange, aiTacticsSource) {
   const comp=archive.code, random=rng(seed+'|draw'), rounds=[], ties=[];
-  const competition=engineCompetition(comp), cfg=engineConfig(competition,preset);
+  const competition=engineCompetition(comp);
+  const editionYear=archive.international&&aiOpponentRange?.from===aiOpponentRange?.to ? aiOpponentRange?.from : undefined;
+  const cfg=engineConfig(competition,preset,undefined,editionYear,engineVersion);
   cfg.useLegacyChemistry=engineVersion<chemistryVersion;
-  const size=sizes[start]|| (comp==='ucl'?36:48);
-  const ai=opponents(archive,size-humans.length,new Set(humans.flatMap(t=>t.clubId?[t.clubId]:[])),random);
-  const teams=shuffle([...humans,...ai],random);
+  const requestedStart=start;
+  let size=sizes[start]||fullSize[comp];
+  const historical=aiTacticsSource==='historical';
+  let pool=aiOpponentRange?opponentRangePool(archive,aiOpponentRange):undefined;
+  if(historical) pool=(pool??archive.squads.filter(completed)).filter(squad=>archivedAiTactics(archive,squad));
+  const ai=opponents(archive,size-humans.length,new Set(humans.flatMap(t=>t.clubId?[t.clubId]:[])),random,
+    pool,{custom:Boolean(aiOpponentRange)||historical,legacyTactics:cfg.legacyTactics});
+  if(humans.length+ai.length<size) {
+    start=['R32','KO_PO','R16','QF','SF','FINAL'].find(stage=>validStart(comp,stage)&&
+      sizes[stage]>=humans.length&&sizes[stage]<=humans.length+ai.length);
+    if(!start) {
+      if(historical) throw new OriginalTacticsUnavailable('The selected range has too few opponents with historical tactics. Choose a wider range.');
+      throw new OpponentPoolError('The AI opponent range has too few distinct squads for these managers. Choose a wider range.');
+    }
+    size=sizes[start];
+  }
+  const teams=shuffle([...humans,...ai.slice(0,size-humans.length)],random);
   const map=new Map(teams.map(t=>[t.id,t]));
   const seeded=[...teams].sort((a,b)=>b.ovr-a.ovr);
   const seedOrder=Object.fromEntries(seeded.map((t,i)=>[t.id,i]));
   const games=new Map();
+  const useWorldCupPolicy=isNationalCup(comp)&&engineVersion>=historicalCampaignTacticsVersion&&Boolean(aiLegTactics);
+  const fixtureOptions=(historical||useWorldCupPolicy) ? campaignFixtureOptions(aiLegTactics??'locked',{
+    historical, aiFormation:useWorldCupPolicy&&!historical, shortlist:useWorldCupPolicy&&!historical,
+  }) : undefined;
   let table=[],championId,thirdPlaceId;
   const play=(a,b,id,code,options={},round=rounds.length)=>{
     const experienced=team=>({...team,plan:{...team.plan,...planAt?.(team.id,round),matchesTogether:games.get(team.id)??0}});
-    const match=simulateMatch(experienced(a),experienced(b),{id,seed,competition,cfg,...options});
+    const match=simulateMatch(experienced(a),experienced(b),{id,seed,competition,cfg,
+      extraTime:comp!=='copa'||code==='FINAL',...options,...fixtureOptions?.(a,b)});
     for(const team of [a,b]) games.set(team.id,(games.get(team.id)??0)+1);
     return {...match,stageId:code,stageLabel:START_LABELS[code]??(comp==='ucl'?'League Phase':'Group Stage')};
   };
@@ -168,7 +196,7 @@ export function createTournament(archive, humans, start, seed, preset='realistic
       const tieId=stage+'-'+(number+i);
       const secondHome=homeIndex(i);
       const [a,b]=twoLegged&&secondHome===0?[right,left]:[left,right];
-      const aiFormation=twoLegged&&Boolean(aiLegTactics);
+      const aiFormation=!historical&&twoLegged&&Boolean(aiLegTactics);
       const lockedAiPlans=aiFormation&&aiLegTactics==='locked'?new Map():undefined;
       const first=play(a,b,tieId+'-1',stage,{decisive:!twoLegged,neutral:!twoLegged,aiFormation,lockedAiPlans});
       first.roundLabel=first.stageLabel+(twoLegged?' · Leg 1':'');
@@ -197,9 +225,10 @@ export function createTournament(archive, humans, start, seed, preset='realistic
     let calendar;
     if(comp==='ucl') calendar=leagueSchedule(seeded,random);
     else {
-      const pots=Array.from({length:4},(_,i)=>shuffle(seeded.slice(i*12,i*12+12),random));
+      const groups=size/4;
+      const pots=Array.from({length:4},(_,i)=>shuffle(seeded.slice(i*groups,(i+1)*groups),random));
       calendar=[[],[],[]];
-      for(let i=0;i<12;i++) {
+      for(let i=0;i<groups;i++) {
         const [a,b,c,d]=pots.map(p=>p[i]);
         for(const t of [a,b,c,d]) t.group=GROUPS[i];
         calendar[0].push([a,b],[c,d]);calendar[1].push([a,c],[d,b]);calendar[2].push([d,a],[b,c]);
@@ -208,7 +237,7 @@ export function createTournament(archive, humans, start, seed, preset='realistic
     const all=[];
     for(const [i,day] of calendar.entries()) {
       const label=(comp==='ucl'?'League Matchday ':'Group Matchday ')+(i+1);
-      const matches=day.map(([a,b],j)=>({...play(a,b,'phase-'+(i+1)+'-'+(j+1),'GROUP',{neutral:comp==='worldcup'}),roundLabel:label}));
+      const matches=day.map(([a,b],j)=>({...play(a,b,'phase-'+(i+1)+'-'+(j+1),'GROUP',{neutral:isNationalCup(comp)}),roundLabel:label}));
       all.push(...matches);
       table=standings(teams,all,comp,seedOrder);
       rounds.push({label,matches,table,phase:'league_phase'});
@@ -256,17 +285,31 @@ export function createTournament(archive, humans, start, seed, preset='realistic
     }
     championId=result.winners[0].id;
   } else {
-    let ordered=teams, losers=[];
-    for(const round of stages.slice(stages.indexOf(start))) {
+    let ordered=teams, losers=[], opening=start;
+    if(start==='full') {
+      const ranked=new Map(table.map(row=>[row.rank+row.group,map.get(row.squadId)]));
+      if(comp==='euro') {
+        const thirds=table.filter(row=>row.rank===3).sort((a,b)=>compareAxes(a,b,['points','goalDifference','gf','won'])
+          || a.discipline-b.discipline || seedOrder[a.squadId]-seedOrder[b.squadId]).slice(0,4);
+        const draw=euroThirds[thirds.map(row=>row.group).sort().join('')];
+        const [b,c,e,f]=[...draw].map(group=>'3'+group);
+        ordered=['1B',b,'1A','2C','1F',f,'2D','2E','1E',e,'1D','2F','1C',c,'2A','2B'].map(key=>ranked.get(key));
+        opening='R16';
+      } else {
+        ordered=['1A','2B','1B','2A','1C','2D','1D','2C'].map(key=>ranked.get(key));
+        opening='QF';
+      }
+    }
+    for(const round of stages.slice(stages.indexOf(opening))) {
       const pairs=Array.from({length:ordered.length/2},(_,i)=>ordered.slice(i*2,i*2+2));
-      if(comp==='worldcup'&&round==='FINAL'&&losers.length===2)
+      if((comp==='worldcup'||comp==='copa')&&round==='FINAL'&&losers.length===2)
         thirdPlaceId=knockout([losers],'THIRD').winners[0].id;
       ({winners:ordered,losers}=knockout(pairs,round,{twoLegged:comp==='ucl'&&round!=='FINAL'}));
     }
     championId=ordered[0].id;
   }
-  return {competition:comp,start,rounds,ties,championId,thirdPlaceId,table,engineVersion,preset,
-    teams:teams.map(({plan,canAdapt,...rest})=>rest)};
+  return {competition:comp,start,requestedStart,rounds,ties,championId,thirdPlaceId,table,engineVersion,preset,
+    teams:teams.map(({plan,canAdapt,originalProfile,...rest})=>rest)};
 }
 
 export const playedBy=(engine,id,cursor)=>engine.rounds.slice(0,cursor+1).flatMap(r=>r.matches)
@@ -327,15 +370,21 @@ function regionalDivisions(fixtures) {
   return divisions;
 }
 
-export function createLeague(league, entrants, seed, preset, prior, planAt, engineVersion=chemistryVersion) {
+export function createLeague(league, entrants, seed, preset, prior, planAt, engineVersion=tacticsEngineVersion, aiOpponentRange, aiLegTactics, aiTacticsSource) {
   const { archive, competition, teamCount, legs }=league;
   const random=rng(seed+'|season');
-  const cfg=legacyLeagueConfig(engineConfig(competition,preset,undefined,league.editionYear),league);
+  const cfg=legacyLeagueConfig(engineConfig(competition,preset,undefined,league.editionYear,engineVersion),league);
   cfg.useLegacyChemistry=engineVersion<chemistryVersion;
+  const historical=aiTacticsSource==='historical';
+  const hasOriginalTactics=id=>Boolean(originalAiTactics(id,engineVersion>=leagueTacticsFallbackVersion));
+  const adaptAi=engineVersion>=historicalCampaignTacticsVersion&&Boolean(aiLegTactics);
+  const fixtureOptions=(historical||adaptAi) ? campaignFixtureOptions(aiLegTactics??'locked',{
+    historical, aiFormation:adaptAi&&!historical, shortlist:adaptAi&&!historical,
+  }) : undefined;
   const {pointsForWin=3,bonusRule}=league;
   const managers=Array.isArray(entrants)?entrants:[entrants];
   const occupied=new Set();
-  const fixedClubs=managers.length>1&&league.fixtures ? new Set(league.pool.map(squad=>squad.team_id)) : null;
+  const fixedClubs=!aiOpponentRange&&managers.length>1&&league.fixtures ? new Set(league.pool.map(squad=>squad.team_id)) : null;
   const assigned=managers.map(manager=>{
     if(fixedClubs&&(!fixedClubs.has(manager.clubId)||occupied.has(manager.clubId))) return undefined;
     occupied.add(manager.clubId);
@@ -347,28 +396,42 @@ export function createLeague(league, entrants, seed, preset, prior, planAt, engi
     occupied.add(clubId);
     return {...manager,clubId,plan:{...manager.plan,matchesTogether:prior?.matchesTogether??0}};
   });
+  if(historical&&!prior&&!aiOpponentRange&&league.fixtures&&league.pool.some(squad=>
+    !occupied.has(squad.team_id)&&!hasOriginalTactics(squad.squad_id)))
+    throw new OriginalTacticsUnavailable('This league season has clubs without historical tactics. Choose another season or a custom AI opponent range.');
   const clubs=prior
     ? prior.clubs.map(({id,matchesTogether})=>{
       const squad=archive.byId.get(id);
       if(!squad) throw new Error('A club in the previous season is no longer in the catalog.');
-      const team=historicalClubTeam(archive,squad);
+      const team=historicalClubTeam(archive,squad,{legacyTactics:cfg.legacyTactics});
       team.plan.matchesTogether=matchesTogether;
       return team;
     })
-    : league.historical||league.inProgress
-      ? league.pool.filter(squad=>!occupied.has(squad.team_id)).map(squad=>historicalClubTeam(archive,squad))
-      : opponents(archive,teamCount-humans.length,occupied,random,league.pool);
-  if(!league.pool) for(const club of clubs) {
+    : aiOpponentRange
+      ? opponents(archive,teamCount-humans.length,occupied,random,
+        opponentRangePool(archive,aiOpponentRange).filter(squad=>!historical||hasOriginalTactics(squad.squad_id)),
+        {custom:true,makeOpponent:historicalClubTeam,legacyTactics:cfg.legacyTactics})
+      : league.historical||league.inProgress
+      ? league.pool.filter(squad=>!occupied.has(squad.team_id)).map(squad=>historicalClubTeam(archive,squad,{legacyTactics:cfg.legacyTactics}))
+      : opponents(archive,teamCount-humans.length,occupied,random,
+        historical?(league.pool??archive.squads.filter(completed)).filter(squad=>hasOriginalTactics(squad.squad_id)):league.pool,
+        {custom:historical,legacyTactics:cfg.legacyTactics});
+  if(historical&&clubs.some(club=>!hasOriginalTactics(club.id)))
+    throw new OriginalTacticsUnavailable('This league season has clubs without historical tactics. Choose another season or a custom AI opponent range.');
+  if(historical&&humans.length+clubs.length<2)
+    throw new OriginalTacticsUnavailable('The selected range has too few opponents with historical tactics. Choose a wider range.');
+  if(!league.pool&&!fixtureOptions) for(const club of clubs) {
     club.plan=aiTactics(club.plan,club.plan,competition,{cfg,blind:true,rng:random});
     club.tacticsSource='Season tactics';
   }
-  const teams=[...humans,...clubs], rows=new Map(teams.map(team=>[team.id,blank(team)]));
+  const teams=[...humans,...clubs.map(team=>fixtureOptions?{...team,isAi:true}:team)], rows=new Map(teams.map(team=>[team.id,blank(team)]));
+  if(teams.length<2) throw new OpponentPoolError('The AI opponent range contains no eligible rival clubs. Choose a wider range.');
   const rounds=[];
   const ids=new Map(teams.map((team,index)=>[team.clubId,index]));
   const clubId=new Map(teams.map(team=>[team.id,team.clubId]));
   const tier=new Map();
-  const fixtures=league.fixtures?.all(league.editionYear);
-  const multiStage=['groups_final','regional_championship','split'].includes(league.format);
+  const fixtures=aiOpponentRange?undefined:league.fixtures?.all(league.editionYear);
+  const multiStage=fixtures&&['groups_final','regional_championship','split'].includes(league.format);
   const first=multiStage ? fixtures.filter(match=>match.phase==='league'||match.phase.startsWith('group_')) : fixtures;
   let tablePhaseStart=0;
   const rank=(final=false)=>{
@@ -408,13 +471,18 @@ export function createLeague(league, entrants, seed, preset, prior, planAt, engi
   function play(plans,schedule,label,stageSeed) {
     const offset=rounds.length;
     const tacticsAt=planAt?((index,round)=>planAt(teams[index].id,offset+round)):undefined;
-    const outcome=simulateLeague(plans,{competition,legs,seed:stageSeed,cfg,schedule,tacticsAt});
+    const prepareFixture=fixtureOptions?((h,a,homePlan,awayPlan,round)=>{
+      const home={...teams[h],plan:homePlan}, away={...teams[a],plan:awayPlan};
+      return fixturePlans(home,away,{competition,cfg,seed:stageSeed+'|'+round+'|'+h+'|'+a,...fixtureOptions(home,away)});
+    }):undefined;
+    const outcome=simulateLeague(plans,{competition,legs,seed:stageSeed,cfg,schedule,tacticsAt,prepareFixture});
     for(const [day,fixtures] of Map.groupBy(outcome.fixtures,fixture=>fixture.round)) {
       const roundLabel=label+' '+day;
       const matches=fixtures.map(fixture=>{
         const home=teams[fixture.home],away=teams[fixture.away];
-        const match={...replay({...home,plan:{...home.plan,...tacticsAt?.(fixture.home,day-1)}},
-          {...away,plan:{...away.plan,...tacticsAt?.(fixture.away,day-1)}},'league-'+ ++matchNumber,fixture,fixture.ratings,cfg),stageId:'LEAGUE',
+        const shown=fixture.plans??[{...home,plan:{...home.plan,...tacticsAt?.(fixture.home,day-1)}},
+          {...away,plan:{...away.plan,...tacticsAt?.(fixture.away,day-1)}}];
+        const match={...replay(...shown,'league-'+ ++matchNumber,fixture,fixture.ratings,cfg),stageId:'LEAGUE',
           stageLabel,roundLabel,winnerId:fixture.score[0]>fixture.score[1]?home.id:fixture.score[0]<fixture.score[1]?away.id:null};
         addResult(rows.get(home.id),match,true,pointsForWin,bonusRule);
         addResult(rows.get(away.id),match,false,pointsForWin,bonusRule);
@@ -434,7 +502,7 @@ export function createLeague(league, entrants, seed, preset, prior, planAt, engi
         const index=ids.get(clubId.get(order.find(row=>group.has(clubId.get(row.squadId))).squadId));
         return {...teams[index],plan:{...plans[index],...planAt?.(teams[index].id,rounds.length)},index};
       });
-      const match={...simulateMatch(...finalists,{id:'league-final',seed,competition,cfg,neutral:true,decisive:true}),
+      const match={...simulateMatch(...finalists,{id:'league-final',seed,competition,cfg,neutral:true,decisive:true,...fixtureOptions?.(...finalists)}),
         stageId:'HISTORICAL_FINAL',stageLabel,roundLabel:'Championship final',neutral:true};
       for(const team of finalists) {
         tier.set(team.id,team.id===match.winnerId?-2:-1);

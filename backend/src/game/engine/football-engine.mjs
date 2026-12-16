@@ -13,15 +13,10 @@
  *         mindset:'balanced', playstyle:'adaptiveMidBlock', matchesTogether:0 }
  *
  * THE TACTICS MENU (identical to the game UI)
- *   15 formations : see FORMATIONS (same order as the UI)
+ *   Formation and playstyle catalogs follow the game setup menus.
  *   5  mindsets   : ultraDefensive | defensive | balanced | attacking | ultraAttacking
- *   13 playstyles : each belongs to ONE mindset (playstylesFor(mindset) = what the dropdown shows)
- *        ultraDefensive : ultraLowBlock, catenaccio
- *        defensive      : lowBlock, longBallCounter
- *        balanced       : adaptiveMidBlock, shortBallCounter, wideBuildUp
- *        attacking      : tikiTaka, verticalPossession, wingPlay
- *        ultraAttacking : highLine, gegenpress, allOutAttack
- *   Changing the mindset resets the playstyle to the first one of that mindset (like the dropdown does).
+ *   38 playstyles: each belongs to one mindset. Call playstylesFor(mindset) for its choices.
+ *   Changing the mindset resets the playstyle to that mindset's default.
  *
  * QUICK START
  *   const team   = { name:'Me', formation:'4-3-3', players: autoArrange(eleven, '4-3-3'), mindset:'attacking', playstyle:'tikiTaka' };
@@ -34,6 +29,13 @@
  */
 
 import { calculateChemistry, chemistryRatingOffset } from '../../../../frontend/src/config/chemistry.ts';
+import { FORMATIONS as draftFormations } from '../../../../frontend/src/config/brand.ts';
+import { ADDITIONAL_PLAYSTYLES, enginePlaystyleId } from '../../../../frontend/src/config/tacticalPlaystyles.ts';
+import expandedCalibration from '../../../db/reference/expanded-playstyle-calibration.json' with { type: 'json' };
+import { squadAttributeFit } from './tactical-attributes.mjs';
+import { formationSuitability } from './tactical-shapes.mjs';
+
+export const expandedStyleBaselines = expandedCalibration;
 
 export const CONFIG = {
   chem: {
@@ -62,7 +64,8 @@ export const CONFIG = {
     // raw role-match of a TYPICAL squad per playstyle (so a typical squad scores fit 0.5 = no bonus, no penalty).
     // These numbers come from calibrateToPool() on a synthetic pool of 4,500 casual drafts over all 15 formations.
     // They depend on YOUR cards: run calibrateToPool(randomDrafts, { apply: true }) once on your real data and paste the result here.
-    styleBase: { ultraLowBlock: 0.57, catenaccio: 0.79, lowBlock: 0.75, longBallCounter: 0.67, adaptiveMidBlock: 0.93,
+    styleBase: { ...expandedStyleBaselines.pooled,
+      ultraLowBlock: 0.57, catenaccio: 0.79, lowBlock: 0.75, longBallCounter: 0.67, adaptiveMidBlock: 0.93,
       shortBallCounter: 0.79, wideBuildUp: 0.66, tikiTaka: 0.24, verticalPossession: 0.74, wingPlay: 0.56,
       highLine: 0.75, gegenpress: 0.54, allOutAttack: 0.67 },
   },
@@ -136,8 +139,12 @@ const MIRROR = { RB:'LB', LB:'RB', RWB:'LWB', LWB:'RWB', RM:'LM', LM:'RM', RW:'L
 const CLOSE = [['RB','RWB'],['LB','LWB'],['RM','RW'],['LM','LW'],['ST','CF'],['CM','CDM'],['CM','CAM']];
 const isClose = (a, b) => CLOSE.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 
+const positionDistances = new Map();
 function graphDistance(from, to) {
   if (from === to) return 0;
+  const key = from + '|' + to;
+  const known = positionDistances.get(key);
+  if (known !== undefined) return known;
   let frontier = [from];
   const seen = new Set(frontier);
   for (let d = 1; frontier.length; d++) {
@@ -145,7 +152,11 @@ function graphDistance(from, to) {
     for (const p of frontier) for (const [a, b] of EDGES_POS) {
       const q = a === p ? b : b === p ? a : null;
       if (!q || seen.has(q)) continue;
-      if (q === to) return d;
+      if (q === to) {
+        positionDistances.set(key, d);
+        positionDistances.set(to + '|' + from, d);
+        return d;
+      }
       seen.add(q); next.push(q);
     }
     frontier = next;
@@ -172,7 +183,7 @@ const BACK3 = [S('CB',70,20), S('CB',50,18), S('CB',30,20)];
 const BACK5 = [S('RWB',88,32), ...BACK3, S('LWB',12,32)];
 
 // x: 0 = left touchline, 100 = right. y: 0 = own goal line, 100 = opponent goal line. Same order as the game UI.
-export const FORMATIONS = {
+const originalFormations = {
   '4-3-3':   [GK, ...BACK4, S('CDM',50,40), S('CM',68,52), S('CM',32,52), S('RW',82,75), S('ST',50,82), S('LW',18,75)],
   '4-4-2':   [GK, ...BACK4, S('RM',84,52), S('CM',62,48), S('CM',38,48), S('LM',16,52), S('ST',60,80), S('ST',40,80)],
   '4-2-3-1': [GK, ...BACK4, S('CDM',62,40), S('CDM',38,40), S('RW',82,65), S('CAM',50,63), S('LW',18,65), S('ST',50,83)],
@@ -189,6 +200,21 @@ export const FORMATIONS = {
   '3-3-1-3': [GK, ...BACK3, S('CM',68,44), S('CDM',50,38), S('CM',32,44), S('CAM',50,62), S('RW',80,76), S('ST',50,84), S('LW',20,76)],
   '4-3-2-1': [GK, ...BACK4, S('CM',66,46), S('CDM',50,40), S('CM',34,46), S('CAM',66,64), S('CAM',34,64), S('ST',50,82)],
 };
+export const LEGACY_FORMATION_LIST = Object.keys(originalFormations);
+export const FORMATIONS = {
+  ...originalFormations,
+  ...Object.fromEntries(Object.entries(draftFormations).filter(([id])=>!Object.hasOwn(originalFormations,id)||id==='4-2-2-2'||id==='4-3-1-2')
+    .map(([id,{slots}])=>[id,slots.map(({role,x,y})=>S(role==='DM'?'CDM':role==='AM'?'CAM':role,x,100-y))])),
+};
+export const expandedTacticsVersion = 5;
+export const cupReplayCalibrationVersion = 6;
+export const uclPlaystyleCalibrationVersion = 7;
+export const attributeFitVersion = 8;
+export const gegenpressRebalanceVersion = 9;
+export const contextualTacticsVersion = 10;
+export const historicalCampaignTacticsVersion = 11;
+export const leagueTacticsFallbackVersion = 12;
+export const tacticsEngineVersion = leagueTacticsFallbackVersion;
 export const FORMATION_LIST = Object.keys(FORMATIONS);
 
 // how much each position contributes to [attack, midfield, defence]
@@ -233,7 +259,7 @@ const MINDSET_ALIAS = { allOut: 'ultraAttacking', ultraAttack: 'ultraAttacking' 
  *   aggression red-card risk multiplier
  *   formations good / poor shapes: +/- CONFIG.ratings.shapeFit on the 0..1 fit scale
  */
-export const PLAYSTYLES = {
+const originalPlaystyles = {
   // ── ultra defensive ──
   ultraLowBlock: { name: 'Ultra Low Block', mindset: 'ultraDefensive', school: 'lowblock', tempo: -0.07, aggression: 0.9,
     needs: [[['stopper'], 4], [['winner'], 3], [['runner', 'target', 'finisher'], 2]],
@@ -279,6 +305,20 @@ export const PLAYSTYLES = {
     needs: [[['finisher', 'creator', 'wide', 'target'], 6], [['runner'], 2]],
     formations: { good: ['4-2-4', '3-3-1-3', '3-4-3'], poor: ['5-4-1', '5-3-2', '4-5-1'] } },
 };
+// A wider menu should not raise scoring simply because more of its options play quickly.
+const addedProfiles=Object.entries(ADDITIONAL_PLAYSTYLES);
+const tempoOffset=addedProfiles.reduce((sum,[,profile])=>{
+  const reference=Object.values(originalPlaystyles).find(style=>style.mindset===enginePlaystyleId(profile.mindset));
+  return sum+profile.tempo-reference.tempo;
+},0)/addedProfiles.length;
+
+export const PLAYSTYLES = {
+  ...originalPlaystyles,
+  ...Object.fromEntries(addedProfiles.map(([id,profile])=>[enginePlaystyleId(id),{
+    ...profile,mindset:enginePlaystyleId(profile.mindset),tempo:profile.tempo-tempoOffset,
+  }])),
+};
+const legacyPlaystyles=Object.keys(originalPlaystyles);
 export const PLAYSTYLE_LIST = Object.keys(PLAYSTYLES);
 export const MINDSET_LIST = Object.keys(MINDSETS);
 /** What the playstyle dropdown shows for a mindset. */
@@ -320,7 +360,51 @@ for (const [a, b, s] of EDGES) {
   MATCHUPS[`${a}>${b}`] = s;
 }
 /** How much playstyle a beats playstyle b: +1 clear, +0.5 slight, 0 none, negative = b beats a. */
-export const styleEdge = (a, b) => (MATCHUPS[`${a}>${b}`] || 0) - (MATCHUPS[`${b}>${a}`] || 0);
+const originalTraits = {
+  ultraLowBlock:{block:1,line:-1,direct:.36}, catenaccio:{block:.87,line:-.71,marking:.57,transition:.6},
+  lowBlock:{block:.86,line:-.65,transition:.45}, longBallCounter:{direct:.91,transition:.89,line:-.45},
+  adaptiveMidBlock:{block:.58,press:.55,transition:.46,short:.48}, shortBallCounter:{short:.68,transition:.84,press:.5},
+  wideBuildUp:{width:.86,short:.58,direct:.34}, tikiTaka:{short:.98,rotation:.65,press:.62,line:.51},
+  verticalPossession:{short:.69,direct:.46,transition:.53,line:.38}, wingPlay:{width:1,direct:.48,aerial:.56,line:.4},
+  highLine:{press:.79,line:.87,short:.53}, gegenpress:{press:1,line:.75,transition:.77,short:.4},
+  allOutAttack:{press:.91,line:.94,width:.67,direct:.65,transition:.43},
+};
+
+function tacticalEdge(a, b) {
+  const pressure = (a.press ?? 0) * (b.short ?? 0) * (1 - .6 * (b.direct ?? 0));
+  const overThePress = (a.direct ?? 0) * (b.press ?? 0);
+  const behindTheLine = (a.transition ?? 0) * Math.max(0, b.line ?? 0);
+  const stretchTheBlock = (a.width ?? 0) * (b.block ?? 0);
+  const denyTheCounter = (a.block ?? 0) * (b.transition ?? 0);
+  const escapeMarkers = (a.rotation ?? 0) * (b.marking ?? 0);
+  const retainTheBall = (a.short ?? 0) * (b.direct ?? 0);
+  return .75 * pressure + .64 * overThePress + .68 * behindTheLine + .54 * stretchTheBlock +
+    .48 * denyTheCounter + .66 * escapeMarkers + .34 * retainTheBall;
+}
+
+const traitsOf = id => PLAYSTYLES[id]?.traits ?? originalTraits[id] ?? {};
+
+export const styleEdge = (a, b) => {
+  if (a === b) return 0;
+  if (!PLAYSTYLES[a]?.traits && !PLAYSTYLES[b]?.traits) return (MATCHUPS[`${a}>${b}`] || 0) - (MATCHUPS[`${b}>${a}`] || 0);
+  return clamp(tacticalEdge(traitsOf(a), traitsOf(b)) - tacticalEdge(traitsOf(b), traitsOf(a)), -1, 1);
+};
+
+// Compare the players responsible for each phase. A tactic's paper advantage
+// counts for less when the opponent has the players to deal with it.
+function tacticalExecutionEdge(a, b, own, opponent) {
+  function contest(style, rival, attack, defence) {
+    const pressure = (style.press ?? 0) * (rival.short ?? 0) * (attack.press - defence.retention);
+    const possession = (style.short ?? 0) * (.45 + .55 * (rival.press ?? 0)) * (attack.retention - defence.press);
+    const direct = (style.direct ?? 0) * (.45 + .55 * (rival.press ?? 0)) * (attack.direct - defence.recover);
+    const counter = (style.transition ?? 0) * (.45 + .55 * Math.max(0, rival.line ?? 0)) * (attack.counter - defence.recover);
+    const width = (style.width ?? 0) * (.55 + .45 * (rival.block ?? 0)) * (attack.width - defence.flank);
+    const rotation = (style.rotation ?? 0) * (.40 + .60 * (rival.marking ?? 0)) * (attack.rotation - defence.screen);
+    return .23 * pressure + .18 * possession + .17 * direct + .23 * counter + .24 * width + .13 * rotation;
+  }
+  const first = traitsOf(a), second = traitsOf(b);
+  return clamp(contest(first, second, own, opponent) - contest(second, first, opponent, own), -1, 1);
+}
 
 export const ROLE_BY_POS = { GK:'keeper', CB:'stopper', RB:'runner', LB:'runner', RWB:'runner', LWB:'runner',
   CDM:'winner', CM:'runner', CAM:'creator', RM:'wide', LM:'wide', RW:'wide', LW:'wide', CF:'creator', ST:'finisher' };
@@ -541,27 +625,60 @@ function rawStyleFit(team, id = playstyleOf(team)) {
   return clamp(have / slots.length + 0.03 * schooled, 0, 1);
 }
 
-/** +1 / 0 / -1: does this formation suit this playstyle? */
-export function shapeMatch(formation, id) {
+/** Explicit preferred/poor shapes lead, with a smaller structural score for other shapes. */
+const newShapeFit = {
+  '1-3-3-3': [['catenaccio', 'lowBlock'], ['gegenpress', 'highLine']],
+  '2-3-2-3': [['tikiTaka', 'verticalPossession'], ['ultraLowBlock', 'lowBlock']],
+  '2-3-5': [['wingPlay', 'allOutAttack'], ['ultraLowBlock', 'lowBlock']],
+  '3-2-1-4': [['wingPlay', 'allOutAttack'], ['catenaccio', 'ultraLowBlock']],
+  '3-2-2-3': [['tikiTaka', 'shortBallCounter'], ['ultraLowBlock']],
+  '3-2-4-1': [['tikiTaka', 'verticalPossession', 'gegenpress'], ['ultraLowBlock']],
+  '3-2-5': [['wingPlay', 'tikiTaka', 'allOutAttack'], ['ultraLowBlock']],
+  '3-4-1-2': [['wideBuildUp', 'longBallCounter'], ['tikiTaka']],
+  '3-5-1-1': [['adaptiveMidBlock', 'catenaccio'], ['allOutAttack']],
+  '4-1-2-1-2': [['verticalPossession', 'tikiTaka'], ['wingPlay', 'wideBuildUp']],
+  '4-1-3-2': [['longBallCounter', 'shortBallCounter'], ['allOutAttack']],
+  '4-4-1-1': [['adaptiveMidBlock', 'lowBlock'], ['allOutAttack']],
+  '4-6-0': [['tikiTaka', 'verticalPossession'], ['longBallCounter', 'allOutAttack']],
+  '5-2-3': [['longBallCounter', 'wingPlay'], ['tikiTaka']],
+};
+
+export function shapeMatch(formation, id, cfg=CONFIG) {
   const f = PLAYSTYLES[id].formations;
-  return f.good.includes(formation) ? 1 : f.poor.includes(formation) ? -1 : 0;
+  if (f.good.includes(formation)) return 1;
+  if (f.poor.includes(formation)) return -1;
+  const added = cfg.legacyTactics ? undefined : newShapeFit[formation];
+  if (added?.[0].includes(id)) return 1;
+  if (added?.[1].includes(id)) return -1;
+  return cfg.ratings.contextualTactics ? .65 * formationSuitability(formationsOf(cfg)[formation], id) : 0;
+}
+
+function attributeProfile(team, cfg) {
+  if (!cfg.ratings.attributeFitRange) return;
+  const slots = formationsOf(cfg)[team.formation];
+  const suitability = cfg.ratings.contextualTactics
+    ? team.players.map((player, i) => clamp(1 + positionPenalty(player, slots[i].pos) / 16, .2, 1)) : undefined;
+  return squadAttributeFit(team.players, slots, suitability);
 }
 
 /**
- * How well the XI suits its playstyle, 0..1, in two parts:
+ * How well the XI suits its playstyle, 0..1:
  *   squad = do the players' roles match what the playstyle needs? A typical squad scores 0.5 (no bonus, no penalty).
  *           Hard-to-build playstyles (tiki-taka) can reach 1; easy ones (adaptive mid block) top out near 0.6,
  *           so the reward matches how hard the squad was to draft.
  *   shape = does the formation suit the playstyle? (+/- CONFIG.ratings.shapeFit)
+ *   attributes = are the players in the relevant slots strong at the skills the tactic needs?
  */
-export function styleFitParts(team, cfg = CONFIG) {
+export function styleFitParts(team, cfg = CONFIG, rawFit, attributeScore) {
   const id = playstyleOf(team);
-  const raw = rawStyleFit(team, id);
+  const raw = rawFit ?? rawStyleFit(team, id);
   const base = clamp(cfg.ratings.styleBase?.[id] ?? 0.5, 0.05, 0.95);
   const span = Math.max(raw >= base ? 1 - base : base, cfg.ratings.fitMinSpan);
   const squad = clamp(0.5 + 0.5 * (raw - base) / span, 0, 1);
-  const shape = shapeMatch(team.formation, id) * cfg.ratings.shapeFit;
-  return { squad, shape, total: clamp(squad + shape, 0, 1) };
+  const shape = shapeMatch(team.formation, id, cfg) * cfg.ratings.shapeFit;
+  const attributes = cfg.ratings.attributeFitRange
+    ? cfg.ratings.attributeFitRange * (attributeScore ?? attributeProfile(team, cfg).fit(id)) : 0;
+  return { squad, shape, attributes, total: clamp(squad + shape + attributes, 0, 1) };
 }
 export const styleFit = (team, cfg = CONFIG) => styleFitParts(team, cfg).total;
 
@@ -605,7 +722,7 @@ export function validateTeam(team, { cfg = CONFIG } = {}) {
     throw new Error(`${name}: ${style} belongs to the ${PLAYSTYLES[style].mindset} mindset, not ${mindset}`);
 }
 
-/** Everything in the rating that does NOT depend on the playstyle (so the advisor can try all 13 cheaply). */
+/** Shared rating components the advisor can reuse across playstyles. */
 function baseParts(team, competition, cfg) {
   const comp = COMPETITIONS[competition];
   if (!comp) throw new Error(`Unknown competition ${competition}`);
@@ -638,9 +755,14 @@ function baseParts(team, competition, cfg) {
     keeper: eff[0], chem, historicalChemistry, ks,
   };
 }
+const lineTotal = ({ quality, presence, chemistry }, fit) => quality + presence + chemistry + fit;
+
 function withFit(base, fit, cfg) {
   const bonus = (fit - 0.5) * cfg.ratings.styleFitRange;
-  const mk = (l, share = 1) => { const x = { ...l, fit: bonus * share }; x.total = x.quality + x.presence + x.chemistry + x.fit; return x; };
+  const mk = (line, share = 1) => {
+    const contribution = bonus * share;
+    return { ...line, fit: contribution, total: lineTotal(line, contribution) };
+  };
   return { attack: mk(base.attack), midfield: mk(base.midfield), defence: mk(base.defence, 1 - base.ks) };
 }
 
@@ -652,9 +774,12 @@ function withFit(base, fit, cfg) {
 export function explainRatings(team, competition = 'ucl', { cfg = CONFIG } = {}) {
   validateTeam(team, { cfg });
   const base = baseParts(team, competition, cfg);
-  const fit = styleFitParts(team, cfg);
+  const profile = attributeProfile(team, cfg);
+  const fit = styleFitParts(team, cfg, undefined, profile?.fit(playstyleOf(team)));
   const lines = withFit(base, fit.total, cfg);
-  return { ...lines, keeper: base.keeper, chem: base.chem, historicalChemistry: base.historicalChemistry, styleFit: fit.total, fit };
+  const execution = cfg.ratings.contextualTactics ? profile?.execution() : undefined;
+  return { ...lines, keeper: base.keeper, chem: base.chem, historicalChemistry: base.historicalChemistry, styleFit: fit.total, fit,
+    ...(execution && { execution }) };
 }
 
 /**
@@ -679,7 +804,7 @@ export function teamRatings(team, competition = 'ucl', { cfg = CONFIG } = {}) {
   }
   return { ...r, overall: strength(r, cfg), chemistry: x.chem.score, historicalChemistry: x.historicalChemistry,
     styleFit: x.styleFit, fit: x.fit, links: x.chem.links,
-    parts: { attack: x.attack, midfield: x.midfield, defence: x.defence } };
+    parts: { attack: x.attack, midfield: x.midfield, defence: x.defence }, ...(x.execution && { execution:x.execution }) };
 }
 
 /* ───────────── randomness (seeded: same seed, same match) ───────────── */
@@ -705,30 +830,69 @@ const pick = (items, weight, rng) => {
 
 /* ───────────── the match ───────────── */
 
+const midfieldControl = (midfield, opponent) => clamp((midfield - opponent - 3) / 8, 0, 1);
+
 /** Expected goals over 90 minutes for side `a` against side `b`. a, b = { team, ratings:{attack,midfield,defence} } */
 export function expectedGoals(a, b, { competition = 'ucl', venue = 'neutral', cfg = CONFIG } = {}) {
-  const m = cfg.match, comp = { ...COMPETITIONS[competition], ...cfg.competition };
+  const m = cfg.match, comp = COMPETITIONS[competition];
   const { ratings: ra, team: ta } = a, { ratings: rb, team: tb } = b;
-  const ground = venue === 'home' ? comp.home : venue === 'away' ? comp.away : 1;
+  const ground = venue === 'home' ? cfg.competition?.home ?? comp.home :
+    venue === 'away' ? cfg.competition?.away ?? comp.away : 1;
   const pa = playstyleOf(ta), pb = playstyleOf(tb);
-  const xg = comp.goals
+  const edge = styleEdge(pa, pb);
+  const execution = cfg.ratings.contextualTactics && ra.execution && rb.execution
+    ? Math.min(.06, m.styleEdge * .4) * tacticalExecutionEdge(pa, pb, ra.execution, rb.execution) : 0;
+  const attackingPlan = cfg.playstyleCalibration?.[pa], defendingPlan = cfg.playstyleCalibration?.[pb];
+  // A coordinated press can prevent counters at source. Direct opponents can still play through or over it.
+  const pressingExposure = defendingPlan?.pressingExposure
+    ? defendingPlan.pressingExposure * clamp((rb.midfield - ra.midfield) / 15, 0, 1)
+    : 0;
+  const protection = defendingPlan?.counterpressProtection
+    ? Math.min(defendingPlan.maxProtection ?? 0.25,
+      defendingPlan.counterpressProtection * clamp(rb.styleFit ?? 0.5, 0, 1))
+      * (1 - 0.75 * Math.max(0, edge)) * (1 - pressingExposure)
+    : 0;
+  const awayRate = venue === 'away' && attackingPlan?.awayAttackRate !== undefined
+    ? 1 + (attackingPlan.awayAttackRate - 1) * midfieldControl(ra.midfield, rb.midfield) : 1;
+  // Sustained pressure against a set defence has fewer quick turnovers to attack.
+  const pressureRate = attackingPlan?.attackRateWhenDominant === undefined ? 1 :
+    1 + (attackingPlan.attackRateWhenDominant - 1) * midfieldControl(ra.midfield, rb.midfield);
+  const aerialThreat = (PLAYSTYLES[pa].traits?.deadBall ?? 0) * (0.025 + .025 * (PLAYSTYLES[pb].traits?.block ?? originalTraits[pb]?.block ?? 0));
+  const xg = (cfg.competition?.goals ?? comp.goals)
     * Math.exp(m.kAttackDefence * (ra.attack - rb.defence) + m.kMidfield * (ra.midfield - rb.midfield))
-    * (1 + m.styleEdge * styleEdge(pa, pb))
+    * (1 + m.styleEdge * edge + execution)
     * MINDSETS[mindsetOf(ta)][0]
     * MINDSETS[mindsetOf(tb)][1]
-    * (1 + PLAYSTYLES[pa].tempo) * (1 + PLAYSTYLES[pb].tempo)
+    * (1 + (attackingPlan?.tempo ?? PLAYSTYLES[pa].tempo)) * (1 + (defendingPlan?.tempo ?? PLAYSTYLES[pb].tempo))
+    * (attackingPlan?.attackRate ?? 1) * awayRate * pressureRate
+    * (1 - protection)
+    * (1 + aerialThreat)
     * ground;
   return clamp(xg, 0.15, 5);
 }
 
 /** Win / draw / loss probabilities of 90 minutes from two expected-goals numbers (Poisson, no form noise). */
-export function poissonOutcome(xgA, xgB, max = 10) {
-  const pmf = lam => { const p = [Math.exp(-lam)]; for (let k = 1; k <= max; k++) p.push(p[k - 1] * lam / k); return p; };
-  const pa = pmf(xgA), pb = pmf(xgB);
+export function poissonOutcome(xgA, xgB, max = 10, legacy = false) {
   let w = 0, d = 0, l = 0;
-  for (let i = 0; i <= max; i++) for (let j = 0; j <= max; j++) {
-    const p = pa[i] * pb[j];
-    if (i > j) w += p; else if (i === j) d += p; else l += p;
+  if (legacy) {
+    const pmf = lam => { const p = [Math.exp(-lam)]; for (let k = 1; k <= max; k++) p.push(p[k - 1] * lam / k); return p; };
+    const pa = pmf(xgA), pb = pmf(xgB);
+    for (let i = 0; i <= max; i++) for (let j = 0; j <= max; j++) {
+      const p = pa[i] * pb[j];
+      if (i > j) w += p; else if (i === j) d += p; else l += p;
+    }
+  } else {
+    let earlierA = 0, earlierB = 0;
+    let pa = Math.exp(-xgA), pb = Math.exp(-xgB);
+    for (let i = 0; i <= max; i++) {
+      w += pa * earlierB;
+      l += pb * earlierA;
+      d += pa * pb;
+      earlierA += pa;
+      earlierB += pb;
+      pa = pa * xgA / (i + 1);
+      pb = pb * xgB / (i + 1);
+    }
   }
   const t = w + d + l;
   return { w: w / t, d: d / t, l: l / t };
@@ -736,6 +900,7 @@ export function poissonOutcome(xgA, xgB, max = 10) {
 
 const SCORER = { finisher: 1.6, target: 1.4, wide: 1.1, creator: 0.9, runner: 0.7, winner: 0.4, builder: 0.35, stopper: 0.35, keeper: 0 };
 const ASSIST = { creator: 1.8, wide: 1.4, runner: 1.0, builder: 0.8, target: 0.7, finisher: 0.6, winner: 0.5, stopper: 0.2, keeper: 0.05 };
+const possessionBias = ({ traits,school }) => traits ? .058*(traits.short??0)-.035*(traits.direct??0) : school==='possession'?.05:0;
 
 /**
  * Interactive match.  const m = createMatch(home, away, opts);
@@ -761,12 +926,25 @@ export function createMatch(home, away, opts = {}) {
   const todays = s => ({
     team: s.team,
     ratings: { attack: s.base.attack + s.form, midfield: s.base.midfield + s.form,
-      defence: s.base.defence + s.form + cfg.ratings.keeperShare * s.gkForm },
+      defence: s.base.defence + s.form + cfg.ratings.keeperShare * s.gkForm, styleFit: s.base.styleFit, execution: s.base.execution },
   });
   const rate = {};
+  let tempoWhenLevel = 1;
   const refresh = () => {
+    sides.home.possessionBias = possessionBias(PLAYSTYLES[sides.home.team.playstyle]);
+    sides.away.possessionBias = possessionBias(PLAYSTYLES[sides.away.team.playstyle]);
     rate.home = expectedGoals(todays(sides.home), todays(sides.away), { competition, venue: sides.home.venue, cfg });
     rate.away = expectedGoals(todays(sides.away), todays(sides.home), { competition, venue: sides.away.venue, cfg });
+    const levelTempo = (side, opponent) => {
+      const plan = cfg.playstyleCalibration?.[side.team.playstyle];
+      const controlTempo = side.venue === 'away' ? plan?.awayTempoWhenLevel
+        : side.venue === 'home' ? plan?.homeTempoWhenLevel : undefined;
+      if (controlTempo !== undefined)
+        return 1 + (controlTempo - 1) * midfieldControl(side.base.midfield, opponent.base.midfield);
+      return plan?.tempoWhenLevel;
+    };
+    const homeTempo = levelTempo(sides.home, sides.away), awayTempo = levelTempo(sides.away, sides.home);
+    tempoWhenLevel = Math.max(homeTempo ?? awayTempo ?? 1, awayTempo ?? homeTempo ?? 1);
   };
   refresh();
 
@@ -779,7 +957,8 @@ export function createMatch(home, away, opts = {}) {
     const weight = p => {
       const slot = formationsOf(cfg)[s.team.formation][s.team.players.indexOf(p)];
       const role = rolesOf(p)[0];
-      return SCORER[role] * (0.15 + LINE[slot.pos][0]) * ((p.shooting ?? p.ovr) / 80) ** (penalty ? 8 : 3);
+      const aerial = !penalty && (role==='stopper'||role==='target') ? PLAYSTYLES[s.team.playstyle].traits?.deadBall ?? 0 : 0;
+      return SCORER[role] * (0.15 + LINE[slot.pos][0] + .13*aerial) * ((p.shooting ?? p.ovr) / 80) ** (penalty ? 8 : 3);
     };
     return pick(onPitch(s), weight, rng);
   }
@@ -805,8 +984,10 @@ export function createMatch(home, away, opts = {}) {
       const margin = s.goals - o.goals + (key === 'home' ? lead : -lead);
       if (margin > 0) r *= m.leading;
       else if (margin < 0) r *= m.trailing;
-      else r *= m.tied ?? 1;
+      else r *= (m.tied ?? 1) * tempoWhenLevel;
     }
+    const matchLead = s.goals - o.goals;                        // teams with a clear lead take fewer risks
+    if (m.largeLead !== undefined && matchLead >= 3) r *= m.largeLead ** (matchLead - 2);
     if (minute > 90) r *= 0.9;                                 // tired legs in extra time
     r *= m.redOwn ** s.reds * m.redOpp ** o.reds;
     s.xg += r / 90;
@@ -861,8 +1042,7 @@ export function createMatch(home, away, opts = {}) {
         minute++;
         const [h, a] = [sides.home, sides.away];
         const p = clamp(0.5 + (h.base.midfield - a.base.midfield) / 120 + (a.reds - h.reds) * 0.035 +
-          (PLAYSTYLES[h.team.playstyle].school === 'possession' ? 0.05 : 0) -
-          (PLAYSTYLES[a.team.playstyle].school === 'possession' ? 0.05 : 0), 0.29, 0.71);
+          h.possessionBias - a.possessionBias, 0.29, 0.71);
         h.possession += p;
         a.possession += 1 - p;
         const order = rng() < 0.5 ? ['home', 'away'] : ['away', 'home'];
@@ -999,7 +1179,7 @@ export function playTie(a, b, { legs = 1, awayGoals = false, ...opts } = {}) {
  * Round-robin. legs: 2 = league season (home and away), 1 = group stage.
  * Teams gain familiarity as the season goes on (matchesTogether grows, ratings refresh every `gelEvery` rounds).
  */
-export function simulateLeague(teams, { competition = 'premierLeague', seed, cfg = CONFIG, gelEvery = 5, legs = 2, schedule, tacticsAt } = {}) {
+export function simulateLeague(teams, { competition = 'premierLeague', seed, cfg = CONFIG, gelEvery = 5, legs = 2, schedule, tacticsAt, prepareFixture } = {}) {
   const rng = makeRng(seed);
   const squads = teams.map(t => ({ ...normalizeTeam(t), matchesTogether: t.matchesTogether || 0 }));
   const table = squads.map((t, i) => ({ i, name: t.name, P: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, Pts: 0 }));
@@ -1022,13 +1202,15 @@ export function simulateLeague(teams, { competition = 'premierLeague', seed, cfg
     if (r % gelEvery === 0) ratings = squads.map(t => teamRatings(t, competition, { cfg }));
     for (const [h, a] of round) {
       const homeTactics = tacticsAt?.(h, r), awayTactics = tacticsAt?.(a, r);
-      const home = homeTactics ? { ...squads[h], ...homeTactics } : squads[h];
-      const away = awayTactics ? { ...squads[a], ...awayTactics } : squads[a];
-      const homeRatings = homeTactics ? teamRatings(home, competition, { cfg }) : ratings[h];
-      const awayRatings = awayTactics ? teamRatings(away, competition, { cfg }) : ratings[a];
+      const homePlan = homeTactics ? { ...squads[h], ...homeTactics } : squads[h];
+      const awayPlan = awayTactics ? { ...squads[a], ...awayTactics } : squads[a];
+      const plans = prepareFixture?.(h, a, homePlan, awayPlan, r);
+      const home = plans?.[0].plan ?? homePlan, away = plans?.[1].plan ?? awayPlan;
+      const homeRatings = homeTactics || home !== homePlan ? teamRatings(home, competition, { cfg }) : ratings[h];
+      const awayRatings = awayTactics || away !== awayPlan ? teamRatings(away, competition, { cfg }) : ratings[a];
       const res = createMatch(home, away, { competition, neutral: !!COMPETITIONS[competition]?.neutral, rng, cfg,
         ratings: { home: homeRatings, away: awayRatings } }).playTo(90);
-      fixtures.push({ round: r + 1, home: h, away: a, ...res, ratings: [homeRatings, awayRatings] });
+      fixtures.push({ round: r + 1, home: h, away: a, ...res, ratings: [homeRatings, awayRatings], ...(plans && {plans}) });
       const [x, y] = res.score;
       for (const [row, gf, ga] of [[table[h], x, y], [table[a], y, x]]) {
         row.P++; row.GF += gf; row.GA += ga;
@@ -1093,7 +1275,7 @@ export function autoArrange(players, formation, { cfg = CONFIG } = {}) {
 
 /** Try every formation (each with its best XI arrangement) and return the strongest for the given playstyle. */
 export function bestFormation(players, { competition = 'ucl', playstyle = 'adaptiveMidBlock',
-  matchesTogether = 0, cfg = CONFIG, formations = FORMATION_LIST } = {}) {
+  matchesTogether = 0, cfg = CONFIG, formations = Object.keys(formationsOf(cfg)) } = {}) {
   let best = null;
   const mindset = PLAYSTYLES[playstyle].mindset;
   for (const formation of formations) {
@@ -1112,24 +1294,31 @@ export function bestFormation(players, { competition = 'ucl', playstyle = 'adapt
  * venue is from `team`'s point of view: 'home' | 'away' | 'neutral'.
  */
 export function adviseTactics(team, opponent, { competition = 'ucl', venue = 'neutral', objective = 'points',
-  formations = [team.formation], cfg = CONFIG, top = 3 } = {}) {
+  formations = [team.formation], cfg = CONFIG, top = 3, playstyles = PLAYSTYLE_LIST } = {}) {
   validateTeam(opponent, { cfg });
   const oppT = normalizeTeam(opponent);
   const oppR = teamRatings(oppT, competition, { cfg });
   const oppVenue = venue === 'home' ? 'away' : venue === 'away' ? 'home' : 'neutral';
   const out = [];
+  // Role coverage depends on the eleven players, so it can be shared by every candidate shape.
+  const roleFits = new Map(playstyles.map(id=>[id,rawStyleFit(team,id)]));
   for (const formation of formations) {
     const players = formation === team.formation ? team.players : arrange(team.players, formation, cfg);
     const shaped = { ...team, formation, players };
     const base = baseParts(shaped, competition, cfg);
-    for (const id of PLAYSTYLE_LIST) {
+    const profile = attributeProfile(shaped, cfg);
+    const execution = cfg.ratings.contextualTactics ? profile?.execution() : undefined;
+    for (const id of playstyles) {
       const t = { ...shaped, mindset: PLAYSTYLES[id].mindset, playstyle: id };
-      const fit = styleFitParts(t, cfg).total;
-      const l = withFit(base, fit, cfg);
-      const mine = { team: t, ratings: { attack: l.attack.total, midfield: l.midfield.total, defence: l.defence.total } };
+      const fit = styleFitParts(t, cfg, roleFits.get(id), profile?.fit(id)).total;
+      const bonus = (fit - 0.5) * cfg.ratings.styleFitRange;
+      const mine = { team: t, ratings: {
+        attack: lineTotal(base.attack, bonus), midfield: lineTotal(base.midfield, bonus),
+        defence: lineTotal(base.defence, bonus * (1 - base.ks)), styleFit: fit, execution,
+      } };
       const xgA = expectedGoals(mine, { team: oppT, ratings: oppR }, { competition, venue, cfg });
       const xgB = expectedGoals({ team: oppT, ratings: oppR }, mine, { competition, venue: oppVenue, cfg });
-      const o = poissonOutcome(xgA, xgB);
+      const o = poissonOutcome(xgA, xgB, 10, cfg.legacyTactics);
       out.push({ formation, mindset: t.mindset, playstyle: id, fit, xg: [xgA, xgB], win: o.w, draw: o.d, loss: o.l,
         score: objective === 'points' ? 3 * o.w + o.d : o.w + 0.5 * o.d });
     }
@@ -1165,14 +1354,18 @@ export const AI_BLIND_CAUTION = 6;
  * fixture, where the AI counters the opponent it is actually about to face.
  */
 export function aiTactics(team, opponent, competition = 'ucl', { cfg = CONFIG, pickFormation = false, level = 1,
-  rng = Math.random, venue = 'neutral', objective = 'points', blind = false, caution = blind ? AI_BLIND_CAUTION : 1 } = {}) {
+  rng = Math.random, venue = 'neutral', objective = 'points', blind = false, caution = blind ? AI_BLIND_CAUTION : 1,
+  formationChoices, playstyleChoices, competitiveChoices = 1 } = {}) {
   const dcfg = blind ? { ...cfg, match: { ...cfg.match, styleEdge: 0 } } : cfg;
   const all = adviseTactics(team, opponent, { competition, venue, objective, cfg: dcfg, top: 9999,
-    formations: pickFormation ? FORMATION_LIST : [team.formation] });
+    formations: formationChoices ?? (pickFormation ? (cfg.legacyTactics ? LEGACY_FORMATION_LIST : Object.keys(formationsOf(cfg))) : [team.formation]),
+    playstyles: playstyleChoices ?? (cfg.legacyTactics ? legacyPlaystyles : PLAYSTYLE_LIST) });
   const adj = o => o.score - caution * AI_CAUTION[o.mindset];
   all.sort((x, y) => adj(y) - adj(x));
   const k = level >= 1 ? 1 : Math.max(1, Math.round(1 + (1 - level) ** 2 * (all.length - 1)));
-  const choice = all[k === 1 ? 0 : Math.floor(rng() * k)];
+  const withinReach = competitiveChoices > 1 ? all.slice(0, competitiveChoices).filter(o => adj(all[0]) - adj(o) <= .12).length : 1;
+  const choices = Math.max(k, withinReach);
+  const choice = all[choices === 1 ? 0 : Math.floor(rng() * choices)];
   const players = choice.formation === team.formation ? team.players : arrange(team.players, choice.formation, cfg);
   return { ...team, formation: choice.formation, players, mindset: choice.mindset, playstyle: choice.playstyle };
 }

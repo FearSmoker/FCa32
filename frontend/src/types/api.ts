@@ -1,4 +1,4 @@
-import type { AiLegTactics, DraftEditionRange } from '../config/draftOptions';
+import type { AiLegTactics, AiTacticsSource, DraftEditionRange } from '../config/draftOptions';
 import type {
   ActiveSlotChemistryEdge,
   AlbumCatalogId,
@@ -29,6 +29,8 @@ import type {
 export interface ApiErrorPayload {
   code:
     | 'INVALID_REQUEST'
+  | 'OPPONENT_RANGE_TOO_SMALL'
+  | 'HISTORICAL_TACTICS_UNAVAILABLE'
     | 'SESSION_NOT_FOUND'
     | 'INVALID_FORMATION'
     | 'DUPLICATE_PLAYER_IDENTITY'
@@ -58,11 +60,11 @@ interface ShowcaseLineup {
 
 export interface BootstrapResponse {
   competitions: CompetitionOverview[];
-  dailyChallenges: Record<CompetitionCode, DailyChallengeInfo>;
+  dailyChallenges: Partial<Record<CompetitionCode, DailyChallengeInfo>>;
   squadsBuiltToday: number;
   recentCups?: CupRecap[];
   leagues?: LeagueFormat[];
-  showcaseLineups: Record<CompetitionCode, ShowcaseLineup> & { leagues?: ShowcaseLineup };
+  showcaseLineups: Partial<Record<CompetitionCode, ShowcaseLineup>> & { leagues?: ShowcaseLineup };
 }
 
 export interface CupRecap {
@@ -78,7 +80,9 @@ export interface CupRecap {
 export interface CreateSessionRequest {
   editableTactics?: boolean;
   aiLegTactics?: AiLegTactics;
+  aiTacticsSource?: AiTacticsSource;
   draftRange?: DraftEditionRange | null;
+  aiOpponentRange?: DraftEditionRange | null;
   competition: CompetitionCode;
   mode: GameMode;
   formation: FormationId;
@@ -138,7 +142,9 @@ export type RoomPickSeconds = 0 | 20 | 30 | 45;
 export interface CreateFriendRoomRequest {
   editableTactics?: boolean;
   aiLegTactics?: AiLegTactics;
+  aiTacticsSource?: AiTacticsSource;
   draftRange?: DraftEditionRange | null;
+  aiOpponentRange?: DraftEditionRange | null;
   mode?: FriendRoomMode;
   roomName?: string;
   password?: string;
@@ -174,7 +180,9 @@ export interface RoomLineupResponse {
 export interface FriendRoomResponse {
   editableTactics?: boolean;
   aiLegTactics?: AiLegTactics;
+  aiTacticsSource?: AiTacticsSource;
   draftRange?: DraftEditionRange;
+  aiOpponentRange?: DraftEditionRange;
   mode?: FriendRoomMode;
   roomRevision?: number;
   draftRevision?: number;
@@ -287,6 +295,7 @@ export interface ArchiveSquadDetailResponse {
   tactics?: {
     manager: string | null;
     formation_counts: Record<string, number>;
+    playstyles?: string[];
     formation_matches: number;
     shot_matches: number;
     shot_share: number | null;

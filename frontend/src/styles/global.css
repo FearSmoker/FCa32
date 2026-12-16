@@ -152,7 +152,7 @@ ol {
 }
 
 .header-game-controls { gap: 0.75rem; }
-.header-game-controls .comp-switcher { flex: none; flex-wrap: nowrap; }
+.header-game-controls .comp-switcher { flex: 0 1 auto; min-inline-size: 0; flex-wrap: nowrap; overflow-x: auto; }
 .header-game-nav { gap: 0.2rem; }
 .header-game-nav .nav-link-btn { inline-size: auto; text-align: center; }
 .header-play-short { display: none; }
@@ -245,12 +245,12 @@ ol {
   transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
 }
 
-.comp-pill[data-comp='ucl'] {
+.comp-pill:is([data-comp='ucl'], [data-comp='euro']) {
   --pill-accent: var(--ucl-accent);
   --pill-ink: #fff;
 }
 
-.comp-pill[data-comp='worldcup'] {
+.comp-pill:is([data-comp='worldcup'], [data-comp='copa']) {
   --pill-accent: var(--wc-accent);
   --pill-ink: #111622;
 }
@@ -344,11 +344,11 @@ ol {
   text-transform: uppercase;
 }
 
-.comp-ribbon[data-comp='ucl'] {
+.comp-ribbon:is([data-comp='ucl'], [data-comp='euro']) {
   background: linear-gradient(100deg, #162a68 0%, #1e3a8a 65%, #294bb0 100%);
 }
 
-.comp-ribbon[data-comp='worldcup'] {
+.comp-ribbon:is([data-comp='worldcup'], [data-comp='copa']) {
   background: linear-gradient(100deg, #7c5806 0%, #a5770c 60%, #c89417 100%);
 }
 
@@ -783,11 +783,11 @@ dialog.app-dialog::backdrop {
   gap: 0.35rem 0.85rem;
 }
 
-.comp-hub-banner[data-comp='ucl'] {
+.comp-hub-banner:is([data-comp='ucl'], [data-comp='euro']) {
   background: linear-gradient(120deg, #162a68, #2445a8);
 }
 
-.comp-hub-banner[data-comp='worldcup'] {
+.comp-hub-banner:is([data-comp='worldcup'], [data-comp='copa']) {
   background: linear-gradient(120deg, #7c5806, #bd8911);
 }
 
@@ -829,7 +829,7 @@ dialog.app-dialog::backdrop {
   align-items: start;
 }
 
-.draft-studio[data-comp='ucl'] {
+.draft-studio:is([data-comp='ucl'], [data-comp='euro']) {
   --draft-accent: var(--ucl-accent);
   --pitch-pick-accent: #93c5fd;
 }
@@ -1767,7 +1767,7 @@ button.pitch-slot-btn:hover {
     var(--shadow-card);
 }
 
-.sticker-frame[data-comp='worldcup'] {
+.sticker-frame:is([data-comp='worldcup'], [data-comp='copa']) {
   border-color: var(--wc-accent);
 }
 

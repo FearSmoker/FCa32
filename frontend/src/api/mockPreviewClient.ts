@@ -85,6 +85,8 @@ interface MetaEntry {
 interface FullMetaBundle {
   ucl: MetaEntry;
   worldcup: MetaEntry;
+  euro: MetaEntry;
+  copa: MetaEntry;
 }
 
 type CompactCardTuple = [
@@ -600,6 +602,11 @@ export class MockPreviewClient implements GameApiClient {
       ![range.from, range.to].every(year => meta[req.competition].editions.some(edition => edition.edition_year === year)))) {
       throw new ApiClientError(400, { code: 'INVALID_REQUEST', message: 'Choose available draft seasons in chronological order.' });
     }
+    const aiOpponentRange = req.aiOpponentRange ?? undefined;
+    if (aiOpponentRange && (aiOpponentRange.from > aiOpponentRange.to ||
+      ![aiOpponentRange.from, aiOpponentRange.to].every(year => meta[req.competition].editions.some(edition => edition.edition_year === year)))) {
+      throw new ApiClientError(400, { code: 'INVALID_REQUEST', message: 'Choose available AI opponent seasons in chronological order.' });
+    }
     let freeSquads: DraftSquad[] | undefined;
     const shortlistIds = req.freeSquadIds ?? (req.manualSquadId ? [req.manualSquadId] : undefined);
     if (shortlistIds) {
@@ -630,11 +637,12 @@ export class MockPreviewClient implements GameApiClient {
       playstyle: req.playstyle ?? PLAYSTYLES[req.style][0][0],
       teamName: req.teamName ?? 'My XI',
       simulationPreset: req.simulationPreset ?? 'realistic',
-      setupLocked: req.mode === 'daily',
+      setupLocked: false,
       manualSquadId: req.manualSquadId,
       difficulty: req.difficulty,
       editableTactics: req.editableTactics,
       draftRange: range,
+      aiOpponentRange,
       status: 'pre_roll',
       draftedPlayerIds: [],
       slots: this.buildEmptySlots(req.formation),
@@ -972,11 +980,13 @@ export class MockPreviewClient implements GameApiClient {
   ): Promise<SimulationSnapshot> {
     const isUcl = session.competition === 'ucl';
     const allSquads = await this.loadSquads(session.competition, signal);
-    const mainSquads = allSquads.filter((sq) =>
-      isUcl
-        ? sq.stage_reached === 'main' && sq.edition_status === 'completed'
-        : sq.edition_status === 'completed'
-    );
+    const mainSquads = allSquads.filter(squad => inDraftEditionRange(squad.edition_year, session.aiOpponentRange) &&
+      (!isUcl || squad.stage_reached === 'main') && (squad.edition_status === 'completed' ||
+        (session.aiOpponentRange && squad.edition_status === 'in_progress')) &&
+      (!session.aiOpponentRange || squad.team_id !== session.featuredSquad?.team_id));
+    if (mainSquads.length === 0) {
+      throw new ApiClientError(422, { code: 'OPPONENT_RANGE_TOO_SMALL', message: 'Choose a wider AI opponent range.' });
+    }
     const opponents: DraftSquad[] = [];
     for (let k = 0; k < 24 && mainSquads.length > 0; k += 1) {
       const idx = this.pickDeterministicIndex(session.seed, 900 + k * 41, mainSquads.length);
@@ -1420,8 +1430,8 @@ export class MockPreviewClient implements GameApiClient {
         message: 'Draft all 11 players before simulating.',
       });
     }
-    session.status = 'simulating';
     const snap = await this.buildScriptedSnapshot(session, 1, signal);
+    session.status = 'simulating';
     this.simulations.set(sessionId, snap);
     return structuredClone(snap);
   }
@@ -1554,6 +1564,7 @@ export class MockPreviewClient implements GameApiClient {
       difficulty: 'classic',
       ...req,
       draftRange: req.draftRange ?? undefined,
+      aiOpponentRange: req.aiOpponentRange ?? undefined,
     };
   }
 

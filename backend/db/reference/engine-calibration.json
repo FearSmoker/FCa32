@@ -20,6 +20,17 @@
     "match": {
       "leading": 0.94,
       "trailing": 1.15
+    },
+    "historicalReplay": {
+      "competition": {
+        "goals": 1.145
+      },
+      "match": {
+        "kAttackDefence": 0.053,
+        "kMidfield": 0.022,
+        "tied": 0.78,
+        "largeLead": 0.88
+      }
     }
   },
   "ucl": {
@@ -43,6 +54,89 @@
     "match": {
       "leading": 0.94,
       "trailing": 1.15
+    },
+    "historicalReplay": {
+      "competition": {
+        "goals": 1.275,
+        "home": 1.17,
+        "away": 0.85
+      },
+      "match": {
+        "tied": 1.09,
+        "largeLead": 0.88
+      },
+      "playstyleCalibration": {
+        "gegenpress": {
+          "tempo": -0.08,
+          "counterpressProtection": 0.37
+        }
+      },
+      "attributePlaystyleCalibration": {
+        "gegenpress": {
+          "tempo": -0.1,
+          "counterpressProtection": 0.48,
+          "maxProtection": 0.24,
+          "attackRate": 0.98,
+          "attackRateWhenDominant": 0.71,
+          "tempoWhenLevel": 1.83,
+          "pressingExposure": 0.7
+        },
+        "tikiTaka": {
+          "awayAttackRate": 0.69,
+          "awayTempoWhenLevel": 0.3,
+          "homeTempoWhenLevel": 0.63
+        }
+      },
+      "gegenpressRebalance": {
+        "attackRateWhenDominant": 0.55,
+        "tempoWhenLevel": 2.25
+      }
+    }
+  },
+  "euro": {
+    "historicalReplay": {
+      "competition": {
+        "goals": 1.01
+      },
+      "match": {
+        "tied": 0.77,
+        "kAttackDefence": 0.035,
+        "kMidfield": 0.015
+      }
+    }
+  },
+  "copaAmerica": {
+    "historicalReplay": {
+      "competition": {
+        "goals": 0.99
+      },
+      "match": {
+        "tied": 0.80,
+        "kAttackDefence": 0.035,
+        "kMidfield": 0.015
+      },
+      "eras": [
+        {
+          "through": 1967,
+          "competition": {
+            "goals": 1.16
+          },
+          "match": {
+            "tied": 1.10,
+            "kAttackDefence": 0.046,
+            "kMidfield": 0.020
+          }
+        },
+        {
+          "through": 2014,
+          "competition": {
+            "goals": 1.18
+          },
+          "match": {
+            "tied": 0.89
+          }
+        }
+      ]
     }
   },
   "archiveLeague": {

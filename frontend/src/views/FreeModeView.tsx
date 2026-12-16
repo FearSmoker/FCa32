@@ -1,10 +1,11 @@
+import { isBackendConfigured } from '../api';
 import { useState } from 'react';
 import { ArrowRight, Check, Plus, X } from 'lucide-react';
 import { FreeSquadBrowser } from '../components/FreeSquadBrowser';
 import { DraftEditionPicker } from '../components/DraftOptions';
 import { LeaguePicker, resolveLeague } from '../components/LeaguePicker';
 import { RoomTurn, useTurnSeconds } from '../components/RoomDraftPanel';
-import { COMPETITIONS_META } from '../config/brand';
+import { COMPETITIONS_META, COMPETITION_TABS } from '../config/brand';
 import { MAX_FREE_SQUADS, type DraftEditionRange } from '../config/draftOptions';
 import { useGame } from '../state/GameContext';
 import type { FriendRoomResponse } from '../types/api';
@@ -20,7 +21,7 @@ export function FreeModeView({ room }: { room?: FriendRoomResponse }) {
   const leagueId = room ? room.season?.id : inLeague ? league?.id : undefined;
   const editionYear = room ? room.season?.editionYear : inLeague ? edition?.editionYear : undefined;
   const canDraft = Boolean(room) || !inLeague || Boolean(league && edition?.draftAvailable !== false);
-  const [ranges, setRanges] = useState<Partial<Record<'ucl' | 'worldcup', DraftEditionRange | null>>>({});
+  const [ranges, setRanges] = useState<Partial<Record<Exclude<(typeof COMPETITION_TABS)[number][0], 'leagues'>, DraftEditionRange | null>>>({});
   const draftRange = room ? room.draftRange : ranges[sourceCompetition];
   const shortlistKey = leagueId ? `${leagueId}:${editionYear ?? ''}`
     : `${sourceCompetition}:${draftRange?.from ?? ''}:${draftRange?.to ?? ''}`;
@@ -51,7 +52,7 @@ export function FreeModeView({ room }: { room?: FriendRoomResponse }) {
       {!!room?.pickSeconds && <p>Choose squads that cover every position in your formation. The pick timer starts after every manager submits a shortlist.</p>}
     </header>
     {room ? <RoomTurn room={room} seconds={seconds} /> : <div className="comp-switcher" role="group" aria-label="Free mode competition">
-      {(['worldcup', 'ucl', 'leagues'] as const).map(code => <button type="button" key={code} className="comp-pill"
+      {COMPETITION_TABS.filter(([id]) => isBackendConfigured || (id !== 'euro' && id !== 'copa')).map(([code]) => <button type="button" key={code} className="comp-pill"
         data-comp={code} aria-pressed={competitionTab === code} disabled={busyAction}
         onClick={() => setCompetitionTab(code)}>{code === 'leagues' ? 'Leagues' : COMPETITIONS_META[code].shortName}</button>)}
     </div>}

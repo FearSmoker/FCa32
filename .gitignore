@@ -17,6 +17,8 @@ __pycache__/
 !.github/workflows/
 !.github/workflows/deploy.yml
 /backend/db/*.sqlite
+!/backend/db/euro.sqlite
+!/backend/db/copa.sqlite
 !/backend/db/saved-games.sqlite
 /backend/db/.catalog-download-*/
 /backend/db/sources/*

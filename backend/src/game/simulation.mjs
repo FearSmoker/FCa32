@@ -1,16 +1,19 @@
 import { createHash } from 'node:crypto';
-import { FORMATIONS } from '../../../frontend/src/config/brand.ts';
+import { FORMATIONS, LEGACY_FORMATIONS } from '../../../frontend/src/config/brand.ts';
+import { inDraftEditionRange } from '../../../frontend/src/config/draftOptions.ts';
 import { describeDraftChemistry } from '../../../frontend/src/config/chemistryDisplay.ts';
 import { completed } from '../db/catalog.mjs';
 import { assignRoles } from './positions.mjs';
 import * as engine from './engine/football-engine.mjs';
 import { historicalProfile } from './engine/historical-profiles.mjs';
+import { archivedAiTactics, originalAiTactics, OriginalTacticsUnavailable } from './engine/historical-ai-tactics.mjs';
 import { appMindset, appPlaystyle, engineCard, engineCompetition, engineConfig, engineTeam } from './engine/adapter.mjs';
 
 export const clamp = (n, lo, hi) => Math.min(hi,Math.max(lo,n));
 export const mean = values => values.length ? values.reduce((a,b)=>a+b,0)/values.length : 0;
 const round = n=>Math.round(n*100)/100;
 export const chemistryVersion = 4;
+export const chemistryDataVersion = 1;
 
 export function rng(seed) {
   let state=createHash('sha256').update(seed).digest().readUInt32LE();
@@ -50,7 +53,7 @@ export function telemetry(archive, slots, setup = {}) {
   const chemistry=engine.lineupChemistryBreakdown(team?.players??cards,archive.code);
   const chemistryIds=new Map(cards.map(card=>[card.id,card.pid]));
   const rating=values=>values.length?Math.round(mean(values)):null;
-  return {filledCount:filled.length,totalSlots:11,overallRating:rating(cards.map(card=>card.ovr)),chemistryVersion,
+  return {filledCount:filled.length,totalSlots:11,overallRating:rating(cards.map(card=>card.ovr)),chemistryVersion,chemistryDataVersion,
     attackRating:exact?Math.round(exact.attack):rating(line('FW')),
     midfieldRating:exact?Math.round(exact.midfield):rating(line('MF')),
     defenseRating:exact?Math.round(exact.defence):rating([...line('DF'),...line('GK')]),
@@ -76,7 +79,24 @@ function ratingRank(card,squad) {
     Math.min(1,card.minutes_played/(90*Math.max(1,squad.played_matches)))*12+
     card.appearances/Math.max(1,squad.played_matches)*5-(card.position_is_estimated?4:0);
 }
-export function aiTeam(archive,squad) {
+
+function fillArchiveLineup(archive, slots, cards, squad) {
+  const used=new Set(slots.filter(slot=>slot.card).map(slot=>slot.card.player_id));
+  const bench=new Map(cards.filter(card=>card.position!=='GK'&&!used.has(card.player_id))
+    .map(card=>[card.player_id,{card,profile:engineCard(archive,card)}]));
+  for(const slot of slots) {
+    if(slot.card) continue;
+    const role=slot.role==='DM'?'CDM':slot.role==='AM'?'CAM':slot.role;
+    const fit=({card,profile})=>ratingRank(card,squad)+engine.positionPenalty(profile,role);
+    const selected=[...bench.values()].reduce((best,next)=>!best||fit(next)>fit(best)?next:best,null);
+    if(!selected) return false;
+    slot.card=selected.card;
+    bench.delete(selected.card.player_id);
+  }
+  return true;
+}
+
+export function aiTeam(archive,squad,{legacyTactics=false}={}) {
   const recorded=archive.tactics(squad);
   const shapeFrequency=new Map();
   for(const [label,count] of Object.entries(recorded?.formation_counts??{})) {
@@ -88,21 +108,37 @@ export function aiTeam(archive,squad) {
     source:recorded.evidence_type==='documented_coach_season'?'Documented coach tactics':'Estimated season tactics',
   }:historicalProfile(squad.team_code,squad.edition_year);
   const cards=[...archive.roster(squad)].sort((a,b)=>ratingRank(b,squad)-ratingRank(a,squad));
-  const shapes=archive.compatibility(squad);
-  if(!shapes.length) return null;
+  const shapes=archive.compatibility(squad,legacyTactics?LEGACY_FORMATIONS:FORMATIONS);
+  if(!shapes.length&&(!archive.international||!squad.goalkeepers||cards.length<11)) return null;
   const order=squad.edition_year<1970?['4-2-4','4-3-3','3-4-3','4-4-2']:
     squad.edition_year<2004?['4-4-2','3-5-2','4-3-3','4-5-1']:['4-2-3-1','4-3-3','3-4-2-1','5-3-2'];
-  const formation=[...(profile?.shapes??[profile?.shape]),...order,...shapes].find(s=>shapes.includes(s));
+  const preferred=profile?.shapes??[profile?.shape];
+  const formation=[...preferred,...order,...shapes].find(s=>shapes.includes(s)) ??
+    [...preferred,...order].find(s=>FORMATIONS[s]);
   const slots=filledSlots(formation,cards);
+  // A sparse archive can leave exact roles unrecorded. AI can field a real
+  // player out of position and take the normal engine penalty for that slot.
+  if(!slots.every(slot=>slot.card) && (!slots[0].card||!fillArchiveLineup(archive,slots,cards,squad))) return null;
   return {...makeTeam(archive,{id:squad.squad_id,name:squad.team_name,code:squad.team_code,country:squad.country_code,
     edition:squad.edition,clubId:squad.team_id,formation},slots,profile?.mindset??'balanced',profile?.play??'mid_block',
-    profile?.source??'Archive selection'),isAi:true};
+    profile?.source??'Archive selection'),isAi:true,...(archive.international&&{originalProfile:archivedAiTactics(archive,squad)})};
 }
 
-export function opponents(archive, count, excluded, random, pool=archive.squads) {
+export class OpponentPoolError extends Error {}
+
+export const opponentRangePool=(archive,range)=>archive.squads.filter(s=>inDraftEditionRange(s.edition_year,range));
+
+export function opponents(archive, count, excluded, random, pool=archive.squads,
+  {custom=false, makeOpponent=aiTeam, legacyTactics=false}={}) {
   const eras=new Map();
-  for(const s of shuffle(pool.filter(s=>completed(s)&&!excluded.has(s.team_id)&&
-      Object.values(FORMATIONS).some(f=>archive.coversRoles(s,f.slots))),random)) {
+  const shapes=Object.values(legacyTactics?LEGACY_FORMATIONS:FORMATIONS);
+  const candidates=pool.filter(squad=>{
+    const current=custom&&squad.edition_status==='in_progress'&&squad.stage_reached!=='qualifying';
+    return (completed(squad)||current)&&!excluded.has(squad.team_id)&&
+      (makeOpponent!==aiTeam||(archive.international&&squad.goalkeepers>0&&squad.draft_cards>=11)||
+        shapes.some(formation=>archive.coversRoles(squad,formation.slots)));
+  });
+  for(const s of shuffle(candidates,random)) {
     const era=Math.floor(s.edition_year/10);
     if(!eras.has(era)) eras.set(era,[]);
     eras.get(era).push(s);
@@ -110,7 +146,7 @@ export function opponents(archive, count, excluded, random, pool=archive.squads)
   const picked=[];
   function select(squad) {
     if(excluded.has(squad.team_id)) return false;
-    const team=aiTeam(archive,squad);
+    const team=makeOpponent(archive,squad,{legacyTactics});
     if(!team) return false;
     picked.push(team);
     excluded.add(squad.team_id);
@@ -125,7 +161,7 @@ export function opponents(archive, count, excluded, random, pool=archive.squads)
     if(picked.length===count) break;
     select(squad);
   }
-  if(picked.length!==count) throw new Error('Insufficient distinct historical squads for this format');
+  if(!custom&&picked.length!==count) throw new Error('Insufficient distinct historical squads for this format');
   return picked;
 }
 
@@ -166,25 +202,47 @@ export function replay(home,away,id,result,ratings,cfg,penalties) {
       fouls:result.fouls?.map((event,index)=>replayEvent(event,id+'-foul-'+index))??[]}};
 }
 
-export function fixturePlans(home,away,{competition,neutral,decisive,cfg,seed,aiFormation=false,lockedAiPlans}) {
+export function campaignFixtureOptions(policy, {historical=false, aiFormation=false, shortlist=false}={}) {
+  const pairPlans=policy==='locked'?new Map():null;
+  return (home,away)=>{
+    const pair=JSON.stringify([home.id,away.id].sort());
+    if(pairPlans&&!pairPlans.has(pair)) pairPlans.set(pair,new Map());
+    return {historical,aiFormation,shortlist,lockedAiPlans:pairPlans?.get(pair)};
+  };
+}
+
+const commonAiShapes=['4-3-3','4-4-2','4-2-3-1','3-5-2','5-3-2'];
+export function fixturePlans(home,away,{competition,neutral,decisive,cfg,seed,aiFormation=false,lockedAiPlans,historical=false,shortlist=false}) {
   const plan=(team,other,venue)=>{
-    if(!team.canAdapt&&!(aiFormation&&team.isAi)) return team;
+    const original=historical&&team.isAi;
+    if(!original&&!team.canAdapt&&!(aiFormation&&team.isAi)) return team;
+    const profile=original&&(team.originalProfile??originalAiTactics(team.id));
+    if(original&&!profile) throw new OriginalTacticsUnavailable('Historical tactics are unavailable for '+team.name+' · '+team.edition+'.');
+    const tacticsSource=profile?.leagueFallback?'Historical UCL tactics fallback'
+      : original?'Historical tactics dataset':'Opponent-aware assistant';
     const locked=lockedAiPlans?.get(team.id);
-    if(locked) return {...team,plan:{...team.plan,...locked},tacticsSource:'Opponent-aware assistant'};
+    if(locked) return {...team,plan:{...team.plan,...locked},tacticsSource};
+    const random=rng(seed+'|tactics|'+team.id);
+    const formationChoices=profile?.formations ?? (shortlist ? [team.plan.formation,
+      ...shuffle(commonAiShapes.filter(shape=>shape!==team.plan.formation),random).slice(0,2)] : undefined);
+    const playstyleChoices=profile?.playstyles ?? (shortlist ? [...new Set([
+      team.plan.playstyle,...Object.values(engine.DEFAULT_PLAYSTYLE),...shuffle(engine.PLAYSTYLE_LIST,random).slice(0,4),
+    ])] : undefined);
     const options={cfg,venue:neutral||engine.COMPETITIONS[competition].neutral?'neutral':venue,
-      objective:decisive?'win':'points',caution:6,level:.98,pickFormation:aiFormation,rng:rng(seed+'|tactics|'+team.id)};
+      objective:decisive?'win':'points',caution:6,level:.98,pickFormation:aiFormation,rng:random,
+      formationChoices,playstyleChoices,competitiveChoices:original?3:1};
     const chosen=engine.aiTactics(team.plan,other.plan,competition,options);
     const {formation,players,mindset,playstyle}=chosen;
     lockedAiPlans?.set(team.id,{formation,players,mindset,playstyle});
-    return {...team,plan:chosen,tacticsSource:'Opponent-aware assistant'};
+    return {...team,plan:chosen,tacticsSource};
   };
   return [plan(home,away,'home'),plan(away,home,'away')];
 }
 
 export function simulateMatch(home,away,{id,seed,competition='ucl',cfg=engineConfig(competition),
-  neutral=false,decisive=false,lead=0,halfTime,interactive=false,aiFormation,lockedAiPlans}) {
+  neutral=false,decisive=false,lead=0,extraTime=true,halfTime,interactive=false,aiFormation,lockedAiPlans,historical,shortlist}) {
   const random=rng(seed+'|match|'+id);
-  const sides=fixturePlans(home,away,{competition,neutral,decisive,cfg,seed:seed+'|'+id,aiFormation,lockedAiPlans});
+  const sides=fixturePlans(home,away,{competition,neutral,decisive,cfg,seed:seed+'|'+id,aiFormation,lockedAiPlans,historical,shortlist});
   const [a,b]=sides.map(side=>side.plan);
   const ratings=[a,b].map(plan=>engine.teamRatings(plan,competition,{cfg}));
   const match=engine.createMatch(a,b,{competition,neutral,lead,cfg,rng:random,ratings:{home:ratings[0],away:ratings[1]}});
@@ -196,10 +254,10 @@ export function simulateMatch(home,away,{id,seed,competition='ucl',cfg=engineCon
   let result=match.playTo(90);
   let penalties;
   if(decisive&&result.score[0]+lead===result.score[1]) {
-    result=match.playTo(120);
+    if(extraTime) result=match.playTo(120);
     if(result.score[0]+lead===result.score[1]) {
       const shoot=match.shootout();
-      result.events.push(...shoot.events);
+      result.events.push(...shoot.events.map(event=>({...event,minute:event.minute+result.minute-120})));
       penalties=shoot.score;
     }
   }

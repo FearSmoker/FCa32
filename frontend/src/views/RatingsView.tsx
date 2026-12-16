@@ -1,6 +1,7 @@
+import { isCupCompetition } from '../config/brand';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ClipboardCheck, Search, ThumbsUp, Users } from 'lucide-react';
-import { gameApi } from '../api';
+import { gameApi, isBackendConfigured } from '../api';
 import { communityApi, type RatingSuggestion, type ReviewStatus, type SquadSuggestionPlayer,
   type SquadSuggestionPosition } from '../api/community';
 import { userFacingError } from '../api/userFacingError';
@@ -11,11 +12,13 @@ import type { SubmitDisputeRequest } from '../types/api';
 
 const CUPS: {id: AlbumCatalogId; name: string}[] = [
   {id: 'worldcup', name: 'World Cup'}, {id: 'ucl', name: 'Champions League'},
+  {id: 'euro', name: 'EURO'}, {id: 'copa', name: 'Copa América'},
 ];
 
 export function useCatalogChoices() {
   const {bootstrap} = useGame();
-  return [...CUPS, ...(bootstrap?.leagues ?? []).map(league => ({id: league.id as AlbumCatalogId, name: league.name}))];
+  const cups = isBackendConfigured ? CUPS : CUPS.filter(({id}) => id === 'worldcup' || id === 'ucl');
+  return [...cups, ...(bootstrap?.leagues ?? []).map(league => ({id: league.id as AlbumCatalogId, name: league.name}))];
 }
 
 const STATUS_LABEL: Record<ReviewStatus, string> = {
@@ -46,7 +49,7 @@ function SquadFinder({catalogs, onSelect, mode}: {
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       void gameApi.queryArchiveSquads({
-        competition: catalogId === 'worldcup' ? 'worldcup' : 'ucl',
+        competition: isCupCompetition(catalogId) ? catalogId : 'ucl',
         catalogId, search: search.trim(), editionYear: year.length === 4 ? Number(year) : undefined,
         page, pageSize: 25,
       }, controller.signal).then(result => {

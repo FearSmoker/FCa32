@@ -9,7 +9,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { createApp } from '../src/app.mjs';
 import { FORMATIONS, getCupChallenge } from '../../frontend/src/config/brand.ts';
 import { assignRoles } from '../src/game/positions.mjs';
-import { chemistryVersion } from '../src/game/simulation.mjs';
+import { tacticsEngineVersion } from '../src/game/engine/football-engine.mjs';
 import { cupFinish } from '../src/game/tournament.mjs';
 
 const token=()=>randomBytes(32).toString('hex');
@@ -302,12 +302,14 @@ test('Free Mode friends shortlist independently after readiness and solo reset r
   const host=token(),guest=token();
   const room=await get(host,'/friends/rooms','POST',{
     competition:'worldcup',roomName:'Free Mode with friends',mode:'free',difficulty:'from_memory',start:'R16',draftRange:{from:1998,to:2002},
+    aiOpponentRange:{from:2022,to:2022},
   });
   assert.equal(room.mode,'free');
   assert.equal(room.pickSeconds,undefined);
   const roomPath='/friends/rooms/'+room.roomCode;
   assert.equal((await get(guest,roomPath+'/preview')).mode,'free');
   const joined=await get(guest,roomPath+'/join','POST',{});
+  assert.deepEqual(joined.aiOpponentRange,{from:2022,to:2022});
   const hostPath='/sessions/'+room.sessionId,guestPath='/sessions/'+joined.sessionId;
   const setup={ready:true,formation:'4-3-3',style:'balanced',playstyle:'mid_block',revision:0};
   const hostReady=await get(host,roomPath+'/ready','POST',{...setup,teamName:'Free Home'});
@@ -350,14 +352,15 @@ test('Free Mode friends shortlist independently after readiness and solo reset r
   assert.deepEqual(beforePractice.members.map(member=>[member.squadsSelected,member.filledCount]),[[true,11],[false,0]]);
   const revision=completedHome.draftRevision;
   assert.equal((await request(guest,hostPath+'/practice')).status,404);
-  const practice=await get(host,hostPath+'/practice','POST',{action:'kickoff',revision,style:'defensive',playstyle:'long_ball_counter'});
+  const practice=await get(host,hostPath+'/practice','POST',{action:'kickoff',revision,style:'balanced',playstyle:'direct_long_ball'});
+  assert.equal(practice.opponent.edition,'2022');
   assert.equal(practice.match.stageId,'FRIENDLY');
-  assert.equal(practice.match.metrics.home.playstyle,'long_ball_counter');
+  assert.equal(practice.match.metrics.home.playstyle,'direct_long_ball');
   assert.equal((await request(host,hostPath+'/practice','POST',{action:'resume',revision,style:'defensive'})).data.code,
     'TACTICS_LOCKED');
   const fullPractice=await get(host,hostPath+'/practice','POST',{action:'resume',revision});
   assert.equal(fullPractice.match.duration,90);
-  assert.equal(fullPractice.match.metrics.home.playstyle,'long_ball_counter');
+  assert.equal(fullPractice.match.metrics.home.playstyle,'direct_long_ball');
   assert.deepEqual(fullPractice.match.events.filter(event=>event.minute<=45),practice.match.events);
   assert.equal((await get(host,hostPath+'/practice','POST',{action:'reset',revision})).phase,'scouting');
   assert.deepEqual(await get(host,hostPath),completedHome);
@@ -382,6 +385,7 @@ test('Free Mode friends shortlist independently after readiness and solo reset r
   const fresh=await get(guest,roomPath+'/restart-draft','POST');
   assert.deepEqual(fresh.draft.freeSquads.map(squad=>squad.squad_id),roomShortlist);
   assert.deepEqual(fresh.draft.draftRange,{from:1998,to:2002});
+  assert.deepEqual(fresh.draft.aiOpponentRange,{from:2022,to:2022});
   assert.equal(fresh.draft.difficulty,'from_memory');
   assert.equal(fresh.room.status,'drafting');
   assert.equal(fresh.draft.telemetry.filledCount,0);
@@ -392,6 +396,7 @@ test('Free Mode friends shortlist independently after readiness and solo reset r
   assert.equal(guestKickoff.status,403);
   assert.equal(guestKickoff.data.code,'HOST_ONLY');
   const kickoff=await get(host,hostPath+'/simulate/start','POST',{revision:completedHome.draftRevision});
+  assert.ok(kickoff.roundMatches.every(match=>[match.homeEdition,match.awayEdition].every(edition=>['Draft XI','2022'].includes(edition))));
   assert.equal((await get(guest,guestPath+'/simulate/state')).revision,kickoff.revision);
   assert.equal((await request(host,hostPath+'/practice')).status,409);
 
@@ -401,8 +406,30 @@ test('Free Mode friends shortlist independently after readiness and solo reset r
   assert.equal((await get(host,'/sessions','POST',{...free,freeSquadIds:roomShortlist})).freeSquads.length,30);
   assert.equal((await request(host,'/sessions','POST',{...free,mode:'standard',draftRange:{from:2002,to:1998}})).status,400);
   assert.equal((await request(host,'/sessions','POST',{...free,mode:'daily'})).status,400);
+  assert.equal((await request(host,'/sessions','POST',{competition:'worldcup',aiOpponentRange:{from:2022,to:1998}})).status,400);
+  assert.equal((await request(host,'/sessions','POST',{competition:'worldcup',aiOpponentRange:{from:2019,to:2022}})).status,400);
+  const dailyRange=await get(host,'/sessions','POST',{competition:'worldcup',mode:'daily',aiOpponentRange:{from:2026,to:2026},aiTacticsSource:'historical'});
+  assert.deepEqual(dailyRange.aiOpponentRange,{from:2026,to:2026});
+  assert.equal(dailyRange.aiTacticsSource,'historical');
+  assert.equal(dailyRange.editableTactics,false);
+  assert.equal(dailyRange.draftRange,undefined);
+  const dailySetup=await get(host,'/sessions/'+dailyRange.sessionId+'/setup','PATCH',{formation:'4-6-0',
+    style:'attacking',playstyle:'false_nine_build_up',lockSetup:true,revision:dailyRange.draftRevision});
+  assert.equal(dailySetup.formation,'4-6-0');
+  assert.equal(dailySetup.aiTacticsSource,'historical');
+  assert.equal(dailySetup.playstyle,'false_nine_build_up');
+  assert.equal(dailySetup.slots.filter(slot=>slot.line==='FW').length,0);
   assert.equal((await request(host,'/sessions','POST',{mode:'standard',competition:'ucl',leagueId:'la-liga',
     leagueEditionYear:2026,draftRange:{from:2002,to:2026}})).status,400);
+  const missingTactics=await request(host,'/sessions','POST',{competition:'ucl',leagueId:'bundesliga',
+    leagueEditionYear:2027,aiTacticsSource:'historical'});
+  assert.equal(missingTactics.status,422);
+  assert.equal(missingTactics.data.code,'HISTORICAL_TACTICS_UNAVAILABLE');
+  assert.match(missingTactics.data.message,/SV Elversberg/);
+  assert.equal((await request(host,'/sessions','POST',{competition:'ucl',aiTacticsSource:'historical',aiLegTactics:'editable'})).status,400);
+  assert.equal((await request(host,'/sessions','POST',{competition:'ucl',aiTacticsSource:'arbitrary'})).status,400);
+  assert.equal((await request(host,'/sessions','POST',{competition:'ucl',aiTacticsSource:'historical',
+    aiOpponentRange:{from:1956,to:1956}})).data.code,'HISTORICAL_TACTICS_UNAVAILABLE');
   const present=await get(host,'/sessions','POST',{mode:'standard',competition:'ucl',
     draftRange:{from:2027,to:2027},editableTactics:true,aiLegTactics:'editable'});
   assert.equal(present.aiLegTactics,'editable');
@@ -737,10 +764,11 @@ test('shared rooms, permissions, archive, replay identity, concurrency and persi
   const host=token();
   const peers=[token(),token()];
   const quarter=await get(host,'/friends/rooms','POST',{competition:'ucl',roomName:'Two legs',start:'QF',pickSeconds:45,
-    editableTactics:true,aiLegTactics:'locked',draftRange:{from:2004,to:2027}});
+    editableTactics:true,aiLegTactics:'locked',aiTacticsSource:'historical',draftRange:{from:2004,to:2027}});
   const quarterPath='/friends/rooms/'+quarter.roomCode;
   const joins=await Promise.all(peers.map(owner=>get(owner,quarterPath+'/join','POST',{})));
-  assert.ok(joins.every(room=>room.aiLegTactics==='locked'&&room.draftRange.from===2004&&room.draftRange.to===2027));
+  assert.ok(joins.every(room=>room.aiLegTactics==='locked'&&room.aiTacticsSource==='historical'&&
+    room.draftRange.from===2004&&room.draftRange.to===2027));
   const owners=new Map([[quarter.sessionId,host],...joins.map((guest,i)=>[guest.sessionId,peers[i]])]);
   await get(host,quarterPath+'/ready','POST',homeSetup);
   for(const [i,owner] of peers.entries()) {
@@ -987,7 +1015,7 @@ test('a registered league uses the calibrated engine, persists halftime and carr
   assert.deepEqual(await get(owner,path+'/practice','POST',{action:'resume',revision}),practice);
   assert.equal((await get(owner,path)).draftRevision,revision);
   const kickoff=await get(owner,path+'/simulate/start','POST',{revision});
-  assert.equal(kickoff.engineVersion,chemistryVersion);
+  assert.equal(kickoff.engineVersion,tacticsEngineVersion);
   assert.equal(kickoff.simulationPreset,'skillful');
   assert.equal(kickoff.season.name,'Catalog test league');
   assert.equal(kickoff.totalPlannedMatches,8);
@@ -1163,7 +1191,7 @@ test('league Free Mode and room members draft from the selected season and play 
   const listing='/archive/squads?competition=ucl&catalogId=la-liga&playable=true&editionYear=';
   const {items}=await get(owner,listing+2025);
   const {items:[otherEdition]}=await get(owner,listing+2024);
-  const mode={...league,mode:'free'};
+  const mode={...league,mode:'free',aiTacticsSource:'historical'};
   assert.equal((await request(owner,'/sessions','POST',{...mode,freeSquadIds:[otherEdition.squad_id]})).status,400);
   const squad=items.find(s=>s.team_name.includes('Real Madrid'))??items[0];
   const detail=await get(owner,'/archive/squads/'+encodeURIComponent(squad.squad_id));
@@ -1185,9 +1213,11 @@ test('league Free Mode and room members draft from the selected season and play 
   const solo=await get(owner,freePath+'/simulate/start','POST',{revision:free.draftRevision});
   assert.equal(solo.season.editionYear,2025);
   assert.equal(solo.totalPlannedMatches,38);
+  assert.ok(solo.roundMatches.some(match=>match.awayTactics.tacticsSource==='Historical tactics dataset'||
+    match.homeTactics.tacticsSource==='Historical tactics dataset'));
 
   const host=token(), guest=token();
-  const roomInput={...league,roomName:'La Liga friends',pickSeconds:20,password:'local test',difficulty:'from_memory'};
+  const roomInput={...league,roomName:'La Liga friends',pickSeconds:20,password:'local test',difficulty:'from_memory',aiTacticsSource:'historical'};
   assert.equal((await request(host,'/friends/rooms','POST',{...roomInput,start:'FINAL'})).status,400);
   assert.equal((await request(host,'/friends/rooms','POST',{...roomInput,leagueId:'premier-league',leagueEditionYear:1889})).status,400);
   const room=await get(host,'/friends/rooms','POST',roomInput);
@@ -1195,6 +1225,7 @@ test('league Free Mode and room members draft from the selected season and play 
   const member=await get(guest,roomPath+'/join','POST',{password:roomInput.password});
   const paths=[room.sessionId,member.sessionId].map(id=>'/sessions/'+id);
   assert.deepEqual(member.season,room.season);
+  assert.equal(member.aiTacticsSource,'historical');
   assert.equal(member.season.editionYear,2025);
   const ready={ready:true,formation:'4-3-3',style:'balanced',playstyle:'mid_block',revision:0};
   await get(host,roomPath+'/ready','POST',{...ready,teamName:'Home League XI'});
@@ -1242,4 +1273,85 @@ test('league Free Mode and room members draft from the selected season and play 
     assert.equal(result.leagueName,'La Liga');
     assert.equal(result.finalLeaguePosition,final.fullStandingsRows.find(row=>row.squadId===result.stickerId).rank);
   }
+});
+
+test('international cups use their own archives, ranges, campaign formats, replays, and stickers',async t=>{
+  let now=Date.now();
+  const server=createApp({statePath:':memory:',clock:()=>now,recapOptions:{mongoUri:'',redisUrl:''},
+    communityOptions:{mongoUri:'',resendKey:''}});
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  origin='http://127.0.0.1:'+server.address().port;
+  const host=token(),guest=token();
+  const bootstrap=await get(host,'/bootstrap');
+  const range={from:2024,to:2024};
+
+  for(const [competition,editions,teams,matchCount] of [['euro',17,24,51],['copa',48,16,32]]) {
+    assert.equal(bootstrap.competitions.find(item=>item.competition===competition).editionsCount,editions);
+    assert.equal(bootstrap.showcaseLineups[competition].cards.length,11);
+    assert.equal(bootstrap.dailyChallenges[competition].competition,competition);
+    const {items,total}=await get(host,`/archive/squads?competition=${competition}&editionYear=2024`);
+    assert.equal(total,teams);
+    const details=await get(host,'/archive/squads/'+encodeURIComponent(items[0].squad_id));
+    assert.ok(details.cards.length>=11&&details.compatibleFormations.length>0);
+    assert.ok(details.cards.every(card=>card.competition===competition));
+    assert.ok(Object.keys(details.tactics.formation_counts).length>0&&details.tactics.playstyles.length>0);
+    const options={competition,draftRange:range,aiOpponentRange:range,aiTacticsSource:'historical'};
+    assert.equal((await request(host,'/sessions','POST',{...options,draftRange:{from:2024,to:2021}})).status,400);
+    const daily=await get(host,'/sessions','POST',{competition,mode:'daily',aiOpponentRange:range});
+    assert.deepEqual(daily.aiOpponentRange,range);
+    const lineup=await draft(host,(await get(host,'/sessions','POST',options)).sessionId);
+    assert.ok(lineup.slots.every(slot=>slot.card.competition===competition&&slot.card.edition_year===2024));
+    const path='/sessions/'+lineup.sessionId;
+    const practice=await get(host,path+'/practice');
+    assert.equal(practice.opponent.edition,'2024');
+    const kickoff=await get(host,path+'/simulate/start','POST',{revision:lineup.draftRevision});
+    const done=await get(host,path+'/simulate/advance','POST',{action:'skip_to_end',revision:kickoff.revision});
+    assert.equal(done.phase,'completed');
+    const replays=await get(host,path+'/simulate/replays');
+    const fixtures=replays.rounds.flatMap(round=>round.matches);
+    assert.equal(fixtures.length,matchCount);
+    assert.equal(fixtures.filter(match=>match.stageId==='THIRD').length,competition==='copa'?1:0);
+    for(const match of fixtures) {
+      assert.equal(match.pitch.home.lineup.length,11);
+      assert.equal(match.pitch.away.lineup.length,11);
+      assert.ok(match.homeTactics.tacticsSource==='Historical tactics dataset'||match.awayTactics.tacticsSource==='Historical tactics dataset');
+      if(competition==='copa'&&match.stageId!=='FINAL') assert.equal(match.duration,90);
+      if(match.penalties) assert.ok(match.events.some(event=>event.minute>match.duration));
+    }
+    assert.equal((await get(host,path+'/sticker')).competition,competition);
+    assert.ok((await get(host,'/album?competition='+competition)).collectedCount>0);
+    assert.ok(Array.isArray((await get(host,'/scorers?competition='+competition)).items));
+
+    const free=await get(host,'/sessions','POST',{...options,mode:'free',deferFirstDraw:true,
+      formation:details.compatibleFormations[0],freeSquadIds:[details.squad.squad_id]});
+    const selected=await rollTurn(host,'/sessions/'+free.sessionId);
+    assert.equal(selected.currentDraw.squad.squad_id,details.squad.squad_id);
+    const room=await get(host,'/friends/rooms','POST',{...options,roomName:'Continental cup',start:'FINAL',
+      editableTactics:true,aiLegTactics:'editable',pickSeconds:20});
+    const roomPath='/friends/rooms/'+room.roomCode;
+    const joined=await get(guest,roomPath+'/join','POST',{});
+    assert.deepEqual(joined.draftRange,range);
+    assert.deepEqual(joined.aiOpponentRange,range);
+    assert.equal(joined.aiTacticsSource,'historical');
+    const ready={ready:true,formation:'4-3-3',style:'balanced',playstyle:'mid_block',revision:0};
+    await get(host,roomPath+'/ready','POST',{...ready,teamName:'Home XI'});
+    await get(guest,roomPath+'/ready','POST',{...ready,teamName:'Away XI'});
+    await get(host,roomPath+'/start-draft','POST');
+    for(let pick=0;pick<22;pick++) {
+      now+=20_001;
+      await get(host,roomPath);
+    }
+    assert.equal((await get(guest,roomPath)).status,'draft_complete');
+    const hostPath='/sessions/'+room.sessionId;
+    const awayPath='/sessions/'+joined.sessionId;
+    const xi=await get(host,hostPath);
+    assert.equal((await request(guest,awayPath+'/simulate/start','POST',{revision:xi.draftRevision})).status,403);
+    const live=await get(host,hostPath+'/simulate/start','POST',{revision:xi.draftRevision});
+    const watching=await get(guest,awayPath+'/simulate/state');
+    assert.deepEqual(live.roundMatches,watching.roundMatches);
+  }
+  const oldEditions=(await get(host,'/archive/squads?competition=copa')).availableEditions;
+  assert.equal(oldEditions.filter(edition=>edition.edition.startsWith('1959')).length,2);
 });

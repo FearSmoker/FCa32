@@ -1,0 +1,479 @@
+{
+  "scoreSources": [
+    "https://match.uefa.com/v5/matches/{match_id} (score.regular, checked against score.total)",
+    "https://github.com/jfjelstul/worldcup/blob/master/data-csv/goals.csv (regulation periods through 2022)",
+    "https://api.fifa.com/api/v3/timelines/{match_id} (end of regulation, Period 5, Type 8, 2026)"
+  ],
+  "regulation": {
+    "ucl": {
+      "uefa:1421": [1, 1],
+      "uefa:157": [2, 1],
+      "uefa:2007675": [1, 0],
+      "uefa:2007676": [3, 1],
+      "uefa:2007691": [2, 1],
+      "uefa:2007693": [1, 1],
+      "uefa:2011883": [1, 1],
+      "uefa:2014413": [1, 1],
+      "uefa:2014417": [1, 0],
+      "uefa:2015773": [2, 2],
+      "uefa:2015774": [0, 0],
+      "uefa:2015789": [1, 1],
+      "uefa:2019633": [1, 2],
+      "uefa:2026858": [2, 1],
+      "uefa:2027135": [1, 0],
+      "uefa:2029482": [2, 1],
+      "uefa:2034659": [1, 3],
+      "uefa:2034663": [2, 1],
+      "uefa:2039926": [1, 0],
+      "uefa:2039928": [2, 1],
+      "uefa:2040496": [1, 1],
+      "uefa:2044483": [2, 1],
+      "uefa:2044776": [0, 1],
+      "uefa:2044778": [1, 0],
+      "uefa:2044859": [3, 3],
+      "uefa:2047742": [1, 1],
+      "uefa:2047770": [3, 0],
+      "uefa:2048061": [3, 0],
+      "uefa:2458": [0, 0],
+      "uefa:2700": [1, 0],
+      "uefa:300137": [1, 0],
+      "uefa:301604": [1, 1],
+      "uefa:301898": [3, 2],
+      "uefa:301901": [1, 0],
+      "uefa:301913": [1, 1],
+      "uefa:302795": [1, 0],
+      "uefa:3219": [1, 1],
+      "uefa:3231": [0, 0],
+      "uefa:4086": [0, 0],
+      "uefa:4118": [1, 0],
+      "uefa:4373": [0, 0],
+      "uefa:442": [1, 1],
+      "uefa:4493": [1, 0],
+      "uefa:4667": [1, 1],
+      "uefa:50269": [3, 0],
+      "uefa:52534": [1, 1],
+      "uefa:53355": [1, 1],
+      "uefa:54567": [0, 0],
+      "uefa:5863": [0, 0],
+      "uefa:61284": [2, 2],
+      "uefa:62279": [1, 1],
+      "uefa:62285": [2, 0],
+      "uefa:62426": [1, 1],
+      "uefa:6244": [1, 0],
+      "uefa:62801": [1, 1],
+      "uefa:63010": [1, 1],
+      "uefa:63096": [0, 0],
+      "uefa:63160": [3, 1],
+      "uefa:63174": [0, 0],
+      "uefa:63198": [1, 0],
+      "uefa:63202": [3, 2],
+      "uefa:63206": [1, 1],
+      "uefa:63213": [0, 0],
+      "uefa:63252": [4, 1],
+      "uefa:63301": [2, 1],
+      "uefa:63305": [4, 1],
+      "uefa:63321": [2, 0],
+      "uefa:63325": [2, 0],
+      "uefa:63415": [0, 0],
+      "uefa:63445": [1, 1],
+      "uefa:63451": [1, 0],
+      "uefa:63486": [2, 0],
+      "uefa:63627": [1, 0],
+      "uefa:63652": [3, 1],
+      "uefa:63783": [2, 0],
+      "uefa:63799": [1, 0],
+      "uefa:63822": [0, 0],
+      "uefa:63830": [2, 0],
+      "uefa:63873": [2, 1],
+      "uefa:63911": [1, 0],
+      "uefa:63913": [1, 0],
+      "uefa:63917": [1, 1],
+      "uefa:63960": [2, 1],
+      "uefa:63984": [3, 0],
+      "uefa:63987": [0, 0],
+      "uefa:67752": [1, 1],
+      "uefa:68410": [1, 1],
+      "uefa:68428": [1, 1],
+      "uefa:68474": [2, 2],
+      "uefa:68477": [0, 0],
+      "uefa:70974": [1, 1],
+      "uefa:71176": [0, 0],
+      "uefa:79919": [1, 0],
+      "uefa:80605": [1, 1],
+      "uefa:80813": [3, 3],
+      "uefa:85505": [0, 0],
+      "uefa:933": [0, 0],
+      "uefa:986": [1, 1]
+    },
+    "worldcup": {
+      "M-1934-01": [1, 1],
+      "M-1934-12": [1, 1],
+      "M-1934-17": [1, 1],
+      "M-1938-01": [1, 1],
+      "M-1938-02": [2, 2],
+      "M-1938-05": [1, 1],
+      "M-1938-06": [4, 4],
+      "M-1938-07": [0, 0],
+      "M-1938-10": [1, 1],
+      "M-1954-08": [3, 3],
+      "M-1954-10": [1, 1],
+      "M-1954-23": [2, 2],
+      "M-1958-25": [1, 1],
+      "M-1966-32": [2, 2],
+      "M-1970-27": [0, 0],
+      "M-1970-28": [2, 2],
+      "M-1970-30": [1, 1],
+      "M-1978-38": [1, 1],
+      "M-1982-50": [1, 1],
+      "M-1986-38": [2, 2],
+      "M-1986-45": [1, 1],
+      "M-1986-46": [0, 0],
+      "M-1986-48": [1, 1],
+      "M-1986-51": [2, 2],
+      "M-1990-37": [0, 0],
+      "M-1990-41": [0, 0],
+      "M-1990-43": [1, 1],
+      "M-1990-44": [0, 0],
+      "M-1990-45": [0, 0],
+      "M-1990-48": [2, 2],
+      "M-1990-49": [1, 1],
+      "M-1990-50": [1, 1],
+      "M-1994-43": [1, 1],
+      "M-1994-44": [1, 1],
+      "M-1994-48": [1, 1],
+      "M-1994-52": [0, 0],
+      "M-1998-51": [0, 0],
+      "M-1998-56": [2, 2],
+      "M-1998-57": [0, 0],
+      "M-1998-61": [1, 1],
+      "M-2002-51": [1, 1],
+      "M-2002-52": [1, 1],
+      "M-2002-56": [1, 1],
+      "M-2002-59": [0, 0],
+      "M-2002-60": [0, 0],
+      "M-2006-50": [1, 1],
+      "M-2006-54": [0, 0],
+      "M-2006-57": [1, 1],
+      "M-2006-59": [0, 0],
+      "M-2006-61": [0, 0],
+      "M-2006-64": [1, 1],
+      "M-2010-50": [1, 1],
+      "M-2010-55": [0, 0],
+      "M-2010-58": [1, 1],
+      "M-2010-64": [0, 0],
+      "M-2014-49": [1, 1],
+      "M-2014-52": [1, 1],
+      "M-2014-54": [0, 0],
+      "M-2014-55": [0, 0],
+      "M-2014-56": [0, 0],
+      "M-2014-60": [0, 0],
+      "M-2014-62": [0, 0],
+      "M-2014-64": [0, 0],
+      "M-2018-51": [1, 1],
+      "M-2018-52": [1, 1],
+      "M-2018-56": [1, 1],
+      "M-2018-60": [1, 1],
+      "M-2018-62": [1, 1],
+      "M-2022-53": [1, 1],
+      "M-2022-55": [0, 0],
+      "M-2022-57": [0, 0],
+      "M-2022-58": [2, 2],
+      "M-2022-64": [2, 2],
+      "fifa:400021513": [1, 1],
+      "fifa:400021515": [1, 1],
+      "fifa:400021521": [1, 1],
+      "fifa:400021522": [1, 1],
+      "fifa:400021525": [2, 2],
+      "fifa:400021535": [0, 0],
+      "fifa:400021537": [1, 1],
+      "fifa:400021539": [1, 1],
+      "fifa:400021543": [0, 0]
+    }
+  },
+  "neutralFixtures": {
+    "matches": ["uefa:2029470", "uefa:2029474", "uefa:2029475", "uefa:2029480", "uefa:2029485", "uefa:2029487", "uefa:2029493"],
+    "source": "https://editorial.uefa.com/resources/026d-1325581f496a-a68ffd529182-1000/uefadirect194e_-q2_2021.pdf#page=41"
+  },
+  "tactics": [
+    {
+      "competition": "ucl",
+      "teams": ["uefa:50138"],
+      "editions": [1964, 1965, 1966, 1967],
+      "style": "catenaccio",
+      "formation": "1-3-3-3",
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/0253-0d7ff54821f7-e2055930d1e0-1000--the-greatest-teams-of-all-time-inter-1962-67/",
+        "https://www.uefa.com/uefachampionsleague/news/021d-0f8a83285602-0f71bfeb5c71-1000--united-as-one-stein-and-herrera/"
+      ]
+    },
+    {
+      "competition": "ucl",
+      "teams": [
+        "uefa:50080"
+      ],
+      "editions": [
+        2009,
+        2010,
+        2011,
+        2012,
+        2013
+      ],
+      "style": "tiki_taka",
+      "formation": "4-3-3",
+      "sources": [
+        "https://www.thefa.com/bootroom/resources/coaching/how-spain-and-barcelona-play",
+        "https://www.uefa.com/uefachampionsleague/news/0253-0d7ff5460779-90f1672a7e36-1000--the-greatest-teams-of-all-time-barcelona-2008-12/",
+        "https://www.uefa.com/MultimediaFiles/Download/TechnicalReport/competitions/UCL/01/99/10/79/1991079_DOWNLOAD.pdf#page=29"
+      ]
+    },
+    {
+      "competition": "ucl",
+      "teams": ["uefa:50037"],
+      "editions": [2014, 2015, 2016],
+      "style": "tiki_taka",
+      "formation": "4-3-3",
+      "sources": [
+        "https://www.uefa.com/MultimediaFiles/Download/uefaorg/General/02/16/11/83/2161183_DOWNLOAD.pdf#page=15",
+        "https://www.uefa.com/MultimediaFiles/Download/uefaorg/General/02/27/33/33/2273333_DOWNLOAD.pdf#page=28",
+        "https://www.uefa.com/MultimediaFiles/Download/uefaorg/General/02/40/05/13/2400513_DOWNLOAD.pdf#page=26"
+      ]
+    },
+    {
+      "competition": "ucl",
+      "teams": ["uefa:50136"],
+      "editions": [2017, 2018],
+      "style": "tiki_taka",
+      "formation": "4-3-3",
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/match/2019614--real-madrid-vs-napoli/events/",
+        "https://es.uefa.com/MultimediaFiles/Download/uefaorg/General/02/49/98/04/2499804_DOWNLOAD.pdf#page=39",
+        "https://www.uefa.com/MultimediaFiles/Download/Publications/uefaorg/General/02/56/86/48/2568648_DOWNLOAD.pdf#page=40"
+      ]
+    },
+    {
+      "competition": "ucl",
+      "teams": [
+        "uefa:50058"
+      ],
+      "editions": [1989, 1990],
+      "style": "high_line",
+      "formation": "4-4-2",
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/0253-0d7ff547ca01-af062fb1225f-1000%E2%80%93the-greatest-teams-of-all-time-ac-milan-1988-90/"
+      ]
+    },
+    {
+      "competition": "ucl",
+      "teams": [
+        "uefa:50080"
+      ],
+      "editions": [
+        2025
+      ],
+      "style": "high_line",
+      "formation": "4-2-3-1",
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/0297-1d4360946499-865db562fd8a-1000--meet-the-champions-league-quarter-finalists/"
+      ]
+    },
+    {
+      "competition": "ucl",
+      "teams": [
+        "uefa:7889"
+      ],
+      "editions": [
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023
+      ],
+      "style": "gegenpress",
+      "formation": "4-3-3",
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/0244-0e98b0307390-54140bfe06ed-1000--champions-league-semi-finals-liverpool-scouting/",
+        "https://es.uefa.com/MultimediaFiles/Download/Publications/uefaorg/General/02/61/96/22/2619622_DOWNLOAD.pdf#page=27",
+        "https://www.uefa.com/uefaeuropaleague/news/022c-0e94266ee22f-3a8d14b262c8-1000--jurgen-klopp-exclusive-i-like-the-spectacular/",
+        "https://www.uefa.com/uefachampionsleague/news/0267-11c434ae108b-8f82ca53dee4-1000--liverpool-2-0-leipzig-agg-4-0-liverpool-finish-job/",
+        "https://de.uefa.com/uefachampionsleague/news/0274-14dc6e87564d-77ad23fb15b4-1000--in-the-zone-benfica-gegen-liverpool-in-der-analyse/",
+        "https://www.uefa.com/uefachampionsleague/news/027e-176463173e12-9b66a02e6e88-1000--in-the-zone-madrid-master-redirection/"
+      ]
+    },
+    {
+      "competition": "ucl",
+      "teams": [
+        "uefa:52758"
+      ],
+      "editions": [2012, 2013, 2014, 2015],
+      "style": "gegenpress",
+      "formation": "4-2-3-1",
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/0244-0e98b0307390-54140bfe06ed-1000--champions-league-semi-finals-liverpool-scouting/",
+        "https://www.uefa.com/uefaeuropaleague/news/022b-0e93c2bae79b-6062b6557e33-1000--how-jurgen-klopp-worked-wonders-at-dortmund/"
+      ]
+    },
+    {
+      "competition": "ucl",
+      "teams": ["uefa:50037"],
+      "editions": [2020],
+      "matches": ["uefa:2027075", "uefa:2027099", "uefa:2027107", "uefa:2027126", "uefa:2027132", "uefa:2030146", "uefa:2030149", "uefa:2030150"],
+      "style": "gegenpress",
+      "formation": "4-2-3-1",
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/025f-0fcf3ba94134-cf89778a9e45-1000--bayern-s-season-so-far/",
+        "https://editorial.uefa.com/resources/0266-1196dac3f63c-ad11f9e65d34-1000/technician_eng.pdf#page=20"
+      ]
+    },
+    {
+      "competition": "ucl",
+      "teams": ["uefa:2603790"],
+      "editions": [2020, 2021],
+      "style": "gegenpress",
+      "formation": "3-4-2-1",
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/0260-10252a8e8911-f9a7f55c34ea-1000--champions-league-semi-finalists-talking-tactics-season-recap/",
+        "https://www.uefa.com/uefachampionsleague/news/0266-1194cdc1741b-588c0279e105-1000--leipzig-vs-liverpool-sit-in-as-julian-nagelsmann-and-jurgen-klopp-talk-football/"
+      ]
+    },
+    {
+      "competition": "ucl",
+      "teams": ["uefa:52747"],
+      "editions": [2025],
+      "style": "gegenpress",
+      "formation": "4-3-3",
+      "sources": [
+        "https://uefatechnicalreports.com/pdf-ucl-2025-technical-report",
+        "https://www.uefa.com/uefachampionsleague/news/029a-1de9d126962d-87e708b9adaf-1000--in-the-zone-how-paris-pressing-and/"
+      ]
+    },
+    {
+      "competition": "ucl",
+      "teams": [
+        "uefa:50124"
+      ],
+      "editions": [2014, 2016],
+      "style": "low_block",
+      "formation": "4-4-2",
+      "sources": [
+        "https://www.uefa.com/MultimediaFiles/Download/uefaorg/General/02/13/86/55/2138655_DOWNLOAD.pdf#page=30",
+        "https://www.uefa.com/MultimediaFiles/Download/uefaorg/General/02/40/05/13/2400513_DOWNLOAD.pdf#page=30"
+      ]
+    },
+    {
+      "competition": "ucl",
+      "teams": [
+        "uefa:50138"
+      ],
+      "editions": [
+        2010
+      ],
+      "style": "low_block",
+      "formation": "4-2-3-1",
+      "sources": [
+        "https://www.uefa.com/MultimediaFiles/Download/TechnicalReport/competitions/UCL/01/54/80/62/1548062_DOWNLOAD.pdf#page=22"
+      ]
+    },
+    {
+      "competition": "ucl",
+      "teams": [
+        "uefa:52919"
+      ],
+      "editions": [2022, 2023],
+      "style": "inverted_full_backs",
+      "formation": "4-3-3",
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/0278-15f13230f46c-f5746795e8f3-1000--uefa-champions-league-technical-report-five-at-the-back-and-the/",
+        "https://www.uefa.com/uefachampionsleague/news/0282-1839121e5648-4e3e6286e1b8-1000--tactical-talking-points/"
+      ]
+    },
+    {
+      "competition": "ucl",
+      "teams": [
+        "uefa:50037"
+      ],
+      "editions": [
+        2023
+      ],
+      "style": "wing_play",
+      "formation": "4-2-3-1",
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/0282-1839121e5648-4e3e6286e1b8-1000--tactical-talking-points/"
+      ]
+    },
+    {
+      "competition": "ucl",
+      "teams": [
+        "uefa:50143"
+      ],
+      "editions": [
+        1971,
+        1972,
+        1973
+      ],
+      "style": "total_football",
+      "formation": "4-3-3",
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/0253-0d7ff54908f6-5927d0a16600-1000%E2%80%93the-greatest-teams-of-all-time-ajax-1971-73/"
+      ]
+    },
+    {
+      "competition": "worldcup",
+      "teams": [
+        "wc:T-03",
+        "wc:T-18",
+        "wc:T-30",
+        "wc:T-47"
+      ],
+      "editions": [
+        2022
+      ],
+      "style": "mid_block",
+      "sources": [
+        "https://www.fifatrainingcentre.com/en/fwc2022/technical-and-tactical-analysis/technical-tactical-overview.php",
+        "https://www.fifatrainingcentre.com/en/fwc2022/technical-and-tactical-analysis/controlling-the-game-without-the-ball--the-mid-block-and-compactness.php"
+      ]
+    },
+    {
+      "competition": "worldcup",
+      "teams": [
+        "wc:T-73"
+      ],
+      "editions": [
+        2010
+      ],
+      "style": "tiki_taka",
+      "formation": "4-2-3-1",
+      "sources": [
+        "https://www.thefa.com/bootroom/resources/coaching/how-spain-and-barcelona-play"
+      ]
+    },
+    {
+      "competition": "worldcup",
+      "teams": [
+        "wc:T-48"
+      ],
+      "editions": [1974, 1978],
+      "style": "total_football",
+      "formation": "4-3-3",
+      "sources": [
+        "https://inside.fifa.com/news/the-watchmaker-behind-the-clockwork-oranje",
+        "https://inside.fifa.com/organisation/news/a-tribute-to-johan-neeskens-1951-2024"
+      ]
+    },
+    {
+      "competition": "worldcup",
+      "teams": [
+        "wc:T-09"
+      ],
+      "editions": [
+        1970
+      ],
+      "style": "fluid_attacking",
+      "formation": "4-2-4",
+      "sources": [
+        "https://www.fifa.com/pt/tournaments/mens/worldcup/articles/copa-mundo-1970-jairzinho-brasil-uruguai"
+      ]
+    }
+  ]
+}

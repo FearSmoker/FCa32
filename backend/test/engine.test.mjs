@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Archive } from '../src/db/catalog.mjs';
 import { loadLeagues } from '../src/db/leagues.mjs';
-import { createTournament, leagueSchedule, roomCapacity, validStart } from '../src/game/tournament.mjs';
+import { createLeague, createTournament, leagueSchedule, roomCapacity, validStart } from '../src/game/tournament.mjs';
 import { opponents, rng, simulateMatch, telemetry } from '../src/game/simulation.mjs';
-import { chemistryMeter, lineupChemistry, pairChemistry, teamChemistry, teamRatings } from '../src/game/engine/football-engine.mjs';
-import { engineCard, engineConfig, engineTeam, formations, prepareHistories } from '../src/game/engine/adapter.mjs';
+import { attributeFitVersion, cupReplayCalibrationVersion, expandedTacticsVersion, gegenpressRebalanceVersion, tacticsEngineVersion, uclPlaystyleCalibrationVersion, FORMATION_LIST, PLAYSTYLES, PLAYSTYLE_LIST, chemistryMeter, expectedGoals, lineupChemistry, pairChemistry, shapeMatch, styleEdge, styleFitParts,
+  teamChemistry, teamRatings } from '../src/game/engine/football-engine.mjs';
+import { appPlaystyle, engineCard, engineConfig, engineTeam, formations, prepareHistories } from '../src/game/engine/adapter.mjs';
+import { historicalTacticsLookup, originalAiTactics, OriginalTacticsUnavailable } from '../src/game/engine/historical-ai-tactics.mjs';
 import { FORMATIONS } from '../../frontend/src/config/brand.ts';
 import { calculateChemistry } from '../../frontend/src/config/chemistry.ts';
 import { describeDraftChemistry } from '../../frontend/src/config/chemistryDisplay.ts';
@@ -18,6 +20,157 @@ test('formations contain eleven distinct slots and one keeper',()=>{
     assert.equal(f.slots.filter(s=>s.line==='GK').length,1);
   }
 });
+
+test('historical cup calibration applies to new Realistic campaigns and preserves earlier replays',()=>{
+  for(const competition of ['ucl','worldCup']) {
+    const current=engineConfig(competition);
+    const earlier=engineConfig(competition,'realistic',undefined,undefined,expandedTacticsVersion);
+    assert.ok(current.competition.goals>earlier.competition.goals);
+    assert.equal(current.formations,earlier.formations);
+    assert.equal(Object.keys(earlier.formations).length,29);
+    for(const preset of ['skillful','arcade','mastermind'])
+      assert.deepEqual(engineConfig(competition,preset,undefined,undefined,uclPlaystyleCalibrationVersion),
+        engineConfig(competition,preset,undefined,undefined,expandedTacticsVersion));
+  }
+  for(const competition of ['premierLeague','archiveLeague','euro','copaAmerica'])
+    assert.deepEqual(engineConfig(competition,'realistic',undefined,2026,uclPlaystyleCalibrationVersion),
+      engineConfig(competition,'realistic',undefined,2026,expandedTacticsVersion));
+});
+
+test('UCL Gegenpressing rewards fit while direct counters can still bypass it',()=>{
+  const cfg=engineConfig('ucl');
+  const earlier=engineConfig('ucl','realistic',undefined,undefined,cupReplayCalibrationVersion);
+  const ratings={attack:83,midfield:83,defence:83};
+  const side=(playstyle,styleFit)=>({
+    team:{playstyle,mindset:PLAYSTYLES[playstyle].mindset},ratings:{...ratings,styleFit},
+  });
+  const balanced=side('adaptiveMidBlock',0.5), direct=side('longBallCounter',0.5);
+  const fitPress=side('gegenpress',0.9), weakPress=side('gegenpress',0.1);
+  const base=expectedGoals(balanced,fitPress,{cfg:earlier});
+  const wellDrilled=expectedGoals(balanced,fitPress,{cfg});
+  assert.ok(wellDrilled<expectedGoals(balanced,weakPress,{cfg}));
+  assert.ok(wellDrilled>base*0.65);
+  const protection=(opponent)=>expectedGoals(opponent,fitPress,{cfg})/expectedGoals(opponent,fitPress,{cfg:earlier});
+  assert.ok(protection(direct)>protection(balanced));
+  assert.equal(expectedGoals(side('tikiTaka',0.75),balanced,{cfg}),
+    expectedGoals(side('tikiTaka',0.75),balanced,{cfg:earlier}));
+  assert.deepEqual(engineConfig('worldCup','realistic',undefined,undefined,uclPlaystyleCalibrationVersion),
+    engineConfig('worldCup','realistic',undefined,undefined,cupReplayCalibrationVersion));
+});
+
+test('the Gegenpressing rebalance applies only to new Realistic UCL campaigns',()=>{
+  const configAt = (version, competition, preset) => engineConfig(competition,preset,undefined,undefined,version);
+  const previous = configAt(attributeFitVersion,'ucl');
+  const current = configAt(gegenpressRebalanceVersion,'ucl');
+  const { gegenpress: oldPress, ...oldStyles } = previous.playstyleCalibration;
+  const { gegenpress: newPress, ...newStyles } = current.playstyleCalibration;
+  assert.equal(oldPress.attackRateWhenDominant,0.71);
+  assert.equal(oldPress.tempoWhenLevel,1.83);
+  assert.ok(newPress.attackRateWhenDominant<oldPress.attackRateWhenDominant);
+  assert.ok(newPress.tempoWhenLevel>oldPress.tempoWhenLevel);
+  assert.deepEqual(newStyles,oldStyles);
+  assert.deepEqual(configAt(gegenpressRebalanceVersion,'worldCup'),configAt(attributeFitVersion,'worldCup'));
+  assert.deepEqual(configAt(gegenpressRebalanceVersion,'ucl','skillful'),configAt(attributeFitVersion,'ucl','skillful'));
+});
+
+test('style fit rewards the right attributes in the assigned positions at the same OVR',()=>{
+  const cfg = engineConfig('ucl');
+  const prior = engineConfig('ucl','realistic',undefined,undefined,uclPlaystyleCalibrationVersion);
+  function team(formation,playstyle) {
+    const players=cfg.formations[formation].map(({pos},i)=>({id:String(i),pid:String(i),ovr:82,pos:[pos]}));
+    return {formation,players,playstyle,mindset:PLAYSTYLES[playstyle].mindset};
+  }
+  function fit(xi,positions,attributes) {
+    const players=xi.players.map((player,i)=>positions.includes(cfg.formations[xi.formation][i].pos)
+      ? {...player,...attributes} : player);
+    return styleFitParts({...xi,players},cfg);
+  }
+  const counter=team('4-4-2','longBallCounter');
+  assert.ok(fit(counter,['ST'],{pace:97}).total>fit(counter,['ST'],{pace:71}).total);
+  assert.equal(fit(counter,['CB'],{pace:97}).attributes,0);
+  const possession=team('4-3-3','tikiTaka');
+  assert.ok(fit(possession,['CM','CDM','CAM'],{passing:96}).total>fit(possession,['CM','CDM','CAM'],{passing:70}).total);
+  assert.equal(fit(possession,['CB'],{passing:96}).attributes,0);
+  for(const [formation,positions] of [['4-3-3',['ST']],['4-6-0',['CAM']]]) {
+    const falseNine=team(formation,'falseNineBuildUp');
+    assert.ok(fit(falseNine,positions,{passing:95,dribbling:95}).total>fit(falseNine,positions,{passing:65,dribbling:65}).total);
+  }
+  assert.equal(styleFitParts(possession,cfg).total,styleFitParts(possession,prior).total);
+});
+
+test('every formation and playstyle rates and produces bounded, reciprocal tactical matchups',()=>{
+  const cfg=engineConfig('ucl');
+  assert.equal(FORMATION_LIST.length,29);
+  assert.equal(PLAYSTYLE_LIST.length,38);
+  for(const formation of FORMATION_LIST) {
+    const players=cfg.formations[formation].map(({pos},i)=>({id:String(i),pid:String(i),name:'Player '+i,ovr:84,pos:[pos]}));
+    const balanced={formation,players,mindset:'balanced',playstyle:'adaptiveMidBlock'};
+    const opponent={team:balanced,ratings:teamRatings(balanced,'ucl',{cfg})};
+    for(const playstyle of PLAYSTYLE_LIST) {
+      const team={...balanced,playstyle,mindset:PLAYSTYLES[playstyle].mindset};
+      const ratings=teamRatings(team,'ucl',{cfg});
+      assert.ok(Number.isFinite(ratings.overall));
+      const xg=expectedGoals({team,ratings},opponent,{cfg});
+      assert.ok(xg>.3&&xg<3,`${formation}/${playstyle}: ${xg}`);
+    }
+  }
+  for(const playstyle of PLAYSTYLE_LIST) {
+    const {good,poor}=PLAYSTYLES[playstyle].formations;
+    const formation=good[0];
+    const squad = value => ({formation,playstyle,mindset:PLAYSTYLES[playstyle].mindset,
+      players:cfg.formations[formation].map(({pos},i)=>({pid:String(i),ovr:82,pos:[pos],
+        pace:value,passing:value,shooting:value,dribbling:value,defending:value,physicality:value}))});
+    const strong=styleFitParts(squad(90),cfg), weak=styleFitParts(squad(60),cfg);
+    assert.ok(strong.attributes>weak.attributes,playstyle);
+    assert.ok(strong.attributes>0 && weak.attributes<0,playstyle);
+    assert.ok(shapeMatch(formation,playstyle,cfg)>0 && shapeMatch(poor[0],playstyle,cfg)<0,playstyle);
+  }
+  for(const first of PLAYSTYLE_LIST) for(const second of PLAYSTYLE_LIST) {
+    const edge=styleEdge(first,second);
+    assert.ok(Math.abs(edge)<=1&&edge+styleEdge(second,first)===0);
+  }
+  assert.ok(styleEdge('directLongBall','highPressing')>.4);
+  assert.ok(styleEdge('highPressing','shortBuildUp')>.25);
+  assert.ok(styleEdge('fluidAttacking','manMarkingSystem')>.15);
+  assert.ok(styleEdge('wingPlay','pragmaticDefense')>.2);
+  const legacy=engineConfig('ucl','realistic',undefined,undefined,4);
+  assert.equal(Object.keys(legacy.formations).length,15);
+  const strikerWidth=shape=>Math.abs(shape.filter(slot=>slot.pos==='ST').at(0).x-shape.filter(slot=>slot.pos==='ST').at(1).x);
+  for(const id of ['4-2-2-2','4-3-1-2']) assert.ok(strikerWidth(cfg.formations[id])<strikerWidth(legacy.formations[id]));
+});
+
+test('formation cover and opposing specialists affect expected goals in the new tactics engine',()=>{
+  const cfg=engineConfig('ucl');
+  const prior=engineConfig('ucl','realistic',undefined,undefined,gegenpressRebalanceVersion);
+  assert.ok(shapeMatch('5-4-1','shortBuildUp',cfg)<shapeMatch('5-4-1','shortBuildUp',prior));
+  assert.ok(shapeMatch('4-3-1-2','shortBuildUp',cfg)>shapeMatch('4-3-1-2','shortBuildUp',prior));
+
+  function side(playstyle,positions,attributes) {
+    const formation='4-3-3';
+    const players=cfg.formations[formation].map(({pos},i)=>({pid:String(i),ovr:83,pos:[pos],
+      ...(positions.includes(pos) ? attributes : {})}));
+    return {formation,playstyle,mindset:PLAYSTYLES[playstyle].mindset,players};
+  }
+  const neutralRatings={attack:83,midfield:83,defence:83,styleFit:.5};
+  const opponent = team => ({team,ratings:{...neutralRatings,execution:teamRatings(team,'ucl',{cfg}).execution}});
+  const tiki = passing => side('tikiTaka',['CDM','CM','CAM'],{passing,dribbling:passing});
+  const wings = pace => side('wingPlay',['LW','RW'],{pace,dribbling:pace});
+  const counters = shooting => side('longBallCounter',['ST'],{pace:96,shooting});
+  const press = physicality => side('gegenpress',['LW','RW','ST','CM','CDM','CAM'],{pace:92,physicality});
+  const xg = (a,b,config=cfg) => expectedGoals(opponent(a),opponent(b),{cfg:config});
+  assert.ok(xg(tiki(95),wings(90))>xg(tiki(65),wings(90)));
+  assert.ok(xg(wings(95),tiki(90))>xg(wings(65),tiki(90)));
+  assert.ok(xg(press(95),tiki(90))>xg(press(65),tiki(90)));
+  assert.ok(xg(press(90),tiki(95))<xg(press(90),tiki(65)));
+  assert.ok(xg(counters(95),press(90))>xg(counters(65),press(90)));
+  assert.equal(xg(wings(95),tiki(90),prior),xg(wings(65),tiki(90),prior));
+  assert.ok(Object.values(teamRatings(press(95),'ucl',{cfg}).execution).every(value=>Math.abs(value)<=1));
+
+  const specialist=wings(98);
+  const misplaced={...specialist,players:specialist.players.map(card=>card.pos[0]==='LW' ? {...card,pos:['CB']} : card)};
+  assert.ok(styleFitParts(specialist,cfg).attributes>styleFitParts(misplaced,cfg).attributes);
+});
+
 test('league calendar has eight opponents, four homes and two opponents from each pot',()=>{
   const teams=Array.from({length:36},(_,i)=>({id:i,pot:Math.floor(i/9),country:'country-'+i}));
   for(let n=0;n<16;n++) {
@@ -80,7 +233,7 @@ test('AI tactics follow the two-leg policy by team, with single matches unaffect
   const ucl=new Archive('ucl'), worldcup=new Archive('worldcup');
   try {
     const run=(archive,start,policy)=>createTournament(archive,[],start,'ai-leg-policy',
-      'realistic',undefined,undefined,policy);
+      'realistic',undefined,10,policy);
     const plans=match=>Object.fromEntries(['home','away'].map(side=>[match[side+'Id'],{
       ...match[side+'Tactics'],mindset:match.pitch[side].mindset,playstyle:match.metrics[side].playstyle,
     }]).sort(([a],[b])=>a.localeCompare(b)));
@@ -103,6 +256,122 @@ test('AI tactics follow the two-leg policy by team, with single matches unaffect
   } finally {
     ucl.db.close();
     worldcup.db.close();
+  }
+});
+
+test('AI range constrains every cup or league opponent, including current seasons and smaller brackets',()=>{
+  const ucl=new Archive('ucl'),worldcup=new Archive('worldcup');
+  const league=loadLeagues(ucl).get('bundesliga');
+  try {
+    const [wcHuman]=opponents(worldcup,1,new Set(),rng('worldcup manager'));
+    const tiny=createTournament(worldcup,[wcHuman],'full','early edition',undefined,undefined,undefined,undefined,{from:1930,to:1930});
+    assert.equal(tiny.start,'QF');
+    assert.equal(tiny.requestedStart,'full');
+    assert.equal(tiny.teams.length,8);
+    assert.ok(tiny.teams.filter(team=>team.id!==wcHuman.id).every(team=>worldcup.byId.get(team.id).edition_year===1930));
+    const [clubHuman]=opponents(ucl,1,new Set(),rng('club manager'));
+    for(const range of [{from:1975,to:1979},{from:2027,to:2027}]) {
+      const cup=createTournament(ucl,[clubHuman],'QF','club opponents',undefined,undefined,undefined,'locked',range);
+      assert.equal(cup.start,'QF');
+      assert.equal(new Set(cup.teams.map(team=>team.clubId)).size,8);
+      assert.ok(cup.teams.filter(team=>team.id!==clubHuman.id).every(team=>{
+        const year=ucl.byId.get(team.id).edition_year;
+        return year>=range.from&&year<=range.to;
+      }));
+    }
+    const [leagueHuman]=opponents(league.archive,1,new Set(),rng('league manager'));
+    const season=createLeague({...league,...league.editions.get(2027)},leagueHuman,'league opponents','realistic',
+      undefined,undefined,undefined,{from:2005,to:2005});
+    assert.equal(season.teams.length,18);
+    assert.equal(season.rounds.length,34);
+    assert.ok(season.teams.filter(team=>team.id!==leagueHuman.id).every(team=>league.archive.byId.get(team.id).edition_year===2005));
+  } finally {
+    for(const archive of [ucl,worldcup,league.archive]) archive.db.close();
+  }
+});
+
+test('domestic historical tactics prefer league records and allow an exact squad UCL fallback',()=>{
+  const lookup=historicalTacticsLookup({
+    profiles:[[['4-3-3'],['wing_play']],[['4-4-2'],['long_ball_counter']]],
+    squads:{'league/2027/club-a':0,'ucl/2027/club-a':1},
+    leagueFallbacks:{'league/2027/club-a':1,'league/2027/club-b':1},
+  });
+  assert.deepEqual(lookup('league/2027/club-a'),{formations:['4-3-3'],playstyles:['wingPlay']});
+  assert.deepEqual(lookup('league/2027/club-b'),{formations:['4-4-2'],playstyles:['longBallCounter'],leagueFallback:true});
+  assert.equal(lookup('league/2027/club-b',false),undefined);
+  assert.equal(lookup('league/2026/club-b'),undefined);
+  assert.deepEqual(lookup('ucl/2027/club-a'),{formations:['4-4-2'],playstyles:['longBallCounter']});
+});
+
+test('historical AI uses exact squad profiles and preserves locked plans across cup and league rematches',()=>{
+  const ucl=new Archive('ucl'), worldcup=new Archive('worldcup');
+  const leagues=loadLeagues(ucl);
+  const archives=[...new Set([ucl,worldcup,...Array.from(leagues.values(),league=>league.archive)])];
+  prepareHistories(archives);
+  try {
+    assert.deepEqual(originalAiTactics('ucl/2027/uefa:50051').formations,['4-2-3-1','4-4-2']);
+    assert.deepEqual(originalAiTactics('la-liga/2027/tm:418').formations,['4-2-3-1','4-3-3']);
+    assert.ok(originalAiTactics('worldcup/1998/wc:T-87'));
+    const plans=(campaign,{historical=true,locked=true}={})=>{
+      const first=new Map();
+      let rematches=0, changes=0;
+      for(const match of campaign.rounds.flatMap(round=>round.matches)) for(const side of ['home','away']) {
+        const id=match[side+'Id'];
+        if(id==='manager') continue;
+        const {formation,tacticsSource}=match[side+'Tactics'];
+        const playstyle=match.metrics[side].playstyle;
+        if(historical) {
+          const profile=originalAiTactics(id);
+          assert.ok(profile?.formations.includes(formation),id+' '+formation);
+          assert.ok(profile.playstyles.some(style=>appPlaystyle[style]===playstyle),id+' '+playstyle);
+          assert.equal(tacticsSource,profile.leagueFallback?'Historical UCL tactics fallback':'Historical tactics dataset');
+        }
+        const key=JSON.stringify([id,match[side==='home'?'awayId':'homeId']]);
+        const plan=[formation,playstyle,match.pitch[side].mindset];
+        if(first.has(key)) {
+          rematches++;
+          if(locked) assert.deepEqual(plan,first.get(key),key);
+          else changes+=Number(JSON.stringify(first.get(key))!==JSON.stringify(plan));
+        } else first.set(key,plan);
+      }
+      return {rematches,changes};
+    };
+    for(const archive of [ucl,worldcup]) {
+      const world=archive===worldcup;
+      const coverage=world?archive.squads.filter(squad=>squad.stage_reached!=='qualifying'):[];
+      assert.ok(coverage.every(squad=>originalAiTactics(squad.squad_id)));
+      const start=world?'full':'QF';
+      const range=world?undefined:{from:2026,to:2026};
+      const seed=world?'historical worldcup rematch 5':'historical AI test';
+      const run=policy=>createTournament(archive,[],start,seed,'realistic',undefined,
+        tacticsEngineVersion,policy,range,'historical');
+      const frozen=run('locked');
+      const counts=plans(frozen);
+      assert.ok(counts.rematches>0,archive.code+' repeated opponent');
+      assert.deepEqual(frozen,run('locked'));
+      const flexible=plans(run('editable'),{locked:false});
+      if(!world) assert.ok(flexible.changes>0);
+    }
+    const league=leagues.get('premier-league');
+    const season={...league,...league.editions.get(2026)};
+    const [base]=opponents(league.archive,1,new Set(),rng('league manager'),season.pool);
+    const human={...base,id:'manager',isAi:false,canAdapt:false};
+    const run=(policy,source,planAt)=>createLeague(season,[human],'historical league test','realistic',undefined,
+      planAt,tacticsEngineVersion,undefined,policy,source);
+    const frozen=run('locked','historical');
+    assert.equal(frozen.rounds.length,38);
+    assert.ok(plans(frozen).rematches>350);
+    const edited=run('locked','historical',(id,round)=>id==='manager'&&round>=10 ? {mindset:'attacking',playstyle:'tikiTaka'} : undefined);
+    assert.deepEqual(edited.rounds.slice(0,10),frozen.rounds.slice(0,10));
+    assert.ok(plans(edited).rematches>350);
+    assert.ok(plans(run('editable','historical'),{locked:false}).changes>0);
+    assert.ok(plans(run('locked'),{historical:false}).rematches>350);
+    assert.ok(plans(run('editable'),{historical:false,locked:false}).changes>0);
+    const missing=leagues.get('bundesliga');
+    assert.throws(()=>createLeague({...missing,...missing.editions.get(2027)},[],'missing records','realistic',undefined,
+      undefined,tacticsEngineVersion,undefined,'locked','historical'),OriginalTacticsUnavailable);
+  } finally {
+    for(const archive of archives) archive.db.close();
   }
 });
 
@@ -357,6 +626,27 @@ test('draft chemistry display adds distinct partial links without replacing team
   assert.deepEqual(chemistryBreakdown.partialPairs,{nationAndClub:1,nation:2,club:1});
   assert.equal(Number((chemistryBreakdown.base+chemistryBreakdown.squadBonus+chemistryBreakdown.partialBonus).toFixed(1)),result.score);
   assert.equal(describeDraftChemistry(slots,[],result,card=>card.player_id.slice(8)).activeEdges.at(-1).tier,'career');
+});
+
+test('opposing Bundesliga teams do not link Nico Schlotterbeck and Kevin De Bruyne',()=>{
+  const worldcup=new Archive('worldcup'),ucl=new Archive('ucl');
+  const leagues=loadLeagues(ucl);
+  const archives=[...new Set([worldcup,ucl,...[...leagues.values()].map(league=>league.archive)])];
+  try {
+    prepareHistories(archives);
+    const [nico,kevin]=['Germany','Belgium'].map((name,index)=>worldcup.roster(worldcup.squads.find(
+      squad=>squad.team_name===name&&squad.edition_year===2022)).find(card=>
+      card.player_name===['Nico Schlotterbeck','Kevin De Bruyne'][index]));
+    const history=engineCard(worldcup,nico).squadHistory;
+    assert.ok(history.some(squad=>squad.squadId==='bundesliga/2019/tm:60'));
+    assert.ok(history.every(squad=>!['bundesliga/2019/tm:86','bundesliga/2019/tm:23826'].includes(squad.squadId)));
+    const slots=FORMATIONS['4-3-3'].slots.map((slot,index)=>({...slot,card:index<2?[nico,kevin][index]:null}));
+    const result=telemetry(worldcup,slots);
+    assert.equal(result.chemistryScore,20);
+    assert.deepEqual(result.activeEdges,[]);
+  } finally {
+    for(const archive of archives) archive.db.close();
+  }
 });
 
 test('catalog chemistry distinguishes champions, early exits and in-progress seasons',()=>{

@@ -3,10 +3,10 @@
  * Aligned directly with UCL_Player_Dataset.sqlite & WorldCup_Player_Dataset.sqlite (schema_version 1.1)
  */
 
-import type { AiLegTactics, DraftEditionRange } from '../config/draftOptions';
+import type { AiLegTactics, AiTacticsSource, DraftEditionRange } from '../config/draftOptions';
 import type { ChemistryBreakdown, PartialChemistryKind } from '../config/chemistry';
 
-export type CompetitionCode = 'ucl' | 'worldcup';
+export type CompetitionCode = 'ucl' | 'worldcup' | 'euro' | 'copa';
 export type CompetitionTab = CompetitionCode | 'leagues';
 export type LeagueChoice = { id: string; editionYear?: number };
 export type DomesticLeagueId = 'premier-league' | 'la-liga' | 'ligue-1' | 'bundesliga' | 'serie-a';
@@ -27,6 +27,7 @@ export type PitchSlotRole =
   | 'RM'
   | 'AM'
   | 'LW'
+  | 'CF'
   | 'ST'
   | 'RW';
 
@@ -39,7 +40,9 @@ export type FormationId =
   | '5-3-2'
   | '4-5-1'
   | '3-4-3'
-  | '4-1-4-1' | '4-3-1-2' | '4-2-2-2' | '5-4-1' | '3-4-2-1' | '3-3-1-3' | '4-3-2-1';
+  | '4-1-4-1' | '4-3-1-2' | '4-2-2-2' | '5-4-1' | '3-4-2-1' | '3-3-1-3' | '4-3-2-1'
+  | '1-3-3-3' | '2-3-2-3' | '2-3-5' | '3-2-1-4' | '3-2-2-3' | '3-2-4-1' | '3-2-5'
+  | '3-4-1-2' | '3-5-1-1' | '4-1-2-1-2' | '4-1-3-2' | '4-4-1-1' | '4-6-0' | '5-2-3';
 
 export type TacticalStyle = 'ultra_defensive' | 'defensive' | 'balanced' | 'attacking' | 'ultra_attacking';
 export type TournamentStart = 'full' | 'KO_PO' | 'R32' | 'R16' | 'QF' | 'SF' | 'FINAL';
@@ -258,7 +261,9 @@ export interface DrawnRollState {
 export interface DraftSession {
   editableTactics?: boolean;
   aiLegTactics?: AiLegTactics;
+  aiTacticsSource?: AiTacticsSource;
   draftRange?: DraftEditionRange | null;
+  aiOpponentRange?: DraftEditionRange;
   sessionId: string;
   draftRevision?: number;
   seed: string;

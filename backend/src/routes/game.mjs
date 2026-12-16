@@ -1,6 +1,6 @@
 import { randomBytes, randomInt, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { FORMATIONS } from '../../../frontend/src/config/brand.ts';
+import { COMPETITIONS_META, FORMATIONS, isNationalCup } from '../../../frontend/src/config/brand.ts';
 import { PLAYSTYLES } from '../../../frontend/src/config/tactics.ts';
 import { canMovePlayer } from '../../../frontend/src/config/positionRules.ts';
 import { inDraftEditionRange, MAX_FREE_SQUADS } from '../../../frontend/src/config/draftOptions.ts';
@@ -11,10 +11,11 @@ import { loadLeagues, publicLeague, publicLeagueCatalog, selectLeagueEdition } f
 import { Store, decode } from '../db/store.mjs';
 import { assignRoles, playsRole } from '../game/positions.mjs';
 import { appMindset, appPlaystyle, engineCard, engineCompetition, engineConfig, engineTactics, PRESET_NAMES, prepareHistories } from '../game/engine/adapter.mjs';
-import { sharedSeasons } from '../game/engine/football-engine.mjs';
-import { historicalClubTeam } from '../game/historical-clubs.mjs';
+import { historicalCampaignTacticsVersion, sharedSeasons, tacticsEngineVersion } from '../game/engine/football-engine.mjs';
+import { archivedAiTactics, originalAiTactics, OriginalTacticsUnavailable } from '../game/engine/historical-ai-tactics.mjs';
+import { historicalClubTeam, managedHistoricalClubTeam } from '../game/historical-clubs.mjs';
 import { historicalOutcomes, practiceFixture } from '../game/scouting.mjs';
-import { chemistryVersion, filledSlots, makeTeam, rng, shuffle, telemetry } from '../game/simulation.mjs';
+import { chemistryDataVersion, chemistryVersion, filledSlots, makeTeam, OpponentPoolError, rng, shuffle, telemetry } from '../game/simulation.mjs';
 import { createLeague, createTournament, cupFinish, playedBy, recordFor, roomCapacity, validStart } from '../game/tournament.mjs';
 import { RequestError, check, errors, fail, sha } from '../middleware/request.mjs';
 
@@ -30,7 +31,7 @@ function unratedCard(card) {
   };
 }
 function draftSetupLocked(s) {
-  return Boolean(s.setupLocked || s.mode==='daily' || s.rollNumber>0 || s.draftedPlayerIds.length || s.historicalClub);
+  return Boolean(s.setupLocked || s.rollNumber>0 || s.draftedPlayerIds.length);
 }
 
 function draftRatingsHidden(s) {
@@ -111,22 +112,34 @@ const draftEdits=new Map([
 ]);
 const usesTurns=room=>room.mode==='free'?Boolean(room.pickSeconds):room.pickSeconds!=null;
 const needsReady=room=>usesTurns(room)||room.mode==='free';
-function validateDraftRange(archive,range,allowed) {
+function validateEditionRange(archive,range,label) {
   if(range==null) return undefined;
-  check(allowed,'Custom draft seasons are available for World Cup and Champions League drafts.');
   check(typeof range==='object'&&Number.isSafeInteger(range.from)&&Number.isSafeInteger(range.to)&&range.from<=range.to&&
     archive.editions.some(e=>e.edition_year===range.from)&&archive.editions.some(e=>e.edition_year===range.to),
-  'Choose available draft seasons in chronological order.');
+  `Choose available ${label} seasons in chronological order.`);
   return {from:range.from,to:range.to};
 }
-function campaignTactics(input,cup) {
+function validateDraftRange(archive,range,allowed) {
+  if(range!=null) check(allowed,'Custom draft seasons are available for cup drafts.');
+  return validateEditionRange(archive,range,'draft');
+}
+function campaignTactics(input) {
   const editableTactics=one(input.editableTactics??false,[false,true],'campaign tactics setting');
   const aiLegTactics=input.aiLegTactics;
   if(aiLegTactics!==undefined) {
-    one(aiLegTactics,['locked','editable'],'AI tactics between legs');
-    check(cup==='ucl'&&editableTactics,'AI tactics between legs require editable Champions League tactics.');
+    one(aiLegTactics,['locked','editable'],'AI repeat-fixture policy');
+    check(editableTactics||aiLegTactics==='locked','Editable AI tactics require editable campaign tactics.');
   }
-  return {editableTactics,aiLegTactics};
+  const aiTacticsSource=input.aiTacticsSource===undefined?undefined:one(input.aiTacticsSource,['historical'],'AI tactics source');
+  return {editableTactics,aiLegTactics,aiTacticsSource};
+}
+function validateLeagueTactics(league, settings, range, featuredId) {
+  if(settings.aiTacticsSource!=='historical'||range||!league?.pool) return;
+  const missing=league.pool.filter(squad=>squad.squad_id!==featuredId&&!originalAiTactics(squad.squad_id));
+  if(missing.length) fail(422,'HISTORICAL_TACTICS_UNAVAILABLE',
+    'Historical tactics are missing for '+missing.slice(0,3).map(squad=>squad.team_name).join(', ')+
+    (missing.length>3?' and '+(missing.length-3)+' other clubs':'')+
+    '. Choose another season or a custom AI opponent range.');
 }
 const availableSquad=(archive,id,{season,draftRange})=> {
   const squad=archive.byId.get(id);
@@ -148,8 +161,9 @@ function savedFreeSquads(archive,s) {
 function session(archive,input,extra={}) {
   const config=setup(input);
   const simulationPreset=one(input.simulationPreset??'realistic',PRESET_NAMES,'simulation preset');
-  const tactics=campaignTactics(input,extra.season?null:archive.code);
+  const tactics=campaignTactics(input);
   const draftRange=validateDraftRange(archive,input.draftRange,!extra.season&&input.mode!=='daily');
+  const aiOpponentRange=validateEditionRange(archive,input.aiOpponentRange,'AI opponent');
   const filters={season:extra.season,draftRange};
   const slots=emptySlots(config.formation);
   const manualSquadId=str(input.manualSquadId,'squad ID',200);
@@ -163,7 +177,8 @@ function session(archive,input,extra={}) {
     freeSquads=[archive.byId.get(manualSquadId)];
   }
   return {sessionId:randomUUID(),seed:extra.seed??str(input.seed,'seed',80)??randomBytes(8).toString('hex'),
-    competition:input.competition??archive.code,mode:input.mode,...config,simulationPreset,...tactics,draftRange,teamName:str(input.teamName,'team name',40)||'My XI',
+    competition:input.competition??archive.code,mode:input.mode,...config,simulationPreset,...tactics,draftRange,aiOpponentRange,
+    teamName:str(input.teamName,'team name',40)||'My XI',
     status:'pre_roll',draftedPlayerIds:[],slots,telemetry:telemetry(archive,slots),currentDraw:null,
     featuredSquad:null,rollNumber:0,draftRevision:0,createdAt:now(),...extra,
     ...(manualSquadId?{manualSquadId}:{}),...(freeSquads?{freeSquads}:{})};
@@ -316,7 +331,7 @@ function freeLineupPlan(archive,draft) {
 }
 
 function refreshChemistry(archive,s) {
-  const outdated=s.telemetry.chemistryVersion!==chemistryVersion;
+  const outdated=s.telemetry.chemistryVersion!==chemistryVersion||s.telemetry.chemistryDataVersion!==chemistryDataVersion;
   if(!outdated&&s.telemetry.chemistryBreakdown) return;
   s.telemetry=telemetry(archive,s.slots,s);
   if(outdated&&s.currentDraw) Object.assign(s.currentDraw,eligibility(archive,s,s.currentDraw.cards));
@@ -380,8 +395,11 @@ function snapshot(t,s,owner) {
   const record=recordFor(visible,id,engine.season?.pointsForWin,engine.season?.bonusRule), ownMatches=visible.length;
   const qualified=engine.rounds.slice(cursor+1).some(r=>r.matches.some(m=>m.homeId===id||m.awayId===id));
   const matchesTogether=engine.season?.managerMatchesTogether?.[id]??engine.season?.matchesTogether;
+  const knockoutOnly=s.aiOpponentRange&&engine.start!=='full';
   const perfect=engine.season?matchesTogether-(s.seasonCarry?.matchesTogether??0):
-    s.competition==='ucl'?(row&&row.rank>8?17:15):8;
+    knockoutOnly?engine.rounds.filter(round=>round.matches[0]?.stageId!=='THIRD'&&
+      (round.matches[0]?.stageId!=='KO_PO'||round.matches.some(match=>match.homeId===id||match.awayId===id))).length:
+      s.competition==='ucl'?(row&&row.rank>8?17:15):COMPETITIONS_META[s.competition].perfectScore;
   const phase=day?.phase??'completed';
   const season=engine.season&&{id:engine.season.id,name:engine.season.name,editionYear:engine.season.editionYear,
     edition:engine.season.edition,matchesTogether};
@@ -392,7 +410,7 @@ function snapshot(t,s,owner) {
     preMatch:preMatchView(t,s),activeMindset:tacticChoice(t,s,cursor).style,
     eliminationNote:done&&champion.id!==id?'Campaign ended':undefined,
     standingsTitle:season?season.name+' Table':s.competition==='ucl'?'League Table':row?.group?`Group ${row.group}`:'Group Tables',
-    standingsRows:s.competition==='worldcup'?finalTable.filter(r=>r.group===row?.group):finalTable,
+    standingsRows:isNationalCup(s.competition)?finalTable.filter(r=>r.group===row?.group):finalTable,
     fullStandingsRows:finalTable,knockoutBracket:engine.ties.filter(x=>x.firstIndex<=cursor).map(tie=>{
       const result=tie.doneIndex<=cursor;
       return {...tie,scoreDisplay:result?tie.scoreDisplay:'—',winnerSide:result?tie.winnerSide:undefined,
@@ -452,7 +470,7 @@ function sticker(archive,t,s) {
 }
 
 export function createGameRoutes({statePath, clock, limit, recapOptions, communityOptions, leagueDefinitions}) {
-  const archives={ucl:new Archive('ucl'),worldcup:new Archive('worldcup')};
+  const archives=Object.fromEntries(Object.keys(COMPETITIONS_META).map(code=>[code,new Archive(code)]));
   const leagues=loadLeagues(archives.ucl,leagueDefinitions);
   prepareHistories([...new Set([...Object.values(archives),...Array.from(leagues.values(),league=>league.archive)])]);
   function requireLeague(id,editionYear) {
@@ -474,7 +492,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
     return requireLeague(str(body.leagueId,'league ID',32,{required:true}),year);
   }
   const leagueSetup=league=>league?{season:publicLeague(league),engineCompetition:league.competition}:{};
-  const capacityForRoom=room=>Math.min(roomCapacity(room.start),room.season?.teamCount??Infinity);
+  const capacityForRoom=room=>Math.min(roomCapacity(room.start,room.competition),room.season?.teamCount??Infinity);
   const store=new Store(statePath,clock);
   const recaps=createCupRecaps(store.db,recapOptions);
   const community=createCommunity(store.db,{clock,limit,...communityOptions});
@@ -486,7 +504,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
     squad:id=>catalog(id.split('/')[0])?.byId.get(id)};
   const date=()=>now().slice(0,10);
   const daily=code=>({challengeId:`daily-${code}-${date()}`,competition:code,dateUtc:date(),
-    title:code==='ucl'?'European Royalty':'Global XI',subtitle:'Today’s shared draft sequence.',
+    title:code==='ucl'?'European Royalty':code==='worldcup'?'Global XI':COMPETITIONS_META[code].shortName+' Daily XI',subtitle:'Today’s shared draft sequence.',
     bonusMission:code==='ucl'?'Finish the league phase in the top eight':'Win a knockout tie',
     playedCount:store.db.prepare("SELECT count(*) n FROM sessions WHERE created>=? AND json_extract(data,'$.dailyChallengeId')=? AND json_array_length(data,'$.draftedPlayerIds')=11").get(date(),`daily-${code}-${date()}`).n,
     closesAtUtc:date()+'T23:59:59Z',seed:`fca-daily-${code}-${date()}`,formation:'4-3-3',style:'balanced',difficulty:'classic'});
@@ -496,7 +514,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
       cards:slots?.filter(s=>s.card)??[]};
   }
   const showcase=Object.fromEntries(Object.entries(archives).map(([key,a])=>{
-    const iconic=key==='ucl'?'RMA':'BRA';
+    const iconic={ucl:'RMA',worldcup:'BRA',euro:'ESP',copa:'ARG'}[key];
     const team=a.squads.find(s=>s.team_code===iconic&&completed(s)&&a.compatibility(s).includes('4-3-3'));
     return [key,showcaseLineup(a,team)];
   }));
@@ -516,7 +534,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
     return {roomCode:room.roomCode,roomName:room.roomName,shareUrl:'/?room='+room.roomCode,
       competition:room.competition,formation:room.formation,style:room.style,difficulty:room.difficulty,start:room.start,mode:room.mode??'standard',
       simulationPreset:room.simulationPreset??'realistic',editableTactics:room.editableTactics??false,
-      aiLegTactics:room.aiLegTactics,draftRange:room.draftRange,
+      aiLegTactics:room.aiLegTactics,aiTacticsSource:room.aiTacticsSource,draftRange:room.draftRange,aiOpponentRange:room.aiOpponentRange,
       season:room.season,capacity:capacityForRoom(room),members,host:owner===room.host,status:room.status,sessionId:own?.sessionId,
       simulationRevision:(!room.editableTactics&&own&&store.playbackView(own.sessionId)?.revision)||room.simulationRevision,
       draftRevision,pickSeconds:room.pickSeconds,roomRevision:room.roomRevision??0,
@@ -576,8 +594,10 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
     const roomName=str(body.roomName,'room name',60,{required:true});
     const settings=setup({difficulty:body.difficulty});
     const simulationPreset=one(body.simulationPreset??'realistic',PRESET_NAMES,'simulation preset');
-    const tactics=campaignTactics(body,league?null:competition);
+    const tactics=campaignTactics(body);
     const draftRange=validateDraftRange(archives[competition],body.draftRange,!league);
+    const aiOpponentRange=validateEditionRange(league?.archive??archives[competition],body.aiOpponentRange,'AI opponent');
+    validateLeagueTactics(league,tactics,aiOpponentRange);
     const secret=password(body.password);
     const salt=randomBytes(16).toString('hex');
     const passwordHash=secret?(await hashRoomPassword(secret,salt)).toString('hex'):null;
@@ -585,7 +605,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
       let roomCode;
       do {roomCode=Array.from({length:7},()=> 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[randomInt(32)]).join('');}
       while(store.room(roomCode)||store.tournament(roomCode));
-      return addRoomSeat({roomCode,roomName,competition,start,mode,pickSeconds,...settings,...leagueSetup(league),simulationPreset,...tactics,draftRange,
+      return addRoomSeat({roomCode,roomName,competition,start,mode,pickSeconds,...settings,...leagueSetup(league),simulationPreset,...tactics,draftRange,aiOpponentRange,
         seed:randomBytes(9).toString('hex'),host:owner,status:'lobby',members:[],salt,passwordHash},owner,body,accountUserId);
     });
   }
@@ -780,12 +800,13 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
     }
     return {left:true};
   }
-  function buildCampaign(s,members,seed,start,tacticChanges,engineVersion) {
+  function buildCampaign(s,members,seed,start,tacticChanges,engineVersion=tacticsEngineVersion) {
     const a=draftArchive(s);
     const humans=members.map(member=>{
       const draft=member.archiveDraft??store.session(member.sessionId,member.owner);
       return draft.historicalClub
-        ? {...historicalClubTeam(a,draft.featuredSquad),id:draft.sessionId}
+        ? {...managedHistoricalClubTeam(a,draft,engineConfig(draft.engineCompetition,draft.simulationPreset,
+          undefined,draft.season?.editionYear,engineVersion)),id:draft.sessionId}
         : makeTeam(a,{id:draft.sessionId,name:draft.teamName,code:draft.featuredSquad.team_code,
           country:draft.featuredSquad.country_code,edition:'Draft XI',formation:draft.formation,clubId:draft.featuredSquad.team_id},
         draft.slots,draft.style,draft.playstyle);
@@ -794,9 +815,12 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
       const choice=tacticChanges[id]?.findLast(item=>item.round<=round);
       return choice&&engineTactics(choice.style,choice.playstyle);
     }):undefined;
+    const currentPolicy=engineVersion>=historicalCampaignTacticsVersion;
+    const aiLegTactics=s.aiLegTactics??(currentPolicy&&!s.editableTactics?'locked':undefined);
+    const aiTacticsSource=currentPolicy?s.aiTacticsSource:undefined;
     return s.season
-      ? createLeague(draftLeague(s),humans,seed,s.simulationPreset,s.seasonCarry,planAt,engineVersion)
-      : createTournament(a,humans,start,seed,s.simulationPreset,planAt,engineVersion,s.aiLegTactics);
+      ? createLeague(draftLeague(s),humans,seed,s.simulationPreset,s.seasonCarry,planAt,engineVersion,s.aiOpponentRange,aiLegTactics,aiTacticsSource)
+      : createTournament(a,humans,start,seed,s.simulationPreset,planAt,engineVersion,aiLegTactics,s.aiOpponentRange,aiTacticsSource);
   }
   function kickoff(s,owner,revision,ip) {
     const room=s.friendRoomCode?requireRoom(s.friendRoomCode,owner):null;
@@ -924,7 +948,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
       const inputs=t.members.map(member=>member.departed?{...member,archiveDraft:t.departedDrafts?.[member.sessionId]}:member);
       if(inputs.some(member=>member.departed&&!member.archiveDraft))
         fail(409,'TACTICS_LOCKED','The original campaign lineup is unavailable.');
-      const engine=buildCampaign(s,inputs,t.seed,t.engine.start,changes,t.engine.engineVersion??1);
+      const engine=buildCampaign(s,inputs,t.seed,t.engine.requestedStart??t.engine.start,changes,t.engine.engineVersion??1);
       const earlierMatches=engine=>engine.rounds.slice(0,round).map(day=>day.matches.map(({pitch,...match})=>match));
       if(JSON.stringify(earlierMatches(engine))!==JSON.stringify(earlierMatches(t.engine)))
         fail(409,'TACTICS_LOCKED','The earlier match results could not be preserved.');
@@ -947,7 +971,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
         ? [...Map.groupBy(accountStickers,row=>row.comp)].map(([comp,rows])=>({comp,n:new Set(rows.map(row=>row.team)).size}))
         : store.db.prepare('SELECT comp,count(DISTINCT team) n FROM stickers WHERE owner=? GROUP BY comp').all(owner);
       return {competitions:Object.values(archives).map(a=>({...a.overview(counts.find(r=>r.comp===a.code)?.n??0),draftEditions:a.editions})),
-        dailyChallenges:{ucl:{...daily('ucl'),seed:undefined},worldcup:{...daily('worldcup'),seed:undefined}},
+        dailyChallenges:Object.fromEntries(Object.keys(archives).map(code=>[code,{...daily(code),seed:undefined}])),
         squadsBuiltToday:store.db.prepare('SELECT count(*) n FROM sessions WHERE created>=? AND json_array_length(data,\'$.draftedPlayerIds\')=11').get(date()).n,
         showcaseLineups:showcase,recentCups:recaps.list(),leagues:Array.from(leagues.values(),publicLeagueCatalog)};
     }
@@ -1030,7 +1054,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
       const source=archive(body.competition);
       const mode=one(body.mode??'standard',['standard','daily','free'],'game mode');
       const league=requestedLeague(body,source.code);
-      check(!league||mode!=='daily','Daily challenges are available for World Cup and UCL drafts.');
+      check(!league||mode!=='daily','Daily challenges are available for cup drafts.');
       const a=league?.archive??source;
       const leagueClubId=str(body.leagueClubId,'league club',160);
       const featured=leagueClubId ? league?.pool?.find(squad=>squad.squad_id===leagueClubId) : undefined;
@@ -1039,8 +1063,13 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
       const challenge=daily(source.code);
       if(mode==='daily'&&body.dailyChallengeId&&body.dailyChallengeId!==challenge.challengeId)
         fail(409,errors.state,'This daily challenge has expired.');
-      const s=session(a,mode==='daily'?{...body,...challenge,mode}:{...body,mode},
+      const s=session(a,mode==='daily'?{...body,...challenge,mode,
+        formation:body.formation??challenge.formation,style:body.style??challenge.style}:{...body,mode},
         {...(mode==='daily'?{seed:challenge.seed,dailyChallengeId:challenge.challengeId}:leagueSetup(league)),accountUserId});
+      validateLeagueTactics(league,s,s.aiOpponentRange,featured?.squad_id);
+      if(s.aiTacticsSource==='historical'&&s.aiOpponentRange&&!a.squads.some(squad=>
+        inDraftEditionRange(squad.edition_year,s.aiOpponentRange)&&archivedAiTactics(a,squad)))
+        fail(422,'HISTORICAL_TACTICS_UNAVAILABLE','The selected range has no opponents with historical tactics. Choose a wider range.');
       if(featured) {
         const team=historicalClubTeam(a,featured);
         const shape=Object.hasOwn(FORMATIONS,team.formation)?team.formation:s.formation;
@@ -1129,7 +1158,8 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
         limit('practice:'+owner,30,60_000);
         const saved=s.practice?.draftRevision===s.draftRevision?s.practice:null;
         const useLegacyChemistry=method==='POST'&&body.action==='resume'&&saved&&!saved.chemistryVersion;
-        const fixture=practiceFixture(draftArchive(s),s,draftLeague(s),Boolean(useLegacyChemistry));
+        const practiceVersion=body.action==='reset'?tacticsEngineVersion:saved?.engineVersion??(saved?chemistryVersion:tacticsEngineVersion);
+        const fixture=practiceFixture(draftArchive(s),s,draftLeague(s),Boolean(useLegacyChemistry),practiceVersion);
         const response=data=>({draftRevision:s.draftRevision,opponent:fixture.opponent,formations:fixture.formations,...data});
         if(method==='GET') return saved?response(saved):response({phase:'scouting',...fixture.scout()});
         draftable(s,body.revision);
@@ -1161,7 +1191,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
         const match=fixture.play({interactive:phase==='halftime',openingTactics,halfTime});
         if(phase==='complete'&&JSON.stringify(match.events.filter(event=>event.minute<=45))!==JSON.stringify(saved.match.events))
           fail(409,errors.state,'The engine changed during this friendly. Start a new practice match.');
-        s.practice={draftRevision:s.draftRevision,phase,match,chemistryVersion:useLegacyChemistry?undefined:chemistryVersion,
+        s.practice={draftRevision:s.draftRevision,phase,match,engineVersion:practiceVersion,chemistryVersion:useLegacyChemistry?undefined:chemistryVersion,
           ...(openingTactics?{openingTactics}:{}),
           ...(halfTime?{halftimeMindset,halftimePlaystyle:appPlaystyle[halfTime.playstyle],halftimeFormation:halfTime.formation}:{})};
         store.save(s,owner);
@@ -1178,6 +1208,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
         const next=session(league.archive,s,{season:publicLeague(league),engineCompetition:league.competition,
           seasonCarry:{matchesTogether:prior.matchesTogether,clubs:prior.clubs},seed:randomBytes(8).toString('hex'),
           slots:s.slots,draftedPlayerIds:s.draftedPlayerIds,featuredSquad:s.featuredSquad,historicalClub:s.historicalClub,status:'ready_to_simulate',
+          setupLocked:s.historicalClub?s.setupLocked:undefined,
           accountUserId});
         next.telemetry=telemetry(league.archive,next.slots,next);
         s.nextSeasonId=next.sessionId;
@@ -1187,7 +1218,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
       }
       const edit=draftEdits.get(method+' '+part);
       if(edit) {
-        if(s.historicalClub) fail(409,errors.state,'A historical club campaign uses the recorded club.');
+        if(s.historicalClub&&part!=='/setup') fail(409,errors.state,'A historical club campaign uses the recorded club.');
         limit('draft-write:'+owner,90,60_000);
         draftable(s,body.revision);
         const a=draftArchive(s);
@@ -1331,8 +1362,14 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
       : editedDraft ? store.session(editedDraft,owner).friendRoomCode : null;
     if(timedRoom) expireTurn(timedRoom);
     const dispatch=()=>routes(method,path,params,body,owner,ip,{accountUserId,accountStickers});
-    const result=method==='GET'?dispatch():store.transaction(dispatch);
-    return {status:method==='POST'&&path==='/disputes'?202:method==='POST'&&path==='/sessions'?201:200,data:result};
+    try {
+      const result=method==='GET'?dispatch():store.transaction(dispatch);
+      return {status:method==='POST'&&path==='/disputes'?202:method==='POST'&&path==='/sessions'?201:200,data:result};
+    } catch(error) {
+      if(error instanceof OpponentPoolError) fail(422,'OPPONENT_RANGE_TOO_SMALL',error.message);
+      if(error instanceof OriginalTacticsUnavailable) fail(422,'HISTORICAL_TACTICS_UNAVAILABLE',error.message);
+      throw error;
+    }
   }
 
   const timer=setInterval(()=>{

@@ -48,7 +48,26 @@ export const COMPETITIONS_META: Record<
     accentColor: 'var(--ucl-accent)',
     accentContrast: '#ffffff',
   },
+  euro: {
+    code: 'euro', name: 'UEFA European Championship', shortName: 'EURO',
+    perfectScore: 7, perfectLabel: '7-0', formatHint: '3 Group Matches · R16 · QF · SF · Final',
+    accentColor: 'var(--ucl-accent)', accentContrast: '#ffffff',
+  },
+  copa: {
+    code: 'copa', name: 'Copa América', shortName: 'Copa',
+    perfectScore: 6, perfectLabel: '6-0', formatHint: '3 Group Matches · QF · SF · Final',
+    accentColor: 'var(--wc-accent)', accentContrast: '#141414',
+  },
 };
+
+export const COMPETITION_TABS = [
+  ['worldcup', 'World Cup'], ['ucl', 'UCL'], ['euro', 'EURO'], ['copa', 'Copa'], ['leagues', 'Leagues'],
+] as const;
+export const isCupCompetition = (code: string): code is CompetitionCode => Object.hasOwn(COMPETITIONS_META, code);
+export const isNationalCup = (code: string) => code === 'worldcup' || code === 'euro' || code === 'copa';
+export const supportsCupStart = (code: string, start: string) =>
+  (start !== 'KO_PO' || code === 'ucl') && (start !== 'R32' || code === 'ucl' || code === 'worldcup') &&
+  (start !== 'R16' || code !== 'copa');
 
 export function getCupChallenge(sticker: TournamentSticker) {
   if (sticker.leagueId || sticker.leagueName || sticker.season) return null;
@@ -62,10 +81,11 @@ export function getCupChallenge(sticker: TournamentSticker) {
 function formationRows(formation: FormationId, rows: Array<{
   line: 'GK' | 'DF' | 'MF' | 'FW';
   roles: readonly FormationConfig['slots'][number]['role'][];
-  y: number;
+  y: number | readonly number[];
+  x?: readonly number[];
 }>): FormationConfig {
-  const slots = rows.flatMap(({ line, roles, y }) => roles.map((role, i) => ({
-    line, role, y, x: roles.length === 1 ? 50 : 15 + 70 * i / (roles.length - 1),
+  const slots = rows.flatMap(({ line, roles, y, x }) => roles.map((role, i) => ({
+    line, role, y: typeof y === 'number' ? y : y[i], x: x?.[i] ?? (roles.length === 1 ? 50 : 15 + 70 * i / (roles.length - 1)),
   }))).map((slot, slotIndex) => ({ ...slot, slotIndex }));
   return {
     formation, slots, goalkeepers: 1, canonicalInDataset: false,
@@ -80,7 +100,7 @@ const backThree = { line: 'DF', roles: ['CB', 'CB', 'CB'], y: 71 } as const;
 const striker = { line: 'FW', roles: ['ST'], y: 14 } as const;
 const twoStrikers = { line: 'FW', roles: ['ST', 'ST'], y: 17 } as const;
 
-export const FORMATIONS: Record<FormationId, FormationConfig> = {
+export const LEGACY_FORMATIONS = {
   '4-1-4-1': formationRows('4-1-4-1', [keeper, backFour,
     { line: 'MF', roles: ['DM'], y: 56 }, { line: 'MF', roles: ['LM','CM','CM','RM'], y: 37 }, striker]),
   '4-3-1-2': formationRows('4-3-1-2', [keeper, backFour,
@@ -264,6 +284,48 @@ export const FORMATIONS: Record<FormationId, FormationConfig> = {
       { slotIndex: 10, role: 'RW', line: 'FW', x: 80, y: 24 },
     ],
   },
+} satisfies Partial<Record<FormationId, FormationConfig>>;
+
+const compactStrikers = { ...twoStrikers, x: [37, 63] } as const;
+const pivots = { line: 'MF', roles: ['DM', 'DM'], x: [35, 65], y: 56 } as const;
+const tens = { line: 'MF', roles: ['AM', 'AM'], x: [32, 68], y: 35 } as const;
+const frontThree = { line: 'FW', roles: ['LW', 'ST', 'RW'], x: [18, 50, 82], y: 18 } as const;
+const backFive = { line: 'DF', roles: ['LWB', 'CB', 'CB', 'CB', 'RWB'], x: [13, 31, 50, 69, 87], y: 70 } as const;
+const midfieldFour = { line: 'MF', roles: ['LM', 'CM', 'CM', 'RM'], x: [15, 37, 63, 85], y: 47 } as const;
+const insideForwards = { line: 'FW', roles: ['CF', 'CF'], x: [34, 66], y: 29 } as const;
+const wingPair = { line: 'FW', roles: ['LW', 'RW'], x: [13, 87], y: 19 } as const;
+const oldBackThree = { line: 'DF', roles: ['LB', 'CB', 'RB'], x: [24, 50, 76], y: 72 } as const;
+
+export const FORMATIONS: Record<FormationId, FormationConfig> = {
+  ...LEGACY_FORMATIONS,
+  '4-2-2-2': formationRows('4-2-2-2', [keeper, backFour, pivots, tens, compactStrikers]),
+  '4-3-1-2': formationRows('4-3-1-2', [keeper, backFour,
+    { line: 'MF', roles: ['CM', 'DM', 'CM'], x: [27, 50, 73], y: [47, 51, 47] },
+    { line: 'MF', roles: ['AM'], y: 33 }, compactStrikers]),
+  '1-3-3-3': formationRows('1-3-3-3', [keeper, { line: 'DF', roles: ['CB'], y: 75 },
+    { line: 'DF', roles: ['LB', 'CB', 'RB'], x: [19, 50, 81], y: 62 },
+    { line: 'MF', roles: ['CM', 'DM', 'CM'], x: [27, 50, 73], y: 44 }, frontThree]),
+  '2-3-2-3': formationRows('2-3-2-3', [keeper, { line: 'DF', roles: ['LB', 'RB'], x: [32, 68], y: 71 },
+    { line: 'MF', roles: ['CM', 'DM', 'CM'], x: [23, 50, 77], y: 53 }, tens, frontThree]),
+  '2-3-5': formationRows('2-3-5', [keeper, { line: 'DF', roles: ['LB', 'RB'], x: [32, 68], y: 71 },
+    { line: 'MF', roles: ['CM', 'DM', 'CM'], x: [23, 50, 77], y: 50 }, insideForwards, wingPair, striker]),
+  '3-2-1-4': formationRows('3-2-1-4', [keeper, backThree, pivots, { line: 'MF', roles: ['AM'], y: 38 },
+    { line: 'FW', roles: ['LW', 'ST', 'ST', 'RW'], x: [13, 37, 63, 87], y: 18 }]),
+  '3-2-2-3': formationRows('3-2-2-3', [keeper, oldBackThree, pivots, tens, frontThree]),
+  '3-2-4-1': formationRows('3-2-4-1', [keeper, backThree, pivots,
+    { line: 'MF', roles: ['LM', 'AM', 'AM', 'RM'], x: [13, 37, 63, 87], y: 34 }, striker]),
+  '3-2-5': formationRows('3-2-5', [keeper, oldBackThree, pivots, insideForwards, wingPair, striker]),
+  '3-4-1-2': formationRows('3-4-1-2', [keeper, backThree, midfieldFour, { line: 'MF', roles: ['AM'], y: 32 }, compactStrikers]),
+  '3-5-1-1': formationRows('3-5-1-1', [keeper, backThree, { line: 'MF', roles: ['DM'], y: 58 },
+    midfieldFour, { line: 'FW', roles: ['CF'], y: 31 }, striker]),
+  '4-1-2-1-2': formationRows('4-1-2-1-2', [keeper, backFour, { line: 'MF', roles: ['DM'], y: 57 },
+    { line: 'MF', roles: ['CM', 'CM'], x: [29, 71], y: 46 }, { line: 'MF', roles: ['AM'], y: 33 }, compactStrikers]),
+  '4-1-3-2': formationRows('4-1-3-2', [keeper, backFour, { line: 'MF', roles: ['DM'], y: 56 },
+    { line: 'MF', roles: ['LM', 'CM', 'RM'], x: [18, 50, 82], y: 39 }, compactStrikers]),
+  '4-4-1-1': formationRows('4-4-1-1', [keeper, backFour, midfieldFour, { line: 'FW', roles: ['CF'], y: 32 }, striker]),
+  '4-6-0': formationRows('4-6-0', [keeper, backFour, pivots,
+    { line: 'MF', roles: ['LM', 'RM'], x: [17, 83], y: 38 }, { line: 'MF', roles: ['AM', 'AM'], x: [36, 64], y: 24 }]),
+  '5-2-3': formationRows('5-2-3', [keeper, backFive, { line: 'MF', roles: ['DM', 'CM'], x: [36, 64], y: 49 }, frontThree]),
 };
 
 export const FORMATION_LIST: FormationId[] = [
@@ -275,6 +337,8 @@ export const FORMATION_LIST: FormationId[] = [
   '5-3-2',
   '4-5-1',
   '3-4-3', '4-1-4-1', '4-3-1-2', '4-2-2-2', '5-4-1', '3-4-2-1', '3-3-1-3', '4-3-2-1',
+  '1-3-3-3', '2-3-2-3', '2-3-5', '3-2-1-4', '3-2-2-3', '3-2-4-1', '3-2-5',
+  '3-4-1-2', '3-5-1-1', '4-1-2-1-2', '4-1-3-2', '4-4-1-1', '4-6-0', '5-2-3',
 ];
 
 export const TACTICAL_STYLES: Array<{

@@ -1,8 +1,9 @@
+import { COMPETITION_TABS } from '../config/brand';
 import { userFacingError } from '../api/userFacingError';
 import { PlayerPositions } from '../components/PlayerPositions';
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
-import { gameApi } from '../api';
+import { gameApi, isBackendConfigured } from '../api';
 import { useGame } from '../state/GameContext';
 import type { ArchiveSquadDetailResponse } from '../types/api';
 import type { DraftSquad } from '../types/game';
@@ -124,7 +125,7 @@ export const ArchiveView: React.FC = () => {
 
         <div className="archive-competition">
           <div className="comp-switcher" role="group" aria-label="Archive competition filter">
-            {([['worldcup', 'World Cup'], ['ucl', 'Champions League'], ['leagues', 'Leagues']] as const).map(([id, label]) => (
+            {COMPETITION_TABS.filter(([id]) => isBackendConfigured || (id !== 'euro' && id !== 'copa')).map(([id, label]) => (
               <button key={id} type="button" className="comp-pill" data-comp={id}
                 aria-pressed={competitionTab === id} onClick={() => setCompetitionTab(id)}>
                 {label}
@@ -386,9 +387,11 @@ export const ArchiveView: React.FC = () => {
             </div>
             {detail.tactics && <div className="room-inputs">
               <strong>{detail.tactics.manager ?? 'Season tactics'}</strong>
-              <span>{Object.values(PLAYSTYLES).flat().find(([id]) => id === detail.tactics?.playstyle)?.[1]}</span>
+              <span>{Object.values(PLAYSTYLES).flat().filter(([id]) =>
+                (detail.tactics?.playstyles ?? [detail.tactics?.playstyle]).includes(id)).map(([,name])=>name).join(' · ')}</span>
               {Object.keys(detail.tactics.formation_counts).length > 0 &&
-                <span>{Object.keys(detail.tactics.formation_counts)[0]} · {detail.tactics.formation_matches} recorded formations</span>}
+                <span>{detail.tactics.playstyles ? Object.keys(detail.tactics.formation_counts).join(' · ')
+                  : `${Object.keys(detail.tactics.formation_counts)[0]} · ${detail.tactics.formation_matches} recorded formations`}</span>}
               {detail.tactics.shot_share !== null &&
                 <span>{Math.round(detail.tactics.shot_share * 100)}% shot share · {detail.tactics.shot_matches} matches</span>}
             </div>}

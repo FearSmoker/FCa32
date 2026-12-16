@@ -1,3 +1,4 @@
+import { COMPETITION_TABS, supportsCupStart } from '../../config/brand';
 import { userFacingError } from '../../api/userFacingError';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ChevronDown, DoorOpen, Plus } from 'lucide-react';
@@ -10,7 +11,7 @@ import type { RoomPickSeconds } from '../../types/api';
 import type { CompetitionTab, DifficultyMode, SimulationPreset, TournamentStart } from '../../types/game';
 import { AppDialog } from './AppDialog';
 import { LeaguePicker, resolveLeague } from '../LeaguePicker';
-import { CampaignTacticsPicker, DraftEditionPicker } from '../DraftOptions';
+import { AiOpponentPicker, CampaignTacticsPicker, DraftEditionPicker, leagueOpponentEditions } from '../DraftOptions';
 
 export function FriendsLobbyDialog() {
   const { friendsLobbyMode, setFriendsLobbyMode, competitionTab, leagueChoice, bootstrap, enterRoom } = useGame();
@@ -26,6 +27,7 @@ export function FriendsLobbyDialog() {
   const [difficulty, setDifficulty] = useState<DifficultyMode>('classic');
   const [tactics, setTactics] = useState<CampaignTacticsChoice>('locked');
   const [draftRange, setDraftRange] = useState<DraftEditionRange | null>(null);
+  const [aiOpponentRange, setAiOpponentRange] = useState<DraftEditionRange | null>(null);
   const [simulationPreset, setSimulationPreset] = useState<SimulationPreset>('realistic');
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
@@ -41,6 +43,7 @@ export function FriendsLobbyDialog() {
     setDifficulty('classic');
     setTactics('locked');
     setDraftRange(null);
+    setAiOpponentRange(null);
     setSimulationPreset('realistic');
     setPickSeconds(isFreeRoom ? 0 : 30);
     setRoomName('');
@@ -50,6 +53,8 @@ export function FriendsLobbyDialog() {
 
   const { league, edition } = resolveLeague(bootstrap?.leagues, roomLeagueChoice);
   const isLeague = comp === 'leagues';
+  const editions = bootstrap?.competitions.find(item => item.competition === (isLeague ? 'ucl' : comp))?.draftEditions;
+  const opponentEditions = isLeague ? leagueOpponentEditions(league, editions) : editions;
   const canCreate = !isLeague || Boolean(league && edition?.draftAvailable !== false);
 
   function back() {
@@ -67,6 +72,7 @@ export function FriendsLobbyDialog() {
         mode: friendsLobbyMode ?? undefined, start: isLeague ? 'full' : start,
         pickSeconds, difficulty, password, simulationPreset, ...campaignTacticsSettings(tactics),
         draftRange: isLeague ? undefined : draftRange,
+        aiOpponentRange,
         leagueId: isLeague ? league?.id : undefined, leagueEditionYear: isLeague ? edition?.editionYear : undefined }));
     } catch (error) {
       setFailure(userFacingError(error, 'Could not create the room.'));
@@ -105,7 +111,7 @@ export function FriendsLobbyDialog() {
     }
   }
 
-  const starts = (Object.keys(START_LABELS) as TournamentStart[]).filter(round => comp === 'ucl' || round !== 'KO_PO');
+  const starts = (Object.keys(START_LABELS) as TournamentStart[]).filter(round => supportsCupStart(comp, round));
   return (
     <AppDialog open={Boolean(friendsLobbyMode)} dismissible={!busy} onClose={() => setFriendsLobbyMode(null)}
       title={isFreeRoom ? 'Free Mode with friends' : 'Play with friends'} titleId="friends-lobby-title">
@@ -128,15 +134,15 @@ export function FriendsLobbyDialog() {
                     const next = e.target.value as CompetitionTab;
                     setComp(next);
                     setDraftRange(null);
-                    if (tactics !== 'locked')
-                      setTactics(next === 'ucl' ? 'editable-ai-locked' : 'editable');
-                    if (next === 'worldcup' && start === 'KO_PO') setStart('full');
+                    setAiOpponentRange(null);
+                    if (!supportsCupStart(next, start)) setStart('full');
                   }}>
-                    <option value="ucl">Champions League</option>
-                    <option value="worldcup">World Cup</option>
-                    <option value="leagues">Leagues</option>
+                    {COMPETITION_TABS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                   </select></label>
-                  {isLeague ? <LeaguePicker catalogs={bootstrap?.leagues} choice={roomLeagueChoice} onChange={setRoomLeagueChoice} disabled={busy} />
+                  {isLeague ? <LeaguePicker catalogs={bootstrap?.leagues} choice={roomLeagueChoice} onChange={choice => {
+                    if (choice.id !== roomLeagueChoice.id) setAiOpponentRange(null);
+                    setRoomLeagueChoice(choice);
+                  }} disabled={busy} />
                     : <label>Start at<select value={start} onChange={e => setStart(e.target.value as TournamentStart)}>
                     {starts.map(round => <option key={round} value={round}>{START_LABELS[round]}</option>)}
                   </select></label>}
@@ -158,9 +164,10 @@ export function FriendsLobbyDialog() {
                   {Object.entries(SIMULATION_PRESETS).map(([id,label]) => <option key={id} value={id}>{label}</option>)}
                 </select></label>
                 {!isLeague && <DraftEditionPicker
-                  editions={bootstrap?.competitions.find(item => item.competition === comp)?.draftEditions}
+                  editions={editions}
                   range={draftRange} onChange={setDraftRange} disabled={busy} />}
-                <CampaignTacticsPicker value={tactics} onChange={setTactics} showAiLegs={comp === 'ucl'} disabled={busy} />
+                <AiOpponentPicker editions={opponentEditions} range={aiOpponentRange} onChange={setAiOpponentRange} disabled={busy} league={isLeague} />
+                <CampaignTacticsPicker value={tactics} onChange={setTactics} showAiOptions disabled={busy} />
                 {isLeague && league && !canCreate && <p role="status">This season has too few recorded players for a draft. Choose another season.</p>}
                 <button className="btn btn-primary" disabled={busy || !roomName.trim() || !canCreate}>Create room</button>
               </form>

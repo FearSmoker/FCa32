@@ -1,3 +1,4 @@
+import { isNationalCup } from '../../config/brand';
 import React from 'react';
 import { TEAM_PALETTES } from '../../config/brand';
 import type { CompetitionCode } from '../../types/game';
@@ -46,7 +47,7 @@ export const TeamBadge: React.FC<TeamBadgeProps> = ({
   const cCode = (countryCode || code).toUpperCase();
   const flag = FLAG_STRIPES[cCode] ?? FLAG_STRIPES[code];
 
-  if (competition === 'worldcup' && flag) {
+  if (isNationalCup(competition) && flag) {
     return (
       <svg
         width={size}

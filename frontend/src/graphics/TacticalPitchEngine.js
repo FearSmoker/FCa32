@@ -1,4 +1,4 @@
-import TACTICAL_DATA from './tactics-data.json' with { type: 'json' };
+import { tacticalData as TACTICAL_DATA } from './tacticalData.ts';
 
 const clamp = (value, lower, upper) => Math.max(lower, Math.min(upper, value));
 
@@ -20,6 +20,9 @@ export class TacticalPitchEngine {
       awayPlaystyle: "Low Block",
       showOverlays: true
     }, options);
+    for (const key of ['homePlaystyle', 'awayPlaystyle']) {
+      if (!Object.hasOwn(TACTICAL_DATA.playstyles, this.config[key])) this.config[key] = 'mid_block';
+    }
 
     this.random = options.random ?? Math.random;
     // Pitch geometry (updated on resize)
@@ -76,8 +79,18 @@ export class TacticalPitchEngine {
 
   setLineups(lineups) {
     for (const side of ['home', 'away']) {
+      const lineup = lineups?.[side];
+      if (lineup?.length === 11 && lineup[0].role === 'GK' && lineup.every(slot=>Number.isFinite(slot.x)&&Number.isFinite(slot.y))) {
+        for (const [index, slot] of lineup.entries()) {
+          const player = this.players[side][index];
+          const x = side === 'home' ? slot.x : 100 - slot.x;
+          const y = side === 'home' ? slot.y : 100 - slot.y;
+          Object.assign(player, { cardId: slot.id, role: slot.role, baseX: x, baseY: y, x, y, tx: x, ty: y });
+        }
+        continue;
+      }
       const available = [...this.players[side]];
-      for (const slot of lineups?.[side] ?? []) {
+      for (const slot of lineup ?? []) {
         const position = player => {
           const x = side === 'home' ? player.baseX : 100 - player.baseX;
           const y = side === 'home' ? player.baseY : 100 - player.baseY;
@@ -88,6 +101,10 @@ export class TacticalPitchEngine {
         const player = available.shift();
         if (player) player.cardId = slot.id;
       }
+    }
+    if (this.ball.carrier) {
+      this.ball.x = this.ball.carrier.x;
+      this.ball.y = this.ball.carrier.y;
     }
   }
 
@@ -511,9 +528,28 @@ export class TacticalPitchEngine {
       }
 
       // 7. Wing Play / Wide Build-Up fullback overlaps in possession
-      if (hasBall && ps.wingBias > 0.72 && (p.role === "LB" || p.role === "RB" || p.role === "LWB" || p.role === "RWB")) {
-        ty += dir * 13;
-        tx = p.side === "L" ? Math.min(tx, 10) : Math.max(tx, 90);
+      const fullBack = ['LB', 'RB', 'LWB', 'RWB'].includes(p.role);
+      if (hasBall && fullBack) {
+        if (ps.invert > .45) {
+          tx += (50 - tx) * ps.invert * .67;
+          ty += dir * 13 * ps.invert;
+        } else if (ps.wingBias > .72 || ps.overlap > .6) {
+          ty += dir * 13;
+          tx = p.baseX < 50 ? Math.min(tx, 10) : Math.max(tx, 90);
+        }
+      }
+      if (hasBall && ps.falseNine && ['CF','ST'].includes(p.role) && p.side === 'C') {
+        ty -= dir * 13 * ps.falseNine;
+      }
+      if (hasBall && ps.rotation && p.line !== 'DEF') {
+        tx += (ballX - p.baseX) * .13 * ps.rotation;
+      }
+      if (!hasBall && ps.marking && p.line !== 'ATT' && !this.activeEvent) {
+        const rival = this._findNearestPlayer(isHome ? 'away' : 'home', p.baseX, p.baseY, true);
+        if (rival) {
+          tx += (rival.x - tx) * .28 * ps.marking;
+          ty += (rival.y - ty) * .23 * ps.marking;
+        }
       }
 
       // 8. Pressing behavior

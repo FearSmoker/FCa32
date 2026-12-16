@@ -1,3 +1,4 @@
+import { isNationalCup } from '../../config/brand';
 import React, { useId } from 'react';
 import { FORMATIONS } from '../../config/brand';
 import { CHEMISTRY_LINE_STYLES } from '../../config/chemistryDisplay';
@@ -261,7 +262,7 @@ export function TacticalPitch<Card extends PitchCard>({
                 className={arriving ? 'pitch-name-plate pitch-pick-name' : 'pitch-name-plate'}
                 style={{
                   borderColor:
-                    competition === 'worldcup'
+                    isNationalCup(competition)
                       ? 'rgba(250, 204, 21, 0.45)'
                       : 'rgba(147, 197, 253, 0.45)',
                 }}

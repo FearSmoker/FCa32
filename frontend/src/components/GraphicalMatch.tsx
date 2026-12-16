@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { MINDSET_LABELS, PLAYSTYLES } from '../config/tactics';
 import { TacticalPitchEngine } from '../graphics/TacticalPitchEngine';
 import { pitchTimeline, visualRandom, visualSeed } from '../graphics/pitchTimeline';
-import tacticalData from '../graphics/tactics-data.json';
+import { tacticalData } from '../graphics/tacticalData';
 import type { MatchEventItem, MatchReplay, TacticalStyle } from '../types/game';
 
 export type PitchClock = () => { minute: number; settled: boolean; durationMs: number };
@@ -27,8 +27,8 @@ export function GraphicalMatch({ match, events, clock, eventLabel, friendlyTacti
     [events, match.duration]);
   const homeFormation = friendlyTactics?.formation ?? match.homeTactics?.formation;
   const awayFormation = match.awayTactics?.formation;
-  const homePlaystyle = playstyleNames.get(friendlyTactics?.playstyle ?? match.metrics.home.playstyle);
-  const awayPlaystyle = playstyleNames.get(match.metrics.away.playstyle);
+  const homePlaystyle = friendlyTactics?.playstyle ?? match.metrics.home.playstyle;
+  const awayPlaystyle = match.metrics.away.playstyle;
   const homeMindset = friendlyTactics?.mindset ?? match.pitch?.home.mindset;
   const awayMindset = match.pitch?.away.mindset;
   const homeShape = homeFormation && Object.hasOwn(tacticalData.formations, homeFormation) ? homeFormation : '4-3-3';
@@ -40,7 +40,7 @@ export function GraphicalMatch({ match, events, clock, eventLabel, friendlyTacti
     let engine: TacticalPitchEngine;
     try {
       engine = new TacticalPitchEngine(target, { homeFormation: homeShape, awayFormation: awayShape,
-        homePlaystyle: homePlaystyle ?? 'Adaptive Mid Block', awayPlaystyle: awayPlaystyle ?? 'Adaptive Mid Block',
+        homePlaystyle: homePlaystyle ?? 'mid_block', awayPlaystyle: awayPlaystyle ?? 'mid_block',
         random: visualRandom(visualSeed(match.matchId)) });
       engine.setLineups({ home: match.pitch?.home.lineup, away: match.pitch?.away.lineup });
     } catch {
@@ -138,11 +138,11 @@ export function GraphicalMatch({ match, events, clock, eventLabel, friendlyTacti
     <figcaption className="graphical-lineups">
       <div data-side="home">
         <strong>{match.homeTeamName}</strong>
-        <span>{[homeFormation, homeMindset && MINDSET_LABELS[homeMindset], homePlaystyle].filter(Boolean).join(' · ') || 'Tactics unavailable'}</span>
+        <span>{[homeFormation, homeMindset && MINDSET_LABELS[homeMindset], playstyleNames.get(homePlaystyle)].filter(Boolean).join(' · ') || 'Tactics unavailable'}</span>
       </div>
       <div data-side="away">
         <strong>{match.awayTeamName}</strong>
-        <span>{[awayFormation, awayMindset && MINDSET_LABELS[awayMindset], awayPlaystyle].filter(Boolean).join(' · ') || 'Tactics unavailable'}</span>
+        <span>{[awayFormation, awayMindset && MINDSET_LABELS[awayMindset], playstyleNames.get(awayPlaystyle)].filter(Boolean).join(' · ') || 'Tactics unavailable'}</span>
       </div>
     </figcaption>
     <canvas ref={canvas} role="img" aria-label={`Graphical football pitch for ${match.homeTeamName} versus ${match.awayTeamName}`} />

@@ -146,4 +146,9 @@ function leagueOutcomes(archive) {
   return outcomes;
 }
 
-export const squadOutcomes = archive => archive.clubTactics ? leagueOutcomes(archive) : cupOutcomes(archive);
+export function squadOutcomes(archive) {
+  if (archive.international) return new Map(archive.db.prepare(
+    'SELECT edition_year,team_id,finish_stage finishStage,champion_stage championStage,wins,played_matches matchesPlayed FROM edition_teams'
+  ).all().map(row => [squadKey(row.edition_year,row.team_id),row]));
+  return archive.clubTactics ? leagueOutcomes(archive) : cupOutcomes(archive);
+}

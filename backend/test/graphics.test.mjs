@@ -3,7 +3,8 @@ import test from 'node:test';
 import { TacticalPitchEngine } from '../../frontend/src/graphics/TacticalPitchEngine.js';
 import { pitchTimeline } from '../../frontend/src/graphics/pitchTimeline.ts';
 import { matchResult } from '../../frontend/src/config/matchResult.ts';
-import data from '../../frontend/src/graphics/tactics-data.json' with { type: 'json' };
+import { tacticalData as data } from '../../frontend/src/graphics/tacticalData.ts';
+import { ADDITIONAL_PLAYSTYLES } from '../../frontend/src/config/tacticalPlaystyles.ts';
 
 function createPitch(options = {}, width = 390, height = 350) {
   const gradient = { addColorStop() {} };
@@ -22,7 +23,7 @@ function play(pitch, patch, seconds = 2.6) {
 
 test('all supplied pitch shapes and tactical profiles keep 22 moving players within finite coordinates', () => {
   for (const formation of Object.keys(data.formations)) {
-    for (const style of Object.keys(data.playstyles)) {
+    for (const style of ['mid_block', ...Object.keys(ADDITIONAL_PLAYSTYLES)]) {
       const pitch = createPitch({ homeFormation: formation, awayFormation: formation, homePlaystyle: style, awayPlaystyle: style });
       for (let time = 0; time < 2; time += .04) pitch.step(.04);
       pitch.render();

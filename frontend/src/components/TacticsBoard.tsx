@@ -1,5 +1,6 @@
 import { FORMATIONS } from '../config/brand';
 import { MINDSET_LABELS, PLAYSTYLES } from '../config/tactics';
+import { ADDITIONAL_PLAYSTYLES, type TacticalTraits } from '../config/tacticalPlaystyles';
 import type { FormationId, TacticalStyle } from '../types/game';
 
 const movements: Record<string, { text: string; depth: number; width: number; lines: string }> = {
@@ -19,20 +20,30 @@ const movements: Record<string, { text: string; depth: number; width: number; li
 };
 
 export function TacticsBoard({ formation, style, playstyle }: { formation: FormationId; style: TacticalStyle; playstyle: string }) {
+  const added = ADDITIONAL_PLAYSTYLES[playstyle as keyof typeof ADDITIONAL_PLAYSTYLES];
   const movement = movements[playstyle] ?? movements.mid_block;
+  const text = added?.description ?? movement.text;
   const playLabel = PLAYSTYLES[style].find(([id]) => id === playstyle)?.[1] ?? MINDSET_LABELS[style];
   const slots = FORMATIONS[formation].slots;
   return <figure className="tactics-figure">
-    <figcaption><strong>{formation} · {playLabel}</strong><span>{movement.text}</span></figcaption>
-    <div className="tactics-board" role="img" aria-label={`${formation} tactical diagram with 11 players. ${movement.text}`}>
+    <figcaption><strong>{formation} · {playLabel}</strong><span>{text}</span></figcaption>
+    <div className="tactics-board" role="img" aria-label={`${formation} tactical diagram with 11 players. ${text}`}>
       <div className="tactics-midline" />
       {slots.map(slot => {
-        const dx = Math.sign(slot.x - 50) * movement.width;
-        const dy = movement.depth;
+        let dx = Math.sign(slot.x - 50) * movement.width;
+        let dy = movement.lines.includes(slot.line) ? movement.depth : 0;
+        if (added) {
+          const { line = 0, width = .45, press = 0, transition = 0, invert = 0, overlap = 0, falseNine = 0, block = 0 } = added.traits as TacticalTraits;
+          const fullBack = ['LB', 'RB', 'LWB', 'RWB'].includes(slot.role);
+          dx = Math.sign(slot.x - 50) * (8 * (width - .45) - 5 * block + (fullBack ? overlap * 8 - invert * 15 : 0));
+          dy = slot.line === 'DF' ? -13 * line + 7 * block - (fullBack ? 9 * (overlap + invert) : 0)
+            : -4 - 8 * press - (slot.line === 'FW' ? 9 * transition : 0) + 8 * block;
+          if (['ST', 'CF'].includes(slot.role)) dy += 18 * falseNine;
+        }
         const length = Math.hypot(dx, dy);
         const direction = Math.atan2(dy, dx) * 180 / Math.PI;
         return <div className="tactics-marker" key={slot.slotIndex} style={{ left: `${slot.x}%`, top: `${slot.y}%` }}>
-          {movement.lines.includes(slot.line) && <i style={{ width: `${length}cqw`, transform: `rotate(${direction}deg)` }} />}
+          {slot.line !== 'GK' && length > 1 && <i style={{ width: `${length}cqw`, transform: `rotate(${direction}deg)` }} />}
           <span>{slot.role}</span>
         </div>;
       })}

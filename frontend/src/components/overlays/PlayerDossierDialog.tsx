@@ -1,3 +1,4 @@
+import { isCupCompetition } from '../../config/brand';
 import { Award, Flag } from 'lucide-react';
 import { useGame } from '../../state/GameContext';
 import { usePlayerBadge } from '../../data/usePlayerBadge';
@@ -7,7 +8,7 @@ import { AppDialog } from './AppDialog';
 import type { DraftCard } from '../../types/game';
 
 const catalogLabels: Record<DraftCard['competition'], string> = {
-  worldcup: 'World Cup', ucl: 'Champions League', 'premier-league': 'Premier League',
+  worldcup: 'World Cup', ucl: 'Champions League', euro: 'EURO', copa: 'Copa América', 'premier-league': 'Premier League',
   'la-liga': 'La Liga', 'ligue-1': 'Ligue 1', bundesliga: 'Bundesliga', 'serie-a': 'Serie A',
 };
 
@@ -33,7 +34,7 @@ export function PlayerDossierDialog() {
         <div className={`dossier-summary${card.legend ? ' legend-card' : ''}`}>
           <div className="dossier-identity">
             <TeamBadge teamCode={card.team_code} countryCode={card.nationality_code}
-              competition={card.competition === 'worldcup' ? 'worldcup' : 'ucl'} size={32} />
+              competition={isCupCompetition(card.competition) ? card.competition : 'ucl'} size={32} />
             <div className="dossier-team">
               <strong>{card.team_name} · {card.edition}</strong>
               <div className="dossier-meta">

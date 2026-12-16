@@ -78,7 +78,7 @@ const multi = { ...A, mindset: 'attacking', playstyle: 'tikiTaka', players: A.pl
 ok(E.styleFitParts(multi).squad <= 1, 'multi-role squad cannot exceed full fit');
 ok(E.shapeMatch('4-3-3', 'tikiTaka') === 1 && E.shapeMatch('5-4-1', 'tikiTaka') === -1, 'shapeMatch good / poor');
 throws(() => E.validateTeam({ ...A, mindset: 'balanced', playstyle: 'tikiTaka' }), 'belongs to', 'playstyle must match its mindset');
-ok(E.PLAYSTYLE_LIST.length === 13 && E.MINDSET_LIST.length === 5 && E.FORMATION_LIST.length === 15, 'menu sizes: 13 playstyles, 5 mindsets, 15 formations');
+ok(E.PLAYSTYLE_LIST.length === 38 && E.MINDSET_LIST.length === 5 && E.FORMATION_LIST.length === 29, 'menu sizes: 38 playstyles, 5 mindsets, 29 formations');
 for (const m of E.MINDSET_LIST) ok(E.playstylesFor(m).length >= 2, `${m} has a playstyle dropdown`);
 
 /* ───────── ratings and arrangement ───────── */

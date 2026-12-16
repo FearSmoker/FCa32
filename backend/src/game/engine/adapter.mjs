@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { FORMATIONS } from '../../../../frontend/src/config/brand.ts';
+import { FORMATIONS, LEGACY_FORMATIONS, isNationalCup } from '../../../../frontend/src/config/brand.ts';
+import { ADDITIONAL_PLAYSTYLES, enginePlaystyleId } from '../../../../frontend/src/config/tacticalPlaystyles.ts';
 import { normalize } from '../../db/catalog.mjs';
 import { squadKey, squadOutcomes } from './chemistry-history.mjs';
 import * as engine from './football-engine.mjs';
@@ -7,8 +8,10 @@ import { historicalProfile } from './historical-profiles.mjs';
 
 const archivedPosition = { DM:'CDM', AM:'CAM' };
 const fallbackPosition = { GK:'GK', DF:'CB', MF:'CM', FW:'ST' };
-export const formations = Object.fromEntries(Object.entries(FORMATIONS).map(([id, formation]) =>
+const engineShapes = configs => Object.fromEntries(Object.entries(configs).map(([id, formation]) =>
   [id, formation.slots.map(slot => ({ pos: archivedPosition[slot.role] ?? slot.role, x: slot.x, y: 100 - slot.y }))]));
+export const formations = engineShapes(FORMATIONS);
+const legacyFormations = engineShapes(LEGACY_FORMATIONS);
 const historicalShapes = {
   '2-3-5':[
     ['GK',50,8],['RB',69,25],['LB',31,25],['CM',73,46],['CDM',50,43],['CM',27,46],
@@ -23,8 +26,9 @@ const historicalShapes = {
     ['RW',88,69],['CF',68,73],['ST',50,82],['CF',32,73],['LW',12,69],
   ],
 };
-export const historicalFormations = {...formations,...Object.fromEntries(Object.entries(historicalShapes)
+export const legacyHistoricalFormations = {...legacyFormations,...Object.fromEntries(Object.entries(historicalShapes)
   .map(([id,slots])=>[id,slots.map(([pos,x,y])=>({pos,x,y}))]))};
+export const historicalFormations = formations;
 const stored = JSON.parse(readFileSync(new URL('../../../db/reference/engine-calibration.json', import.meta.url), 'utf8'));
 const domesticPath = new URL('../../../db/reference/league-era-calibration.json', import.meta.url);
 const earlierPath = new URL('../../../db/reference/early-league-calibration.json', import.meta.url);
@@ -36,19 +40,36 @@ const difficulty = {
   arcade:{skill:1.9,surprise:0.5,tactics:2.6},
   mastermind:{skill:2.4,surprise:0.4,tactics:4,chemistry:2},
 };
-export const engineCompetition = code => code === 'worldcup' ? 'worldCup' : code;
-export function engineConfig(competition, preset = 'realistic', calibration = stored, editionYear) {
+export const engineCompetition = code => code === 'worldcup' ? 'worldCup' : code === 'copa' ? 'copaAmerica' : code;
+export function engineConfig(competition, preset = 'realistic', calibration = stored, editionYear, engineVersion = engine.tacticsEngineVersion) {
   const historical = calibration===stored&&earlier[competition]?.[editionYear];
   const domesticProfile = calibration===stored ? domestic[competition] : undefined;
   const local = historical ? {} : domesticProfile ?? calibration[competition] ?? calibration.ucl ?? {};
   const season = historical || local.editions?.[editionYear];
+  const legacyTactics = engineVersion < engine.expandedTacticsVersion;
+  const replay = calibration===stored && engineVersion>=engine.cupReplayCalibrationVersion && preset==='realistic'
+    ? calibration[competition]?.historicalReplay : undefined;
+  const replayEra = editionYear && replay?.eras?.find(era => editionYear <= era.through);
+  const playstyleCalibration = engineVersion>=engine.attributeFitVersion && replay?.attributePlaystyleCalibration
+    ? replay.attributePlaystyleCalibration
+    : engineVersion>=engine.uclPlaystyleCalibrationVersion ? replay?.playstyleCalibration : undefined;
+  const gegenpressRebalance = engineVersion>=engine.gegenpressRebalanceVersion ? replay?.gegenpressRebalance : undefined;
+  const baseline = season?.competition ?? (calibration[competition]?.goals ? {goals:calibration[competition].goals} : undefined);
   return engine.tuneConfig(difficulty[preset], {
-    ...engine.CONFIG, formations:editionYear&&editionYear<2013?historicalFormations:formations,
+    ...engine.CONFIG, legacyTactics,
+    formations:legacyTactics ? (editionYear&&editionYear<2013 ? legacyHistoricalFormations : legacyFormations) : formations,
     chem: {...engine.CONFIG.chem, neutral:season?.chemNeutral ?? local.chemNeutral ?? engine.CONFIG.chem.neutral,
       sharedSeasonWeight:recordedSeasonWeight},
-    ratings: {...engine.CONFIG.ratings, styleBase:season?.styleBase ?? local.styleBase ?? engine.CONFIG.ratings.styleBase},
-    match: {...engine.CONFIG.match, ...calibration[competition]?.match, ...season?.match},
-    competition: season?.competition ?? (calibration[competition]?.goals ? {goals:calibration[competition].goals} : undefined),
+    ratings: {...engine.CONFIG.ratings, styleBase:{...engine.CONFIG.ratings.styleBase,
+      ...engine.expandedStyleBaselines[competition],...(season?.styleBase ?? local.styleBase)},
+      ...(engineVersion>=engine.contextualTacticsVersion && {contextualTactics:true}),
+      attributeFitRange:engineVersion>=engine.attributeFitVersion ? 0.27 : 0},
+    match: {...engine.CONFIG.match, ...calibration[competition]?.match, ...season?.match, ...replay?.match, ...replayEra?.match},
+    competition: replay ? {...baseline,...replay.competition,...replayEra?.competition} : baseline,
+    playstyleCalibration: gegenpressRebalance ? {
+      ...playstyleCalibration,
+      gegenpress: {...playstyleCalibration.gegenpress,...gegenpressRebalance},
+    } : playstyleCalibration,
   });
 }
 
@@ -57,6 +78,7 @@ const tactics = {
   mid_block:'adaptiveMidBlock', short_ball_counter:'shortBallCounter', wide_build_up:'wideBuildUp',
   tiki_taka:'tikiTaka', vertical_possession:'verticalPossession', wing_play:'wingPlay',
   high_line:'highLine', gegenpress:'gegenpress', all_out:'allOutAttack',
+  ...Object.fromEntries(Object.keys(ADDITIONAL_PLAYSTYLES).map(id=>[id,enginePlaystyleId(id)])),
 };
 export const appPlaystyle = Object.fromEntries(Object.entries(tactics).map(([app, core]) => [core, app]));
 export const appMindset = {ultraDefensive:'ultra_defensive', defensive:'defensive', balanced:'balanced',
@@ -74,6 +96,9 @@ const countryCode = code => code && !['UNK','FIFA'].includes(code) ? countryAlia
 const clubName = name => normalize(name).replace(/\bmunich\b/g,'munchen')
   .replace(/\bcologne\b/g,'koln').replace(/\bnuremberg\b/g,'nurnberg').replaceAll(' ','');
 const noSquadHistory = [];
+const clubCorrections = JSON.parse(readFileSync(new URL('../../../db/reference/club-appearance-corrections.json', import.meta.url), 'utf8'));
+const invalidMemberships = new Map([...Map.groupBy(clubCorrections, entry=>entry.competition)].map(([competition,entries])=>
+  [competition,new Set(entries.map(({season,wrongClubId,playerId})=>`${season}/${wrongClubId}/${playerId}`))]));
 const nameKeys = row => /^\d{4}-\d{2}-\d{2}$/.test(row.date_of_birth) ?
   [...new Set([row.player_name, ...JSON.parse(row.aliases)].map(normalize).filter(Boolean))]
     .map(name => row.date_of_birth + '|' + name) : [];
@@ -112,11 +137,11 @@ export function prepareHistories(archives) {
       }
     }
 
-    const nat = archive.code === 'worldcup';
+    const nat = isNationalCup(archive.code);
     const memberships = archive.db.prepare(`
       SELECT e.player_id,e.team_id,e.edition_year,t.team_name,t.country_code
       FROM player_editions e JOIN teams t USING(team_id)
-      WHERE e.appearances>0 OR e.starts>0 ORDER BY e.edition_year,e.team_id,e.player_id`);
+      WHERE e.appearances>0 OR e.starts>0 ${archive.international?'OR e.roster_verified=1':''} ORDER BY e.edition_year,e.team_id,e.player_id`);
     const teams = new Map();
     const chemistryTeams = new Map();
     const compact = name=>normalize(name).replaceAll(' ','');
@@ -173,7 +198,9 @@ export function prepareHistories(archives) {
     const outcomes = squadOutcomes(archive);
     const squadIds = new Map(archive.squads.map(squad => [squadKey(squad.edition_year,squad.team_id),squad.squad_id]));
     const squadSeasons = new Map();
+    const rejected=invalidMemberships.get(archive.code);
     for (const row of memberships.iterate()) {
+      if (rejected?.has(`${row.edition_year}/${row.team_id}/${row.player_id}`)) continue;
       const team = teams.get(row.team_id);
       const pid = ids.get(row.player_id) ?? archive.code + '|' + row.player_id;
       const squad = squadKey(row.edition_year,row.team_id);
@@ -221,7 +248,7 @@ function observedWeight(year, x, y) {
       const pair=archive.cupPair.get(year,club,player,hi.player);
       const seconds=pair?.shared_matches ? archive.cupOverlap.get(year,club,player,hi.player).seconds : 0;
       const matches=seconds/5400+(pair?.overlap_unresolved_matches??0)*0.15;
-      const national=archive.code==='worldcup';
+      const national=isNationalCup(archive.code);
       const sparse=archive.cupCoverage.has(year+'|'+club);
       weights.set(hi,pair ? Math.min(national?2.25:1.6,matches/(national?3.5:4.5)) : sparse ? .16 : 0);
     }
@@ -269,6 +296,7 @@ export function engineCard(archive, card) {
   const pos = mapped.length ? [...new Set(mapped)] : [fallbackPosition[card.position] ?? 'CM'];
   return {id:card.card_id, ...identity, name:card.player_name, year:card.edition_year,
     ovr:card.ovr,pos,roles:rolesFor(card,pos),shooting:card.shooting,passing:card.passing,
+    pace:card.pace,dribbling:card.dribbling,defending:card.defending,physicality:card.physicality,
     nation:card.nationality_code && !['UNK','FIFA'].includes(card.nationality_code) ? card.nationality_code : undefined,
     school:archive.clubTactics?undefined:historicalProfile(card.team_code,card.edition_year)?.school,
     history:history.get(identity.pid) ?? []};

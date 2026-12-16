@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { ArrowRight, Calendar, Dices, Flame, SlidersHorizontal, Sparkles, Trophy, Users } from 'lucide-react';
-import { COMPETITIONS_META } from '../config/brand';
+import { COMPETITIONS_META, isCupCompetition } from '../config/brand';
 import { useGame } from '../state/GameContext';
 import type { DraftSlotAssignment } from '../types/game';
 import { TeamBadge } from '../components/icons/TeamBadge';
@@ -47,7 +47,7 @@ export const HomeView: React.FC = () => {
         <div className="hero-copy">
           <span className="section-kicker hero-kicker">
             <Sparkles size={13} aria-hidden="true" />
-            <span>{inLeague ? 'Domestic League Archives' : 'UCL 1955–2027 & World Cup 1930–2026 Archives'}</span>
+            <span>{inLeague ? 'Domestic League Archives' : (competition === 'euro' || competition === 'copa') ? activeMeta.name + ' Archives' : 'UCL 1955–2027 & World Cup 1930–2026 Archives'}</span>
           </span>
 
           <h1 id="hero-heading" className="hero-headline">
@@ -58,7 +58,9 @@ export const HomeView: React.FC = () => {
 
           <p className="hero-lead">{inLeague
             ? 'Build an XI from historical club squads and take it through a full domestic league season.'
-            : t('hero.subtitle')}</p>
+            : competition === 'euro' || competition === 'copa'
+              ? `Draft an XI from historical ${activeMeta.shortName} squads and take it through the group stage and knockouts.`
+              : t('hero.subtitle')}</p>
 
           <div className="hero-cta-row">
             <div className="hero-cta-primary-row">
@@ -185,7 +187,7 @@ export const HomeView: React.FC = () => {
             </p>
 
             <div className="daily-switch-list">
-              {(['worldcup', 'ucl'] as const).map((code) => (
+              {(Object.keys(bootstrap?.dailyChallenges ?? {}).filter(isCupCompetition)).map((code) => (
                 <button
                   key={code}
                   type="button"
@@ -374,6 +376,7 @@ export const HomeView: React.FC = () => {
                     className="btn"
                     onClick={() => {
                       const dc = bootstrap.dailyChallenges[comp.competition];
+                      if (!dc) return;
                       void startNewGame({
                         competition: comp.competition,
                         mode: 'daily',

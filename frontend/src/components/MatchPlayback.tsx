@@ -131,7 +131,7 @@ export function MatchClock({ match, liveClock, skipPlayback, initialProgress = 0
   }
 
   const showResult = ended && start < playbackMs && elapsed - playbackMs < 700 && finalLabel === 'Full time';
-  const shootoutScore = match.penalties && (minute > 120 || ended) ? (ended ? match.penalties : shootout) : undefined;
+  const shootoutScore = match.penalties && (minute > match.duration || ended) ? (ended ? match.penalties : shootout) : undefined;
   const result = match.penalties ?? (match.aggregate?.leg === 2 ? match.aggregate : score);
   const winner = result.home === result.away ? '' : result.home > result.away ? match.homeTeamName : match.awayTeamName;
   const tone = event ? momentTone(event) : 'result';
@@ -152,7 +152,7 @@ export function MatchClock({ match, liveClock, skipPlayback, initialProgress = 0
   ];
   return <>
     <div className="match-clock">{ended ? finalLabel : elapsed < 0 ? 'Kickoff shortly'
-      : minute > 120 ? 'Shootout' : `${Math.min(minute, match.duration)}′`}</div>
+      : minute > match.duration ? 'Shootout' : `${Math.min(minute, match.duration)}′`}</div>
     <MatchScoreboard home={{ name: match.homeTeamName, edition: match.homeEdition }}
       away={{ name: match.awayTeamName, edition: match.awayEdition }} score={score} shootout={shootoutScore}
       completed={ended && finalLabel === 'Full time'} scoreChanged={scoreChanged} />

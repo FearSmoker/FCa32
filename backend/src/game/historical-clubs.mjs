@@ -1,23 +1,25 @@
-import { engineCard, engineTactics, historicalFormations } from './engine/adapter.mjs';
+import { engineCard, engineTactics, historicalFormations, legacyHistoricalFormations } from './engine/adapter.mjs';
+import { autoArrange } from './engine/football-engine.mjs';
 import { assignRoles } from './positions.mjs';
 import { aiTeam, makeTeam } from './simulation.mjs';
 
 const positions={CAM:'AM',CDM:'DM'};
 
-export function historicalClubTeam(archive, squad) {
+export function historicalClubTeam(archive, squad, {legacyTactics=false}={}) {
   const historic=archive.historicalClub(squad);
-  if(!historic) return aiTeam(archive,squad);
+  if(!historic) return aiTeam(archive,squad,{legacyTactics});
   const recorded=archive.tactics(squad);
   const formation=Object.keys(recorded.formation_counts)[0];
-  const shape=historicalFormations[formation]?formation:'4-4-2';
+  const formations=legacyTactics?legacyHistoricalFormations:historicalFormations;
+  const shape=formations[formation]?formation:'4-4-2';
   const summary={id:squad.squad_id,clubId:squad.team_id,name:squad.team_name,code:squad.team_code,
     country:squad.country_code,edition:squad.edition,formation:shape};
-  const slots=historicalFormations[shape].map(({pos})=>({role:positions[pos]??pos}));
+  const slots=formations[shape].map(({pos})=>({role:positions[pos]??pos}));
   const cards=[...archive.roster(squad)].sort((a,b)=>b.appearances-a.appearances||b.ovr-a.ovr);
   const lineup=assignRoles(slots,cards);
   const roster=lineup.every(Boolean)
     ? makeTeam(archive,summary,lineup.map(card=>({card})),recorded.mindset,recorded.playstyle,'Historical roster and league results')
-    : aiTeam(archive,squad);
+    : aiTeam(archive,squad,{legacyTactics});
   const strength={attack:historic.attack_factor,defence:historic.defence_factor};
   if(roster) {
     const active=squad.edition_status==='in_progress';
@@ -27,7 +29,7 @@ export function historicalClubTeam(archive, squad) {
   }
   // Fill the rest of a partial lineup with unnamed positions for the match model.
   const named=lineup.filter(Boolean).length;
-  const players=historicalFormations[shape].map(({pos},i)=>lineup[i] ? engineCard(archive,lineup[i]) : ({
+  const players=formations[shape].map(({pos},i)=>lineup[i] ? engineCard(archive,lineup[i]) : ({
     id:squad.squad_id+'/role-'+(i+1),pid:squad.squad_id+'/role-'+(i+1),name:squad.team_name,
     year:squad.edition_year,ovr:78,pos:[pos],history:[],anonymous:true,
   }));
@@ -37,6 +39,15 @@ export function historicalClubTeam(archive, squad) {
   return {...summary,plan,ovr:players.reduce((sum,p)=>sum+p.ovr,0)/11,canAdapt:false,
     tacticsSource:named?'Partial historical lineup and results':'Modelled from historical club results',
     clubOnly:named===0,partialRoster:named>0};
+}
+
+export function managedHistoricalClubTeam(archive, draft, cfg) {
+  const club = historicalClubTeam(archive,draft.featuredSquad,{legacyTactics:cfg.legacyTactics});
+  if (!draft.setupLocked) return club;
+  const {formation,style,playstyle}=draft;
+  const players=formation===club.plan.formation?club.plan.players:autoArrange(club.plan.players,formation,{cfg});
+  return {...club,formation,tacticsSource:'Manager tactics',canAdapt:false,
+    plan:{...club.plan,formation,players,...engineTactics(style,playstyle)}};
 }
 
 export function legacyLeagueConfig(cfg, league) {

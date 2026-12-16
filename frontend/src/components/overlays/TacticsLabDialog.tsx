@@ -13,6 +13,8 @@ import { AppDialog } from './AppDialog';
 const percent = (value: number) => Math.round(value * 100) + '%';
 const sources = {
   worldcup: ['FIFA tactical analysis', 'https://www.fifatrainingcentre.com/en/fwc2022/technical-and-tactical-analysis/technical-tactical-overview.php'],
+  euro: ['UEFA EURO technical report', 'https://www.uefatechnicalreports.com/uefa-euro-2024'],
+  copa: ['Copa América archive', 'https://copaamerica.com/en'],
   ucl: ['UEFA technical reports', 'https://www.uefa.com/uefachampionsleague/news/029d-1ebab9db818d-b34c67444955-1000--now-available-2024-25-club-competition-technical-reports/'],
   'premier-league': ['Premier League tactical trends', 'https://www.premierleague.com/en/news/4271974/the-tactical-trends-of-the-season-so-far'],
   'la-liga': ['La Liga tactical review', 'https://www.laliga.com/en-CA/news/the-five-breakout-teams-of-laliga-ea-sports-2024-25'],

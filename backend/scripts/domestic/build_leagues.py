@@ -23,6 +23,11 @@ LEAGUES = {
 SOURCE_URL = "https://github.com/dcaribou/transfermarkt-datasets"
 MATCH_URL = "https://www.football-data.co.uk/mmz4281/"
 DURATION = 90
+CLUB_APPEARANCE_CORRECTIONS = {
+    tuple(entry[key].removeprefix("tm:") for key in ("matchId", "playerId", "wrongClubId")):
+        entry["clubId"].removeprefix("tm:")
+    for entry in json.loads((ROOT / "db/reference/club-appearance-corrections.json").read_text())
+}
 # Scores on the pitch can differ from official awarded results.
 AWARDED = {
     "4373534": ((1, 1), (0, 2), (0, 3), "https://www.bundesliga.com/en/bundesliga/news/dfb-rules-in-favour-of-bochum-win-union-berlin-lighter-hit-player-appeal-30346"),
@@ -128,6 +133,9 @@ def match_rows(archive, games):
     apps, sheets, events = defaultdict(list), defaultdict(list), defaultdict(list)
     for row in records(archive, "appearances"):
         if row["game_id"] in games:
+            club = CLUB_APPEARANCE_CORRECTIONS.get((row["game_id"], row["player_id"], row["player_club_id"]))
+            if club is not None:
+                row["player_club_id"] = club
             apps[row["game_id"]].append(row)
     for row in records(archive, "game_lineups"):
         if row["game_id"] in games:

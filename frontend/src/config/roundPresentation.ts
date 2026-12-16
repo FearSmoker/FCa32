@@ -18,7 +18,7 @@ export function campaignGroups(snapshot: SimulationSnapshot) {
   for (const step of snapshot.campaignSteps) {
     if (step.phase === 'knockout' && /^(group stage|league phase) complete$/i.test(step.label)) continue;
     // Older World Cup snapshots labeled the third-place fixture as a group match.
-    const thirdPlace = !snapshot.season && snapshot.competition === 'worldcup' && step.phase === 'knockout' &&
+    const thirdPlace = !snapshot.season && (snapshot.competition === 'worldcup' || snapshot.competition === 'copa') && step.phase === 'knockout' &&
       /^(group stage|third[ -]place(?: match)?)$/i.test(step.label);
     const final = step.phase === 'final' || /^championship final$/i.test(step.label);
     const label = thirdPlace ? 'Third place' : final ? 'Final' : step.phase === 'knockout'

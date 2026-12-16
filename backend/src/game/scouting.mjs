@@ -1,9 +1,10 @@
-import { FORMATIONS } from '../../../frontend/src/config/brand.ts';
+import { FORMATIONS, LEGACY_FORMATIONS } from '../../../frontend/src/config/brand.ts';
 import { assignRoles } from './positions.mjs';
 import { appMindset, appPlaystyle, engineCompetition, engineConfig, engineTactics } from './engine/adapter.mjs';
-import { adviseTactics, predict } from './engine/football-engine.mjs';
-import { fixturePlans, makeTeam, opponents, rng, shuffle, simulateMatch } from './simulation.mjs';
-import { historicalClubTeam, legacyLeagueConfig } from './historical-clubs.mjs';
+import { adviseTactics, autoArrange, predict } from './engine/football-engine.mjs';
+import { archivedAiTactics } from './engine/historical-ai-tactics.mjs';
+import { fixturePlans, makeTeam, opponentRangePool, opponents, OpponentPoolError, rng, shuffle, simulateMatch } from './simulation.mjs';
+import { historicalClubTeam, legacyLeagueConfig, managedHistoricalClubTeam } from './historical-clubs.mjs';
 
 const archiveOutcomes=new WeakMap();
 export function historicalOutcomes(archive,mindset,playstyle) {
@@ -33,36 +34,49 @@ export function historicalOutcomes(archive,mindset,playstyle) {
   return {aggregate:stored.aggregate,profile:stored.profiles.get(mindset+'|'+playstyle)};
 }
 
-export function practiceFixture(archive, draft, league, useLegacyChemistry=false) {
+export function practiceFixture(archive, draft, league, useLegacyChemistry=false, engineVersion) {
   const {sessionId,teamName,featuredSquad,formation,slots,style,playstyle}=draft;
   const seed=draft.seed+'|practice', id='friendly';
   const competition=draft.engineCompetition??engineCompetition(archive.code);
-  const base=engineConfig(competition,draft.simulationPreset,undefined,draft.season?.editionYear);
+  const range=draft.aiOpponentRange;
+  const editionYear=draft.season?.editionYear??(archive.international&&range?.from===range?.to ? range?.from : undefined);
+  const base=engineConfig(competition,draft.simulationPreset,undefined,editionYear,engineVersion);
   const cfg=league?legacyLeagueConfig(base,league):base;
   cfg.useLegacyChemistry=useLegacyChemistry;
-  const home=draft.historicalClub?historicalClubTeam(archive,featuredSquad):
+  const historical=archive.international&&draft.aiTacticsSource==='historical';
+  const historicalOptions={legacyTactics:cfg.legacyTactics};
+  const home=draft.historicalClub?managedHistoricalClubTeam(archive,draft,cfg):
     makeTeam(archive,{id:sessionId,name:teamName,code:featuredSquad.team_code,
     country:featuredSquad.country_code,edition:'Draft XI',formation,matchesTogether:draft.seasonCarry?.matchesTogether},
     slots,style,playstyle);
   let away;
-  if(league?.fixtures) {
+  if(draft.aiOpponentRange) {
+    [away]=opponents(archive,1,new Set([featuredSquad.team_id]),rng(seed),opponentRangePool(archive,draft.aiOpponentRange),
+      {custom:true,makeOpponent:league?historicalClubTeam:undefined,...historicalOptions});
+    if(!away) throw new OpponentPoolError('The AI opponent range contains no eligible rival squads for this friendly.');
+  } else if(league?.fixtures) {
     const clubs=shuffle(league.pool.filter(squad=>squad.team_id!==featuredSquad.team_id),rng(seed));
     for(const squad of clubs) {
-      away=historicalClubTeam(archive,squad);
+      away=historicalClubTeam(archive,squad,historicalOptions);
       if(away) break;
     }
   }
+  const initialPool=draft.season?.editionYear?archive.squads.filter(squad=>squad.edition_year===draft.season.editionYear):undefined;
   away??=opponents(archive,1,new Set([featuredSquad.team_id]),rng(seed),
-    draft.season?.editionYear?archive.squads.filter(squad=>squad.edition_year===draft.season.editionYear):undefined)[0];
-  const settings={id,seed,competition,cfg,neutral:true,decisive:false};
+    historical?(initialPool??archive.squads).filter(squad=>archivedAiTactics(archive,squad)):initialPool,historicalOptions)[0];
+  const settings={id,seed,competition,cfg,neutral:true,decisive:false,historical};
   if(draft.historicalClub) {
     Object.assign(home.plan,engineTactics(style,playstyle));
     home.canAdapt=false;
   }
   const options=new Map([[formation,home.plan.players]]);
   const originals=slots.map(slot=>slot.card);
-  for(const shape of Object.values(FORMATIONS)) {
-    if(draft.historicalClub||shape.formation===formation) continue;
+  for(const shape of Object.values(cfg.legacyTactics?LEGACY_FORMATIONS:FORMATIONS)) {
+    if(shape.formation===formation) continue;
+    if(draft.historicalClub) {
+      options.set(shape.formation,autoArrange(home.plan.players,shape.formation,{cfg}));
+      continue;
+    }
     const assigned=assignRoles(shape.slots,originals);
     if(assigned.every(Boolean)) options.set(shape.formation,assigned.map(card=>home.plan.players[originals.indexOf(card)]));
   }
