@@ -23,8 +23,12 @@ export function GraphicalMatch({ match, events, clock, eventLabel, friendlyTacti
   const canvas = useRef<HTMLCanvasElement>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [activeEvent, setActiveEvent] = useState<MatchEventItem>();
-  const timeline = useMemo(() => pitchTimeline(events, Math.max(match.duration, events.at(-1)?.minute ?? 0)),
-    [events, match.duration]);
+  const lastMinute = Math.max(1, match.duration, events.at(-1)?.minute ?? 0);
+  // Room polling can send fresh object identities for an unchanged replay.
+  // Only rebuild the canvas when its actual inputs change.
+  const home = match.pitch?.home.lineup;
+  const away = match.pitch?.away.lineup;
+  const replay = useMemo(() => JSON.stringify({ events, home, away }), [events, home, away]);
   const homeFormation = friendlyTactics?.formation ?? match.homeTactics?.formation;
   const awayFormation = match.awayTactics?.formation;
   const homePlaystyle = friendlyTactics?.playstyle ?? match.metrics.home.playstyle;
@@ -37,12 +41,14 @@ export function GraphicalMatch({ match, events, clock, eventLabel, friendlyTacti
   useEffect(() => {
     const target = canvas.current;
     if (!target) return;
+    const input: { events: MatchEventItem[]; home?: typeof home; away?: typeof away } = JSON.parse(replay);
+    const timeline = pitchTimeline(input.events, lastMinute);
     let engine: TacticalPitchEngine;
     try {
       engine = new TacticalPitchEngine(target, { homeFormation: homeShape, awayFormation: awayShape,
         homePlaystyle: homePlaystyle ?? 'mid_block', awayPlaystyle: awayPlaystyle ?? 'mid_block',
         random: visualRandom(visualSeed(match.matchId)) });
-      engine.setLineups({ home: match.pitch?.home.lineup, away: match.pitch?.away.lineup });
+      engine.setLineups(input);
     } catch {
       setUnavailable(true);
       return;
@@ -56,49 +62,58 @@ export function GraphicalMatch({ match, events, clock, eventLabel, friendlyTacti
     let lastApplied = 0;
     let sceneTime = 0;
 
-    function advance(seconds: number) {
-      while (seconds > .0001) {
-        const step = Math.min(.024, seconds);
-        engine.step(step);
-        seconds -= step;
-      }
+    function advance(seconds: number, motionRatio = 1) {
+      const steps = Math.ceil(seconds / .024);
+      for (let i = 0; i < steps; i++) engine.step(seconds / steps, seconds / steps * motionRatio);
     }
 
     function draw(now: number) {
       frame = 0;
       const { minute, settled, durationMs } = clock();
       const elapsed = lastTime ? Math.min(.055, (now - lastTime) / 1000) : 0;
+      const speed = Math.min(3.6, 21000 / durationMs);
+      let dirty = !lastTime;
       lastTime = now;
       // The same clock drives the score, timeline and pitch. Seeking past a clip only applies its persistent cards.
       while (cursor + 1 < timeline.length && timeline[cursor + 1].start <= minute) cursor++;
       while (cursor >= 0 && timeline[cursor].start > minute) cursor--;
       const clip = timeline[cursor];
-      const scene = !settled && clip && minute < clip.end ? cursor : -1;
+      const shootout = clip?.item.type === 'shootout';
+      const scene = clip && (shootout || (!settled && minute < clip.end)) ? cursor : -1;
       const completed = scene < 0 ? cursor + 1 : scene;
       if (completed > lastApplied) {
+        dirty = true;
         engine.restoreDiscipline(timeline.slice(lastApplied, completed).map(entry => entry.scene));
         lastApplied = completed;
       }
       if (scene !== lastClip) {
-        engine.endScene();
+        dirty = true;
+        engine.endScene(scene < 0 && !settled);
         if (scene >= 0) engine.showEvent(clip.scene);
         sceneTime = 0;
         lastClip = scene;
         setActiveEvent(scene >= 0 ? clip.item : undefined);
       }
       if (scene >= 0) {
-        const progress = (minute - clip.start) / (clip.end - clip.start);
-        const position = motion.matches ? styleSeconds[clip.scene.type] * (progress < .5 ? 0 : .7)
-          : styleSeconds[clip.scene.type] * progress;
+        const windowSeconds = (clip.end - clip.start) * durationMs / (1000 * lastMinute);
+        const progress = settled ? 1 : Math.min(1, (minute - clip.start) / (clip.end - clip.start));
+        // At Ultra speed one kick can be shorter than a display frame.
+        // Prefer its outcome over flashing only the run-up.
+        const phase = shootout && windowSeconds < .07 ? .72 : motion.matches ? (progress < .5 ? 0 : .7) : progress;
+        const position = styleSeconds[clip.scene.type] * phase;
         // Reduced motion renders a pair of stills. It never runs interpolated movement.
         if (position > sceneTime) {
-          advance(position - sceneTime);
+          // Short clips still hit every cue without making the entire team
+          // sprint through several seconds of movement in a single frame.
+          advance(position - sceneTime, Math.min(1, speed * windowSeconds / styleSeconds[clip.scene.type]));
           sceneTime = position;
+          dirty = true;
         }
       } else if (!settled && !motion.matches && minute > 0) {
-        advance(elapsed * Math.min(3.6, 21000 / durationMs));
+        advance(elapsed * speed);
+        dirty = true;
       }
-      engine.render();
+      if (dirty) engine.render();
       if (inViewport && !document.hidden && !settled) frame = requestAnimationFrame(draw);
     }
 
@@ -131,21 +146,43 @@ export function GraphicalMatch({ match, events, clock, eventLabel, friendlyTacti
       cancelAnimationFrame(frame);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [clock, timeline, match.matchId, match.pitch, homeShape, awayShape, homePlaystyle, awayPlaystyle]);
+  }, [clock, replay, lastMinute, match.matchId, homeShape, awayShape, homePlaystyle, awayPlaystyle]);
 
   if (unavailable) return <p role="status">The graphical pitch is unavailable in this browser. The score and match timeline are available below.</p>;
+  const kicks = activeEvent?.type === 'shootout'
+    ? events.slice(0, events.findIndex(event => event.id === activeEvent.id) + 1).filter(event => event.type === 'shootout')
+    : [];
   return <figure className="graphical-match">
     <figcaption className="graphical-lineups">
-      <div data-side="home">
-        <strong>{match.homeTeamName}</strong>
-        <span>{[homeFormation, homeMindset && MINDSET_LABELS[homeMindset], playstyleNames.get(homePlaystyle)].filter(Boolean).join(' · ') || 'Tactics unavailable'}</span>
-      </div>
-      <div data-side="away">
-        <strong>{match.awayTeamName}</strong>
-        <span>{[awayFormation, awayMindset && MINDSET_LABELS[awayMindset], playstyleNames.get(awayPlaystyle)].filter(Boolean).join(' · ') || 'Tactics unavailable'}</span>
-      </div>
+      {([
+        ['home', match.homeTeamName, homeFormation, homeMindset, homePlaystyle],
+        ['away', match.awayTeamName, awayFormation, awayMindset, awayPlaystyle],
+      ] as const).map(([side, name, formation, mindset, playstyle]) => (
+        <div key={side} data-side={side}>
+          <strong>{name}</strong>
+          <span className="graphical-plan">
+            {formation && <b>{formation}</b>}
+            {mindset && MINDSET_LABELS[mindset]}
+            {!formation && !mindset && !playstyleNames.has(playstyle) && 'Tactics unavailable'}
+          </span>
+          <span>{playstyleNames.get(playstyle)}</span>
+        </div>
+      ))}
     </figcaption>
-    <canvas ref={canvas} role="img" aria-label={`Graphical football pitch for ${match.homeTeamName} versus ${match.awayTeamName}`} />
+    <div className="graphical-pitch">
+      <canvas ref={canvas} role="img" aria-label={`Graphical football pitch for ${match.homeTeamName} versus ${match.awayTeamName}`} />
+      {kicks.length > 0 && <div className="graphical-kicks">
+        {(['home', 'away'] as const).map(side => {
+          const taken = kicks.filter(kick => kick.side === side);
+          return <div key={side} data-side={side}>
+            <strong>{side === 'home' ? match.homeTeamCode : match.awayTeamCode}</strong>
+            <span>{taken.slice(-6).map(kick => <b key={kick.id} data-goal={Boolean(kick.scored)}
+              aria-label={kick.scored ? 'Scored' : 'Missed'}>{kick.scored ? '✓' : '×'}</b>)}</span>
+            <strong>{taken.filter(kick => kick.scored).length}</strong>
+          </div>;
+        })}
+      </div>}
+    </div>
     <div className="graphical-event" aria-live="off">
       {activeEvent ? <><strong>{eventLabel(activeEvent)}</strong> <span>{activeEvent.playerName || match[activeEvent.side === 'home' ? 'homeTeamName' : 'awayTeamName']}</span></>
         : <span>Tactical animation · Recorded match events appear as they happen</span>}

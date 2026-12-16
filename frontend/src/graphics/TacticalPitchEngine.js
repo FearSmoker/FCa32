@@ -1,6 +1,8 @@
+import { spacePlayers, steerPlayers } from './pitchSpacing.js';
 import { tacticalData as TACTICAL_DATA } from './tacticalData.ts';
 
 const clamp = (value, lower, upper) => Math.max(lower, Math.min(upper, value));
+const smoothStep = t => t * t * (3 - 2 * t);
 
 /**
  * ============================================================================
@@ -66,15 +68,16 @@ export class TacticalPitchEngine {
     this.pitchLayer = canvas.ownerDocument?.createElement("canvas");
     this.pitchContext = this.pitchLayer?.getContext("2d", { alpha: false });
     this.resize();
-
   }
 
-  step(dt) {
+  step(dt, motionDt = dt) {
     if (this.activeEvent) this._updateActiveEvent(dt);
     else this._updateOpenPlay(dt);
-    this._computeTeamTargets('home');
-    this._computeTeamTargets('away');
-    this._stepPhysics(dt);
+    if (!this.activeEvent?.data.shootout) {
+      this._computeTeamTargets('home');
+      this._computeTeamTargets('away');
+    }
+    this._stepPhysics(dt, motionDt);
   }
 
   setLineups(lineups) {
@@ -102,10 +105,25 @@ export class TacticalPitchEngine {
         if (player) player.cardId = slot.id;
       }
     }
-    if (this.ball.carrier) {
-      this.ball.x = this.ball.carrier.x;
-      this.ball.y = this.ball.carrier.y;
-    }
+    // setLineups replaces the preview slots with recorded ones. Resolve those
+    // too, before the first paint (including reduced-motion and joined games).
+    this._arrange();
+  }
+
+  _arrange() {
+    spacePlayers(this);
+    if (this.ball.carrier) this._placeBall();
+  }
+
+  _placeBall() {
+    const c = this.ball.carrier;
+    this.ball.x = c.x;
+    this.ball.y = c.y + this._touchOffset(c);
+    this.ball.z = 0;
+  }
+
+  _touchOffset(player) {
+    return (player.team === 'home' ? -1 : 1) * (this.playerRadius + this.ballRadius + 2.5) / this.scaleY;
   }
 
   _actor(side, id) {
@@ -129,7 +147,10 @@ export class TacticalPitchEngine {
       if (event.type === 'yellow') player.yellowCards++;
       else Object.assign(player, { sentOff: true, x: -6, y: 50, walkOffAlpha: 0 });
     }
-    if (this.ball.carrier?.sentOff) this.ball.carrier = this.players.home.find(player => !player.sentOff);
+    if (this.ball.carrier?.sentOff) {
+      this.ball.carrier = this._findNearestPlayer(this.possession, this.ball.x, this.ball.y, true);
+    }
+    this._arrange();
   }
 
   showEvent(event) {
@@ -137,9 +158,14 @@ export class TacticalPitchEngine {
     this.ball.inFlight = false;
     this.ballTrail = [];
     this._beginEvent(event);
+    this._arrange();
   }
 
-  endScene() {
+  endScene(resumePlay = true) {
+    if (!this.activeEvent) return;
+    const { data, opp } = this.activeEvent;
+    if (data.oppGK) data.oppGK.diveTimer = 0;
+    if (data.fouler?.sentOff) data.fouler.walkOffAlpha = 0;
     this.activeEvent = null;
     this.floatingCards = [];
     this.fxRings = [];
@@ -148,16 +174,21 @@ export class TacticalPitchEngine {
     this.ball.inFlight = false;
     this.ball.z = 0;
     this.ballTrail = [];
-    this.ball.carrier = this.players[this.possession].find(player => !player.sentOff && player.line === 'MID')
-      || this.players[this.possession].find(player => !player.sentOff);
+    this.ball.carrier = null;
+    if (resumePlay) {
+      if (!data.foul) this.possession = opp;
+      const next = this._findNearestPlayer(this.possession, this.ball.x, this.ball.y, true);
+      if (next) this._launchBall(null, next, null, .47, 2);
+    }
     this.possessionTime = 0;
   }
 
   resize() {
     const rect = this.canvas.getBoundingClientRect();
+    if (this.scaleX && (!rect.width || !rect.height)) return;
     const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
-    this.W = Math.max(1, rect.width);
-    this.H = Math.max(1, rect.height);
+    this.W = rect.width || this.W;
+    this.H = rect.height || this.H;
     const width = Math.round(this.W * dpr), height = Math.round(this.H * dpr);
     if (this.canvas.width !== width) this.canvas.width = width;
     if (this.canvas.height !== height) this.canvas.height = height;
@@ -169,9 +200,11 @@ export class TacticalPitchEngine {
     this.fieldH = this.H - this.padY * 2;
     this.scaleX = this.fieldW / 100;
     this.scaleY = this.fieldH / 100;
-    this.playerRadius = clamp(Math.min(this.fieldW, this.fieldH) * .025, 7.75, 11.25);
-    this.playerSpacing = this.playerRadius * 2 + 2.2;
-    this._separatePlayers();
+    const short = Math.min(this.fieldW, this.fieldH);
+    this.playerRadius = Math.min(short * .04, clamp(short * .029, 8, 12));
+    this.playerSpacing = this.playerRadius * 2.88;
+    this.ballRadius = this.playerRadius * .5;
+    this._arrange();
     if (this.pitchContext) {
       this.pitchLayer.width = width;
       this.pitchLayer.height = height;
@@ -204,6 +237,12 @@ export class TacticalPitchEngine {
       const by = team === "home" ? bp.y : 100 - bp.y;
       return {
         id: team + "_" + idx,
+        profile: TACTICAL_DATA.playstyles[this.config[team + 'Playstyle']],
+        pressing: false,
+        cardId: undefined, pressDistance: 0,
+        minY: 0, maxY: 100, clearance: 0,
+        layoutX: bx, layoutY: by, goalX: bx, goalY: by,
+        nextVX: 0, nextVY: 0, avoidX: 0, avoidY: 0,
         idx,
         team,
         role: bp.role,
@@ -244,23 +283,33 @@ export class TacticalPitchEngine {
       || attack.find(player => player.line === 'ATT') || attack[0];
     const passer = this._actor(team, event.assistId) || attack.find(player => player !== striker && player.line === 'MID');
     const offender = this._offender(event);
-    const victim = defence.find(player => player.line === 'MID') || defence[0];
+    const victim = offender && this._findNearestPlayer(opponent, offender.x, offender.y, true) || defence[0];
     const foul = ['foul', 'yellow', 'red'].includes(event.type);
     const penalty = event.type.startsWith('penalty') || event.type.startsWith('shootout');
     const attempt = event.type !== 'save' && !event.type.endsWith('missed');
     const data = { attacker: striker, assister: passer, oppGK: foul ? null : keeper, fouler: foul ? offender : null,
+      shootout: event.type.startsWith('shootout'),
       victim: foul ? victim : null, end, direction, ps, attempt, penalty, foul, event };
     this.activeEvent = { team, opp: opponent, data, t: 0, stage: 0 };
     this.possession = foul ? opponent : team;
     const carrier = foul ? victim : penalty || ownGoal ? striker : passer || striker;
-    this.ball.carrier = carrier;
-    Object.assign(this.ball, { x: carrier.x, y: carrier.y, z: 0 });
-
+    this.ball.carrier = null;
+    this.ball.z = 0;
     if (penalty) {
-      Object.assign(striker, { x: 50, y: end + 14 * direction, tx: 50, ty: end + 13 * direction, vx: 0, vy: 0 });
+      Object.assign(striker, { x: 50, y: end + 22 * direction, tx: 50, ty: end + 19 * direction, vx: 0, vy: 0 });
       Object.assign(keeper, { x: 50, y: end + 2 * direction, tx: 50, ty: end + 2 * direction, vx: 0, vy: 0 });
       this.ball.carrier = null;
       Object.assign(this.ball, { x: 50, y: end + 11.5 * direction });
+    } else {
+      // Use the opening beat to connect the previous touch to this play.
+      // Never teleport the ball across the pitch on a change of possession.
+      const distance = Math.hypot(this.ball.x - carrier.x, this.ball.y - carrier.y);
+      if (distance > 6) this._launchBall(null, carrier, null, Math.min(.58, distance / 65), distance * .08);
+      else this.ball.carrier = carrier;
+      if (!foul) {
+        keeper.tx = 50;
+        keeper.ty = end + 5 * direction;
+      }
     }
   }
 
@@ -280,8 +329,9 @@ export class TacticalPitchEngine {
         const color = red ? '#fb4b69' : yellow ? '#facc15' : '#e7edf1';
         this.fxRings.push({ x: fouler.x, y: fouler.y, r: 4, maxR: 38, color, alpha: 1 });
         if (yellow || red) {
-          if (event.secondYellow) this.floatingCards.push({ player: fouler, type: 'yellow', age: 0, duration: .52 });
-          this.floatingCards.push({ player: fouler, type: red ? 'red' : 'yellow',
+          const spot = this._cardSpot(fouler);
+          if (event.secondYellow) this.floatingCards.push({ ...spot, player: fouler, type: 'yellow', age: 0, duration: .52 });
+          this.floatingCards.push({ ...spot, player: fouler, type: red ? 'red' : 'yellow',
             age: event.secondYellow ? -.52 : 0, duration: 1.8 });
           if (yellow) {
             fouler.yellowCards++;
@@ -290,6 +340,10 @@ export class TacticalPitchEngine {
         }
         this.ball.carrier = null;
         this.ball.z = 0;
+        fouler.tx = fouler.x;
+        fouler.ty = fouler.y;
+        victim.tx = victim.x;
+        victim.ty = victim.y;
       }
       if (event.type === 'red' && scene.t >= (event.secondYellow ? 1.38 : .9) && !fouler.sentOff) {
         fouler.sentOff = true;
@@ -324,9 +378,12 @@ export class TacticalPitchEngine {
       this._launchBall(spot, null,
         { x: missed ? aim > 50 ? 68 : 32 : aim, y: end + (saved ? 5 * direction : -1.2 * direction) },
         .54, 2.2, penalty ? 0 : 2.4, true);
+      // A recorded save meets the shot. For goals, leave daylight between
+      // the ball and the diving keeper, especially in the shootout close-up.
+      const shotSide = aim > 50 ? 1 : -1;
       oppGK.diveTimer = .95;
-      oppGK.diveDir = aim > 50 ? 1 : -1;
-      oppGK.tx = missed ? 50 : aim;
+      oppGK.diveDir = attempt ? -shotSide : shotSide;
+      oppGK.tx = 50 + oppGK.diveDir * (attempt && !penalty ? 2.6 : 5.4);
       oppGK.ty = end + 4 * direction;
       return;
     }
@@ -352,8 +409,9 @@ export class TacticalPitchEngine {
   // REAL-TIME TACTICAL AI & PHYSICS STEP
   // ===========================================================================
   _launchBall(fromPlayer, toPlayer, toPos, duration, maxZ = 0, curve = 0, isShot = false) {
+    // Start and finish at the touch point, never through the role label.
     const sx = fromPlayer ? fromPlayer.x : this.ball.x;
-    const sy = fromPlayer ? fromPlayer.y : this.ball.y;
+    const sy = fromPlayer ? fromPlayer.y + this._touchOffset(fromPlayer) : this.ball.y;
     const ex = toPos ? toPos.x : toPlayer.x;
     const ey = toPos ? toPos.y : toPlayer.y;
 
@@ -390,7 +448,7 @@ export class TacticalPitchEngine {
       // Check if an opponent presser intercepts/tackles!
       const nearestOpp = this._findNearestPlayer(opp, carrier.x, carrier.y, true);
       if (nearestOpp && Math.hypot((nearestOpp.x - carrier.x) * this.scaleX,
-          (nearestOpp.y - carrier.y) * this.scaleY) < this.playerSpacing + 3) {
+          (nearestOpp.y - carrier.y) * this.scaleY) < this.playerSpacing + this.ballRadius * 2 + 3) {
         if (this.random() < dt * (1.2 + oppPs.pressIntensity * 2.5)) {
           this.possession = opp;
           this.ball.carrier = nearestOpp;
@@ -455,28 +513,33 @@ export class TacticalPitchEngine {
     const activePlayers = this.players[team].filter(p => !p.sentOff);
     const activeCount = activePlayers.length;
 
-    // Identify pressers when out of possession
-    let pressers = [];
-    if (!hasBall && !this.activeEvent) {
-      const triggerHit = ps.pressIntensity >= .7 || (isHome ? ballY > 100 - ps.pressTriggerY : ballY < ps.pressTriggerY);
-      if (triggerHit) {
-        const sorted = activePlayers
-          .filter(p => p.line !== "GK")
-          .sort((a, b) => Math.hypot(a.x - ballX, a.y - ballY) - Math.hypot(b.x - ballX, b.y - ballY));
-        const pressCount = ps.pressIntensity > .93 ? 3 : ps.pressIntensity > .8 ? 2 : 1;
-        pressers = sorted.slice(0, pressCount);
+    // Keep pressure roles stable through close calls. Only the first player
+    // closes the carrier. The two covering players screen different outlets.
+    const pressers = [];
+    const trigger = ps.pressIntensity >= .7 || (isHome ? ballY > 100 - ps.pressTriggerY : ballY < ps.pressTriggerY);
+    if (!hasBall && !this.activeEvent && trigger) {
+      const count = ps.pressIntensity > .93 ? 3 : ps.pressIntensity > .8 ? 2 : 1;
+      for (const p of activePlayers) {
+        if (p.line === 'GK') continue;
+        p.pressDistance = Math.hypot((p.x - ballX) * this.scaleX, (p.y - ballY) * this.scaleY)
+          - (p.pressing ? this.playerSpacing * .65 : 0);
+      }
+      const eligible = activePlayers.filter(p => p.line !== 'GK').sort((a, b) => a.pressDistance - b.pressDistance);
+      pressers.push(...eligible.slice(0, count));
+      if (pressers.length === 3 && pressers[1].x > pressers[2].x) {
+        [pressers[1], pressers[2]] = [pressers[2], pressers[1]];
       }
     }
 
     for (const p of this.players[team]) {
-      if (p.sentOff) {
-        // Walk off toward left sideline tunnel
-        p.tx = -6;
-        p.ty = 50;
-        continue;
-      }
+      p.pressing = pressers.includes(p);
+      if (p.sentOff) continue;
 
-      if (this.activeEvent && p === this.activeEvent.data.oppGK) continue;
+      if (this.activeEvent) {
+        const d = this.activeEvent.data;
+        if (p === d.oppGK || p === d.fouler || p === d.victim) continue;
+        if (!d.foul && (p === d.attacker || (!d.penalty && p === d.assister))) continue;
+      }
 
       if (p.line === "GK") {
         // Sweeper-keeper steps out for High Line / Gegenpress / Tiki-Taka
@@ -486,13 +549,6 @@ export class TacticalPitchEngine {
         continue;
       }
 
-      // Skip overriding scripted event actors
-      if (this.activeEvent) {
-        const d = this.activeEvent.data;
-        if (p === d.attacker || p === d.assister || p === d.fouler || p === d.victim || p === d.oppGK) {
-          continue;
-        }
-      }
       if (!this.activeEvent && p === this.ball.carrier) continue;
 
       // 1. Base coordinates
@@ -508,19 +564,19 @@ export class TacticalPitchEngine {
       const hFactor = hasBall ? ps.widthStretch : ps.hCompact;
       tx = 50 + (tx - 50) * hFactor;
 
-      // 4. Ball-side pendulum shift (Adaptive Mid Block, Low Block, etc.)
-      const shiftStrength = hasBall ? 0.24 : 0.42;
-      tx += (ballX - 50) * shiftStrength;
+      // Shift the block as one unit. Reduce the shift near the touchline
+      // rather than stacking adjacent channels on a hard boundary.
+      const shiftStrength = hasBall ? .24 : .42;
+      tx += (ballX - 50) * shiftStrength * (1 - .55 * Math.abs(tx - 50) / 50);
 
-      // 5. Vertical line shift based on possession & playstyle
+      // Translate a formation's centre, keeping depth between lines even
+      // when the ball is on the goal line. Mirror the same motion for away.
       const lineShift = hasBall ? ps.attLineShift : ps.defLineShift;
-      const teamCenter = isHome ? 58 : 42;
-      ty = teamCenter + (ty - teamCenter) * (hasBall ? 1 : ps.vCompact);
-      ty += isHome ? lineShift : -lineShift;
-
-      // Follow ball vertically
-      const ballFollow = hasBall ? 0.36 : 0.28;
-      ty += (ballY - 50) * ballFollow;
+      const depth = hasBall ? .85 : .84 * ps.vCompact;
+      const centre = 50 - dir * (hasBall ? 0 : 9) - dir * lineShift * .6;
+      const follow = (ballY - 50) * (hasBall ? .32 : .28);
+      const span = depth * 35;
+      ty = clamp(centre + follow, 9 + span, 91 - span) + (ty - (isHome ? 45 : 55)) * depth;
 
       // 6. Catenaccio Sweeper/Libero drop
       if (ps.sweeperDrop && p.line === "DEF" && p.side === "C") {
@@ -555,11 +611,10 @@ export class TacticalPitchEngine {
       // 8. Pressing behavior
       const pressIndex = pressers.indexOf(p);
       if (pressIndex >= 0) {
-        const laneSide = p.x === ballX ? (p.idx % 2 === 0 ? 1 : -1) : Math.sign(p.x - ballX);
         const gap = this.playerSpacing;
-        const flank = pressIndex === 0 ? laneSide * .5 : pressIndex === 1 ? -1.2 : 1.2;
-        tx = ballX + flank * gap / this.scaleX;
-        ty = ballY - dir * (pressIndex === 0 ? .85 : 1.5) * gap / this.scaleY;
+        const side = (pressers.length === 2 && p.x > ballX) || pressIndex === 2 ? 1 : -1;
+        tx = ballX + (pressIndex === 0 ? 0 : side * 1.65 * gap / this.scaleX);
+        ty = ballY - dir * (pressIndex === 0 ? .6 : 1.45) * gap / this.scaleY;
       }
 
       // Clamp inside pitch
@@ -568,66 +623,26 @@ export class TacticalPitchEngine {
     }
   }
 
-  _stepPhysics(dt) {
-    const allPlayers = this.allPlayers;
-    const { scaleX, scaleY, playerSpacing } = this;
-    const lookAhead = .16;
-    const avoidance = playerSpacing * 1.4;
-
-    // Steer around projected neighbours in screen space before their markers touch.
-    for (const p of allPlayers) {
-      p.avoidX = 0;
-      p.avoidY = 0;
-      p.aheadX = (p.x + p.vx * lookAhead) * scaleX;
-      p.aheadY = (p.y + p.vy * lookAhead) * scaleY;
-      p.weight = p === this.ball.carrier || p.diveTimer > 0 ? .45 : 1;
-    }
-    for (let i = 0; i < allPlayers.length; i++) {
-      const a = allPlayers[i];
-      if (a.sentOff) continue;
-      for (let j = i + 1; j < allPlayers.length; j++) {
-        const b = allPlayers[j];
-        if (b.sentOff) continue;
-        const dx = b.aheadX - a.aheadX;
-        const dy = b.aheadY - a.aheadY;
-        const squared = dx * dx + dy * dy;
-        if (squared < .01 || squared >= avoidance * avoidance) continue;
-        const distance = Math.sqrt(squared);
-        const push = (avoidance - distance) * 2 / distance;
-        a.avoidX -= dx * push * a.weight;
-        b.avoidX += dx * push * b.weight;
-        a.avoidY -= dy * push * a.weight;
-        b.avoidY += dy * push * b.weight;
-      }
-    }
-
-    // Steering & inertia for every player
-    for (const p of allPlayers) {
+  _stepPhysics(dt, motionDt) {
+    for (const p of this.allPlayers) {
       if (p.diveTimer > 0) p.diveTimer = Math.max(0, p.diveTimer - dt);
-
-      const dx = p.tx - p.x;
-      const dy = p.ty - p.y;
-      const dist = Math.hypot(dx, dy);
-
-      const ps = TACTICAL_DATA.playstyles[p.team === "home" ? this.config.homePlaystyle : this.config.awayPlaystyle];
-      const maxSpeed = p.sentOff ? 12 : (p.diveTimer > 0 ? 34 : 18 * ps.counterSpeed);
-
-      const direction = dist > .01 ? Math.min(maxSpeed / dist, 4.2) : 0;
-      const dvx = dx * direction + clamp(p.avoidX / scaleX, -maxSpeed * .5, maxSpeed * .5);
-      const dvy = dy * direction + clamp(p.avoidY / scaleY, -maxSpeed * .5, maxSpeed * .5);
-      const accel = Math.min(1, dt * 6.5);
-      p.vx += (dvx - p.vx) * accel;
-      p.vy += (dvy - p.vy) * accel;
-
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-
-      if (p.sentOff && p.x < 2) {
-        p.walkOffAlpha = Math.max(0, p.walkOffAlpha - dt * 1.4);
-      }
+      // Fade at the dismissal spot, without passing through the other team.
+      if (p.sentOff) p.walkOffAlpha = Math.max(0, p.walkOffAlpha - dt * 2.4);
     }
-
-    this._separatePlayers();
+    if (this.activeEvent?.data.shootout) {
+      // Only the two pinned players appear in the close-up. Sample their
+      // run-up and dive directly, even if the viewer joined halfway through.
+      const { data, t } = this.activeEvent;
+      const { attacker, oppGK, end, direction } = data;
+      const run = smoothStep(clamp(t / .72, 0, 1));
+      const dive = smoothStep(clamp((t - .72) / .54, 0, 1));
+      const touch = 11.5 + Math.abs(this._touchOffset(attacker));
+      attacker.y = end + direction * (22 + run * (touch - 22));
+      oppGK.x = 50 + (oppGK.tx - 50) * dive;
+      oppGK.y = end + direction * (2 + 2 * dive);
+    } else {
+      steerPlayers(this, motionDt, dt);
+    }
 
     // Ball physics
     if (this.ball.inFlight && this.ball.flight) {
@@ -635,9 +650,9 @@ export class TacticalPitchEngine {
       f.t += dt;
       const u = Math.min(1, f.t / f.duration);
       const ex = f.toPlayer ? f.toPlayer.x : f.ex;
-      const ey = f.toPlayer ? f.toPlayer.y : f.ey;
+      const ey = f.toPlayer ? f.toPlayer.y + this._touchOffset(f.toPlayer) : f.ey;
 
-      const eased = f.isShot ? Math.pow(u, 0.85) : 1 - Math.pow(1 - u, 1.65);
+      const eased = u * (1 + (f.isShot ? .13 : .36) * (1 - u));
       const bx = f.sx + (ex - f.sx) * eased + Math.sin(u * Math.PI) * f.curve;
       const by = f.sy + (ey - f.sy) * eased;
       const bz = Math.sin(u * Math.PI) * f.maxZ;
@@ -646,8 +661,7 @@ export class TacticalPitchEngine {
       this.ball.y = by;
       this.ball.z = bz;
 
-      this.ballTrail.push({ x: this.nx(bx), y: this.ny(by), isShot: f.isShot });
-      if (this.ballTrail.length > (f.isShot ? 14 : 9)) this.ballTrail.shift();
+      this.ballTrail.push({ x: bx, y: by, z: bz, isShot: f.isShot, age: 0 });
 
       if (u >= 1) {
         this.ball.inFlight = false;
@@ -659,13 +673,10 @@ export class TacticalPitchEngine {
         this.ball.flight = null;
       }
     } else if (this.ball.carrier) {
-      const c = this.ball.carrier;
-      const dir = c.team === "home" ? -1 : 1;
-      this.ball.x = c.x + (c.vx * 0.05);
-      this.ball.y = c.y + dir * 2.1 + (c.vy * 0.05);
-      this.ball.z = 0;
-      if (this.ballTrail.length > 0) this.ballTrail.shift();
+      this._placeBall();
     }
+    for (const point of this.ballTrail) point.age += dt;
+    while (this.ballTrail.length && this.ballTrail[0].age > .14) this.ballTrail.shift();
 
     // Spring-mesh goal net physics
     for (const key of ["top", "bottom"]) {
@@ -696,43 +707,6 @@ export class TacticalPitchEngine {
     if (this.redVignette > 0) this.redVignette = Math.max(0, this.redVignette - dt * 0.9);
   }
 
-  _separatePlayers() {
-    const players = this.allPlayers;
-    const { scaleX, scaleY, playerSpacing } = this;
-    const minSquared = playerSpacing * playerSpacing;
-    // A few bounded passes resolve overlaps that remain after steering, including identical positions.
-    for (let pass = 0; pass < 4; pass++) {
-      let moved = false;
-      for (let i = 0; i < players.length; i++) {
-        const a = players[i];
-        if (a.sentOff) continue;
-        for (let j = i + 1; j < players.length; j++) {
-          const b = players[j];
-          if (b.sentOff) continue;
-          let dx = (b.x - a.x) * scaleX;
-          let dy = (b.y - a.y) * scaleY;
-          const distanceSquared = dx * dx + dy * dy;
-          if (distanceSquared >= minSquared - .1) continue;
-          let distance = Math.sqrt(distanceSquared);
-          if (distance < .01) {
-            const angle = (i * 5 + j * 13) * 2.4;
-            dx = Math.cos(angle);
-            dy = Math.sin(angle);
-            distance = 1;
-          }
-          const correction = (playerSpacing - distance) / (distance * (a.weight + b.weight));
-          const x = dx * correction / scaleX, y = dy * correction / scaleY;
-          a.x = clamp(a.x - x * a.weight, 2, 98);
-          a.y = clamp(a.y - y * a.weight, 2, 98);
-          b.x = clamp(b.x + x * b.weight, 2, 98);
-          b.y = clamp(b.y + y * b.weight, 2, 98);
-          moved = true;
-        }
-      }
-      if (!moved) break;
-    }
-  }
-
   _findNearestPlayer(team, x, y, excludeGK = false) {
     let best = null;
     let minD = 999;
@@ -750,15 +724,26 @@ export class TacticalPitchEngine {
   // ===========================================================================
   render() {
     const ctx = this.ctx;
-    if (this.pitchContext) ctx.drawImage(this.pitchLayer, 0, 0, this.W, this.H);
+    // Keep the same goal in frame across alternating shootout kicks. The
+    // recorded side, coordinates and result stay in match space.
+    const shootout = this.activeEvent?.data.shootout;
+    const flip = shootout && this.activeEvent.team === 'away';
+    if (shootout) {
+      ctx.save();
+      ctx.translate(-this.W * .6, flip ? this.H * 2.2 : 0);
+      ctx.scale(2.2, flip ? -2.2 : 2.2);
+    }
+    if (this.pitchContext && !shootout) ctx.drawImage(this.pitchLayer, 0, 0, this.W, this.H);
     else this._drawPitch(ctx);
     this._drawGoalNet("top", true);
     this._drawGoalNet("bottom", false);
     if (this.config.showOverlays) this._drawOverlays();
     this._drawFxRings();
-    this._drawPlayers();
+    this._drawTrail();
+    this._drawPlayers(flip);
     this._drawBall();
     this._drawFloatingCards();
+    if (shootout) ctx.restore();
 
     // Subtle red vignette on Red Card
     if (this.redVignette > 0.01) {
@@ -771,21 +756,19 @@ export class TacticalPitchEngine {
   }
 
   _drawPitch(ctx) {
-    ctx.fillStyle = "#1b4d30";
+    const grass = ctx.createRadialGradient(this.W / 2, this.H * .44, 0, this.W / 2, this.H / 2, Math.hypot(this.W, this.H) * .53);
+    grass.addColorStop(0, "#246548");
+    grass.addColorStop(.72, "#174f38");
+    grass.addColorStop(1, "#0c3226");
+    ctx.fillStyle = grass;
     ctx.fillRect(0, 0, this.W, this.H);
+    const stripe = this.fieldH / 12;
+    ctx.fillStyle = "rgba(165,224,155,.055)";
+    for (let i = 0; i < 12; i += 2) ctx.fillRect(this.padX, this.padY + i * stripe, this.fieldW, stripe);
 
-    // Mowed horizontal grass stripes
-    const stripes = 12;
-    const sh = this.H / stripes;
-    ctx.fillStyle = "#205737";
-    for (let i = 1; i < stripes; i += 2) {
-      ctx.fillRect(0, i * sh, this.W, sh);
-    }
-
-    // Crisp pitch markings
-    ctx.strokeStyle = "rgba(232, 246, 238, 0.45)";
-    ctx.lineWidth = 1.4;
-
+    ctx.strokeStyle = "rgba(220, 249, 235, 0.48)";
+    ctx.lineWidth = 1.2;
+    const circle = Math.min(this.fieldW * .135, this.fieldH * .11);
     // Outer boundary
     ctx.strokeRect(this.nx(0), this.ny(0), this.fieldW, this.fieldH);
 
@@ -796,7 +779,7 @@ export class TacticalPitchEngine {
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(this.nx(50), this.ny(50), this.fieldW * 0.135, 0, Math.PI * 2);
+    ctx.arc(this.nx(50), this.ny(50), circle, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.fillStyle = "rgba(232, 246, 238, 0.55)";
@@ -810,12 +793,21 @@ export class TacticalPitchEngine {
     ctx.strokeRect(this.nx(21), this.ny(83.5), this.fieldW * 0.58, this.fieldH * 0.165);
     ctx.strokeRect(this.nx(36.5), this.ny(94), this.fieldW * 0.27, this.fieldH * 0.06);
 
-    // Penalty spots
-    ctx.beginPath();
-    ctx.arc(this.nx(50), this.ny(11.5), 2, 0, Math.PI * 2);
-    ctx.arc(this.nx(50), this.ny(88.5), 2, 0, Math.PI * 2);
-    ctx.fill();
-
+    for (const top of [true, false]) {
+      const y = this.ny(top ? 11.5 : 88.5);
+      ctx.beginPath();
+      ctx.arc(this.nx(50), y, 1.85, 0, Math.PI * 2);
+      ctx.fill();
+      const edge = Math.asin(Math.min(1, .05 * this.fieldH / circle));
+      ctx.beginPath();
+      ctx.arc(this.nx(50), y, circle, top ? edge : Math.PI + edge, top ? Math.PI - edge : 2 * Math.PI - edge);
+      ctx.stroke();
+    }
+    for (const [x, y, turn] of [[0, 0, 0], [100, 0, 1], [100, 100, 2], [0, 100, 3]]) {
+      ctx.beginPath();
+      ctx.arc(this.nx(x), this.ny(y), circle * .17, turn * Math.PI / 2, (turn + 1) * Math.PI / 2);
+      ctx.stroke();
+    }
   }
 
   _drawGoalNet(key, isTop) {
@@ -827,7 +819,7 @@ export class TacticalPitchEngine {
     const depth = this.padY * 0.64;
     const yLine = isTop ? this.ny(0) : this.ny(100);
     const yBack = isTop ? yLine - depth : yLine + depth;
-    const bulgePx = net.bulge * (isTop ? -9.5 : 9.5);
+    const bulgePx = net.bulge * this.padY * (isTop ? -.2 : .2);
     const impX = gx1 + gw * Math.max(0.15, Math.min(0.85, net.impactX));
 
     ctx.save();
@@ -843,15 +835,19 @@ export class TacticalPitchEngine {
     // Mesh lines
     ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
     ctx.lineWidth = 0.8;
-    for (let i = 1; i < 8; i++) {
-      const u = i / 8;
+    ctx.beginPath();
+    for (let i = 1; i < 10; i++) {
+      const u = i / 10;
       const x = gx1 + gw * u;
-      const localB = bulgePx * Math.sin(u * Math.PI);
-      ctx.beginPath();
       ctx.moveTo(x, yLine);
-      ctx.lineTo(x, yBack + localB);
-      ctx.stroke();
+      ctx.lineTo(x, yBack + bulgePx * 2 * u * (1 - u));
     }
+    for (let i = 1; i < 3; i++) {
+      const y = yLine + (yBack - yLine) * i / 3;
+      ctx.moveTo(gx1, y);
+      ctx.quadraticCurveTo(impX, y + bulgePx * i / 3, gx2, y);
+    }
+    ctx.stroke();
 
     // Goal frame
     ctx.strokeStyle = "rgba(241, 245, 249, 0.85)";
@@ -890,7 +886,7 @@ export class TacticalPitchEngine {
     if (this.ball.inFlight && this.ball.flight) {
       const f = this.ball.flight;
       const ex = f.toPlayer ? f.toPlayer.x : f.ex;
-      const ey = f.toPlayer ? f.toPlayer.y : f.ey;
+      const ey = f.toPlayer ? f.toPlayer.y + this._touchOffset(f.toPlayer) : f.ey;
       ctx.strokeStyle = f.isShot ? "rgba(56, 189, 248, 0.65)" : "rgba(255, 255, 255, 0.28)";
       ctx.lineWidth = f.isShot ? 2 : 1.3;
       ctx.setLineDash([4, 4]);
@@ -917,120 +913,75 @@ export class TacticalPitchEngine {
     }
   }
 
-  _drawPlayers() {
+  _drawPlayers(flip) {
     const ctx = this.ctx;
-    const rHome = this.playerRadius;
-    const rAway = this.playerRadius;
-    const fontSize = clamp(this.playerRadius * .88, 7.5, 10);
+    const r = this.playerRadius;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
-
-    const tokenShape = (player, x, y, radius) => {
-      ctx.beginPath();
-      if (player.diveTimer > 0) ctx.ellipse(x, y, radius * 1.5, radius * .63, -.32 * player.diveDir, 0, Math.PI * 2);
-      else ctx.arc(x, y, radius, 0, Math.PI * 2);
-    };
-
-    // Opponent tokens
-    for (const p of this.players.away) {
-      if (p.walkOffAlpha <= 0.02) continue;
-      const cx = this.nx(p.x);
-      const cy = this.ny(p.y);
-      ctx.save();
+    ctx.font = `800 ${Math.max(7.5, r * .92)}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
+    const scene = this.activeEvent?.data;
+    for (const p of this.allPlayers) {
+      if (p.walkOffAlpha <= .02) continue;
+      if (scene?.shootout && p !== scene.attacker && p !== scene.oppGK) continue;
+      const x = this.nx(p.x), y = this.ny(p.y);
+      const kit = p.team === "home" ? "#b8e1ff" : "#f9c46b";
+      const focus = p === this.ball.carrier || (scene?.penalty && scene.attacker === p);
+      const dive = p.diveTimer > 0 ? Math.sin(Math.PI * p.diveTimer / .95) : 0;
       ctx.globalAlpha = p.walkOffAlpha;
-
-      // Active carrier ring
-      if (this.ball.carrier === p) {
-        ctx.strokeStyle = "rgba(249, 196, 107, 0.7)";
-        ctx.lineWidth = 2;
+      if (focus || dive) {
+        ctx.strokeStyle = dive ? "#77edbe" : kit;
+        ctx.lineWidth = 1.55;
         ctx.beginPath();
-        ctx.arc(cx, cy, rAway + 4, 0, Math.PI * 2);
+        ctx.arc(x, y, r + 3.4 + dive * 2.4, 0, Math.PI * 2);
         ctx.stroke();
       }
-
-      // GK dive glove highlight
-      if (p.diveTimer > 0) {
-        ctx.strokeStyle = "rgba(52, 211, 153, 0.85)";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(cx, cy, rAway + 6, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = "rgba(0,0,0,0.28)";
+      ctx.fillStyle = "rgba(3,14,18,.34)";
       ctx.beginPath();
-      ctx.arc(cx, cy + 2, rAway, 0, Math.PI * 2);
+      ctx.arc(x, y + 2, r + .4, 0, Math.PI * 2);
       ctx.fill();
-
-      ctx.fillStyle = "#f9c46b";
-      ctx.strokeStyle = "#0d131b";
-      ctx.lineWidth = 1.9;
-      tokenShape(p, cx, cy, rAway);
+      ctx.fillStyle = kit;
+      ctx.strokeStyle = "#0b1720";
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      if (dive) ctx.ellipse(x, y, r * (1 + dive * .5), r * (1 - dive * .29), -.32 * p.diveDir * dive, 0, Math.PI * 2);
+      else ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = "#0d131b";
-      ctx.fillText(p.role, cx, cy + .5);
+      // The maximum width matters for LWB/RWB on small screens and when
+      // the system font differs from the one used in the rest of the UI.
+      ctx.fillStyle = "#0b1720";
+      if (flip) ctx.scale(1, -1);
+      ctx.fillText(p.role, x, (flip ? -y : y) + .45, 1.68 * r);
+      if (flip) ctx.scale(1, -1);
 
-      // Persistent Yellow Card badge on token
       if (p.yellowCards > 0 && !p.sentOff) {
-        ctx.fillStyle = "#facc15";
-        ctx.strokeStyle = "#0d131b";
-        ctx.lineWidth = 1;
-        ctx.fillRect(cx + rAway * 0.45, cy - rAway - 2, 5.5, 7.5);
-        ctx.strokeRect(cx + rAway * 0.45, cy - rAway - 2, 5.5, 7.5);
+        ctx.fillStyle = "#ffdb45";
+        ctx.lineWidth = 1.1;
+        ctx.fillRect(x + r * .5, y - r * 1.15, r * .54, r * .73);
+        ctx.strokeRect(x + r * .5, y - r * 1.15, r * .54, r * .73);
       }
-      ctx.restore();
     }
+    ctx.globalAlpha = 1;
+  }
 
-    // Your XI tokens with crisp role labels
-    for (const p of this.players.home) {
-      if (p.walkOffAlpha <= 0.02) continue;
-      const cx = this.nx(p.x);
-      const cy = this.ny(p.y);
-      ctx.save();
-      ctx.globalAlpha = p.walkOffAlpha;
-
-      if (this.ball.carrier === p) {
-        ctx.strokeStyle = "rgba(184, 225, 255, 0.8)";
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(cx, cy, rHome + 4.5, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      if (p.diveTimer > 0) {
-        ctx.strokeStyle = "rgba(52, 211, 153, 0.85)";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(cx, cy, rHome + 6, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = "rgba(0,0,0,0.32)";
+  _drawTrail() {
+    // Age, rather than frame count, determines length on 60/120 Hz screens.
+    // Reproject every sample when the canvas resizes. Draw below role text.
+    const ctx = this.ctx;
+    ctx.lineCap = "round";
+    for (let i = 1; i < this.ballTrail.length; i++) {
+      const a = this.ballTrail[i - 1], b = this.ballTrail[i];
+      const opacity = 1 - b.age / .14;
+      ctx.strokeStyle = b.isShot ? "#9feaff" : "#ffffff";
+      ctx.globalAlpha = opacity * (b.isShot ? .78 : .51);
+      ctx.lineWidth = this.ballRadius * opacity * 1.2;
       ctx.beginPath();
-      ctx.arc(cx, cy + 2.2, rHome, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#b8e1ff";
-      ctx.strokeStyle = "#0d131b";
-      ctx.lineWidth = 2;
-      tokenShape(p, cx, cy, rHome);
-      ctx.fill();
+      ctx.moveTo(this.nx(a.x), this.ny(a.y) - a.z * .65);
+      ctx.lineTo(this.nx(b.x), this.ny(b.y) - b.z * .65);
       ctx.stroke();
-
-      ctx.fillStyle = "#0d131b";
-      ctx.fillText(p.role, cx, cy + 0.5);
-
-      if (p.yellowCards > 0 && !p.sentOff) {
-        ctx.fillStyle = "#facc15";
-        ctx.strokeStyle = "#0d131b";
-        ctx.lineWidth = 1;
-        ctx.fillRect(cx + rHome * 0.52, cy - rHome - 1, 6, 8);
-        ctx.strokeRect(cx + rHome * 0.52, cy - rHome - 1, 6, 8);
-      }
-      ctx.restore();
     }
+    ctx.globalAlpha = 1;
+    ctx.lineCap = "butt";
   }
 
   _drawBall() {
@@ -1038,20 +989,8 @@ export class TacticalPitchEngine {
     const bx = this.nx(this.ball.x);
     const by = this.ny(this.ball.y);
     const z = this.ball.z || 0;
-    const baseR = Math.max(4.6, Math.min(5.8, this.W * 0.011));
-    const visualR = baseR * (1 + z * 0.038);
-
-    // Motion trail
-    for (let i = 0; i < this.ballTrail.length; i++) {
-      const pt = this.ballTrail[i];
-      const ratio = (i + 1) / this.ballTrail.length;
-      ctx.fillStyle = pt.isShot
-        ? `rgba(56, 189, 248, ${ratio * 0.52})`
-        : `rgba(255, 255, 255, ${ratio * 0.3})`;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, baseR * (0.4 + ratio * 0.55), 0, Math.PI * 2);
-      ctx.fill();
-    }
+    const baseR = this.ballRadius;
+    const visualR = baseR * (1 + z * .032);
 
     // 3D Ground shadow (separates from ball when z > 0)
     ctx.fillStyle = `rgba(0, 0, 0, ${Math.max(0.16, 0.42 - z * 0.012)})`;
@@ -1068,6 +1007,30 @@ export class TacticalPitchEngine {
     ctx.arc(bx, drawY, visualR, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = "#142432";
+    ctx.beginPath();
+    ctx.arc(bx, drawY, visualR * .32, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  _cardSpot(player) {
+    // Pick an unoccupied side once so the card cannot flicker between lanes.
+    let best = -Infinity, spot;
+    for (let i = 0; i < 12; i++) {
+      const angle = -Math.PI / 2 + i * Math.PI / 6;
+      const dx = 33 * Math.cos(angle), dy = 33 * Math.sin(angle);
+      const x = this.nx(player.x) + dx * this.playerRadius / 12;
+      const y = this.ny(player.y) + dy * this.playerRadius / 12 - 3;
+      let free = Math.min(x, y, this.W - x, this.H - y, Math.hypot(this.nx(this.ball.x) - x, this.ny(this.ball.y) - y));
+      for (const other of this.allPlayers) {
+        if (!other.sentOff && other !== player) free = Math.min(free, Math.hypot(this.nx(other.x) - x, this.ny(other.y) - y));
+      }
+      if (free > best) {
+        best = free;
+        spot = { dx, dy };
+      }
+    }
+    return spot;
   }
 
   _drawFloatingCards() {
@@ -1075,9 +1038,10 @@ export class TacticalPitchEngine {
     for (const fc of this.floatingCards) {
       if (fc.age < 0) continue;
       const p = fc.player;
-      const cx = this.nx(p.x) + 18;
-      const cy = this.ny(p.y) - 18 - Math.min(14, fc.age * 24);
-      const scale = Math.min(1, fc.age * 6);
+      const size = this.playerRadius / 12;
+      const cx = clamp(this.nx(p.x) + fc.dx * size, 11, this.W - 11);
+      const cy = clamp(this.ny(p.y) + fc.dy * size - Math.min(5, fc.age * 12), 14, this.H - 14);
+      const scale = Math.min(1, fc.age * 6) * size;
       const alpha = fc.age > fc.duration - 0.4 ? Math.max(0, (fc.duration - fc.age) / 0.4) : 1;
 
       ctx.save();

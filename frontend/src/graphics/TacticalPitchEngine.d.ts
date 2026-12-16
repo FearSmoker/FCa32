@@ -23,9 +23,9 @@ export class TacticalPitchEngine {
   });
   resize(): void;
   render(): void;
-  step(seconds: number): void;
+  step(seconds: number, motionSeconds?: number): void;
   setLineups(lineups?: { home?: MatchPitchTeam['lineup']; away?: MatchPitchTeam['lineup'] }): void;
   restoreDiscipline(events: PitchEvent[]): void;
   showEvent(event: PitchEvent): void;
-  endScene(): void;
+  endScene(resumePlay?: boolean): void;
 }

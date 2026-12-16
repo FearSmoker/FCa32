@@ -106,11 +106,21 @@ export function MatchClock({ match, liveClock, skipPlayback, initialProgress = 0
   }, [ended, onPlaybackEnd]);
   const playedMinutes = Math.max(0, Math.min(finalTick, finalTick * elapsed / playbackMs));
   const minute = Math.floor(playedMinutes);
-  useLayoutEffect(() => {
-    // Let Canvas interpolate between scoreboard updates without revealing an event ahead of the score.
-    presentedMinute.current = ended ? Infinity : minute + 0.999;
-  }, [ended, minute]);
   const firstHidden = elapsed < 0 ? 0 : events.findIndex(event => event.minute > minute);
+  const nextMinute = firstHidden < 0 ? undefined : events[firstHidden]?.minute;
+  useLayoutEffect(() => {
+    // Only gate the pitch on actual pending events. Stopping it at every
+    // minute boundary causes visible stutter between scoreboard ticks.
+    presentedMinute.current = ended || nextMinute === undefined ? Infinity : Math.max(0, nextMinute - .001);
+    const current = clock.current;
+    if (!graphicsOpen || !current || ended || nextMinute === undefined || !finalTick) return;
+    // Consecutive shootout kicks can be closer than the normal 60 ms tick.
+    // Wake the scoreboard for the next event, without starting a second clock.
+    const due = current.origin + nextMinute * current.duration / finalTick;
+    const timer = window.setTimeout(() => setElapsed(performance.now() - current.origin),
+      Math.max(0, Math.ceil(due - performance.now())));
+    return () => window.clearTimeout(timer);
+  }, [ended, nextMinute, graphicsOpen, finalTick, playbackMs, liveClock, start]);
   const visibleCount = ended || firstHidden < 0 ? events.length : firstHidden;
   const feed = useMemo(() => events.slice(0, visibleCount), [events, visibleCount]);
   const score = { home: 0, away: 0 };
