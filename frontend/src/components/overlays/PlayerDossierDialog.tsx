@@ -39,6 +39,7 @@ export function PlayerDossierDialog() {
               <strong>{card.team_name} · {card.edition}</strong>
               <div className="dossier-meta">
                 <PlayerPositions card={card} />
+                {card.competition === 'copa' && card.position_is_estimated && <span>Estimated position</span>}
                 {!!card.shirt_numbers.length && <span>Shirt #{card.shirt_numbers.join(', #')}</span>}
                 {!!card.club_at_tournament && card.club_at_tournament !== 'unknown' &&
                   card.club_at_tournament !== card.team_name && <span>{card.club_at_tournament}</span>}
