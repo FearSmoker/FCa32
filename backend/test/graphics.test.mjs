@@ -3,7 +3,7 @@ import test from 'node:test';
 import { TacticalPitchEngine } from '../../frontend/src/graphics/TacticalPitchEngine.js';
 import { highlightPhase, pitchTimeline, playbackSchedule } from '../../frontend/src/graphics/pitchTimeline.ts';
 import { PLAYBACK_SPEEDS } from '../../frontend/src/config/playback.ts';
-import { matchResult } from '../../frontend/src/config/matchResult.ts';
+import { formatMatchRecord, matchResult } from '../../frontend/src/config/matchResult.ts';
 import { tacticalData as data } from '../../frontend/src/graphics/tacticalData.ts';
 
 function createPitch(options = {}, width = 390, height = 350) {
@@ -292,4 +292,11 @@ test('full-time match results handle home and away wins, draws, and shootouts', 
   assert.deepEqual(matchResult({ home: 0, away: 0 }), { home: 'draw', away: 'draw' });
   assert.deepEqual(matchResult({ home: 2, away: 2 }, { home: 3, away: 4 }), { home: 'loss', away: 'win' });
   assert.deepEqual(matchResult({ home: 2, away: 1 }, { home: 3, away: 4 }), { home: 'win', away: 'loss' });
+});
+
+test('the sticker match record uses singular labels only for one', () => {
+  assert.equal(formatMatchRecord(1, 1, 1), '1 win, 1 draw and 1 loss');
+  assert.equal(formatMatchRecord(0, 0, 0), '0 wins, 0 draws and 0 losses');
+  assert.equal(formatMatchRecord(2, 3, 4), '2 wins, 3 draws and 4 losses');
+  assert.equal(formatMatchRecord(7, 0, 1), '7 wins, 0 draws and 1 loss');
 });

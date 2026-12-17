@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Calendar, Check, Share2 } from 'lucide-react';
 import { COMPETITIONS_META, getCupChallenge } from '../config/brand';
+import { formatMatchRecord } from '../config/matchResult';
 import { useGame } from '../state/GameContext';
 import { TeamBadge } from '../components/icons/TeamBadge';
 import { downloadSticker, ShareStickerModal } from '../components/overlays/ShareStickerModal';
@@ -83,7 +84,7 @@ export const SummaryStickerView: React.FC = () => {
         <div className="sticker-title-panel">
           <div>
             <h2 className="sticker-outcome font-display">{successTitle}</h2>
-            <p className="sticker-readable-record">{sticker.wins} wins, {sticker.draws} draws, {sticker.losses} losses</p>
+            <p className="sticker-readable-record">{formatMatchRecord(sticker.wins, sticker.draws, sticker.losses)}</p>
             {(rank || sticker.finishLabel) && <div className="sticker-rank sticker-finish">
               <span>{rank ? 'Final rank' : 'Final finish'}</span>
               <strong className="font-display">{rank ? `#${rank}` : sticker.finishLabel}</strong>
