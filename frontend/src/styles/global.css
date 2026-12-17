@@ -199,8 +199,8 @@ ol {
 }
 
 .comp-pill[data-comp='leagues'] {
-  --pill-accent: var(--success);
-  --pill-ink: var(--bg-canvas);
+  --pill-accent: var(--lemon);
+  --pill-ink: var(--button-ink);
 }
 
 .comp-pill[data-comp]:is([aria-pressed='true'], [aria-selected='true']) {
@@ -1733,7 +1733,6 @@ button.pitch-slot-btn:hover {
 
 @media (max-width: 920px) {
   .hero-lead { min-block-size: 0; }
-  .archive-competition { justify-items: start; }
   .draft-studio {
     grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
   }

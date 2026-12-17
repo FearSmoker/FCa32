@@ -24,6 +24,7 @@ function HomeShowcase() {
   const inLeague = competitionTab === 'leagues';
   const daily = inLeague ? undefined : bootstrap?.dailyChallenges[competition];
   const league = inLeague ? bootstrap?.leagues?.find(item => item.id === catalogId) : undefined;
+  const domesticLeagueCount = bootstrap?.leagues?.filter(item => item.id !== 'archive').length ?? 0;
   const domesticLeague = inLeague && catalogId !== 'archive';
   const showcase = domesticLeague ? undefined : bootstrap?.showcaseLineups[competitionTab];
   const activeMeta = COMPETITIONS_META[competition];
@@ -240,7 +241,7 @@ function HomeShowcase() {
           span={`${comp.yearRange[0]} to ${comp.yearRange[1]}`} target={`${comp.perfectScoreTarget}–0`}
           note="for a perfect run" onChoose={setCompetitionTab} />)}
         {!!bootstrap?.leagues?.length && <CompetitionPack id="leagues" name="Domestic leagues" selected={inLeague}
-          span="Full club seasons" target={String(bootstrap.leagues.length)} note="leagues to choose from" onChoose={setCompetitionTab} />}
+          span="Full club seasons" target={String(domesticLeagueCount)} note="leagues to choose from" onChoose={setCompetitionTab} />}
       </div>
     </section>
     <section className="matchday-loop" aria-labelledby="loop-heading">
