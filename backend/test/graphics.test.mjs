@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { TacticalPitchEngine } from '../../frontend/src/graphics/TacticalPitchEngine.js';
-import { pitchTimeline } from '../../frontend/src/graphics/pitchTimeline.ts';
+import { highlightPhase, pitchTimeline, playbackSchedule } from '../../frontend/src/graphics/pitchTimeline.ts';
+import { PLAYBACK_SPEEDS } from '../../frontend/src/config/playback.ts';
 import { matchResult } from '../../frontend/src/config/matchResult.ts';
 import { tacticalData as data } from '../../frontend/src/graphics/tacticalData.ts';
 
@@ -148,6 +149,71 @@ test('joining a replayed minute can apply past cards while preserving the curren
   assert.equal(pitch.activeEvent, null);
   pitch.restoreDiscipline(clips.map(clip => clip.scene));
   assert.equal(pitch.players.away.filter(player => !player.sentOff).length, 10);
+});
+
+test('score, feed and pitch have separate cues for crowded minutes and the final whistle', () => {
+  const events = [[14, 'yellow_card'], [44, 'save'], [45, 'red_card'], [45, 'goal'],
+    [46, 'foul'], [89, 'goal'], [90, 'penalty_missed'], [90, 'goal']].map(([minute, type], i) =>
+    Object.freeze({ minute, type, side: 'home', id: String(i) }));
+  const { clips, minuteAt } = playbackSchedule(events, 90);
+  const half = playbackSchedule(events.slice(0, 4), 45);
+  assert.equal(minuteAt(.5), 45);
+  assert.equal(minuteAt(1), 90);
+  assert.equal(clips.filter(clip => clip.at <= .5).length, 4);
+  assert.equal(clips.at(-1).until, 1);
+  for (const [i, clip] of clips.entries()) {
+    assert.equal(minuteAt(clip.at), events[i].minute);
+    assert.ok(clip.until > clip.at && clip.until <= (clips[i + 1]?.at ?? 1));
+    if (i < 4) assert.ok(Math.abs(half.clips[i].at / 2 - clip.at) < 1e-9);
+  }
+  const empty = playbackSchedule([], 90);
+  assert.equal(empty.minuteAt(.25), 22);
+  assert.equal(empty.minuteAt(.5), 45);
+  assert.equal(empty.minuteAt(1), 90);
+});
+
+test('Ultra shows each kick at 30 Hz after 90 or 120 minutes, including long sudden death', () => {
+  const duration = PLAYBACK_SPEEDS.ultra.durationMs;
+  for (const minutes of [90, 120]) {
+    for (const count of [6, 10, 16, 30, 40, 60]) {
+      const events = [{ id: 'late', minute: minutes, type: 'goal', side: 'home' },
+        ...Array.from({ length: count }, (_, i) => ({ id: String(i), minute: minutes + i + 1,
+          type: 'shootout', side: i % 2 ? 'away' : 'home', scored: i % 3 !== 0 }))];
+      const { clips, minuteAt } = playbackSchedule(events, minutes);
+      assert.equal(clips.at(-1).until, 1);
+      for (const clip of clips) {
+        assert.equal(minuteAt(clip.at), clip.item.minute);
+        assert.equal(minuteAt(clip.at - 1e-8) < clip.item.minute, true);
+        assert.equal(highlightPhase(0, 1, .016, true), .72);
+        const seconds = (clip.until - clip.at) * duration / 1000;
+        for (let offset = 0; offset < 10; offset++) {
+          let phase = 0;
+          for (let t = (offset / 10) / 30; t < seconds; t += 1 / 30) {
+            phase = highlightPhase(t / seconds, seconds, 1 / 30, false);
+          }
+          assert.ok(phase >= .72, 'the last available frame shows the outcome');
+        }
+      }
+    }
+  }
+});
+
+test('one paint displays the recorded outcome when a short clip cannot show the whole run-up', () => {
+  for (const [type, seconds] of Object.entries({ goal: 3.9, save: 3.4, penalty_goal: 2.4, penalty_missed: 2.4,
+    shootout_goal: 2.4, shootout_missed: 2.4, yellow: 2.5, red: 3.25, foul: 1.7 })) {
+    const pitch = createPitch({}, 265, 320);
+    const phase = highlightPhase(.1, .04, 1 / 30, false);
+    pitch.showEvent({ type, id: type, seed: 1, team: 'home', secondYellow: type === 'red' });
+    const steps = Math.ceil(seconds * phase / .024);
+    for (let i = 0; i < steps; i++) pitch.step(seconds * phase / steps, .04 / steps);
+    checkSpacing(pitch);
+    if (type.endsWith('goal')) assert.ok(pitch.ball.y < 0);
+    if (type.endsWith('missed')) assert.ok(Math.abs(pitch.ball.x - 50) > 10);
+    if (type === 'red') assert.ok(pitch.activeEvent.data.fouler.sentOff);
+    if (type === 'yellow') assert.equal(pitch.activeEvent.data.fouler.yellowCards, 1);
+    if (type === 'foul') assert.equal(pitch.activeEvent.stage, 1);
+    if (type === 'save') assert.equal(pitch.activeEvent.stage, 3);
+  }
 });
 
 test('an entire stack of markers separates on the first frame, even against a boundary', () => {

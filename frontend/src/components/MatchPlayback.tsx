@@ -5,6 +5,7 @@ import { gameApi } from '../api';
 import type { MatchEventItem, MatchReplay, SimulationSnapshot } from '../types/game';
 import { PLAYSTYLES } from '../config/tactics';
 import { PLAYBACK_SPEEDS, type PlaybackSpeed } from '../config/playback';
+import { playbackSchedule } from '../graphics/pitchTimeline';
 import type { LivePlaybackClock } from '../state/playbackClock';
 import { isFinalStage, roundLabel } from '../config/roundPresentation';
 import { AppDialog } from './overlays/AppDialog';
@@ -61,13 +62,16 @@ export function MatchClock({ match, liveClock, skipPlayback, initialProgress = 0
   hideRatings?: boolean;
 }) {
   const start = skipPlayback ? playbackMs : initialProgress * playbackMs;
-  const [elapsed, setElapsed] = useState(() => liveClock && !skipPlayback ? performance.now() - liveClock.origin : start);
-  const clock = useRef<{ origin: number; duration: number; initialProgress: number; settled: boolean; lastMinute: number } | null>(null);
-  const presentedMinute = useRef(0);
+  // Keep the rendered position independent of speed. Reinterpreting an old
+  // elapsed millisecond value at a faster speed briefly exposes future cards.
+  const [position, setPosition] = useState(() =>
+    (liveClock && !skipPlayback ? performance.now() - liveClock.origin : start) / playbackMs);
+  const elapsed = position * playbackMs;
+  const clock = useRef<{ origin: number; duration: number; initialProgress: number; settled: boolean } | null>(null);
   const pitchId = useId();
   const events = useMemo(() => [...match.events, ...(match.pitch?.fouls ?? [])].sort((a, b) => a.minute - b.minute),
     [match.events, match.pitch?.fouls]);
-  const finalTick = Math.max(match.duration, events.at(-1)?.minute ?? 0);
+  const { clips, minuteAt } = useMemo(() => playbackSchedule(events, match.duration), [events, match.duration]);
   useLayoutEffect(() => {
     const now = performance.now();
     const previous = clock.current;
@@ -79,61 +83,61 @@ export function MatchClock({ match, liveClock, skipPlayback, initialProgress = 0
         : playbackMs + elapsed - previous.duration;
     }
     const origin = now - time;
-    clock.current = { origin, duration: playbackMs, initialProgress, settled: start >= playbackMs, lastMinute: finalTick };
-    setElapsed(time);
+    clock.current = { origin, duration: playbackMs, initialProgress, settled: start >= playbackMs };
+    setPosition(time / playbackMs);
     if (start >= playbackMs || time >= playbackMs + 700) return;
     const timer = window.setInterval(() => {
       const time = performance.now() - origin;
-      setElapsed(time);
+      setPosition(time / playbackMs);
       if (time >= playbackMs + 700) window.clearInterval(timer);
     }, 60);
     return () => window.clearInterval(timer);
-  }, [finalTick, liveClock, skipPlayback, initialProgress, playbackMs, start]);
+  }, [liveClock, skipPlayback, initialProgress, playbackMs, start]);
   const getPitchClock: PitchClock = useCallback(() => {
     const active = clock.current;
-    if (!active) return { minute: 0, settled: true, durationMs: 12000 };
+    if (!active) return { progress: 0, settled: true, durationMs: 12000 };
     const time = performance.now() - active.origin;
-    const settled = active.settled || time >= active.duration + 650;
-    const liveMinute = Math.max(0, active.lastMinute * time / active.duration);
-    const minute = settled ? active.lastMinute : Math.min(liveMinute, presentedMinute.current);
-    return { minute, settled,
-      durationMs: active.duration };
+    const settled = active.settled || time >= active.duration;
+    const progress = settled ? 1 : time / active.duration;
+    return { progress, settled, durationMs: active.duration };
   }, []);
-  const ended = elapsed >= playbackMs;
+  const ended = position >= 1;
   useEffect(() => {
     const current = clock.current;
     if (ended && current && performance.now() - current.origin >= current.duration) onPlaybackEnd?.();
   }, [ended, onPlaybackEnd]);
-  const playedMinutes = Math.max(0, Math.min(finalTick, finalTick * elapsed / playbackMs));
-  const minute = Math.floor(playedMinutes);
-  const firstHidden = elapsed < 0 ? 0 : events.findIndex(event => event.minute > minute);
-  const nextMinute = firstHidden < 0 ? undefined : events[firstHidden]?.minute;
+  const progress = Math.min(1, position);
+  const minute = minuteAt(progress);
+  const firstHidden = clips.findIndex(clip => clip.at > progress);
+  const nextCue = clips[firstHidden]?.at;
   useLayoutEffect(() => {
-    // Only gate the pitch on actual pending events. Stopping it at every
-    // minute boundary causes visible stutter between scoreboard ticks.
-    presentedMinute.current = ended || nextMinute === undefined ? Infinity : Math.max(0, nextMinute - .001);
     const current = clock.current;
-    if (!graphicsOpen || !current || ended || nextMinute === undefined || !finalTick) return;
-    // Consecutive shootout kicks can be closer than the normal 60 ms tick.
-    // Wake the scoreboard for the next event, without starting a second clock.
-    const due = current.origin + nextMinute * current.duration / finalTick;
-    const timer = window.setTimeout(() => setElapsed(performance.now() - current.origin),
-      Math.max(0, Math.ceil(due - performance.now())));
+    if (!current || ended) return;
+    // Wake at the cue or final whistle, even between the 60 ms clock ticks.
+    const { origin, duration } = current;
+    const due = origin + (nextCue ?? 1) * duration;
+    let timer: number;
+    function wake() {
+      const now = performance.now();
+      if (now < due) timer = window.setTimeout(wake, Math.ceil(due - now));
+      else setPosition(Math.max(nextCue ?? 1, (now - origin) / duration));
+    }
+    timer = window.setTimeout(wake, Math.max(0, Math.ceil(due - performance.now())));
     return () => window.clearTimeout(timer);
-  }, [ended, nextMinute, graphicsOpen, finalTick, playbackMs, liveClock, start]);
+  }, [ended, nextCue, playbackMs, liveClock, start]);
   const visibleCount = ended || firstHidden < 0 ? events.length : firstHidden;
   const feed = useMemo(() => events.slice(0, visibleCount), [events, visibleCount]);
   const score = { home: 0, away: 0 };
   const shootout = { home: 0, away: 0 };
   let event: MatchEventItem | undefined;
-  for (const item of feed) {
+  for (const [index, item] of feed.entries()) {
     const isGoal = goals.has(item.type);
     if (isGoal) score[item.side]++;
     if (item.type === 'shootout' && item.scored) shootout[item.side]++;
-    if (ended || item.type === 'save') continue;
-    const beginsAt = item.minute * playbackMs / Math.max(1, finalTick);
+    if (ended || index !== feed.length - 1 || item.type === 'save') continue;
+    const beginsAt = clips[index].at * playbackMs;
     if (beginsAt < Math.max(0, start) || elapsed - beginsAt >= Math.min(1500, playbackMs / 6)) continue;
-    if (!event || item.minute > event.minute || isGoal) event = item;
+    event = item;
   }
   if (ended) {
     score.home = match.homeGoals;
@@ -174,7 +178,7 @@ export function MatchClock({ match, liveClock, skipPlayback, initialProgress = 0
     </div>}
     <div id={pitchId} hidden={!graphicsOpen}>
       {graphicsOpen && <Suspense fallback={<p role="status">Loading the graphical pitch…</p>}>
-        <GraphicalMatch match={match} events={events} clock={getPitchClock} eventLabel={eventLabel} friendlyTactics={friendlyTactics} />
+        <GraphicalMatch match={match} clips={clips} feed={feed} clock={getPitchClock} eventLabel={eventLabel} friendlyTactics={friendlyTactics} />
       </Suspense>}
     </div>
     {shootoutScore && <div className="match-clock">

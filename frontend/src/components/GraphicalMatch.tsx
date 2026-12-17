@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { MINDSET_LABELS, PLAYSTYLES } from '../config/tactics';
 import { TacticalPitchEngine } from '../graphics/TacticalPitchEngine';
-import { pitchTimeline, visualRandom, visualSeed } from '../graphics/pitchTimeline';
+import { highlightPhase, type PlaybackClip, visualRandom, visualSeed } from '../graphics/pitchTimeline';
 import { tacticalData } from '../graphics/tacticalData';
 import type { MatchEventItem, MatchReplay, TacticalStyle } from '../types/game';
 
-export type PitchClock = () => { minute: number; settled: boolean; durationMs: number };
+export type PitchClock = () => { progress: number; settled: boolean; durationMs: number };
 export type FriendlyPitchTactics = { formation?: string; playstyle?: string; mindset?: TacticalStyle };
 
 const playstyleNames = new Map(Object.values(PLAYSTYLES).flat().map(([id, label]) => [id as string, label]));
@@ -13,9 +13,10 @@ const styleSeconds = { foul: 1.7, yellow: 2.5, red: 3.25, goal: 3.9, own_goal: 2
   penalty_goal: 2.4, penalty_missed: 2.4, shootout_goal: 2.4, shootout_missed: 2.4 };
 const reduced = '(prefers-reduced-motion: reduce)';
 
-export function GraphicalMatch({ match, events, clock, eventLabel, friendlyTactics }: {
+export function GraphicalMatch({ match, clips, feed, clock, eventLabel, friendlyTactics }: {
   match: MatchReplay;
-  events: MatchEventItem[];
+  clips: PlaybackClip[];
+  feed: MatchEventItem[];
   clock: PitchClock;
   eventLabel: (item: MatchEventItem) => string;
   friendlyTactics?: FriendlyPitchTactics;
@@ -23,12 +24,19 @@ export function GraphicalMatch({ match, events, clock, eventLabel, friendlyTacti
   const canvas = useRef<HTMLCanvasElement>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [activeEvent, setActiveEvent] = useState<MatchEventItem>();
-  const lastMinute = Math.max(1, match.duration, events.at(-1)?.minute ?? 0);
+  const presented = useRef(feed.length);
+  const paintCue = useRef<(() => void) | null>(null);
+  // Paint a new incident in the same commit as the scoreboard. Normal
+  // animation frames interpolate within it, never into the next incident.
+  useLayoutEffect(() => {
+    presented.current = feed.length;
+    paintCue.current?.();
+  }, [feed.length]);
   // Room polling can send fresh object identities for an unchanged replay.
   // Only rebuild the canvas when its actual inputs change.
   const home = match.pitch?.home.lineup;
   const away = match.pitch?.away.lineup;
-  const replay = useMemo(() => JSON.stringify({ events, home, away }), [events, home, away]);
+  const replay = useMemo(() => JSON.stringify({ clips, home, away }), [clips, home, away]);
   const homeFormation = friendlyTactics?.formation ?? match.homeTactics?.formation;
   const awayFormation = match.awayTactics?.formation;
   const homePlaystyle = friendlyTactics?.playstyle ?? match.metrics.home.playstyle;
@@ -41,8 +49,8 @@ export function GraphicalMatch({ match, events, clock, eventLabel, friendlyTacti
   useEffect(() => {
     const target = canvas.current;
     if (!target) return;
-    const input: { events: MatchEventItem[]; home?: typeof home; away?: typeof away } = JSON.parse(replay);
-    const timeline = pitchTimeline(input.events, lastMinute);
+    const input: { clips: PlaybackClip[]; home?: typeof home; away?: typeof away } = JSON.parse(replay);
+    const timeline = input.clips;
     let engine: TacticalPitchEngine;
     try {
       engine = new TacticalPitchEngine(target, { homeFormation: homeShape, awayFormation: awayShape,
@@ -57,7 +65,6 @@ export function GraphicalMatch({ match, events, clock, eventLabel, friendlyTacti
     let frame = 0;
     let inViewport = false;
     let lastTime = 0;
-    let cursor = -1;
     let lastClip = -2;
     let lastApplied = 0;
     let sceneTime = 0;
@@ -67,19 +74,20 @@ export function GraphicalMatch({ match, events, clock, eventLabel, friendlyTacti
       for (let i = 0; i < steps; i++) engine.step(seconds / steps, seconds / steps * motionRatio);
     }
 
-    function draw(now: number) {
+    function draw(now: number, force = false) {
       frame = 0;
-      const { minute, settled, durationMs } = clock();
-      const elapsed = lastTime ? Math.min(.055, (now - lastTime) / 1000) : 0;
+      const { progress, settled, durationMs } = clock();
+      const elapsed = lastTime ? Math.max(0, Math.min(.055, (now - lastTime) / 1000)) : 0;
       const speed = Math.min(3.6, 21000 / durationMs);
-      let dirty = !lastTime;
+      let dirty = force || !lastTime;
       lastTime = now;
       // The same clock drives the score, timeline and pitch. Seeking past a clip only applies its persistent cards.
-      while (cursor + 1 < timeline.length && timeline[cursor + 1].start <= minute) cursor++;
-      while (cursor >= 0 && timeline[cursor].start > minute) cursor--;
+      const cursor = presented.current - 1;
       const clip = timeline[cursor];
-      const shootout = clip?.item.type === 'shootout';
-      const scene = clip && (shootout || (!settled && minute < clip.end)) ? cursor : -1;
+      // Hold adjacent highlights until the next score update. Otherwise a
+      // late timer can flash one frame of open play between two penalties.
+      const adjacent = clip && clip.until >= (timeline[cursor + 1]?.at ?? 1) - 1e-8;
+      const scene = clip && (progress < clip.until || adjacent) ? cursor : -1;
       const completed = scene < 0 ? cursor + 1 : scene;
       if (completed > lastApplied) {
         dirty = true;
@@ -95,13 +103,13 @@ export function GraphicalMatch({ match, events, clock, eventLabel, friendlyTacti
         setActiveEvent(scene >= 0 ? clip.item : undefined);
       }
       if (scene >= 0) {
-        const windowSeconds = (clip.end - clip.start) * durationMs / (1000 * lastMinute);
-        const progress = settled ? 1 : Math.min(1, (minute - clip.start) / (clip.end - clip.start));
-        // At Ultra speed one kick can be shorter than a display frame.
-        // Prefer its outcome over flashing only the run-up.
-        const phase = shootout && windowSeconds < .07 ? .72 : motion.matches ? (progress < .5 ? 0 : .7) : progress;
+        const windowSeconds = (clip.until - clip.at) * durationMs / 1000;
+        const fraction = Math.max(0, Math.min(1, (progress - clip.at) / (clip.until - clip.at)));
+        // Compress the run-up first so a short highlight still has a
+        // readable finish. Never rewind the ball on a speed change.
+        const phase = highlightPhase(fraction, windowSeconds, elapsed, motion.matches);
         const position = styleSeconds[clip.scene.type] * phase;
-        // Reduced motion renders a pair of stills. It never runs interpolated movement.
+        // Reduced motion shows the outcome as a single still.
         if (position > sceneTime) {
           // Short clips still hit every cue without making the entire team
           // sprint through several seconds of movement in a single frame.
@@ -109,7 +117,7 @@ export function GraphicalMatch({ match, events, clock, eventLabel, friendlyTacti
           sceneTime = position;
           dirty = true;
         }
-      } else if (!settled && !motion.matches && minute > 0) {
+      } else if (!settled && !motion.matches && progress > 0) {
         advance(elapsed * speed);
         dirty = true;
       }
@@ -120,10 +128,17 @@ export function GraphicalMatch({ match, events, clock, eventLabel, friendlyTacti
     function schedule() {
       if (!frame && inViewport && !document.hidden) frame = requestAnimationFrame(draw);
     }
+    function refresh() {
+      if (frame) cancelAnimationFrame(frame);
+      draw(performance.now(), true);
+    }
+    paintCue.current = () => {
+      if (inViewport && !document.hidden) refresh();
+    };
     const resize = new ResizeObserver(() => {
       engine.resize();
-      engine.render();
-      schedule();
+      // On opening mid-match, seek before painting even the first frame.
+      refresh();
     });
     resize.observe(target);
     function onVisibility() {
@@ -141,17 +156,17 @@ export function GraphicalMatch({ match, events, clock, eventLabel, friendlyTacti
     visibility.observe(target);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
+      paintCue.current = null;
       visibility.disconnect();
       resize.disconnect();
       cancelAnimationFrame(frame);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [clock, replay, lastMinute, match.matchId, homeShape, awayShape, homePlaystyle, awayPlaystyle]);
+  }, [clock, replay, match.matchId, homeShape, awayShape, homePlaystyle, awayPlaystyle]);
 
   if (unavailable) return <p role="status">The graphical pitch is unavailable in this browser. The score and match timeline are available below.</p>;
-  const kicks = activeEvent?.type === 'shootout'
-    ? events.slice(0, events.findIndex(event => event.id === activeEvent.id) + 1).filter(event => event.type === 'shootout')
-    : [];
+  const kicks = feed.at(-1)?.type === 'shootout' ? feed.filter(event => event.type === 'shootout') : [];
+  const caption = kicks.at(-1) ?? activeEvent;
   return <figure className="graphical-match">
     <figcaption className="graphical-lineups">
       {([
@@ -184,7 +199,7 @@ export function GraphicalMatch({ match, events, clock, eventLabel, friendlyTacti
       </div>}
     </div>
     <div className="graphical-event" aria-live="off">
-      {activeEvent ? <><strong>{eventLabel(activeEvent)}</strong> <span>{activeEvent.playerName || match[activeEvent.side === 'home' ? 'homeTeamName' : 'awayTeamName']}</span></>
+      {caption ? <><strong>{eventLabel(caption)}</strong> <span>{caption.playerName || match[caption.side === 'home' ? 'homeTeamName' : 'awayTeamName']}</span></>
         : <span>Tactical animation · Recorded match events appear as they happen</span>}
     </div>
   </figure>;
