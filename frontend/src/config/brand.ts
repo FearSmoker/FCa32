@@ -54,14 +54,14 @@ export const COMPETITIONS_META: Record<
     accentColor: 'var(--ucl-accent)', accentContrast: '#ffffff',
   },
   copa: {
-    code: 'copa', name: 'Copa América', shortName: 'Copa',
+    code: 'copa', name: 'Copa América', shortName: 'Copa América',
     perfectScore: 6, perfectLabel: '6-0', formatHint: '3 Group Matches · QF · SF · Final',
     accentColor: 'var(--wc-accent)', accentContrast: '#141414',
   },
 };
 
 export const COMPETITION_TABS = [
-  ['worldcup', 'World Cup'], ['ucl', 'UCL'], ['euro', 'EURO'], ['copa', 'Copa'], ['leagues', 'Leagues'],
+  ['worldcup', 'World Cup'], ['ucl', 'UCL'], ['euro', 'EURO'], ['copa', 'Copa América'], ['leagues', 'Leagues'],
 ] as const;
 export const isCupCompetition = (code: string): code is CompetitionCode => Object.hasOwn(COMPETITIONS_META, code);
 export const isNationalCup = (code: string) => code === 'worldcup' || code === 'euro' || code === 'copa';

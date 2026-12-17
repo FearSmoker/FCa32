@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { lazy, Suspense, useEffect, useRef } from 'react';
 import { AlertCircle, RotateCcw, X } from 'lucide-react';
 import { AppDialog } from './components/overlays/AppDialog';
 import { AppHeader } from './components/layout/AppHeader';
@@ -19,13 +19,15 @@ import { DraftArenaView } from './views/DraftArenaView';
 import { FreeModeView } from './views/FreeModeView';
 import { HomeView } from './views/HomeView';
 import { LeagueSetupView } from './views/LeagueSetupView';
-import { RatingsView } from './views/RatingsView';
-import { ScorersView } from './views/ScorersView';
 import { SimulationView } from './views/SimulationView';
 import { SummaryStickerView } from './views/SummaryStickerView';
 
+const ScoresView = lazy(() => import('./views/ScoresView').then(({ ScoresView }) => ({ default: ScoresView })));
+const RatingsView = lazy(() => import('./views/RatingsView').then(({ RatingsView }) => ({ default: RatingsView })));
+const ScorersView = lazy(() => import('./views/ScorersView').then(({ ScorersView }) => ({ default: ScorersView })));
+
 const AppContent: React.FC = () => {
-  const { view, competitionTab, draftForCompetition: session, room, errorMessage, clearError, setView, t, draftSetupStep,
+  const { view, competitionTab, catalogId, draftForCompetition: session, room, errorMessage, clearError, setView, t, draftSetupStep,
     chooseDraftMode, chooseTacticsPolicy, pendingCampaignSetup, bootstrap, roomLineupMemberId, setRoomLineupMemberId,
     cancelDraftMode, busyAction, resetDraft, freeModeOpen, setFreeModeOpen, setFriendsLobbyMode, refreshBootstrap } = useGame();
   const accountId = useAccount().state?.user?.id;
@@ -100,11 +102,15 @@ const AppContent: React.FC = () => {
         {view === 'draft' && <DraftArenaView key={`${competitionTab}:${session?.seed ?? ''}`} />}
         {view === 'simulation' && <SimulationView />}
         {view === 'sticker' && <SummaryStickerView />}
-        {view === 'album' && <AlbumView key={accountId ?? 'guest'} />}
+        {view === 'scores' && <Suspense fallback={<p role="status">Loading scores…</p>}><ScoresView /></Suspense>}
+        {view === 'album' && <AlbumView key={`${accountId ?? 'guest'}:${catalogId}`} />}
         {view === 'archive' && <ArchiveView />}
-        {view === 'scorers' && <ScorersView key={accountId ?? 'guest'} />}
-        {view === 'ratings' && <RatingsView key={'community:' + (accountId ?? 'guest')} />}
-        {view === 'rating-review' && <RatingsView key={'review:' + (accountId ?? 'guest')} review />}
+        {view === 'scorers' && <Suspense fallback={<p role="status">Loading scorers…</p>}>
+          <ScorersView key={accountId ?? 'guest'} />
+        </Suspense>}
+        {(view === 'ratings' || view === 'rating-review') && <Suspense fallback={<p role="status">Loading ratings…</p>}>
+          <RatingsView key={view + ':' + (accountId ?? 'guest')} review={view === 'rating-review'} />
+        </Suspense>}
       </main>
 
       <footer

@@ -6,9 +6,11 @@ import { DEFAULT_PLAYBACK_SPEED, PLAYBACK_SPEEDS, type PlaybackSpeed } from '../
 import { campaignTacticsSettings, type AiLegTactics, type AiTacticsSource, type CampaignTacticsChoice, type DraftEditionRange } from '../config/draftOptions';
 import { playbackFixtureKey, useLivePlayback, type LivePlaybackClock } from './playbackClock';
 import { completedResultsExpiry, forgetRecentSession, readRecentSession, resumeWindowMs, saveRecentSession } from './recentSession';
+import { isCupCompetition } from '../config/brand';
 import { translate, type TranslationKey } from '../i18n/translations';
 import type { BootstrapResponse, CreateSessionRequest, FriendRoomMode, FriendRoomResponse, PreMatchTactics, RollSquadRequest, RoomReadyRequest, SimulationAction, UpdateSetupRequest } from '../types/api';
 import type {
+  AlbumCatalogId,
   CompetitionCode,
   CompetitionTab,
   DifficultyMode,
@@ -24,23 +26,25 @@ import type {
   TournamentSticker,
 } from '../types/game';
 
-export type AppView = 'home' | 'league-setup' | 'free' | 'draft' | 'simulation' | 'sticker' | 'album' | 'archive' | 'scorers' | 'ratings' | 'rating-review';
+export type AppView = 'home' | 'league-setup' | 'free' | 'draft' | 'simulation' | 'sticker' | 'scores' | 'album' | 'archive' | 'scorers' | 'ratings' | 'rating-review';
 
 export type PlaybackMode = 'manual' | 'automatic';
 type PublishedSimulation = { snapshot: SimulationSnapshot; sticker: TournamentSticker | null };
 type RoomPlaybackSkips = { sessionId: string; matchIds: string[]; stageId?: string; rest?: boolean };
 const RESULT_PAUSE_MS = 350;
 const PLAYBACK_SPEED_KEY = 'fca32.playbackSpeed';
-const DEFAULT_LEAGUE_CHOICE: LeagueChoice = { id: 'premier-league' };
+const DEFAULT_LEAGUE_CHOICE: LeagueChoice = { id: 'archive' };
 
 interface GameContextValue {
   view: AppView;
   setView: (view: AppView) => void;
   openDraftArena: () => void;
   competition: CompetitionCode;
-  setCompetition: (comp: CompetitionCode) => void;
   competitionTab: CompetitionTab;
   setCompetitionTab: (tab: CompetitionTab) => void;
+  catalogId: AlbumCatalogId;
+  catalogRevision: number;
+  selectCatalog: (catalog: AlbumCatalogId) => void;
   leagueChoice: LeagueChoice;
   setLeagueChoice: (choice: LeagueChoice) => void;
   language: LanguageCode;
@@ -155,6 +159,19 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [competitionTab, setCompetitionTab] = useState<CompetitionTab>('worldcup');
   const competition = competitionTab === 'leagues' ? 'ucl' : competitionTab;
   const [leagueChoice, setLeagueChoice] = useState<LeagueChoice>(DEFAULT_LEAGUE_CHOICE);
+  const [catalogRevision, setCatalogRevision] = useState(0);
+  const catalogId = competitionTab === 'leagues' ? leagueChoice.id as AlbumCatalogId : competitionTab;
+  const selectCatalog = useCallback((catalog: AlbumCatalogId) => {
+    if (isCupCompetition(catalog)) setCompetitionTab(catalog);
+    else {
+      setCompetitionTab('leagues');
+      setLeagueChoice(choice => choice.id === catalog ? choice : { id: catalog });
+    }
+    setCatalogRevision(revision => revision + 1);
+  }, []);
+  const selectCompetitionTab = useCallback((tab: CompetitionTab) => {
+    selectCatalog(tab === 'leagues' ? 'archive' : tab);
+  }, [selectCatalog]);
   const [language, setLanguage] = useState<LanguageCode>(() => {
     try {
       const saved = localStorage.getItem('fca32.lang') as LanguageCode | null;
@@ -603,7 +620,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setSticker(null);
       setRoom(null);
       setRoomLineupMemberId(null);
-      if (view === 'sticker' || playing) {
+      if (view === 'sticker' || view === 'scores' || playing) {
         setInspectedCard(null);
         setDisputeTargetCard(null);
         setView('home');
@@ -856,9 +873,11 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setView: navigate,
         openDraftArena: () => draftForCompetition ? navigate('draft') : setView('draft'),
         competition,
-        setCompetition: setCompetitionTab,
         competitionTab,
-        setCompetitionTab,
+        setCompetitionTab: selectCompetitionTab,
+        catalogId,
+        catalogRevision,
+        selectCatalog,
         leagueChoice,
         setLeagueChoice,
         language,

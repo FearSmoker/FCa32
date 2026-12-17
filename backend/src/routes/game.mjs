@@ -1,6 +1,7 @@
 import { randomBytes, randomInt, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { COMPETITIONS_META, FORMATIONS, isNationalCup } from '../../../frontend/src/config/brand.ts';
+import { buildShowcaseLineup } from '../../../frontend/src/config/showcaseLineup.ts';
 import { PLAYSTYLES } from '../../../frontend/src/config/tactics.ts';
 import { canMovePlayer } from '../../../frontend/src/config/positionRules.ts';
 import { inDraftEditionRange, MAX_FREE_SQUADS } from '../../../frontend/src/config/draftOptions.ts';
@@ -15,7 +16,7 @@ import { historicalCampaignTacticsVersion, sharedSeasons, tacticsEngineVersion }
 import { archivedAiTactics, originalAiTactics, OriginalTacticsUnavailable } from '../game/engine/historical-ai-tactics.mjs';
 import { historicalClubTeam, managedHistoricalClubTeam } from '../game/historical-clubs.mjs';
 import { historicalOutcomes, practiceFixture } from '../game/scouting.mjs';
-import { chemistryDataVersion, chemistryVersion, filledSlots, makeTeam, OpponentPoolError, rng, shuffle, telemetry } from '../game/simulation.mjs';
+import { chemistryDataVersion, chemistryVersion, makeTeam, OpponentPoolError, rng, shuffle, telemetry } from '../game/simulation.mjs';
 import { createLeague, createTournament, cupFinish, playedBy, recordFor, roomCapacity, validStart } from '../game/tournament.mjs';
 import { RequestError, check, errors, fail, sha } from '../middleware/request.mjs';
 
@@ -509,18 +510,30 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
     playedCount:store.db.prepare("SELECT count(*) n FROM sessions WHERE created>=? AND json_extract(data,'$.dailyChallengeId')=? AND json_array_length(data,'$.draftedPlayerIds')=11").get(date(),`daily-${code}-${date()}`).n,
     closesAtUtc:date()+'T23:59:59Z',seed:`fca-daily-${code}-${date()}`,formation:'4-3-3',style:'balanced',difficulty:'classic'});
   function showcaseLineup(a,team) {
-    const slots=team?filledSlots('4-3-3',a.roster(team)):null;
-    return {formation:'4-3-3',teamLabel:team?`${team.team_name} · ${team.edition}`:'Historical XI',
-      cards:slots?.filter(s=>s.card)??[]};
+    const formation='4-3-3';
+    const cards=team?a.roster(team):[];
+    const byId=new Map(cards.map(card=>[card.player_id,card]));
+    // Brazil's starters against Italy in the 1970 final, ordered by showcase position.
+    const starters=team?.squad_id==='worldcup/1970/wc:T-09'
+      ? ['39749','27277','02965','59934','25829','14923','04354','38906','85778','53202','77430']
+          .map(id=>byId.get('wc:P-'+id)) : [];
+    const slots=starters.length===11&&starters.every(Boolean)
+      ? FORMATIONS[formation].slots.map((slot,index)=>({...slot,card:starters[index]}))
+      : buildShowcaseLineup(cards,formation);
+    return {formation,squadId:team?.squad_id,teamLabel:team?`${team.team_name} · ${team.edition}`:'Historical XI',
+      cards:slots??[]};
   }
   const showcase=Object.fromEntries(Object.entries(archives).map(([key,a])=>{
     const iconic={ucl:'RMA',worldcup:'BRA',euro:'ESP',copa:'ARG'}[key];
-    const team=a.squads.find(s=>s.team_code===iconic&&completed(s)&&a.compatibility(s).includes('4-3-3'));
+    const isShowcase=s=>s.team_code===iconic&&completed(s)&&a.compatibility(s).includes('4-3-3');
+    const referenceTeam=key==='worldcup'&&a.squads.find(s=>s.edition_year===1970&&isShowcase(s));
+    const team=referenceTeam||a.squads.find(isShowcase);
     return [key,showcaseLineup(a,team)];
   }));
-  const premierLeague=leagues.get('premier-league')?.archive;
-  const invincibles=premierLeague?.byId.get('premier-league/2004/tm:11');
-  if(invincibles) showcase.leagues=showcaseLineup(premierLeague,invincibles);
+  const archiveLeague=leagues.get('archive').archive;
+  const arsenal=archiveLeague.squads.find(s=>s.team_code==='ARS'&&s.edition_year===2004&&
+    archiveLeague.compatibility(s).includes('4-3-3'));
+  showcase.leagues=arsenal?showcaseLineup(archiveLeague,arsenal):showcase.ucl;
   function roomView(room,owner) {
     let draftRevision;
     const members=room.members.map((m,index)=>{

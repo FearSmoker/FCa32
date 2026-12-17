@@ -184,6 +184,7 @@ export function replay(home,away,id,result,ratings,cfg,penalties) {
     mindset:appMindset[team.plan.mindset],
     lineup:cfg.formations?.[team.plan.formation]?.map((slot,index)=>({
       id:team.plan.players[index]?.anonymous?undefined:team.plan.players[index]?.id,
+      shirtNumber:team.clubOnly||team.plan.players[index]?.anonymous?undefined:team.plan.players[index]?.shirtNumber,
       role:slot.pos==='CDM'?'DM':slot.pos==='CAM'?'AM':slot.pos,x:slot.x,y:100-slot.y,
     })),
   });

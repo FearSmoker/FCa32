@@ -1,7 +1,8 @@
+import { useCatalogChoices, useCatalogFilter } from '../state/useCatalogChoices';
 import { isCupCompetition } from '../config/brand';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ClipboardCheck, Search, ThumbsUp, Users } from 'lucide-react';
-import { gameApi, isBackendConfigured } from '../api';
+import { gameApi } from '../api';
 import { communityApi, type RatingSuggestion, type ReviewStatus, type SquadSuggestionPlayer,
   type SquadSuggestionPosition } from '../api/community';
 import { userFacingError } from '../api/userFacingError';
@@ -9,17 +10,6 @@ import { useAccount } from '../state/AccountContext';
 import { useGame } from '../state/GameContext';
 import type { AlbumCatalogId, DraftCard, DraftSquad } from '../types/game';
 import type { SubmitDisputeRequest } from '../types/api';
-
-const CUPS: {id: AlbumCatalogId; name: string}[] = [
-  {id: 'worldcup', name: 'World Cup'}, {id: 'ucl', name: 'Champions League'},
-  {id: 'euro', name: 'EURO'}, {id: 'copa', name: 'Copa América'},
-];
-
-export function useCatalogChoices() {
-  const {bootstrap} = useGame();
-  const cups = isBackendConfigured ? CUPS : CUPS.filter(({id}) => id === 'worldcup' || id === 'ucl');
-  return [...cups, ...(bootstrap?.leagues ?? []).map(league => ({id: league.id as AlbumCatalogId, name: league.name}))];
-}
 
 const STATUS_LABEL: Record<ReviewStatus, string> = {
   queued: 'Queued', under_review: 'Under review', approved: 'Approved for catalog update', declined: 'Declined',
@@ -35,7 +25,7 @@ type Scope = 'public' | 'mine' | 'review';
 function SquadFinder({catalogs, onSelect, mode}: {
   catalogs: ReturnType<typeof useCatalogChoices>; onSelect: (id: string) => void; mode: ComposeMode;
 }) {
-  const [catalogId, setCatalog] = useState<AlbumCatalogId>('worldcup');
+  const { catalogId, selectCatalog } = useGame();
   const [search, setSearch] = useState('');
   const [year, setYear] = useState('');
   const [items, setItems] = useState<DraftSquad[]>([]);
@@ -62,6 +52,8 @@ function SquadFinder({catalogs, onSelect, mode}: {
     return () => { controller.abort(); window.clearTimeout(timer); };
   }, [catalogId, page, search, year]);
 
+  useEffect(() => { updateFilters(); }, [catalogId]);
+
   function updateFilters() {
     setPage(1); setSelected(''); setLoading(true); setError('');
   }
@@ -69,7 +61,7 @@ function SquadFinder({catalogs, onSelect, mode}: {
   return <div className="community-form">
     <div className="community-columns">
       <label>Competition
-        <select value={catalogId} onChange={event => {setCatalog(event.target.value as AlbumCatalogId); updateFilters();}}>
+        <select aria-label="Find squad competition" value={catalogId} onChange={event => selectCatalog(event.target.value as AlbumCatalogId)}>
           {catalogs.map(catalog => <option key={catalog.id} value={catalog.id}>{catalog.name}</option>)}
         </select>
       </label>
@@ -228,10 +220,12 @@ function ReviewActions({item, onReviewed}: {item: RatingSuggestion; onReviewed: 
 export function RatingsView({review = false}: {review?: boolean}) {
   const {state, error: accountError, refresh, setProfileOpen} = useAccount();
   const {setView, disputeTargetCard, setDisputeTargetCard} = useGame();
-  const catalogs = useCatalogChoices().filter(item => item.id !== 'archive');
+  const catalogs = useCatalogChoices();
+  const { filter, setFilter } = useCatalogFilter();
+  const catalog = filter === 'all' ? '' : filter;
+  const sourceCatalog = catalog === 'archive' ? 'ucl' : catalog;
   const [personal, setPersonal] = useState(false);
   const [tab, setTab] = useState('queue');
-  const [catalog, setCatalog] = useState<AlbumCatalogId | ''>('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
@@ -250,13 +244,15 @@ export function RatingsView({review = false}: {review?: boolean}) {
   const isAdmin = state?.user?.admin;
   const enabled = state?.enabled;
 
+  useEffect(() => { setPage(1); }, [filter]);
+
   useEffect(() => {
     if (!enabled || (scope === 'mine' && !userId) || (scope === 'review' && !isAdmin)) return;
     const controller = new AbortController();
     setLoading(true); setLoadError('');
     const timer = window.setTimeout(() => {
       const query = new URLSearchParams({tab: scope === 'mine' ? 'all' : tab, page: String(page)});
-      if (catalog) query.set('catalogId', catalog);
+      if (sourceCatalog) query.set('catalogId', sourceCatalog);
       if (search.trim()) query.set('search', search.trim());
       void communityApi.list(scope, query, controller.signal).then(result => {
         if (!controller.signal.aborted) { setItems(result.items); setMore(result.more); }
@@ -265,7 +261,7 @@ export function RatingsView({review = false}: {review?: boolean}) {
       }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
     }, 150);
     return () => {controller.abort();window.clearTimeout(timer);};
-  }, [enabled, scope, isAdmin, userId, tab, page, catalog, search, revision, disputeTargetCard]);
+  }, [enabled, scope, isAdmin, userId, tab, page, sourceCatalog, search, revision, disputeTargetCard]);
 
   function composeFor(mode: ComposeMode) {
     setPersonal(false); setNotice(''); setSelectedSquad('');
@@ -342,7 +338,7 @@ export function RatingsView({review = false}: {review?: boolean}) {
           <div className="community-actions" aria-label="Filter suggestions by competition">
             {[{id: '' as const, name: 'All competitions'}, ...catalogs].map(option =>
               <button className="option-chip" key={option.id} type="button" aria-pressed={catalog === option.id}
-                onClick={() => {setCatalog(option.id);setPage(1);}}>{option.name}</button>)}
+                onClick={() => {setFilter(option.id || 'all');setPage(1);}}>{option.name}</button>)}
           </div>
           {!personal && <div className="community-actions" aria-label="Review status">
             {([['queue','Most supported'],['under_review','Under review'],['reviewed','Reviewed']] as const).map(([id, label]) =>

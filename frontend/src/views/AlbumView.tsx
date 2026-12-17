@@ -7,19 +7,18 @@ import { communityApi } from '../api/community';
 import { useAccount } from '../state/AccountContext';
 import { useGame } from '../state/GameContext';
 import type { AlbumResponse } from '../types/api';
-import type { AlbumCatalogId, TournamentSticker } from '../types/game';
+import type { TournamentSticker } from '../types/game';
 import { TeamBadge } from '../components/icons/TeamBadge';
 import { AppDialog } from '../components/overlays/AppDialog';
 import { CupChallengeBadge } from '../components/CupChallengeBadge';
-import { useCatalogChoices } from './RatingsView';
+import { useCatalogChoices } from '../state/useCatalogChoices';
 
 const ALBUM_PAGE_SIZE = 60;
 
 export const AlbumView: React.FC = () => {
-  const { competition, competitionTab, leagueChoice, setCompetition, startNewGame, busyAction } = useGame();
+  const { catalogId: activeTab, selectCatalog, startNewGame, busyAction } = useGame();
   const { state: account, setProfileOpen } = useAccount();
   const catalogChoices = useCatalogChoices();
-  const [activeTab, setActiveTab] = useState<AlbumCatalogId>(competitionTab === 'leagues' ? leagueChoice.id as AlbumCatalogId : competition);
   const accountId = account?.user?.id;
   const [album, setAlbum] = useState<AlbumResponse | null>(null);
   const [filter, setFilter] = useState<'all' | 'collected' | 'missing'>('all');
@@ -114,11 +113,7 @@ export const AlbumView: React.FC = () => {
               aria-selected={activeTab === code}
               className="comp-pill"
               data-comp={isCupCompetition(code) ? code : 'leagues'}
-              onClick={() => {
-                setActiveTab(code);
-                if (isCupCompetition(code)) setCompetition(code);
-                setPage(1);
-              }}
+              onClick={() => selectCatalog(code)}
             >
               {name}
             </button>

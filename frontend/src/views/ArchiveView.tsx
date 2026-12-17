@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { gameApi, isBackendConfigured } from '../api';
 import { useGame } from '../state/GameContext';
 import type { ArchiveSquadDetailResponse } from '../types/api';
-import type { DraftSquad } from '../types/game';
+import type { AlbumCatalogId, DraftSquad } from '../types/game';
 import { TeamBadge } from '../components/icons/TeamBadge';
 import { AppDialog } from '../components/overlays/AppDialog';
 import { squadStageLabel } from '../config/roundPresentation';
@@ -15,11 +15,10 @@ import { PLAYSTYLES } from '../config/tactics';
 const PAGE_SIZE = 36;
 
 export const ArchiveView: React.FC = () => {
-  const { bootstrap, competition: comp, competitionTab, setCompetitionTab, leagueChoice, setInspectedCard, startNewGame } = useGame();
-  const [leagueId, setLeagueId] = useState(leagueChoice.id);
+  const { bootstrap, competition: comp, competitionTab, setCompetitionTab, catalogId: activeCatalog, selectCatalog, setInspectedCard, startNewGame } = useGame();
   const inLeagues = competitionTab === 'leagues';
-  const domestic = bootstrap?.leagues?.filter(league => league.editions) ?? [];
-  const catalogId = inLeagues ? (domestic.find(league => league.id === leagueId) ?? domestic[0])?.id ?? '' : '';
+  const domestic = bootstrap?.leagues ?? [];
+  const catalogId = inLeagues ? activeCatalog : '';
   const leagueCatalog = domestic.find(league => league.id === catalogId);
   const [search, setSearch] = useState('');
   const [stage, setStage] = useState<'all' | 'main' | 'finals' | 'qualifying'>('all');
@@ -132,13 +131,14 @@ export const ArchiveView: React.FC = () => {
               </button>
             ))}
           </div>
-          {inLeagues && <label className="archive-league-filter">
+          <label className="archive-league-filter">
             <span>League</span>
-            <select value={catalogId} disabled={!domestic.length} onChange={event => setLeagueId(event.target.value)}>
+            <select aria-label="League" value={catalogId} disabled={!domestic.length} onChange={event => selectCatalog(event.target.value as AlbumCatalogId)}>
+              {!!domestic.length && !inLeagues && <option value="" disabled>Choose a league</option>}
               {!domestic.length && <option value="">{bootstrap ? 'No leagues available' : 'Loading leagues…'}</option>}
               {domestic.map(league => <option key={league.id} value={league.id}>{league.name}</option>)}
             </select>
-          </label>}
+          </label>
         </div>
       </div>
 
@@ -321,7 +321,7 @@ export const ArchiveView: React.FC = () => {
                     type="button"
                     className="btn btn-sm btn-primary"
                     onClick={() => void startNewGame(catalogId
-                      ? { competition: 'ucl', leagueId: catalogId, leagueEditionYear: sq.edition_year,
+                      ? { competition: 'ucl', leagueId: catalogId, leagueEditionYear: catalogId === 'archive' ? undefined : sq.edition_year,
                           leagueClubId: edition?.historical || edition?.inProgress ? sq.squad_id : undefined }
                       : { competition: comp, mode: 'free', manualSquadId: sq.squad_id }
                     )}

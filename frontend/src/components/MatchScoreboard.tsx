@@ -10,7 +10,7 @@ function TeamResult({ value }: { value: MatchResult }) {
   </span>;
 }
 
-export function MatchScoreboard({ home, away, score, shootout, completed = false, scoreChanged = false, compact = false }: {
+export function MatchScoreboard({ home, away, score, shootout, completed = false, scoreChanged = false, compact = false, split = false }: {
   home: Team;
   away: Team;
   score: MatchScore;
@@ -18,9 +18,10 @@ export function MatchScoreboard({ home, away, score, shootout, completed = false
   completed?: boolean;
   scoreChanged?: boolean;
   compact?: boolean;
+  split?: boolean;
 }) {
   const result = completed ? matchResult(score, shootout) : undefined;
-  return <div className="match-scoreboard" data-compact={compact} data-shootout={Boolean(shootout)}>
+  return <div className="match-scoreboard" data-compact={compact} data-split={split} data-shootout={Boolean(shootout)}>
     <div className="match-scoreboard-team">
       <strong>{home.name}</strong>{home.edition && <small>{home.edition}</small>}
       {result && <TeamResult value={result.home} />}
@@ -28,7 +29,7 @@ export function MatchScoreboard({ home, away, score, shootout, completed = false
     <div className="match-scoreboard-total">
       <b className="font-mono tabular-nums">
         <span key={`${score.home}-${score.away}`} className={scoreChanged ? 'match-score-change' : undefined}>
-          {score.home}–{score.away}
+          {split ? <><i>{score.home}</i><span className="visually-hidden">–</span><i>{score.away}</i></> : `${score.home}–${score.away}`}
         </span>
       </b>
       {shootout && <span className="match-scoreboard-penalties font-mono tabular-nums"

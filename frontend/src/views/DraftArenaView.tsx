@@ -1,4 +1,3 @@
-import { isNationalCup } from '../config/brand';
 import { MINDSET_LABELS, PLAYSTYLES } from '../config/tactics';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -11,7 +10,6 @@ import {
   Play,
   RotateCcw,
   Search,
-  Sparkles,
 } from 'lucide-react';
 import {
   COMPETITIONS_META,
@@ -21,13 +19,13 @@ import { useGame } from '../state/GameContext';
 import type { DraftCard, DrawnRollState, PositionLine } from '../types/game';
 import { ChemistryBreakdownDialog } from '../components/overlays/ChemistryBreakdownDialog';
 import { TacticsLabDialog } from '../components/overlays/TacticsLabDialog';
-import { TeamBadge } from '../components/icons/TeamBadge';
 import { PlayerPositions } from '../components/PlayerPositions';
 import { DraftSetupPanel } from '../components/DraftSetupPanel';
 import { SquadDrawReel } from '../components/SquadDrawReel';
 import { TacticalPitch } from '../components/pitch/TacticalPitch';
 import { RoomActions, RoomRoster, RoomSetup, RoomTurn, useTurnSeconds } from '../components/RoomDraftPanel';
 import { canMovePlayer } from '../config/positionRules';
+import { RollControl, SquadProgress } from '../components/MatchdayControls';
 import { FreeModeView } from './FreeModeView';
 import { LeagueSetupView } from './LeagueSetupView';
 
@@ -281,23 +279,19 @@ export const DraftArenaView: React.FC = () => {
     (session.draftRange && session.draftRange.from === session.draftRange.to));
 
   return (
-    <div>
-      {/* Competition Banner Strip */}
-      <div className="comp-ribbon" data-comp={activeComp}>
-        <div className="comp-ribbon-left">
+    <div className="matchday-draft">
+      <header className="draft-stage-heading">
+        <div>
+          <h1 className="font-display">{readyToSim ? 'Your starting XI' : `Pick ${filledCount + 1} of 11`}</h1>
+          <p>
           <span>{[session.season?.name, session.season?.edition].filter(Boolean).join(' · ') || compMeta.name}</span>
-          {!!session.seedNumber && session.seedNumber > 0 && <span className="draft-seed font-mono">
-            Seed #{session.seedNumber}
-          </span>}
+          {' · '}{session.formation}{' · '}{styleLabel}
+          <span className="draft-header-detail"> · {PLAYSTYLES[session.style].find(([id]) => id === session.playstyle)?.[1]} · {session.difficulty === 'classic' ? 'Classic' : 'From Memory'}</span>
+          {!!session.seedNumber && session.seedNumber > 0 && <> · Seed #{session.seedNumber}</>}
+          </p>
         </div>
-        <div className="comp-ribbon-right">
-          <span className="tabular-nums">
-            {filledCount}/11 DRAFTED
-          </span>
-          <span>·</span>
-          <span>{session.season ? `${session.season.teamCount} TEAMS` : `TARGET ${compMeta.perfectLabel}`}</span>
-        </div>
-      </div>
+        <div className="squad-progress"><SquadProgress filled={filledCount} label={readyToSim ? 'XI complete' : 'Your XI'} /></div>
+      </header>
 
       <div className="draft-studio" data-comp={activeComp} data-celebrating={readyToSim && motion?.completed}>
         {/* LEFT COLUMN: Tactical Setup OR Drawn Squad Pool */}
@@ -346,18 +340,13 @@ export const DraftArenaView: React.FC = () => {
               </button>}
             </section>
           )}
-          {!showReel && !freeMode && !session.currentDraw && !readyToSim && isTurn && (
+          {!freeMode && (!session.currentDraw || rolling === 'initial') && !readyToSim && isTurn && (
             <section className="surface-card panel-card draft-roll-card" aria-label="Squad draw">
-              <button
-                type="button"
-                className="btn btn-primary btn-lg squad-roll-btn"
+              <RollControl className="draft-mobile-roll" label={rolling === 'initial' ? 'Rolling squad…' : t('draft.rollButton')}
+                subtitle="draw a squad" rolling={rolling === 'initial'}
                 disabled={busyAction || rolling !== null}
-                data-rolling={rolling === 'initial'}
                 onClick={() => void requestRoll('initial')}
-              >
-                <span>{rolling === 'initial' ? 'Rolling squad…' : t('draft.rollButton')}</span>
-                <Dices size={20} aria-hidden="true" />
-              </button>
+              />
             </section>
           )}
 
@@ -368,46 +357,12 @@ export const DraftArenaView: React.FC = () => {
                 data-revealed={revealedRoll?.sessionId === session.sessionId && revealedRoll.rollNumber === session.currentDraw.rollNumber}>
                 <div className="drawn-squad-heading reveal-squad" key={session.currentDraw.squad.squad_id}>
                   <div>
-                    <div className="section-kicker">{freeMode ? 'Squad roster' : 'Drawn'} · Pick {filledCount + 1} of 11</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', marginTop: '0.35rem' }}>
-                      <TeamBadge
-                        teamCode={session.currentDraw.squad.team_code}
-                        countryCode={session.currentDraw.squad.country_code}
-                        competition={activeComp}
-                        size={30}
-                      />
-                      <div>
-                        <h2
-                          className="font-display drawn-squad-name"
-                        >
-                          {session.currentDraw.squad.team_name}
-                        </h2>
-                        <div
-                          className="font-mono drawn-squad-edition"
-                        >
-                          {isNationalCup(activeComp) ? 'Cup' : 'Season'} {session.currentDraw.squad.edition}
-                        </div>
-                      </div>
-                    </div>
+                    <h2 className="font-display drawn-squad-name">{session.currentDraw.squad.team_name}</h2>
+                    <div className="drawn-squad-edition">{session.season?.name ?? compMeta.shortName} {session.currentDraw.squad.edition}</div>
                   </div>
                 </div>
 
-                {!freeMode && <div
-                  style={{
-                    marginTop: '0.85rem',
-                    paddingTop: '0.75rem',
-                    borderTop: '1px solid var(--border-subtle)',
-                  }}
-                >
-                  <div
-                    className="section-kicker"
-                    style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.45rem' }}
-                  >
-                    <span>Reroll squad</span>
-                    <span className="tabular-nums">
-                      {session.currentDraw.rerollsRemaining} Left
-                    </span>
-                  </div>
+                {!freeMode && <div className="drawn-reroll">
                   <div className="reroll-grid">
                     <button
                       type="button"
@@ -417,7 +372,7 @@ export const DraftArenaView: React.FC = () => {
                       onClick={() => void requestRoll('another_team')}
                     >
                       <RotateCcw size={13} aria-hidden="true" />
-                      <span>{t('draft.anotherTeam')}</span>
+                      <span>New team</span>
                     </button>
                     {!fixedEdition && <button
                       type="button"
@@ -427,14 +382,15 @@ export const DraftArenaView: React.FC = () => {
                       onClick={() => void requestRoll('another_edition')}
                     >
                       <RotateCcw size={13} aria-hidden="true" />
-                      <span>{t('draft.anotherEdition')}</span>
+                      <span>New year</span>
                     </button>}
                   </div>
+                  <small>{session.currentDraw.rerollsRemaining} left</small>
                 </div>}
               </div>
 
               {/* Player Pool */}
-              <div className="surface-card panel-card">
+              <div className="surface-card panel-card draft-player-pool">
                 <div
                   style={{
                     display: 'flex',
@@ -629,26 +585,6 @@ export const DraftArenaView: React.FC = () => {
 
         {/* CENTER COLUMN: Interactive Tactical Pitch */}
         <section className="pitch-column" aria-label="Tactical Pitch Builder">
-          <div className="pitch-telemetry-ribbon">
-            <div className="draft-tactics-summary">
-              <span className="pos-pill" style={{ background: 'var(--ink-primary)', color: 'var(--bg-surface)' }}>
-                {session.formation}
-              </span>
-              <span>{styleLabel}</span>
-              <span className="draft-playstyle-summary">{PLAYSTYLES[session.style].find(([id]) => id === session.playstyle)?.[1]}</span>
-              <span style={{ color: 'var(--ink-muted)' }}>·</span>
-              <span>{session.difficulty === 'classic' ? 'Classic' : 'From Memory'}</span>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-              <Sparkles size={14} color="var(--wc-accent)" aria-hidden="true" />
-              <span className="tabular-nums">
-                {session.telemetry.activeEdges.length} Chemistry{' '}
-                {session.telemetry.activeEdges.length === 1 ? 'Link' : 'Links'}
-              </span>
-            </div>
-          </div>
-
           <TacticalPitch
             key={session.sessionId}
             competition={activeComp}
@@ -660,11 +596,13 @@ export const DraftArenaView: React.FC = () => {
             moveTargetIndices={moveTargets}
             selectedSlotIndex={selectedPitchSlot}
             onSlotClick={handlePitchSlotClick}
+            showRatingBadge={false}
             animatedSlotIndices={motion?.slots}
           />
 
           {/* Bottom Pitch Instruction / Action Bar */}
           <div
+            className="draft-pitch-guidance"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -707,16 +645,16 @@ export const DraftArenaView: React.FC = () => {
           <div className="draft-boxscore-heading">
             <div>
               <div className="section-kicker">
-                {t('draft.boxScore')} · {filledCount}/11
+                Team sheet
               </div>
               <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)' }}>
                 {session.telemetry.chemistryBonus !== 0
                   ? `${session.telemetry.chemistryBonus > 0 ? '+' : ''}${session.telemetry.chemistryBonus} Chemistry effect`
-                  : 'Link teammates for bonus'}
+                  : 'Link teammates for a chemistry bonus'}
               </div>
             </div>
             {!hideOvr && <div className="draft-summary-ovr font-display tabular-nums">
-              {session.telemetry.overallRating ?? '—'} <small>OVR</small>
+              {session.telemetry.overallRating ?? '—'}
             </div>}
           </div>
 
@@ -736,7 +674,7 @@ export const DraftArenaView: React.FC = () => {
               {
                 label: t('draft.defense'),
                 val: session.telemetry.defenseRating,
-                color: 'var(--ink-primary)',
+                color: 'var(--ucl-accent)',
               },
               {
                 label: t('draft.chemistry'),
@@ -757,14 +695,8 @@ export const DraftArenaView: React.FC = () => {
                     </span>
                     <span className="font-mono tabular-nums">{displayVal ?? '—'}{displayVal !== null && bar.scale}</span>
                   </div>
-                  <div className="stat-meter-track">
-                    <div
-                      className="stat-meter-fill"
-                      style={{
-                        inlineSize: `${displayVal ?? 0}%`,
-                        background: bar.color,
-                      }}
-                    />
+                  <div className="draft-rating-blocks" aria-hidden="true" style={{ '--rating-fill': bar.color } as React.CSSProperties}>
+                    {Array.from({ length: 20 }, (_, index) => <i key={index} data-filled={index * 5 < (displayVal ?? 0)} />)}
                   </div>
                 </div>
               );
@@ -812,7 +744,7 @@ export const DraftArenaView: React.FC = () => {
                         }}
                         onClick={() => handlePitchSlotClick(slot.slotIndex, null)}
                       >
-                        —
+                        Open
                       </button>
                       {!hideOvr && <span style={{ color: 'var(--ink-muted)' }}>
                         <ArrowLeftRight size={12} aria-hidden="true" style={{ opacity: 0.35 }} />

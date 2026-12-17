@@ -20,8 +20,10 @@ export class TacticalPitchEngine {
     homePlaystyle: string;
     awayPlaystyle: string;
     random: () => number;
+    horizontal?: boolean;
   });
   resize(): void;
+  setLightPitch(light: boolean): void;
   render(): void;
   step(seconds: number, motionSeconds?: number): void;
   setLineups(lineups?: { home?: MatchPitchTeam['lineup']; away?: MatchPitchTeam['lineup'] }): void;

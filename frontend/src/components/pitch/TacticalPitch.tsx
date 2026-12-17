@@ -21,19 +21,22 @@ interface TacticalPitchProps<Card extends PitchCard> {
   selectedSlotIndex?: number | null;
   onSlotClick?: (slotIndex: number, currentCard: Card | null) => void;
   compact?: boolean;
+  showRatingBadge?: boolean;
   animatedSlotIndices?: number[];
   pitchLabel?: string;
+  layout?: 'showcase';
 }
+
+const surnameParticles = new Set(['di', 'de', 'da', 'do', 'dos', 'das', 'van', 'von', 'del', 'la', 'el', 'mac']);
+const displayNames = new Set(['Lamine Yamal', 'Vinícius Júnior', 'Carlos Alberto']);
 
 function getSurname(fullName: string): string {
   const parts = fullName.trim().split(/\s+/);
-  if (parts.length <= 1) return fullName;
+  if (parts.length <= 1 || displayNames.has(fullName)) return fullName;
   if (parts[0].length <= 3 && parts.length === 2) return fullName;
-  const particles = new Set(['di', 'de', 'da', 'do', 'dos', 'das', 'van', 'von', 'del', 'la', 'el']);
-  if (parts.length >= 3 && particles.has(parts[parts.length - 2].toLowerCase())) {
-    return `${parts[parts.length - 2]} ${parts[parts.length - 1]}`;
-  }
-  return parts[parts.length - 1];
+  let start = parts.length - 1;
+  while (start > 0 && surnameParticles.has(parts[start - 1].toLowerCase())) start -= 1;
+  return parts.slice(start).join(' ');
 }
 
 export function TacticalPitch<Card extends PitchCard>({
@@ -47,8 +50,10 @@ export function TacticalPitch<Card extends PitchCard>({
   selectedSlotIndex = null,
   onSlotClick,
   compact = false,
+  showRatingBadge = !compact,
   animatedSlotIndices = [],
   pitchLabel = 'Tactical Formation Pitch',
+  layout,
 }: TacticalPitchProps<Card>) {
   const floodlightId = useId();
   const formConfig = FORMATIONS[formation];
@@ -60,16 +65,18 @@ export function TacticalPitch<Card extends PitchCard>({
   return (
     <div
       className="pitch-board"
+      data-layout={layout}
       role="region"
       aria-label={`${pitchLabel} (${formation})`}
     >
       {/* Crisp Vector Football Pitch Markings + Chemistry Beams */}
       <svg
         className="pitch-markings"
-        viewBox="0 0 300 405"
+        viewBox="0 0 300 300"
         preserveAspectRatio="none"
         aria-hidden="true"
       >
+        <g className="pitch-orientation"><g transform="scale(1 .74074074)">
         <defs>
           <radialGradient id={floodlightId} cx="50%" cy="40%" r="70%">
             <stop offset="0%" stopColor="rgba(255,255,255,0.12)" />
@@ -186,13 +193,14 @@ export function TacticalPitch<Card extends PitchCard>({
               y1={y1}
               x2={x2}
               y2={y2}
-              stroke={style.color}
+              stroke={layout === 'showcase' ? '#28efb8' : style.color}
               strokeWidth={style.width}
               strokeOpacity="0.82"
               strokeDasharray={style.dash}
             />
           );
         })}
+        </g></g>
       </svg>
 
       {/* 11 Interactive Position Nodes */}
@@ -218,7 +226,7 @@ export function TacticalPitch<Card extends PitchCard>({
           <div
             key={spec.slotIndex}
             className="pitch-node-wrapper"
-            style={{ left: `${spec.x}%`, top: `${spec.y}%`, '--pitch-name-width': `${nameWidth}cqi` } as React.CSSProperties}
+            style={{ '--slot-x': `${spec.x}%`, '--slot-y': `${spec.y}%`, '--pitch-name-width': `${nameWidth}cqi` } as React.CSSProperties}
           >
             <SlotMarker
               type={onSlotClick ? 'button' : undefined}
@@ -236,23 +244,24 @@ export function TacticalPitch<Card extends PitchCard>({
               aria-label={isMoveTarget ? `${buttonLabel} — ${card ? 'swap' : 'move'} selected player here` : buttonLabel}
               aria-pressed={onSlotClick ? isSelected : undefined}
               title={onSlotClick ? undefined : buttonLabel}
+              data-team={card?.team_code}
+              data-role={spec.role}
               onClick={onSlotClick ? () => onSlotClick(spec.slotIndex, card) : undefined}
             >
               {card ? (
                 <>
                   {arriving && <span key={`arrival:${card.card_id}`} className="pitch-pick-ring" aria-hidden="true" />}
-                  <span key={card.card_id} className={arriving ? 'tabular-nums pitch-pick-mark' : 'tabular-nums'}
-                    style={{ fontSize: '0.96rem' }}>
+                  <span key={card.card_id} className={`shirt-token tabular-nums${arriving ? ' pitch-pick-mark' : ''}`}>
                     {shirt ?? spec.role}
                   </span>
-                  {!compact && rating !== undefined && (
+                  {showRatingBadge && rating !== undefined && (
                     <span className="pitch-ovr-tag" aria-hidden="true">
                       {rating}
                     </span>
                   )}
                 </>
               ) : (
-                <span>{spec.role}</span>
+                <span>{spec.role}{isEligible && <small className="slot-place-hint">Place here</small>}</span>
               )}
             </SlotMarker>
 

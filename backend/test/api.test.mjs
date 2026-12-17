@@ -8,7 +8,8 @@ import { randomBytes } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 import { createApp } from '../src/app.mjs';
 import { FORMATIONS, getCupChallenge } from '../../frontend/src/config/brand.ts';
-import { assignRoles } from '../src/game/positions.mjs';
+import { assignRoles, playsRole } from '../src/game/positions.mjs';
+import { buildShowcaseLineup } from '../../frontend/src/config/showcaseLineup.ts';
 import { tacticsEngineVersion } from '../src/game/engine/football-engine.mjs';
 import { cupFinish } from '../src/game/tournament.mjs';
 
@@ -1187,7 +1188,9 @@ test('league Free Mode and room members draft from the selected season and play 
   const owner=token();
   const {showcaseLineups}=await get(owner,'/bootstrap');
   assert.equal(showcaseLineups.leagues.cards.length,11);
-  assert.ok(showcaseLineups.leagues.cards.every(({card})=>card.competition==='premier-league'));
+  assert.ok(showcaseLineups.leagues.cards.every(({card})=>card.competition==='ucl'));
+  const archiveLeague=await get(owner,'/archive/squads?competition=ucl&catalogId=archive');
+  assert.ok(archiveLeague.items.length>0&&archiveLeague.items.every(squad=>squad.squad_id.startsWith('ucl/')));
   const listing='/archive/squads?competition=ucl&catalogId=la-liga&playable=true&editionYear=';
   const {items}=await get(owner,listing+2025);
   const {items:[otherEdition]}=await get(owner,listing+2024);
@@ -1286,6 +1289,33 @@ test('international cups use their own archives, ranges, campaign formats, repla
   const host=token(),guest=token();
   const bootstrap=await get(host,'/bootstrap');
   const range={from:2024,to:2024};
+  const expectedRatings={
+    euro:{2024:94},worldcup:{2026:89},ucl:{2024:92,2025:92,2026:90,2027:90},
+    'la-liga':{2023:90,2024:94,2025:93,2026:91,2027:91},
+  };
+  const spain=bootstrap.showcaseLineups.euro;
+  assert.equal(spain.cards.find(({role})=>role==='RW').card.player_name,'Lamine Yamal');
+  const showcaseDetails=await Promise.all(Object.values(bootstrap.showcaseLineups)
+    .map(({squadId})=>get(host,'/archive/squads/'+encodeURIComponent(squadId))));
+  for(const {cards,compatibleFormations} of showcaseDetails) {
+    for(const formation of Object.keys(FORMATIONS)) {
+      const lineup=buildShowcaseLineup(cards,formation);
+      assert.equal(Boolean(lineup),compatibleFormations.includes(formation));
+      if(!lineup) continue;
+      assert.equal(new Set(lineup.map(({card})=>card.player_id)).size,11);
+      assert.ok(lineup.every(slot=>playsRole(slot.card,slot)));
+    }
+  }
+  for(const [catalog,years] of Object.entries(expectedRatings)) {
+    const team=catalog==='worldcup'||catalog==='euro'?'Spain':'FC Barcelona';
+    const competition=catalog==='la-liga'?'ucl':catalog;
+    const {items}=await get(host,`/archive/squads?competition=${competition}&catalogId=${catalog}&search=${encodeURIComponent(team)}&pageSize=150`);
+    await Promise.all(Object.entries(years).map(async ([year,ovr])=>{
+      const {squad_id}=items.find(squad=>squad.edition_year===Number(year));
+      const roster=await get(host,'/archive/squads/'+encodeURIComponent(squad_id));
+      assert.equal(roster.cards.find(card=>card.player_name==='Lamine Yamal').ovr,ovr);
+    }));
+  }
 
   for(const [competition,editions,teams,matchCount] of [['euro',17,24,51],['copa',48,16,32]]) {
     assert.equal(bootstrap.competitions.find(item=>item.competition===competition).editionsCount,editions);

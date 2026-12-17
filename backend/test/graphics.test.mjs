@@ -87,6 +87,24 @@ test('recorded goals, saves and penalty outcomes animate toward the correct goal
   }
 });
 
+test('horizontal pitch keeps the canvas size and match coordinates through resize and shootout', () => {
+  const pitch = createPitch({ horizontal: true }, 380, 240);
+  assert.equal(pitch.W, 240);
+  assert.equal(pitch.H, 380);
+  assert.equal(pitch.canvas.width, 380);
+  assert.equal(pitch.canvas.height, 240);
+  checkSpacing(pitch);
+  play(pitch, { type: 'shootout_goal', team: 'away' });
+  assert.ok(pitch.ball.y > 100);
+  pitch.canvas.getBoundingClientRect = () => ({ width: 560, height: 350 });
+  pitch.resize();
+  pitch.render();
+  assert.equal(pitch.canvas.width, 560);
+  assert.equal(pitch.canvas.height, 350);
+  assert.ok(pitch.ball.y > 100);
+  checkSpacing(pitch);
+});
+
 test('shootout goals clear the diving keeper and saves reach the keeper before the rebound', () => {
   for (const team of ['home', 'away']) {
     for (const seed of [2, 3]) {

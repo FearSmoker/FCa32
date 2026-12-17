@@ -366,6 +366,7 @@ export interface StandingRow {
   won: number;
   drawn: number;
   lost: number;
+  gf?: number;
   goalDifference: number;
   points: number;
   group?: string;
@@ -375,6 +376,8 @@ export interface StandingRow {
 
 export interface KnockoutTie {
   tieId: string;
+  homeId?: string;
+  awayId?: string;
   roundCode: 'KO_PO' | 'R32' | 'R16' | 'QF' | 'SF' | 'FINAL' | 'THIRD';
   roundLabel: string;
   homeTeamName: string;
@@ -399,6 +402,8 @@ export interface CampaignStepNode {
 }
 
 export interface MatchReplay extends FixtureSummary {
+  homeId?: string;
+  awayId?: string;
   stageId: string;
   stageLabel: string;
   roundLabel: string;
@@ -414,7 +419,7 @@ export interface MatchReplay extends FixtureSummary {
 
 export interface MatchPitchTeam {
   mindset?: TacticalStyle;
-  lineup?: Array<{ id?: string; role: string; x: number; y: number }>;
+  lineup?: Array<{ id?: string; shirtNumber?: number; role: string; x: number; y: number }>;
 }
 
 export interface MatchMetrics {

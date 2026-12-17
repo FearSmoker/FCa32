@@ -88,7 +88,7 @@ export class TacticalPitchEngine {
           const player = this.players[side][index];
           const x = side === 'home' ? slot.x : 100 - slot.x;
           const y = side === 'home' ? slot.y : 100 - slot.y;
-          Object.assign(player, { cardId: slot.id, role: slot.role, baseX: x, baseY: y, x, y, tx: x, ty: y });
+          Object.assign(player, { cardId: slot.id, shirtNumber: slot.shirtNumber, role: slot.role, baseX: x, baseY: y, x, y, tx: x, ty: y });
         }
         continue;
       }
@@ -102,7 +102,7 @@ export class TacticalPitchEngine {
         };
         available.sort((a, b) => position(a) - position(b));
         const player = available.shift();
-        if (player) player.cardId = slot.id;
+        if (player) Object.assign(player, { cardId: slot.id, shirtNumber: slot.shirtNumber });
       }
     }
     // setLineups replaces the preview slots with recorded ones. Resolve those
@@ -187,9 +187,11 @@ export class TacticalPitchEngine {
     const rect = this.canvas.getBoundingClientRect();
     if (this.scaleX && (!rect.width || !rect.height)) return;
     const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
-    this.W = rect.width || this.W;
-    this.H = rect.height || this.H;
-    const width = Math.round(this.W * dpr), height = Math.round(this.H * dpr);
+    const horizontal = this.config.horizontal;
+    this.W = (horizontal ? rect.height : rect.width) || this.W;
+    this.H = (horizontal ? rect.width : rect.height) || this.H;
+    const width = Math.round((horizontal ? this.H : this.W) * dpr);
+    const height = Math.round((horizontal ? this.W : this.H) * dpr);
     if (this.canvas.width !== width) this.canvas.width = width;
     if (this.canvas.height !== height) this.canvas.height = height;
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -206,11 +208,17 @@ export class TacticalPitchEngine {
     this.ballRadius = this.playerRadius * .5;
     this._arrange();
     if (this.pitchContext) {
-      this.pitchLayer.width = width;
-      this.pitchLayer.height = height;
+      this.pitchLayer.width = Math.round(this.W * dpr);
+      this.pitchLayer.height = Math.round(this.H * dpr);
       this.pitchContext.setTransform(dpr, 0, 0, dpr, 0, 0);
       this._drawPitch(this.pitchContext);
     }
+  }
+
+  setLightPitch(light) {
+    if (Boolean(this.lightPitch) === light) return;
+    this.lightPitch = light;
+    if (this.pitchContext) this._drawPitch(this.pitchContext);
   }
 
   nx(x) { return this.padX + (x / 100) * this.fieldW; }
@@ -724,6 +732,12 @@ export class TacticalPitchEngine {
   // ===========================================================================
   render() {
     const ctx = this.ctx;
+    const horizontal = this.config.horizontal;
+    if (horizontal) {
+      ctx.save();
+      ctx.translate(this.H, 0);
+      ctx.rotate(Math.PI / 2);
+    }
     // Keep the same goal in frame across alternating shootout kicks. The
     // recorded side, coordinates and result stay in match space.
     const shootout = this.activeEvent?.data.shootout;
@@ -753,20 +767,21 @@ export class TacticalPitchEngine {
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, this.W, this.H);
     }
+    if (horizontal) ctx.restore();
   }
 
   _drawPitch(ctx) {
     const grass = ctx.createRadialGradient(this.W / 2, this.H * .44, 0, this.W / 2, this.H / 2, Math.hypot(this.W, this.H) * .53);
-    grass.addColorStop(0, "#246548");
-    grass.addColorStop(.72, "#174f38");
-    grass.addColorStop(1, "#0c3226");
+    grass.addColorStop(0, this.lightPitch ? "#6042ef" : "#35217f");
+    grass.addColorStop(.72, this.lightPitch ? "#4a2ddd" : "#2b176d");
+    grass.addColorStop(1, this.lightPitch ? "#3e20c1" : "#23125b");
     ctx.fillStyle = grass;
     ctx.fillRect(0, 0, this.W, this.H);
     const stripe = this.fieldH / 12;
-    ctx.fillStyle = "rgba(165,224,155,.055)";
+    ctx.fillStyle = "rgba(210,184,255,.09)";
     for (let i = 0; i < 12; i += 2) ctx.fillRect(this.padX, this.padY + i * stripe, this.fieldW, stripe);
 
-    ctx.strokeStyle = "rgba(220, 249, 235, 0.48)";
+    ctx.strokeStyle = "rgba(226, 209, 255, 0.64)";
     ctx.lineWidth = 1.2;
     const circle = Math.min(this.fieldW * .135, this.fieldH * .11);
     // Outer boundary
@@ -924,7 +939,7 @@ export class TacticalPitchEngine {
       if (p.walkOffAlpha <= .02) continue;
       if (scene?.shootout && p !== scene.attacker && p !== scene.oppGK) continue;
       const x = this.nx(p.x), y = this.ny(p.y);
-      const kit = p.team === "home" ? "#b8e1ff" : "#f9c46b";
+      const kit = p.team === "home" ? "#ff8539" : "#3de8b5";
       const focus = p === this.ball.carrier || (scene?.penalty && scene.attacker === p);
       const dive = p.diveTimer > 0 ? Math.sin(Math.PI * p.diveTimer / .95) : 0;
       ctx.globalAlpha = p.walkOffAlpha;
@@ -940,8 +955,8 @@ export class TacticalPitchEngine {
       ctx.arc(x, y + 2, r + .4, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = kit;
-      ctx.strokeStyle = "#0b1720";
-      ctx.lineWidth = 1.7;
+      ctx.strokeStyle = "#f8efff";
+      ctx.lineWidth = 1.75;
       ctx.beginPath();
       if (dive) ctx.ellipse(x, y, r * (1 + dive * .5), r * (1 - dive * .29), -.32 * p.diveDir * dive, 0, Math.PI * 2);
       else ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -950,9 +965,12 @@ export class TacticalPitchEngine {
       // The maximum width matters for LWB/RWB on small screens and when
       // the system font differs from the one used in the rest of the UI.
       ctx.fillStyle = "#0b1720";
+      ctx.save();
+      ctx.translate(x, y);
       if (flip) ctx.scale(1, -1);
-      ctx.fillText(p.role, x, (flip ? -y : y) + .45, 1.68 * r);
-      if (flip) ctx.scale(1, -1);
+      if (this.config.horizontal) ctx.rotate(-Math.PI / 2);
+      ctx.fillText(p.shirtNumber ?? p.role, 0, .45, 1.68 * r);
+      ctx.restore();
 
       if (p.yellowCards > 0 && !p.sentOff) {
         ctx.fillStyle = "#ffdb45";

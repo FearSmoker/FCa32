@@ -1,63 +1,63 @@
 :root {
   /* Typography */
-  --font-display: 'Barlow Condensed', 'Arial Narrow', 'Impact', sans-serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: 'Unbounded Variable', 'Figtree Variable', system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Light/Dark base pairs */
-  --bg-canvas-light: #f5f2ea;
-  --bg-canvas-dark: #0a0e16;
-  --bg-surface-light: #ffffff;
-  --bg-surface-dark: #131a26;
-  --bg-subtle-light: #eae5d8;
-  --bg-subtle-dark: #1b2434;
-  --bg-elevated-light: #fbf9f4;
-  --bg-elevated-dark: #172030;
+  --bg-canvas-light: #eee7fa;
+  --bg-canvas-dark: #160b2c;
+  --bg-surface-light: #fffdff;
+  --bg-surface-dark: #231443;
+  --bg-subtle-light: #e4daf5;
+  --bg-subtle-dark: #32205b;
+  --bg-elevated-light: #f5effe;
+  --bg-elevated-dark: #2c1a52;
 
-  --ink-primary-light: #101622;
-  --ink-primary-dark: #f2f5fa;
-  --ink-secondary-light: #4a5264;
-  --ink-secondary-dark: #a6b0c3;
-  --ink-muted-light: #6a7285;
-  --ink-muted-dark: #7d89a0;
+  --ink-primary-light: #1c1141;
+  --ink-primary-dark: #faf4ff;
+  --ink-secondary-light: #4d3c65;
+  --ink-secondary-dark: #d6c7ed;
+  --ink-muted-light: #64537d;
+  --ink-muted-dark: #beb0dc;
 
-  --border-subtle-light: rgba(16, 22, 34, 0.12);
+  --border-subtle-light: rgba(46, 23, 90, 0.12);
   --border-subtle-dark: rgba(255, 255, 255, 0.1);
-  --border-strong-light: rgba(16, 22, 34, 0.28);
+  --border-strong-light: rgba(46, 23, 90, 0.28);
   --border-strong-dark: rgba(255, 255, 255, 0.24);
 
   /* Brand & Competition tokens */
-  --cta-primary-light: #e03c2c;
-  --cta-primary-dark: #f04d3d;
-  --cta-primary-hover-light: #c82f20;
-  --cta-primary-hover-dark: #ff6252;
-  --cta-primary-edge-light: #8e1e14;
-  --cta-primary-edge-dark: #9c2014;
+  --cta-primary-light: #ff7126;
+  --cta-primary-dark: #ff8539;
+  --cta-primary-hover-light: #ff8d49;
+  --cta-primary-hover-dark: #ffa05f;
+  --cta-primary-edge-light: #a33a07;
+  --cta-primary-edge-dark: #ab491b;
 
-  --ucl-accent-light: #1e3a8a;
-  --ucl-accent-dark: #4e7cf5;
-  --wc-accent-light: #b8860b;
-  --wc-accent-dark: #eab308;
+  --ucl-accent-light: #4b2bdb;
+  --ucl-accent-dark: #a686fc;
+  --wc-accent-light: #7a5702;
+  --wc-accent-dark: #ffdc54;
 
-  --success-light: #157a49;
-  --success-dark: #22c55e;
+  --success-light: #007759;
+  --success-dark: #39e8ad;
   --warning-light: #c27803;
   --warning-dark: #f59e0b;
   --danger-light: #dc2626;
   --danger-dark: #f87171;
 
-  --pitch-dark-stripe-light: #18693e;
-  --pitch-dark-stripe-dark: #0e4026;
-  --pitch-light-stripe-light: #1e7748;
-  --pitch-light-stripe-dark: #124b2e;
+  --pitch-dark-stripe-light: #482de3;
+  --pitch-dark-stripe-dark: #3721a0;
+  --pitch-light-stripe-light: #5338eb;
+  --pitch-light-stripe-dark: #4027b4;
 
-  --scrollbar-track-light: #e5e0d3;
-  --scrollbar-track-dark: #101723;
-  --scrollbar-thumb-light: #8d8779;
-  --scrollbar-thumb-dark: #4b576d;
+  --scrollbar-track-light: #e4daf5;
+  --scrollbar-track-dark: #1c1037;
+  --scrollbar-thumb-light: #8f78bd;
+  --scrollbar-thumb-dark: #70569b;
 
-  --focus-ring-light: #1e3a8a;
-  --focus-ring-dark: #60a5fa;
+  --focus-ring-light: #4b2bdb;
+  --focus-ring-dark: #bca6ff;
 
   /* Resolved default light values for older browsers without light-dark() */
   --bg-canvas: var(--bg-canvas-light);
@@ -81,13 +81,23 @@
   --pitch-stripe-b: var(--pitch-light-stripe-light);
   --focus-ring: var(--focus-ring-light);
 
-  --shadow-card: 0 1px 2px rgba(16, 22, 34, 0.06), 0 8px 24px rgba(16, 22, 34, 0.06);
+  --shadow-card: 0 1px 2px rgba(46, 23, 90, 0.06), 0 8px 24px rgba(46, 23, 90, 0.06);
   --shadow-tactile: 0 3px 0 var(--border-strong);
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
 
+  --tangerine: #ff782c;
+  --mint: #21d7a2;
+  --lemon: #ffda50;
+  --pink: #ff629e;
+  --ultraviolet: #5030e7;
+  --sky: #7dc8ea;
+  --night: #130a29;
+  --night-ink: #fbf5ff;
+  --button-ink: #211137;
+  --rail-offset: 6rem;
   color-scheme: light dark;
   accent-color: var(--cta-primary);
   scrollbar-color: var(--scrollbar-thumb-light) var(--scrollbar-track-light);
@@ -156,5 +166,5 @@
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
   color-scheme: light;
-  --shadow-card: 0 1px 2px rgba(16, 22, 34, 0.06), 0 8px 24px rgba(16, 22, 34, 0.06);
+  --shadow-card: 0 1px 2px rgba(46, 23, 90, 0.06), 0 8px 24px rgba(46, 23, 90, 0.06);
 }

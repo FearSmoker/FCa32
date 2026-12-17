@@ -300,7 +300,7 @@ export function engineCard(archive, card) {
   const mapped = (card.positions ?? card.detailed_positions ?? []).map(role => archivedPosition[role] ?? role)
     .filter(role => Object.hasOwn(engine.LINE, role));
   const pos = mapped.length ? [...new Set(mapped)] : [fallbackPosition[card.position] ?? 'CM'];
-  return {id:card.card_id, ...identity, name:card.player_name, year:card.edition_year,
+  return {id:card.card_id, ...identity, name:card.player_name, year:card.edition_year, shirtNumber:card.shirt_numbers?.[0],
     ovr:card.ovr,pos,roles:rolesFor(card,pos),shooting:card.shooting,passing:card.passing,
     pace:card.pace,dribbling:card.dribbling,defending:card.defending,physicality:card.physicality,
     nation:card.nationality_code && !['UNK','FIFA'].includes(card.nationality_code) ? card.nationality_code : undefined,

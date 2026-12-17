@@ -1,8 +1,9 @@
+import { KnockoutBoard } from '../components/CampaignSheet';
 import React, { useState } from 'react';
 import { ArrowRight, FastForward, Pause, Play, Table2 } from 'lucide-react';
 import { COMPETITIONS_META } from '../config/brand';
 import { useGame } from '../state/GameContext';
-import { TeamBadge } from '../components/icons/TeamBadge';
+import { StandingsTable } from '../components/StandingsTable';
 import { MatchPlayback } from '../components/MatchPlayback';
 import { MatchScoreboard } from '../components/MatchScoreboard';
 import { PlaybackSpeedSelect } from '../components/PlaybackSpeedSelect';
@@ -11,58 +12,7 @@ import { PreMatchTacticsPanel } from '../components/PreMatchTacticsPanel';
 import { AppDialog } from '../components/overlays/AppDialog';
 import { playbackFixtureKey } from '../state/playbackClock';
 import { campaignGroups, isFinalStage, roundLabel } from '../config/roundPresentation';
-import type { CompetitionCode, StandingRow } from '../types/game';
 
-function StandingsTable({ title, rows, competition, layout }: {
-  title: string;
-  rows: StandingRow[];
-  competition: CompetitionCode;
-  layout: 'compact' | 'league' | 'full';
-}) {
-  const detailed = layout !== 'compact';
-  return (
-    <table className="standings-table" data-layout={layout}>
-      <caption className="visually-hidden">{title}</caption>
-      <thead>
-        <tr>
-          <th scope="col">#</th>
-          <th scope="col">Team</th>
-          <th scope="col">P</th>
-          {detailed && ['W', 'D', 'L'].map(column => (
-            <th key={column} scope="col" className="standings-record-column">{column}</th>
-          ))}
-          <th scope="col">GD</th>
-          <th scope="col">PTS</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(row => (
-          <tr key={row.squadId} className={row.isUserTeam ? 'is-user-row' : undefined}>
-            <td className="font-mono tabular-nums">{detailed && row.group ? `${row.group}${row.rank}` : row.rank}</td>
-            <td>
-              {detailed ? (row.isUserTeam ? 'YOUR TEAM' : `${row.teamName} (${row.edition})`) : (
-                <div className="standings-team">
-                  <TeamBadge teamCode={row.teamCode} countryCode={row.countryCode} competition={competition} size={18} />
-                  <span>{row.isUserTeam ? 'YOUR TEAM' : `${row.teamCode} ${row.edition}`}</span>
-                </div>
-              )}
-            </td>
-            <td className="font-mono tabular-nums">{row.played}</td>
-            {detailed && <>
-              <td className="font-mono tabular-nums standings-record-column">{row.won}</td>
-              <td className="font-mono tabular-nums standings-record-column">{row.drawn}</td>
-              <td className="font-mono tabular-nums standings-record-column">{row.lost}</td>
-            </>}
-            <td className="font-mono tabular-nums">
-              {row.goalDifference >= 0 ? `+${row.goalDifference}` : row.goalDifference}
-            </td>
-            <td className="font-mono tabular-nums standings-points">{row.points}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
 
 export const SimulationView: React.FC = () => {
   const {
@@ -127,42 +77,18 @@ export const SimulationView: React.FC = () => {
   const styleLabel = MINDSET_LABELS[simulation.activeMindset ?? session.style];
 
   return (
-    <div>
-      {/* Simulation Sub-Toolbar */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '0.75rem',
-          marginBottom: '0.85rem',
-        }}
-      >
+    <div className={`simulation-screen ${graphicsOpen ? 'animation-mounted' : ''}`}>
+      <header className="simulation-heading">
         <div>
-          <div className="section-kicker">
-            {[simulation.season?.name, simulation.season?.edition].filter(Boolean).join(' · ') || compMeta.name} · {session.formation} · {styleLabel} ·{' '}
-            {simulation.simulationPreset ? SIMULATION_PRESETS[simulation.simulationPreset] : session.difficulty === 'classic' ? 'Classic' : 'From Memory'}
-          </div>
-          <h1
-            className="font-display"
-            style={{ fontSize: '1.35rem', fontWeight: 800, textTransform: 'uppercase' }}
-          >
-            {roundLabel(roundCode, simulation.phaseTitle)}
-          </h1>
+          <h1 className="workspace-title">{roundLabel(roundCode, simulation.phaseTitle)}</h1>
+          <p>{[simulation.season?.name, simulation.season?.edition].filter(Boolean).join(' · ') || compMeta.shortName}
+            {' · '}{simulation.record.wins}–{simulation.record.draws}–{simulation.record.losses}
+            {!simulation.season && <> · {simulation.isPerfectAlive ? 'Perfect run alive' : 'Unbeaten run ended'}</>}
+          </p>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem' }}>
+        <div className="simulation-toolbar" tabIndex={0} role="region" aria-label="Match controls">
           {canAdvance && simulation.phase !== 'completed' && <div className="comp-switcher" role="group" aria-label="Simulation playback mode">
-            <button
-              type="button"
-              className="option-chip"
-              style={{ minBlockSize: '2rem', border: 0 }}
-              aria-pressed={playbackMode === 'manual'}
-              onClick={() => setPlaybackMode('manual')}
-            >
-              {t('sim.matchByMatch')}
-            </button>
             <button
               type="button"
               className="option-chip"
@@ -173,8 +99,17 @@ export const SimulationView: React.FC = () => {
               {playbackMode === 'automatic' ? <Pause size={13} /> : <Play size={13} />}
               <span>{t('sim.automatic')}</span>
             </button>
+            <button
+              type="button"
+              className="option-chip"
+              style={{ minBlockSize: '2rem', border: 0 }}
+              aria-pressed={playbackMode === 'manual'}
+              onClick={() => setPlaybackMode('manual')}
+            >
+              {t('sim.matchByMatch')}
+            </button>
           </div>}
-          {simulation.phase !== 'completed' && <PlaybackSpeedSelect speed={playbackSpeed}
+          {simulation.phase !== 'completed' && <PlaybackSpeedSelect speed={playbackSpeed} label="Speed"
             onChange={setPlaybackSpeed} />}
           {canSkipStage && !skippingRoomPlayback &&
           <button type="button" className="btn btn-sm" disabled={busyAction}
@@ -195,38 +130,20 @@ export const SimulationView: React.FC = () => {
             Show match playback
           </button>}
         </div>
-      </div>
+      </header>
       {skippingRoomPlayback && <p className="room-skip-status" role="status">
         Playback is skipped on your screen. Tactics decisions stay available and results appear when the room finishes.
       </p>}
 
-      {/* Status Banner */}
-      <div
-        className={`comp-ribbon ${resultsVisible && !simulation.isPerfectAlive ? 'is-eliminated-perfect' : ''}`}
-        data-comp={simulation.competition}
-      >
-        <div className="comp-ribbon-left">
-          <span>{[simulation.season?.name, simulation.season?.edition].filter(Boolean).join(' · ') || compMeta.name}</span>
-        </div>
-        <div className="comp-ribbon-right">
-          {!resultsVisible ? <span>Match in progress</span> : simulation.isPerfectAlive ? (
-            <span className="tabular-nums">
-              {simulation.record.wins}-0 ALIVE
-            </span>
-          ) : (
-            <span>
-              <s className="tabular-nums" style={{ opacity: 0.75, marginRight: '0.45rem' }}>
-                {compMeta.perfectLabel}
-              </s>
-              {simulation.eliminationNote ?? 'unbeaten run ended'}
-            </span>
-          )}
-        </div>
-      </div>
-
       {authoritative && <MatchPlayback key={playbackKey} snapshot={simulation} playbackFinished={playbackFinished}
         speed={playbackSpeed} clock={livePlaybackClock} graphicsOpen={graphicsOpen} setGraphicsOpen={setGraphicsOpen}
         onSkipMatch={!busyAction ? matchId => void advanceSimulation('skip_match', matchId) : undefined} />}
+      <p className="simulation-context">
+        {session.formation} · {styleLabel} · {simulation.simulationPreset
+          ? SIMULATION_PRESETS[simulation.simulationPreset] : session.difficulty === 'classic' ? 'Classic' : 'From Memory'}
+        {!resultsVisible && simulation.phase !== 'completed' && ' · Match in progress'}
+      </p>
+      {simulation.phase === 'completed' && <button className="btn btn-sm" onClick={() => setView('scores')}>Scores and tables</button>}
       {simulation.championName && <p className="panel-card"><strong>Champion</strong> · {simulation.championName}</p>}
 
       {/* Stage Transition Card */}
@@ -424,6 +341,9 @@ export const SimulationView: React.FC = () => {
           </button> : playbackFinished && <span>Waiting for the host to advance</span>}
         </div>
       )}
+
+      {resultsVisible && simulation.knockoutBracket.length > 0 &&
+        <KnockoutBoard ties={simulation.knockoutBracket} />}
 
       <div className="campaign-progress" aria-label="Campaign progress">
         {campaignGroups(simulation).map(({ label, steps }, index) => (

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Award, Calendar, Check, Image, RotateCcw, Share2 } from 'lucide-react';
-import { COMPETITIONS_META } from '../config/brand';
+import { Calendar, Check, Share2 } from 'lucide-react';
+import { COMPETITIONS_META, getCupChallenge } from '../config/brand';
 import { useGame } from '../state/GameContext';
 import { TeamBadge } from '../components/icons/TeamBadge';
-import { ShareStickerModal } from '../components/overlays/ShareStickerModal';
+import { downloadSticker, ShareStickerModal } from '../components/overlays/ShareStickerModal';
 import { AppDialog } from '../components/overlays/AppDialog';
-import { CupChallengeBadge } from '../components/CupChallengeBadge';
+import { StickerCampaignPanels } from '../components/CampaignSheet';
+import type { AlbumCatalogId } from '../types/game';
 
 export const SummaryStickerView: React.FC = () => {
   const {
@@ -46,6 +47,10 @@ export const SummaryStickerView: React.FC = () => {
   const campaignName = sticker.leagueName ?? simulation?.season?.name ?? compMeta.shortName;
   const isLeague = Boolean(sticker.leagueName || simulation?.season || session?.season);
   const rank = sticker.finalLeaguePosition;
+  const challenge = getCupChallenge(sticker);
+  const earnedDate = new Date(sticker.createdAt);
+  const successTitle = sticker.isChampion && sticker.competition === 'worldcup' && !isLeague ? 'World champions'
+    : !isLeague && sticker.finishLabel && !sticker.isChampion ? 'Tournament complete' : sticker.outcomeHeadline;
   const seedLabel = sticker.seedNumber && sticker.seedNumber > 0 ? `Seed #${sticker.seedNumber}` : '';
 
   const copyResult = async () => {
@@ -61,47 +66,33 @@ export const SummaryStickerView: React.FC = () => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
+    <div className="matchday-sticker">
+      <header className="sticker-page-heading"><h1 className="font-display">Your sticker</h1>
+        <p>Saved to your album</p></header>
       <article className="sticker-frame" data-comp={isLeague ? 'leagues' : sticker.competition}>
         <header className="sticker-masthead">
           <div className="sticker-brand">
             <span className="brand-mark">FCa32</span>
-            <span className="section-kicker">Matchday Sticker</span>
           </div>
           <div className="sticker-edition">
-            <strong>{campaignName}</strong>
+            <strong>{campaignName}{Number.isFinite(earnedDate.getTime()) && `, ${earnedDate.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`}</strong>
             {seedLabel && <span className="font-mono">{seedLabel}</span>}
           </div>
         </header>
 
-        <div className="sticker-identity">
-          {sticker.stickerNumber > 0 && <span className="sticker-number font-mono">
-            Sticker {sticker.stickerNumber}/{sticker.totalStickersInAlbum}
-          </span>}
-          <div className="sticker-feature">
-            <TeamBadge teamCode={sticker.featuredTeamCode} countryCode={sticker.featuredCountryCode}
-              competition={sticker.competition} size={22} />
-            <span>{isLeague ? sticker.featuredTeamName : sticker.featuredTeamCode} {sticker.featuredEdition}</span>
-          </div>
-        </div>
-
-        <div className={rank || sticker.finishLabel ? 'sticker-outcome-row' : undefined}>
-          <h1 className="sticker-outcome font-display">{sticker.finishLabel ? 'Tournament Complete' : sticker.outcomeHeadline}</h1>
-          {rank && <div className="sticker-rank">
-            <span>Final rank</span>
-            <strong className="font-display tabular-nums">#{rank}</strong>
-          </div>}
-          {!rank && sticker.finishLabel && <div className="sticker-rank sticker-finish">
-            <span>Final finish</span>
-            <strong className="font-display">{sticker.finishLabel}</strong>
-          </div>}
-        </div>
-        <div className="sticker-record-row">
+        <div className="sticker-title-panel">
           <div>
-            <div className="sticker-record-big tabular-nums">{sticker.wins}–{sticker.draws}–{sticker.losses}</div>
-            <div className="section-kicker sticker-record-label">W · D · L</div>
+            <h2 className="sticker-outcome font-display">{successTitle}</h2>
+            <p className="sticker-readable-record">{sticker.wins} wins, {sticker.draws} draws, {sticker.losses} losses</p>
+            {(rank || sticker.finishLabel) && <div className="sticker-rank sticker-finish">
+              <span>{rank ? 'Final rank' : 'Final finish'}</span>
+              <strong className="font-display">{rank ? `#${rank}` : sticker.finishLabel}</strong>
+            </div>}
           </div>
-          {!isLeague && <CupChallengeBadge sticker={sticker} />}
+          {challenge && <div className="sticker-round-seal" data-passed={challenge.passed}>
+            <strong className="font-display">{challenge.target}</strong>
+            <small>{challenge.passed ? 'Perfect run' : 'Challenge failed'}</small>
+          </div>}
         </div>
 
         <div className="sticker-stats">
@@ -116,36 +107,13 @@ export const SummaryStickerView: React.FC = () => {
           </div>)}
         </div>
 
-        {/* Golden Boot Callout */}
-        <div
-          style={{
-            padding: '0.75rem',
-            border: '1.5px dashed var(--wc-accent)',
-            borderRadius: 'var(--radius-sm)',
-            textAlign: 'center',
-            marginBottom: '1rem',
-          }}
-        >
-          <div
-            className="section-kicker"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', color: 'var(--wc-accent)' }}
-          >
-            <Award size={13} aria-hidden="true" />
-            <span>Golden Boot</span>
-          </div>
-          <div className="font-display" style={{ fontSize: '1.35rem', fontWeight: 800, textTransform: 'uppercase' }}>
-            {sticker.goldenBootLeader.playerName}{' '}
-            <span style={{ color: 'var(--wc-accent)' }}>{sticker.goldenBootLeader.goals}</span>
-          </div>
-          {sticker.goldenBootRunnersUp.length > 0 && (
-            <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
-              {sticker.goldenBootRunnersUp.map((r) => `${r.playerName} ${r.goals}`).join(' · ')}
-            </div>
-          )}
-        </div>
+        <p className="sticker-golden-boot">Golden Boot{' '}
+          <strong>{sticker.goldenBootLeader.playerName}, {sticker.goldenBootLeader.goals} goals.</strong>
+          {sticker.goldenBootRunnersUp.length > 0 && <> Then {sticker.goldenBootRunnersUp.map(r => `${r.playerName} ${r.goals}`).join(', ')}.</>}
+        </p>
 
         {/* 11-Card Lineup Stack */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+        <div className="matchday-sticker-lineup">
           {sticker.lineup.map((item) => {
             const shirt = item.card.shirt_numbers[0];
             return (
@@ -153,18 +121,13 @@ export const SummaryStickerView: React.FC = () => {
                 key={item.card.card_id}
                 type="button"
                 className={`sticker-lineup-item ${item.isGoldenHighlight ? 'is-gold' : ''}`}
-                style={{ textAlign: 'start', width: '100%' }}
+                data-team={item.card.team_code}
                 onClick={() => setInspectedCard(item.card)}
               >
-                <span className="font-mono tabular-nums" style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
+                <span className="sticker-shirt-number font-display tabular-nums">
                   {shirt ?? item.role}
                 </span>
-                <span
-                  className="sticker-player-name"
-                  style={{color: item.isGoldenHighlight ? 'var(--wc-accent)' : 'var(--ink-primary)'}}
-                >
-                  {item.card.player_name}
-                </span>
+                <span className="sticker-player-name">{item.card.player_name}</span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                   <TeamBadge
                     teamCode={item.card.team_code}
@@ -182,34 +145,19 @@ export const SummaryStickerView: React.FC = () => {
               </button>
             );
           })}
+          {sticker.stickerNumber > 0 && <div className="sticker-card-index"><strong>Sticker</strong>
+            {sticker.stickerNumber} of {sticker.totalStickersInAlbum}
+          </div>}
         </div>
       </article>
 
+      <aside className="sticker-side">
       {/* Post-Match Action Buttons */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.65rem' }}>
-        {simulation?.revision !== undefined && <button type="button" className="btn btn-secondary"
-          onClick={() => setView('simulation')}>Tournament replays</button>}
-        <button
-          type="button"
-          className="btn btn-primary btn-lg"
-          onClick={() => setShareModalOpen(true)}
-        >
-          <Image size={18} aria-hidden="true" />
-          <span>{t('sticker.shareImage')}</span>
-        </button>
-
-        <button
-          type="button"
-          className="btn btn-secondary btn-lg"
-          onClick={() => void copyResult()}
-        >
-          {copiedResult ? <Check size={18} /> : <Share2 size={18} />}
-          <span>{copiedResult ? 'Result copied' : 'Copy result'}</span>
-        </button>
-
-        <button
-          type="button"
-          className="btn btn-secondary btn-lg"
+      <div className="sticker-actions">
+        <button type="button" className="btn btn-primary" onClick={() => setShareModalOpen(true)}>Share sticker</button>
+        <button type="button" className="btn" onClick={() => downloadSticker(sticker)}>Download image</button>
+        {simulation?.revision !== undefined && <button type="button" className="btn" onClick={() => setView('simulation')}>Watch replays</button>}
+        <button type="button" className="btn"
           disabled={busyAction}
           onClick={() => {
             if (session?.friendRoomCode && session.mode === 'free') setFreeModeOpen(true);
@@ -218,10 +166,22 @@ export const SummaryStickerView: React.FC = () => {
             else void startNewGame({ competition: sticker.competition });
           }}
         >
-          <RotateCcw size={17} aria-hidden="true" />
-          <span>{t('sticker.playAgain')}</span>
+          <span>Draft again</span>
         </button>
 
+      </div>
+
+      <StickerCampaignPanels catalog={(sticker.leagueId ?? sticker.competition) as AlbumCatalogId}
+        champion={sticker.isChampion} stickerId={sticker.stickerId} sessionId={simulation?.revision === undefined ? undefined : simulation.sessionId} />
+      <div className="sticker-secondary-actions">
+        {simulation?.phase === 'completed' && simulation.revision !== undefined && <button type="button" className="btn btn-sm"
+          onClick={() => setView('scores')}>Scores and tables</button>}
+        <details>
+          <summary>More sticker actions</summary>
+          <div className="sticker-actions">
+        <button type="button" className="btn btn-sm" onClick={() => void copyResult()}>
+          {copiedResult ? <Check size={15} /> : <Share2 size={15} />}{copiedResult ? 'Result copied' : 'Copy result'}
+        </button>
         {session?.season && <button type="button" className="btn btn-lg" disabled={busyAction}
           onClick={() => session.friendRoomCode ? setFriendsLobbyMode(session.mode === 'free' ? 'free' : 'standard') : void nextLeagueSeason()}>
           {session.friendRoomCode ? 'New league room' : session.historicalClub ? 'Continue with this club' : 'Continue with this XI'}
@@ -249,8 +209,6 @@ export const SummaryStickerView: React.FC = () => {
           <Calendar size={17} aria-hidden="true" />
           <span>{t('sticker.todaysChallenge')}</span>
         </button>
-      </div>
-
       {/* Dispute Rating Trigger */}
       <div style={{ textAlign: 'center' }}>
         <button
@@ -273,6 +231,10 @@ export const SummaryStickerView: React.FC = () => {
         </button>
       </div>
 
+          </div>
+        </details>
+      </div>
+      </aside>
       <ShareStickerModal
         open={shareModalOpen}
         onClose={() => setShareModalOpen(false)}

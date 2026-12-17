@@ -30,7 +30,14 @@ const legendBirthDate = new Map(Object.entries({
   rodri: ['1996'], vitinha: ['2000-02-13'], raul: ['1977'], jorginho: ['1991'], amancio: ['1939'],
 }));
 
-function card(row) {
+const yamalRatings = {
+  ucl: { playerId: 'uefa:250176450', byYear: { 2024: 92, 2025: 92, 2026: 90, 2027: 90 } },
+  'la-liga': { playerId: 'tm:937958', byYear: { 2023: 90, 2024: 94, 2025: 93, 2026: 91, 2027: 91 } },
+  euro: { playerId: 'intl:2b9e70764d09662693', byYear: { 2024: 94 } },
+  worldcup: { playerId: 'fifa:484320', byYear: { 2026: 89 } },
+};
+
+function card(row, catalogCode) {
   const full = normalize(row.player_name);
   const alias = JSON.parse(row.aliases);
   const isLegend = [full,...alias].some(name => {
@@ -58,9 +65,15 @@ function card(row) {
     result.archive_ovr=result.ovr;
     result.ovr=result.game_ovr;
     result.rating_provisional=Boolean(result.rating_provisional);
-    return {...result,legend:result.tier!=='standard'};
   }
-  return {...result,legend:isLegend};
+  const adjustment = yamalRatings[catalogCode];
+  const ovr = row.player_id === adjustment?.playerId ? adjustment.byYear[row.edition_year] : undefined;
+  if (ovr !== undefined && ovr !== result.ovr) {
+    result.ovr = ovr;
+    if (result.game_ovr !== undefined) result.game_ovr = ovr;
+    result.game_rating_basis = 'Competition and season rating adjustment';
+  }
+  return {...result,legend:result.tier ? result.tier !== 'standard' : isLegend};
 }
 
 export const roles = { GK: 'goalkeepers', DF: 'defenders', MF: 'midfielders', FW: 'forwards' };
@@ -125,7 +138,7 @@ export class Archive {
   roster(squad) {
     if (!this.cache.has(squad.squad_id)) {
       if (this.cache.size >= 180) this.cache.delete(this.cache.keys().next().value);
-      this.cache.set(squad.squad_id,this.cards.all(squad.edition_year,squad.team_id).map(card));
+      this.cache.set(squad.squad_id,this.cards.all(squad.edition_year,squad.team_id).map(row => card(row,this.code)).sort((a,b) => b.ovr-a.ovr));
     }
     return this.cache.get(squad.squad_id);
   }
@@ -134,7 +147,7 @@ export class Archive {
     const [c,y,t,p,...rest] = id.split('/');
     if (rest.length || c!==this.code || !/^\d{4}$/.test(y ?? '') || !t || !p) return null;
     const row=this.oneCard.get(+y,t,p);
-    return row ? card(row) : null;
+    return row ? card(row,this.code) : null;
   }
 
   historicalClub(squad) {

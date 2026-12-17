@@ -49,6 +49,7 @@ export interface ApiErrorPayload {
 }
 
 interface ShowcaseLineup {
+  squadId?: string;
   formation: FormationId;
   teamLabel: string;
   cards: Array<{

@@ -15,11 +15,11 @@ export function LeaguePicker({ catalogs, choice, onChange, disabled }: {
   const { league, edition } = resolveLeague(catalogs, choice);
   if (!league) return <span>League seasons are unavailable.</span>;
   return <>
-    <label>League<select value={league.id} disabled={disabled}
+    <label>League<select aria-label="League" value={league.id} disabled={disabled}
       onChange={event => onChange({ id: event.target.value })}>
       {catalogs?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
     </select></label>
-    {league.editions && <label>Season<select value={edition?.editionYear} disabled={disabled}
+    {league.editions && <label>Season<select aria-label="Season" value={edition?.editionYear} disabled={disabled}
       onChange={event => onChange({ id: league.id, editionYear: Number(event.target.value) })}>
       {league.editions.map(item => <option key={item.editionYear} value={item.editionYear}>
         {item.edition}{item.inProgress ? ' · In progress' : item.competitionName === 'Football League First Division' ? ' · First Division' : ''}

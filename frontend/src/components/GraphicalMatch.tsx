@@ -55,6 +55,7 @@ export function GraphicalMatch({ match, clips, feed, clock, eventLabel, friendly
     try {
       engine = new TacticalPitchEngine(target, { homeFormation: homeShape, awayFormation: awayShape,
         homePlaystyle: homePlaystyle ?? 'mid_block', awayPlaystyle: awayPlaystyle ?? 'mid_block',
+        horizontal: true,
         random: visualRandom(visualSeed(match.matchId)) });
       engine.setLineups(input);
     } catch {
@@ -154,10 +155,24 @@ export function GraphicalMatch({ match, clips, feed, clock, eventLabel, friendly
       onVisibility();
     });
     visibility.observe(target);
+    const darkScheme = matchMedia('(prefers-color-scheme: dark)');
+    const colorPreference = document.querySelector('meta[name="color-scheme"]');
+    function refreshColor() {
+      const scheme = colorPreference?.getAttribute('content');
+      engine.setLightPitch(scheme === 'light' || (scheme !== 'dark' && !darkScheme.matches));
+      if (inViewport && !document.hidden) refresh();
+      else engine.render();
+    }
+    const themeObserver = new MutationObserver(refreshColor);
+    if (colorPreference) themeObserver.observe(colorPreference, { attributes: true, attributeFilter: ['content'] });
+    darkScheme.addEventListener('change', refreshColor);
+    refreshColor();
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       paintCue.current = null;
       visibility.disconnect();
+      themeObserver.disconnect();
+      darkScheme.removeEventListener('change', refreshColor);
       resize.disconnect();
       cancelAnimationFrame(frame);
       document.removeEventListener('visibilitychange', onVisibility);
@@ -198,8 +213,8 @@ export function GraphicalMatch({ match, clips, feed, clock, eventLabel, friendly
         })}
       </div>}
     </div>
-    <div className="graphical-event" aria-live="off">
-      {caption ? <><strong>{eventLabel(caption)}</strong> <span>{caption.playerName || match[caption.side === 'home' ? 'homeTeamName' : 'awayTeamName']}</span></>
+    <div className="graphical-event" data-active={Boolean(caption)} aria-live="off">
+      {caption ? <><strong>{eventLabel(caption)}</strong> <span>{caption.playerName || match[caption.side === 'home' ? 'homeTeamName' : 'awayTeamName']}{caption.type !== 'shootout' && ` · ${caption.minute}′`}</span></>
         : <span>Tactical animation · Recorded match events appear as they happen</span>}
     </div>
   </figure>;

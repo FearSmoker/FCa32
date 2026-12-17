@@ -1,425 +1,279 @@
-import React, { useMemo } from 'react';
-import { ArrowRight, Calendar, Dices, Flame, SlidersHorizontal, Sparkles, Trophy, Users } from 'lucide-react';
-import { COMPETITIONS_META, isCupCompetition } from '../config/brand';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, AlignLeft, ChevronsUp, Dices, Globe, Link2, Network, Play, Shuffle, SlidersHorizontal, Sun } from 'lucide-react';
+import { gameApi } from '../api';
+import { COMPETITIONS_META, FORMATIONS } from '../config/brand';
+import { buildShowcaseLineup } from '../config/showcaseLineup';
 import { useGame } from '../state/GameContext';
-import type { DraftSlotAssignment } from '../types/game';
-import { TeamBadge } from '../components/icons/TeamBadge';
+import type { ArchiveSquadDetailResponse } from '../types/api';
+import type { ActiveSlotChemistryEdge, CompetitionTab, DraftSlotAssignment, FormationId } from '../types/game';
 import { TacticalPitch } from '../components/pitch/TacticalPitch';
+import { CompetitionTickets, RollControl, SquadProgress } from '../components/MatchdayControls';
 
-export const HomeView: React.FC = () => {
-  const {
-    competition,
-    setCompetition,
-    competitionTab,
-    setCompetitionTab,
-    bootstrap,
-    bootstrapLoading,
-    startNewGame,
-    setFriendsLobbyMode,
-    setFreeModeOpen,
-    setInspectedCard,
-    setView,
-    session,
-    t,
-  } = useGame();
+const packIcons = { worldcup: Globe, ucl: ChevronsUp, euro: Link2, copa: Sun, leagues: AlignLeft };
+const loopIcons = [Dices, Network, Play];
+const loopSteps = ['01', '02', '03'] as const;
 
+export function HomeView() {
+  const { catalogId, leagueChoice } = useGame();
+  return <HomeShowcase key={`${catalogId}:${leagueChoice.editionYear ?? ''}`} />;
+}
+
+function HomeShowcase() {
+  const { competition, competitionTab, setCompetitionTab, catalogId, leagueChoice, bootstrap, bootstrapLoading,
+    startNewGame, busyAction, setFriendsLobbyMode, setFreeModeOpen, setInspectedCard, setView, session, t } = useGame();
   const inLeague = competitionTab === 'leagues';
-  const activeDaily = inLeague ? undefined : bootstrap?.dailyChallenges[competition];
-  const showcase = bootstrap?.showcaseLineups[competitionTab];
-
-  const showcaseSlots: DraftSlotAssignment[] = useMemo(() => {
-    if (!showcase) return [];
-    return showcase.cards.map((item, idx) => ({
-      slotIndex: item.slotIndex,
-      role: item.role,
-      line: item.card.position,
-      card: item.card,
-      pickOrder: idx + 1,
-    }));
-  }, [showcase]);
-
+  const daily = inLeague ? undefined : bootstrap?.dailyChallenges[competition];
+  const league = inLeague ? bootstrap?.leagues?.find(item => item.id === catalogId) : undefined;
+  const domesticLeague = inLeague && catalogId !== 'archive';
+  const showcase = domesticLeague ? undefined : bootstrap?.showcaseLineups[competitionTab];
   const activeMeta = COMPETITIONS_META[competition];
+  const [preview, setPreview] = useState<ArchiveSquadDetailResponse>();
+  const [defaultRoster, setDefaultRoster] = useState<ArchiveSquadDetailResponse>();
+  const [shape, setShape] = useState<FormationId>();
+  const [lookup, setLookup] = useState<{ edition?: number } | undefined>(() => domesticLeague
+    ? { edition: leagueChoice.editionYear ?? league?.editionYear } : undefined);
+  const [notice, setNotice] = useState('');
+  const start = () => inLeague ? setView('league-setup') : void startNewGame({ competition });
+  const showcaseId = showcase?.squadId;
+  const dailyPlayed = Boolean(daily && session?.dailyChallengeId === daily.challengeId && session.status === 'completed');
 
-  return (
-    <div className="home-stack">
-      {/* Hero Stage */}
-      <section className="hero-grid" aria-labelledby="hero-heading">
-        <div className="hero-copy">
-          <span className="section-kicker hero-kicker">
-            <Sparkles size={13} aria-hidden="true" />
-            <span>{inLeague ? 'Domestic League Archives' : (competition === 'euro' || competition === 'copa') ? activeMeta.name + ' Archives' : 'UCL 1955–2027 & World Cup 1930–2026 Archives'}</span>
-          </span>
+  useEffect(() => {
+    if (!showcaseId) return;
+    const controller = new AbortController();
+    void gameApi.getArchiveSquadDetail(showcaseId, controller.signal).then(result => {
+      if (!controller.signal.aborted) setDefaultRoster(result);
+    }).catch(() => { /* The starting XI stays available if the full roster fails to load. */ });
+    return () => controller.abort();
+  }, [showcaseId]);
 
-          <h1 id="hero-heading" className="hero-headline">
-            {t('hero.title.1')} <br />
-            {t('hero.title.2')} <br />
-            <span className="accent">{inLeague ? 'Play the season.' : t('hero.title.3')}</span>
-          </h1>
+  useEffect(() => {
+    if (!lookup) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function load() {
+      try {
+        const filters = { competition, catalogId: inLeague ? catalogId : undefined, editionYear: lookup?.edition, playable: true, pageSize: 12 };
+        const first = await gameApi.queryArchiveSquads(filters, signal);
+        const pages = Math.max(1, Math.ceil(first.total / first.pageSize));
+        const page = 1 + Math.floor(Math.random() * pages);
+        const { items } = page === 1 ? first : await gameApi.queryArchiveSquads({ ...filters, page }, signal);
+        const offset = Math.floor(Math.random() * items.length);
+        for (const choice of [...items.slice(offset), ...items.slice(0, offset)]) {
+          const next = await gameApi.getArchiveSquadDetail(choice.squad_id, signal);
+          if (signal.aborted) return;
+          if (!next.compatibleFormations.some(item => buildShowcaseLineup(next.cards, item))) continue;
+          setPreview(next);
+          setShape(undefined);
+          return;
+        }
+        setNotice('No complete XI was available for this roll. Try another squad or edition.');
+      } catch {
+        if (!signal.aborted) setNotice('Could not load a squad preview. Try another roll or edition.');
+      } finally {
+        if (!signal.aborted) setLookup(undefined);
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [lookup, competition, inLeague, catalogId]);
 
-          <p className="hero-lead">{inLeague
-            ? 'Build an XI from historical club squads and take it through a full domestic league season.'
-            : competition === 'euro' || competition === 'copa'
-              ? `Draft an XI from historical ${activeMeta.shortName} squads and take it through the group stage and knockouts.`
-              : t('hero.subtitle')}</p>
+  const roster = preview ?? defaultRoster;
+  const lineups = useMemo(() => {
+    const full = new Map<FormationId, DraftSlotAssignment[]>();
+    if (roster) {
+      for (const item of roster.compatibleFormations) {
+        const lineup = buildShowcaseLineup(roster.cards, item);
+        if (lineup) full.set(item, lineup);
+      }
+    }
+    if (!preview && showcase?.cards.length === 11) {
+      const slots = FORMATIONS[showcase.formation].slots;
+      full.set(showcase.formation, showcase.cards.map(({ slotIndex, card }, index) => ({
+        ...slots[slotIndex], card, pickOrder: index + 1,
+      })));
+    }
+    return full;
+  }, [preview, roster, showcase]);
+  const fallback = showcase?.formation ?? '4-3-3';
+  const formation = shape && lineups.has(shape) ? shape : lineups.has(fallback) ? fallback : lineups.keys().next().value ?? fallback;
+  const slots = lineups.get(formation) ?? [];
 
-          <div className="hero-cta-row">
-            <div className="hero-cta-primary-row">
-              <button
-                type="button"
-                className="btn btn-primary btn-lg"
-                onClick={() => {
-                  if (inLeague) setView('league-setup');
-                  else void startNewGame({ competition });
-                }}
-              >
-                <span>
-                  {t('hero.playNow')} · {inLeague ? 'Leagues' : activeMeta.shortName}
-                </span>
-                <Dices size={20} aria-hidden="true" />
-              </button>
+  // The preview comes from a single roster. Draw its closest teammate links.
+  const edges = useMemo(() => {
+    const positions = FORMATIONS[formation].slots;
+    const occupied = slots.filter(slot => slot.card);
+    const links: ActiveSlotChemistryEdge[] = [];
+    for (const from of occupied) {
+      const origin = positions[from.slotIndex];
+      const neighbors = occupied.filter(to => to.slotIndex !== from.slotIndex).sort((a, b) => {
+        const distance = ({ slotIndex }: DraftSlotAssignment) => Math.hypot(positions[slotIndex].x - origin.x, positions[slotIndex].y - origin.y);
+        return distance(a) - distance(b);
+      });
+      neighbors.slice(0, 2).forEach(to => {
+        if (links.some(edge => edge.fromSlotIndex === to.slotIndex && edge.toSlotIndex === from.slotIndex)) return;
+        links.push({ fromSlotIndex: from.slotIndex, toSlotIndex: to.slotIndex, fromPlayerId: from.card!.player_id,
+          toPlayerId: to.card!.player_id, sharedMatches: 0, tier: 'edition' });
+      });
+    }
+    return links;
+  }, [slots, formation]);
 
-              <button
-                type="button"
-                className="btn btn-secondary btn-lg"
-                onClick={() => setFriendsLobbyMode('standard')}
-              >
-                <Users size={18} aria-hidden="true" />
-                <span>{t('hero.withFriends')}</span>
-              </button>
-            </div>
-            <button
-              type="button"
-              className="btn btn-lg"
-              onClick={() => setFreeModeOpen(true)}
-            >
-              <SlidersHorizontal size={17} aria-hidden="true" />
-              <span>{t('hero.freeMode')}</span>
+  const firstCard = showcase?.cards[0]?.card;
+  const name = preview?.squad.team_name ?? firstCard?.team_name;
+  const edition = preview?.squad.edition ?? firstCard?.edition;
+  const editions = inLeague && league?.editions
+    ? league.editions.map(item => ({ edition_year: item.editionYear!, edition: item.edition! }))
+    : bootstrap?.competitions.find(item => item.competition === competition)?.draftEditions ?? [];
+  const currentSession = session && (inLeague ? Boolean(session.season) : !session.season && session.competition === competition) ? session : null;
+  const filled = currentSession?.telemetry.filledCount ?? 0;
+  const resume = () => {
+    if (!currentSession) start();
+    else setView(currentSession.status === 'completed' ? 'sticker' : currentSession.status === 'simulating' ? 'simulation' : 'draft');
+  };
+  const resumeLabel = currentSession?.status === 'completed' ? 'View results' : currentSession?.status === 'simulating' ? 'Resume campaign'
+    : filled === 11 ? 'XI complete' : currentSession ? 'Resume your XI' : 'Start your XI';
+  const selectPreview = (edition?: number) => { setNotice(''); setLookup({ edition }); };
+  const formationOptions = lineups.size ? [...lineups.keys()] : [formation];
+  const editionOptions = [...editions].reverse();
+  const currentYear = preview?.squad.edition_year ?? firstCard?.edition_year;
+  const editionIndex = editionOptions.findIndex(item => item.edition_year === currentYear);
+  const formationIndex = formationOptions.indexOf(formation);
+  const competitionName = inLeague ? league?.name ?? 'Leagues' : activeMeta.shortName;
+  const competitionOptions = (bootstrap?.competitions ?? []).map(item => [item.competition, COMPETITIONS_META[item.competition].shortName] as const);
+  const competingPacks = bootstrap?.leagues?.length ? [...competitionOptions, ['leagues', 'Leagues'] as const] : competitionOptions;
+
+  return <div className="home-stack matchday-home">
+    <section className="matchday-stage" aria-labelledby="hero-heading">
+      <h1 id="hero-heading" className="hero-headline">
+        {t('hero.title.1')}<br />{t('hero.title.2')}<br />{inLeague ? 'Play the season.' : t('hero.title.3')}
+      </h1>
+      <p className="hero-lead">{inLeague
+        ? 'Build an XI from historical club squads and take it through a full domestic league season.'
+        : 'Roll historic squads, connect players who were teammates, and take your XI through the knockouts.'}</p>
+      <div className="matchday-competitions"><CompetitionTickets /></div>
+      <div className="hero-showcase">
+        <div className="hero-showcase-caption">
+          <div><h2 className="font-display">{[name, edition].filter(Boolean).join(', ') || showcase?.teamLabel || 'Historical XI'}</h2>
+            <p className="hero-showcase-hint">Tap a sticker to see the player</p></div>
+          {!!edges.length && <span className="showcase-legend">Played together</span>}
+        </div>
+        {slots.length ? <div className="showcase-field"><div className="showcase-lamps" aria-hidden="true"><i /><i /></div><TacticalPitch competition={competition} formation={formation} slots={slots}
+          activeEdges={edges} compact layout="showcase" pitchLabel={name ?? 'Historical XI'}
+          onSlotClick={(_, card) => { if (card) setInspectedCard(card); }} /></div>
+          : <div className="surface-card hero-showcase-placeholder" role="status">
+            {bootstrapLoading ? 'Loading archive showcase…' : 'Showcase unavailable'}
+          </div>}
+      </div>
+      <div className="showcase-console">
+        <div className="showcase-reels">
+          <PreviewReel before="Competition" after="Choose a pack">
+            <select aria-label="Preview competition" value={competitionTab}
+              onChange={event => setCompetitionTab(event.target.value as CompetitionTab)}>
+              {competingPacks.length ? competingPacks.map(([id, label]) =>
+                <option value={id} key={id}>{id === competitionTab ? competitionName : label}</option>) :
+                <option value={competitionTab}>{competitionName}</option>}
+            </select>
+          </PreviewReel>
+          <PreviewReel before="Squad" after="Spin for another">
+            <button type="button" disabled={Boolean(lookup) || !bootstrap} aria-label="Change squad" onClick={() => selectPreview()}>
+              <Shuffle size={11} aria-hidden="true" />{name ?? 'Any squad'}
             </button>
-          </div>
-
-          <div className="hero-telemetry-line">
-            <span>
-              <strong className="tabular-nums" style={{ color: 'var(--ink-primary)' }}>
-                {bootstrap ? bootstrap.squadsBuiltToday.toLocaleString() : '—'}
-              </strong>{' '}
-              {t('hero.squadsToday')}
-            </span>
-            {session && (!inLeague || session.season) && (
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() => setView(session.status === 'completed' ? 'sticker'
-                  : session.status === 'simulating' ? 'simulation' : 'draft')}
-              >
-                {session.status === 'completed' ? session.season ? 'View Season Results' : 'View Tournament Results'
-                  : session.status === 'simulating' ? session.season ? 'Resume Live Season' : 'Resume Live Tournament'
-                    : `Resume Active XI (${session.telemetry.filledCount}/11)`} →
-              </button>
-            )}
-          </div>
+          </PreviewReel>
+          <PreviewReel before={editionOptions[editionIndex - 1]?.edition ?? 'Edition'}
+            after={editionOptions[editionIndex + 1]?.edition ?? 'Any year'}>
+            {!editions.length ? <strong>{edition ?? '—'}</strong> :
+              <select aria-label="Preview edition" disabled={Boolean(lookup)} value={currentYear ?? ''}
+                onChange={event => selectPreview(Number(event.target.value) || undefined)}>
+                <option value="">Any year</option>
+                {editionOptions.map(item => <option key={item.edition_year} value={item.edition_year}>{item.edition}</option>)}
+              </select>}
+          </PreviewReel>
+          <PreviewReel before={formationOptions[formationIndex - 1] ?? 'Formation'} after={formationOptions[formationIndex + 1]}>
+            <select aria-label="Preview formation" value={formation} disabled={Boolean(lookup) || !lineups.size}
+              onChange={event => setShape(event.target.value as FormationId)}>
+              {formationOptions.map(item => <option key={item}>{item}</option>)}
+            </select>
+          </PreviewReel>
+          <p className="reel-hint">Spin a reel to explore the archive.</p>
+          {(lookup || notice) && <p className="showcase-feedback" role="status">{lookup ? 'Loading squad preview…' : notice}</p>}
         </div>
-
-        {/* Interactive Legend Showcase Pitch */}
-        <div className="hero-showcase">
-          <div className="hero-showcase-caption">
-            <span className="section-kicker">
-              {showcase?.teamLabel ?? 'Loading historical XI…'}
-            </span>
-            <span className="hero-showcase-hint">
-              Select a player to view their card
-            </span>
-          </div>
-          {showcase ? (
-            <TacticalPitch
-              competition={competition}
-              formation={showcase.formation}
-              slots={showcaseSlots}
-              compact
-              pitchLabel={showcase.teamLabel}
-              onSlotClick={(_, card) => {
-                if (card) setInspectedCard(card);
-              }}
-            />
-          ) : (
-            <div className="surface-card hero-showcase-placeholder">
-              <span>
-                {bootstrapLoading ? 'Loading archive showcase…' : 'Showcase unavailable'}
-              </span>
-            </div>
-          )}
+        <RollControl className="showcase-roll" onClick={start} disabled={busyAction} rolling={busyAction} />
+      </div>
+      {daily && <section className="matchday-ticket" aria-label="Daily challenge" data-played={dailyPlayed}>
+        <div><h2 className="font-display">{daily.title}</h2>
+          <p>{dailyPlayed ? 'Come back tomorrow for a new draw.' :
+            `Today’s challenge: ${daily.bonusMission.charAt(0).toLowerCase() + daily.bonusMission.slice(1)}. ${daily.formation}, closes at ${daily.closesAtUtc.match(/T(\d{2}:\d{2})/)?.[1] ?? '23:59'} UTC.`}</p>
+          {daily.playedCount > 0 && <small>{daily.playedCount.toLocaleString()} played</small>}
         </div>
-      </section>
-
-      {/* Daily Challenge Banner */}
-      {activeDaily && (
-        <section className="surface-card daily-hero-card" aria-labelledby="daily-challenge-heading">
-          <div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
-              <span className="section-kicker">
-                Daily Challenge · {activeMeta.shortName}
-              </span>
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.3rem',
-                  fontSize: '0.73rem',
-                  fontWeight: 700,
-                  color: 'var(--cta-primary)',
-                }}
-              >
-                <Flame size={14} aria-hidden="true" />
-                <span>Bonus Mission: {activeDaily.bonusMission}</span>
-              </span>
-            </div>
-
-            <h2
-              id="daily-challenge-heading"
-              className="font-display"
-              style={{ fontSize: '2.1rem', fontWeight: 800, marginTop: '0.35rem', lineHeight: 1 }}
-            >
-              {activeDaily.title}
-            </h2>
-
-            <p style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)', marginTop: '0.45rem' }}>
-              <strong className="tabular-nums">{activeDaily.playedCount.toLocaleString()}</strong>{' '}
-              played · {activeDaily.subtitle} Closes at {activeDaily.closesAtUtc}.
-            </p>
-
-            <div className="daily-switch-list">
-              {(Object.keys(bootstrap?.dailyChallenges ?? {}).filter(isCupCompetition)).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  className="btn btn-sm"
-                  aria-pressed={competition === code}
-                  style={
-                    competition === code
-                      ? { borderColor: 'var(--ink-primary)', background: 'var(--bg-subtle)' }
-                      : undefined
-                  }
-                  onClick={() => setCompetition(code)}
-                >
-                  <span
-                    style={{
-                      inlineSize: '8px',
-                      blockSize: '8px',
-                      borderRadius: '999px',
-                      background:
-                        code === 'ucl' ? 'var(--ucl-accent)' : 'var(--wc-accent)',
-                    }}
-                    aria-hidden="true"
-                  />
-                  <span>{COMPETITIONS_META[code].shortName} · Today&apos;s Challenge</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', alignItems: 'stretch' }}>
-            <button
-              type="button"
-              className="btn btn-primary btn-lg"
-              onClick={() =>
-                void startNewGame({
-                  competition: activeDaily.competition,
-                  mode: 'daily',
-                  formation: activeDaily.formation,
-                  style: activeDaily.style,
-                  difficulty: activeDaily.difficulty,
-                  seed: activeDaily.seed,
-                  dailyChallengeId: activeDaily.challengeId,
-                })
-              }
-            >
-              <Calendar size={18} aria-hidden="true" />
-              <span>Play The Challenge</span>
-              <ArrowRight size={18} aria-hidden="true" />
-            </button>
-            <div style={{ textAlign: 'center', fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
-              {activeDaily.formation}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {!inLeague && !!bootstrap?.leagues?.length && (
-        <section className="surface-card panel-card league-hub-link" aria-labelledby="league-hub-heading">
-          <div>
-            <h2 id="league-hub-heading" className="font-display">League season</h2>
-            <p>Choose a domestic league and play a full season.</p>
-          </div>
-          <button type="button" className="btn btn-secondary" onClick={() => {
-            setCompetitionTab('leagues');
-            setView('league-setup');
-          }}>
-            Choose a league <ArrowRight size={16} aria-hidden="true" />
-          </button>
-        </section>
-      )}
-
-      {/* Dual Competition Cards (UCL & World Cup) */}
-      <section aria-labelledby="competitions-heading">
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-            marginBottom: '0.9rem',
-          }}
-        >
-          <div>
-            <h2
-              id="competitions-heading"
-              className="font-display"
-              style={{ fontSize: '1.75rem', fontWeight: 800, textTransform: 'uppercase' }}
-            >
-              Choose a competition
-            </h2>
-          </div>
-          <button type="button" className="btn btn-sm" onClick={() => setView('album')}>
-            <Trophy size={14} aria-hidden="true" />
-            <span>Sticker Album</span>
-          </button>
+        <div className="matchday-ticket-stub">
+          {dailyPlayed ? <button type="button" className="daily-played-stamp" aria-label="View daily challenge results"
+            onClick={() => setView('sticker')}>Played</button> : <>
+          <time dateTime={daily.dateUtc}>{new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(daily.dateUtc))}</time>
+          <button type="button" className="btn btn-dark btn-sm" disabled={busyAction} onClick={() => void startNewGame({
+            competition: daily.competition, mode: 'daily', formation: daily.formation, style: daily.style, difficulty: daily.difficulty,
+            seed: daily.seed, dailyChallengeId: daily.challengeId,
+          })}>Play daily</button></>}
         </div>
-
-        <div className="comp-cards-grid">
-          {bootstrap?.competitions.map((comp) => (
-            <article key={comp.competition} className="surface-card comp-hub-card">
-              <div className="comp-hub-banner" data-comp={comp.competition}>
-                <div>
-                  <div className="section-kicker" style={{ color: 'rgba(255,255,255,0.78)' }}>
-                    {comp.yearRange[0]}–{comp.yearRange[1]} · {comp.editionsCount} Editions
-                  </div>
-                  <h3
-                    className="font-display"
-                    style={{ fontSize: '1.55rem', fontWeight: 800, textTransform: 'uppercase' }}
-                  >
-                    {comp.name}
-                  </h3>
-                </div>
-                <div style={{ textAlign: 'end' }}>
-                  <div className="font-display" style={{ fontSize: '2.2rem', fontWeight: 800, lineHeight: 0.9 }}>
-                    {comp.perfectScoreTarget}–0
-                  </div>
-                  <div style={{ fontSize: '0.68rem', letterSpacing: '0.1em', opacity: 0.85 }}>
-                    PERFECT RUN
-                  </div>
-                </div>
-              </div>
-
-              <div className="comp-hub-body">
-                <p style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>{comp.tagline}</p>
-
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                    {comp.iconicCodes.map((code) => (
-                      <TeamBadge
-                        key={code}
-                        teamCode={code}
-                        countryCode={code}
-                        competition={comp.competition}
-                        size={26}
-                      />
-                    ))}
-                  </div>
-                  <span className="font-mono" style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-                    {comp.albumCollected}/{comp.albumTotal} stickers
-                  </span>
-                </div>
-
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(3, 1fr)',
-                    gap: '0.5rem',
-                    padding: '0.6rem',
-                    borderRadius: 'var(--radius-sm)',
-                    background: 'var(--bg-subtle)',
-                    fontSize: '0.76rem',
-                    textAlign: 'center',
-                  }}
-                >
-                  <div>
-                    <div className="font-mono tabular-nums" style={{ fontWeight: 800 }}>
-                      {comp.teamsCount.toLocaleString()}
-                    </div>
-                    <div style={{ color: 'var(--ink-muted)' }}>
-                      {comp.competition === 'ucl' ? 'Clubs' : 'Nations'}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="font-mono tabular-nums" style={{ fontWeight: 800 }}>
-                      {comp.squadsCount.toLocaleString()}
-                    </div>
-                    <div style={{ color: 'var(--ink-muted)' }}>Squads</div>
-                  </div>
-                  <div>
-                    <div className="font-mono tabular-nums" style={{ fontWeight: 800 }}>
-                      {comp.playersCount.toLocaleString()}
-                    </div>
-                    <div style={{ color: 'var(--ink-muted)' }}>Players</div>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', gap: '0.5rem', marginTop: 'auto' }}>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    style={{ flex: 1 }}
-                    onClick={() => void startNewGame({ competition: comp.competition })}
-                  >
-                    Play {comp.shortName}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => {
-                      const dc = bootstrap.dailyChallenges[comp.competition];
-                      if (!dc) return;
-                      void startNewGame({
-                        competition: comp.competition,
-                        mode: 'daily',
-                        formation: dc.formation,
-                        style: dc.style,
-                        difficulty: dc.difficulty,
-                        seed: dc.seed,
-                        dailyChallengeId: dc.challengeId,
-                      });
-                    }}
-                  >
-                    Daily →
-                  </button>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* 01 Roll · 02 Build · 03 Simulate Strip */}
-      <section aria-label="Game loop steps">
-        <div className="steps-grid">
-          {[
-            { num: '01', title: t('steps.01.title'), desc: t('steps.01.desc') },
-            { num: '02', title: t('steps.02.title'), desc: t('steps.02.desc') },
-            { num: '03', title: t('steps.03.title'), desc: t('steps.03.desc') },
-          ].map((step) => (
-            <div key={step.num} className="surface-card step-card">
-              <span className="step-num">{step.num}</span>
-              <div>
-                <h3
-                  className="font-display"
-                  style={{ fontSize: '1.2rem', fontWeight: 800, textTransform: 'uppercase' }}
-                >
-                  {step.title}
-                </h3>
-                <p style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)' }}>{step.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      </section>}
+      <div className="matchday-actions">
+        <button type="button" className="matchday-friends" onClick={() => setFriendsLobbyMode('standard')}>
+          <span className="friend-discs" aria-hidden="true"><b>You</b><b>+1</b></span>
+          <span><strong>{t('hero.withFriends')}</strong><small>Make a room and draft with friends</small></span>
+        </button>
+        <button type="button" className="matchday-free" onClick={() => setFreeModeOpen(true)}>
+          <SlidersHorizontal size={21} aria-hidden="true" />
+          <span><strong>{t('hero.freeMode')}</strong><small>Pick your squads from the archive</small></span>
+        </button>
+        <button type="button" className="squad-progress" disabled={busyAction} onClick={resume}>
+          <SquadProgress filled={filled} label={resumeLabel} /><ArrowRight size={16} aria-hidden="true" />
+        </button>
+      </div>
+    </section>
+    <section className="matchday-packs" aria-labelledby="packs-heading">
+      <div className="matchday-section-heading">
+        <h2 id="packs-heading" className="font-display">Pick your pack</h2>
+        <p>Choosing a pack changes the pitch and the reels above.</p>
+      </div>
+      <div className="pack-scroll">
+        {bootstrap?.competitions.map(comp => <CompetitionPack key={comp.competition} id={comp.competition}
+          name={COMPETITIONS_META[comp.competition].shortName} selected={competitionTab === comp.competition}
+          span={`${comp.yearRange[0]} to ${comp.yearRange[1]}`} target={`${comp.perfectScoreTarget}–0`}
+          note="for a perfect run" onChoose={setCompetitionTab} />)}
+        {!!bootstrap?.leagues?.length && <CompetitionPack id="leagues" name="Domestic leagues" selected={inLeague}
+          span="Full club seasons" target={String(bootstrap.leagues.length)} note="leagues to choose from" onChoose={setCompetitionTab} />}
+      </div>
+    </section>
+    <section className="matchday-loop" aria-labelledby="loop-heading">
+      <h2 id="loop-heading" className="font-display">How a run works</h2>
+      <ol><li className="run-path" aria-hidden="true"><svg viewBox="0 0 600 74" preserveAspectRatio="none"><path d="M0 38 Q150 -37 300 38 T600 38" /></svg></li>{loopSteps.map((num, index) => {
+        const Icon = loopIcons[index];
+        return <li key={num}><span className="loop-icon"><Icon size={21} aria-hidden="true" /></span>
+          <div><h3 className="font-display">{t(`steps.${num}.title`)}</h3><p>{t(`steps.${num}.desc`)}</p></div></li>;
+      })}</ol>
+    </section>
+    <div className="matchday-today">
+      <strong className="tabular-nums" aria-label={bootstrap?.squadsBuiltToday.toLocaleString()}>
+        {(String(bootstrap?.squadsBuiltToday ?? '—')).split('').map((digit, i) => <span key={i} aria-hidden="true">{digit}</span>)}
+      </strong> {t('hero.squadsToday')}
     </div>
-  );
-};
+  </div>;
+}
+
+function PreviewReel({ before, after, children }: { before: string; after?: string; children: React.ReactNode }) {
+  return <div className="showcase-reel">
+    <small aria-hidden="true">{before}</small>{children}<small aria-hidden="true">{after ?? '\u00a0'}</small>
+  </div>;
+}
+
+function CompetitionPack({ id, name, span, target, note, selected, onChoose }: {
+  id: CompetitionTab; name: string; span: string; target: string; note: string; selected: boolean; onChoose: (id: CompetitionTab) => void;
+}) {
+  const Icon = packIcons[id];
+  return <button type="button" className="matchday-pack" data-comp={id} aria-pressed={selected}
+    onClick={() => { onChoose(id); document.getElementById('hero-heading')?.scrollIntoView({ block: 'start' }); }}>
+    <span className="pack-status">{selected ? 'On the pitch' : '\u00a0'}</span>
+    <strong className="font-display">{name}</strong><span>{span}</span>
+    <Icon size={40} strokeWidth={1.7} aria-hidden="true" />
+    <span className="pack-target"><b>{target}</b>{note}</span>
+  </button>;
+}

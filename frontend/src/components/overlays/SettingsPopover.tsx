@@ -2,15 +2,16 @@ import React, { useEffect } from 'react';
 import { Monitor, Moon, Sun, Video } from 'lucide-react';
 import { LANGUAGES } from '../../config/brand';
 import { useGame } from '../../state/GameContext';
-import { useTheme } from '../../state/useTheme';
+import type { useTheme } from '../../state/useTheme';
 
 interface SettingsPopoverProps {
   popoverId: string;
+  theme: ReturnType<typeof useTheme>;
 }
 
-export const SettingsPopover: React.FC<SettingsPopoverProps> = ({ popoverId }) => {
+export const SettingsPopover: React.FC<SettingsPopoverProps> = ({ popoverId, theme }) => {
   const { language, setLanguage, streamerMode, setStreamerMode, t } = useGame();
-  const { preference, setTheme } = useTheme();
+  const { preference, setTheme } = theme;
 
   useEffect(() => {
     if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
