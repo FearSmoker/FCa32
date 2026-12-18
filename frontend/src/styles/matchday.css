@@ -182,14 +182,15 @@
 .matchday-section-heading { display: flex; gap: .75rem; justify-content: space-between; align-items: end; margin-bottom: 1rem; }
 .matchday-section-heading p, .matchday-loop p { font-size: .85rem; color: var(--ink-secondary); }
 .pack-scroll { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-template-rows: auto auto 1fr auto; gap: .25rem .9rem; padding: 1.7rem .34rem .85rem; }
+  grid-template-rows: auto auto 1fr auto; gap: .25rem .9rem; padding: 1.95rem .34rem .85rem; }
 .matchday-pack { --teeth: .52rem; --pack-angle: -1.5deg; --pack-lift: 0px; position: relative; isolation: isolate;
+  --tab-rise: 0px; --tab-width: 0px;
   display: grid; grid-row: 1 / span 4; grid-template-rows: subgrid; gap: inherit; align-items: start; min-inline-size: 0;
   min-block-size: 13.25rem; text-align: start; border: 0; padding: 1.25rem .8rem; color: var(--pack-ink); background: none;
   rotate: var(--pack-angle); translate: 0 var(--pack-lift); transition: translate .17s ease, rotate .17s ease; }
 .matchday-pack:nth-child(even) { --pack-angle: 1.35deg; }
 .matchday-pack:nth-child(3) { --pack-angle: -.65deg; }
-.matchday-pack[aria-pressed=true] { --pack-lift: -.66rem; z-index: 1; }
+.matchday-pack[aria-pressed=true] { --pack-lift: -.66rem; --tab-rise: .96rem; --tab-width: 6.15rem; z-index: 1; }
 @media (hover: hover) {
   .matchday-pack:hover { transform: translateY(-.23rem); }
   .matchday-pack:hover::after { filter: brightness(1.06); }
@@ -197,17 +198,22 @@
 .matchday-pack:focus-visible { outline-offset: 2px; }
 .matchday-pack::before { content: ''; position: absolute; inset: var(--teeth) .12rem;
   border-block: 2px dotted #fff9; pointer-events: none; }
-.matchday-pack::after { content: ''; position: absolute; inset: 0; z-index: -1;
+.matchday-pack::after { content: ''; position: absolute; inset: calc(-1 * var(--tab-rise)) 0 0; z-index: -1;
   background: linear-gradient(121deg, #0002, transparent 30%, #fff5 46%, transparent 62%, #0002), var(--pack-color);
+  /* Extend the same foil through the tab and into the serrated edge. */
   mask-image: conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 0), linear-gradient(#000 0 0),
-    conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0);
-  mask-size: .95rem var(--teeth), 100% calc(100% - 2 * var(--teeth)), .95rem var(--teeth);
-  mask-position: center top, center, center bottom; mask-repeat: repeat-x, no-repeat, repeat-x; }
+    conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 34' preserveAspectRatio='none'%3E%3Cpath d='M0 34V14Q0 0 14 0H106Q120 0 120 14V34Z'/%3E%3C/svg%3E");
+  mask-size: .95rem var(--teeth), 100% calc(100% - var(--tab-rise) - 2 * var(--teeth)), .95rem var(--teeth),
+    var(--tab-width) calc(var(--tab-rise) + var(--teeth) + 1px);
+  mask-position: center top var(--tab-rise), center bottom var(--teeth), center bottom, center top;
+  mask-repeat: repeat-x, no-repeat, repeat-x, no-repeat; }
 .matchday-pack[data-comp=ucl] { --pack-color: #4322d6; }
 .matchday-pack[data-comp=euro] { --pack-color: light-dark(#0d9378,#0e9d7c); --pack-ink: #fff; }
-.matchday-pack .pack-status { position: absolute; z-index: 1; inset-block-start: -.64rem; inset-inline-start: 50%;
-  translate: -50%; inline-size: max-content; padding: .2rem .69rem; border-radius: .86rem .86rem 0 0;
-  color: var(--pack-ink); background: var(--pack-color); font-size: .71rem; font-weight: 850; }
+.matchday-pack .pack-status { position: absolute; z-index: 1; inset-block-start: calc(-1 * var(--tab-rise)); inset-inline-start: 50%;
+  translate: -50%; display: grid; place-items: center; inline-size: var(--tab-width);
+  block-size: calc(var(--tab-rise) + var(--teeth)); padding-inline: .35rem;
+  color: var(--pack-ink); font-size: .71rem; font-weight: 850; }
 .matchday-pack > strong { font-size: clamp(.88rem, 1.65vw, 1.42rem); line-height: 1.08; max-inline-size: 13ch; overflow-wrap: anywhere; }
 .matchday-pack[data-comp=worldcup] > strong { max-inline-size: 6ch; }
 .matchday-pack[data-comp=copa] > strong { max-inline-size: 8ch; }
