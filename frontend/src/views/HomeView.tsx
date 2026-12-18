@@ -1,15 +1,21 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Shuffle } from 'lucide-react';
 import { gameApi } from '../api';
+import { communityApi } from '../api/community';
+import { ApiClientError } from '../api/httpClient';
+import { userFacingError } from '../api/userFacingError';
 import { COMPETITIONS_META, FORMATIONS } from '../config/brand';
 import { buildShowcaseLineup } from '../config/showcaseLineup';
 import { useGame } from '../state/GameContext';
+import { useAccount } from '../state/AccountContext';
 import type { ArchiveSquadDetailResponse } from '../types/api';
-import type { ActiveSlotChemistryEdge, CompetitionTab, DraftSlotAssignment, DraftSquad, FormationId } from '../types/game';
+import type { ActiveSlotChemistryEdge, CompetitionTab, DraftSlotAssignment, DraftSquad, FormationId, TournamentSticker } from '../types/game';
 import { ShowcasePitch } from '../components/pitch/ShowcasePitch';
 import { StadiumFloodlights } from '../components/StadiumFloodlights';
 import { RunFlow } from '../components/RunFlow';
 import { CompetitionTickets, FreeModeIcon, RollControl, SquadProgress } from '../components/MatchdayControls';
+import { ChampionshipSticker } from '../components/ChampionshipSticker';
+import { AppDialog } from '../components/overlays/AppDialog';
 const CompetitionTrophy = lazy(() => import('../components/icons/CompetitionTrophy'));
 
 
@@ -21,7 +27,8 @@ function reelNeighbor<T>(items: readonly T[], index: number, offset: number): T 
 
 export function HomeView() {
   const { competition, competitionTab, setCompetitionTab, catalogId, leagueChoice, bootstrap, bootstrapLoading,
-    startNewGame, busyAction, setFriendsLobbyMode, setFreeModeOpen, inspectedCard, setInspectedCard, setView, session, t } = useGame();
+    startNewGame, busyAction, setFriendsLobbyMode, setFreeModeOpen, inspectedCard, setInspectedCard, setView, session, refreshBootstrap, t } = useGame();
+  const accountId = useAccount().state?.user?.id;
   const inLeague = competitionTab === 'leagues';
   const daily = inLeague ? undefined : bootstrap?.dailyChallenges[competition];
   const league = inLeague ? bootstrap?.leagues?.find(item => item.id === catalogId) : undefined;
@@ -50,7 +57,42 @@ export function HomeView() {
   }
   const start = () => inLeague ? setView('league-setup') : void startNewGame({ competition });
   const showcaseId = showcase?.squadId;
-  const dailyPlayed = Boolean(daily && session?.dailyChallengeId === daily.challengeId && session.status === 'completed');
+  const activeDailyResult = daily && session?.dailyChallengeId === daily.challengeId && session.status === 'completed'
+    ? session.sessionId : undefined;
+  const dailyResultId = daily?.completedSessionId ?? activeDailyResult;
+  const [openDailyResultId, setOpenDailyResultId] = useState<string>();
+  const [dailyResult, setDailyResult] = useState<TournamentSticker>();
+  const [dailyResultError, setDailyResultError] = useState('');
+
+  useEffect(() => {
+    const refresh = () => { if (!document.hidden) void refreshBootstrap(); };
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [refreshBootstrap]);
+
+  useEffect(() => {
+    if (!daily?.dateUtc) return;
+    const nextDay = Date.parse(daily.dateUtc + 'T00:00:00Z') + 86_400_000;
+    const timer = window.setTimeout(() => void refreshBootstrap(), Math.max(1000, nextDay - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [daily?.dateUtc, refreshBootstrap]);
+
+  useEffect(() => {
+    if (!openDailyResultId) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    void gameApi.getTournamentSticker(openDailyResultId, signal).catch(error => {
+      if (accountId && error instanceof ApiClientError && error.status === 404) {
+        return communityApi.sticker(openDailyResultId, signal);
+      }
+      throw error;
+    }).then(result => {
+      if (!signal.aborted) setDailyResult(result);
+    }).catch(error => {
+      if (!signal.aborted) setDailyResultError(userFacingError(error, 'Could not load the daily challenge result.'));
+    });
+    return () => controller.abort();
+  }, [openDailyResultId, accountId]);
 
   useEffect(() => {
     if (!showcaseId) return;
@@ -263,15 +305,23 @@ export function HomeView() {
         </div>
         <RollControl className="showcase-roll" onClick={start} disabled={busyAction} rolling={busyAction} />
       </div>
-      {daily && <section className="matchday-ticket" aria-label="Daily challenge" data-played={dailyPlayed}>
+      {daily && <section className="matchday-ticket" aria-label="Daily challenge" data-played={Boolean(dailyResultId)}>
         <div className="matchday-ticket-copy"><h2 className="font-display">{daily.title}</h2>
-          <p>{dailyPlayed ? 'Come back tomorrow for a new draw.' :
+          <p>{dailyResultId ? daily.bonusAchieved === true ? 'Bonus mission achieved. Come back tomorrow for a new draw.'
+            : daily.bonusAchieved === false ? 'Run completed. Bonus mission missed.' : 'Come back tomorrow for a new draw.' :
             `Today’s challenge: ${daily.bonusMission.charAt(0).toLowerCase() + daily.bonusMission.slice(1)}. ${daily.formation}, closes at ${daily.closesAtUtc.match(/T(\d{2}:\d{2})/)?.[1] ?? '23:59'} UTC.`}</p>
           {daily.playedCount > 0 && <small>{daily.playedCount.toLocaleString()} played</small>}
         </div>
         <div className="matchday-ticket-stub">
-          {dailyPlayed ? <button type="button" className="daily-played-stamp" aria-label="View daily challenge results"
-            onClick={() => setView('sticker')}>Played</button> : <>
+          {dailyResultId ? <button type="button" className="daily-played-stamp" aria-label="View daily challenge results"
+            onClick={() => {
+              if (dailyResultId === activeDailyResult) setView('sticker');
+              else {
+                setDailyResult(undefined);
+                setDailyResultError('');
+                setOpenDailyResultId(dailyResultId);
+              }
+            }}>Completed</button> : <>
           <time dateTime={daily.dateUtc}>{new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(daily.dateUtc))}</time>
           <button type="button" className="btn btn-dark btn-sm" disabled={busyAction} onClick={() => void startNewGame({
             competition: daily.competition, mode: 'daily', formation: daily.formation, style: daily.style, difficulty: daily.difficulty,
@@ -279,6 +329,11 @@ export function HomeView() {
           })}>Play daily</button></>}
         </div>
       </section>}
+      <AppDialog open={Boolean(openDailyResultId)} onClose={() => setOpenDailyResultId(undefined)}
+        title="Daily challenge result" titleId="daily-result-title" maxWidth="700px">
+        {dailyResult ? <ChampionshipSticker sticker={dailyResult} /> :
+          dailyResultError ? <p role="alert">{dailyResultError}</p> : <p role="status">Loading your result…</p>}
+      </AppDialog>
       <div className="matchday-actions">
         <button type="button" className="matchday-friends" onClick={() => setFriendsLobbyMode('standard')}>
           <span className="friend-discs" aria-hidden="true"><b>You</b><b>+1</b></span>

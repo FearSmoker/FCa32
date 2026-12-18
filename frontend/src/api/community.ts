@@ -57,6 +57,7 @@ export const communityApi = {
   account: (signal?: AbortSignal) => http ? call<AccountState>('/account', undefined, signal)
     : Promise.resolve({enabled: false, canSend: false, user: null}),
   requestLink: (email: string) => call<{sent: boolean}>('/account/sign-in', {email}),
+  checkLink: (token: string, signal: AbortSignal) => call<{valid: boolean}>('/account/sign-in/check', {token}, signal),
   confirmLink: (token: string) => call<{user: Account}>('/account/sign-in/confirm', {token}),
   setHandle: (handle: string) => call<{user: Account}>('/account/handle', {handle}),
   signOut: () => call<{user: null}>('/account/sign-out', {}),

@@ -26,7 +26,7 @@ export function RollControl({ onClick, label = 'Roll and play', subtitle = 'and 
   className?: string;
 }) {
   return <button type="button" className={`roll-control ${className}`} aria-label={label}
-    disabled={disabled} aria-busy={rolling || undefined} onClick={onClick}>
+    disabled={disabled || rolling} aria-busy={rolling || undefined} onClick={onClick}>
     <Dice3 size={20} aria-hidden="true" />
     <strong>{rolling ? 'Rolling' : 'Roll'}</strong>
     <small>{rolling ? 'drawing a squad' : subtitle}</small>

@@ -60,7 +60,7 @@ const EN = {
   'settings.theme': 'Theme',
   'settings.language': 'Language',
   'settings.streamerMode': 'Streamer Mode',
-  'settings.streamerHint': 'Frees the top-right corner for your webcam',
+  'settings.streamerHint': 'Moves the profile button above the theme controls',
 } as const;
 
 export type TranslationKey = keyof typeof EN;

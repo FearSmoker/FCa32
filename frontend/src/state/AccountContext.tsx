@@ -2,13 +2,15 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { communityApi, type Account, type AccountState } from '../api/community';
 import { userFacingError } from '../api/userFacingError';
 
+type SignInLink = { token: string };
+
 interface AccountContextValue {
   state: AccountState | null;
   error: string;
   profileOpen: boolean;
   setProfileOpen: (open: boolean) => void;
-  linkToken: string | null;
-  clearLink: () => void;
+  signInLink: SignInLink | null;
+  clearLink: (link: SignInLink | null) => void;
   setUser: (user: Account | null) => void;
   refresh: () => Promise<void>;
 }
@@ -17,9 +19,8 @@ const AccountContext = createContext<AccountContextValue | null>(null);
 export function AccountProvider({children}: {children: ReactNode}) {
   const [state, setState] = useState<AccountState | null>(null);
   const [error, setError] = useState('');
-  const [linkToken, setLinkToken] = useState(() => new URLSearchParams(location.hash.slice(1)).get('sign-in'));
-  const [profileOpen, setProfileOpen] = useState(() =>
-    !!linkToken || new URLSearchParams(location.search).get('community') === 'profile');
+  const [signInLink, setSignInLink] = useState<SignInLink | null>(null);
+  const [profileOpen, setProfileOpen] = useState(() => new URLSearchParams(location.search).get('community') === 'profile');
 
   const refresh = async () => {
     setError('');
@@ -34,16 +35,26 @@ export function AccountProvider({children}: {children: ReactNode}) {
     }).catch(err => {
       if (!controller.signal.aborted) setError(userFacingError(err, 'The profile could not be loaded.'));
     });
-    if (new URLSearchParams(location.hash.slice(1)).has('sign-in')) {
+    const readLink = () => {
+      const token = new URLSearchParams(location.hash.slice(1)).get('sign-in');
+      if (token === null) return;
+      setSignInLink({token});
+      setProfileOpen(true);
       const url = new URL(location.href);
       url.hash = '';
       history.replaceState(history.state, '', url);
-    }
-    return () => controller.abort();
+    };
+    readLink();
+    window.addEventListener('hashchange', readLink);
+    return () => {
+      controller.abort();
+      window.removeEventListener('hashchange', readLink);
+    };
   }, []);
 
   return <AccountContext.Provider value={{
-    state, error, profileOpen, setProfileOpen, linkToken, clearLink: () => setLinkToken(null), refresh,
+    state, error, profileOpen, setProfileOpen, signInLink, refresh,
+    clearLink: link => setSignInLink(current => current === link ? null : current),
     setUser: user => setState(previous => ({enabled: true, canSend: previous?.canSend ?? true, user})),
   }}>{children}</AccountContext.Provider>;
 }

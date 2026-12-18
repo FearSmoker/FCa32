@@ -21,6 +21,8 @@ export class Store {
       CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY,owner TEXT NOT NULL,created TEXT NOT NULL,data TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS completed_drafts_by_date ON sessions(created)
         WHERE json_array_length(data,'$.draftedPlayerIds')=11;
+      CREATE INDEX IF NOT EXISTS daily_completed_sessions ON sessions(json_extract(data,'$.dailyChallengeId'))
+        WHERE json_extract(data,'$.status')='completed';
       CREATE TABLE IF NOT EXISTS rooms(code TEXT PRIMARY KEY,data TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS tournaments(id TEXT PRIMARY KEY,data TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS stickers(session TEXT PRIMARY KEY,owner TEXT NOT NULL,comp TEXT NOT NULL,team TEXT NOT NULL,data TEXT NOT NULL);

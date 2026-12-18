@@ -27,6 +27,13 @@
   color: var(--ink-muted);
   overflow-wrap: anywhere;
 }
+.member-sign-out { display: inline-flex; align-items: center; gap: .4rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .member-sign-out-spinner { animation: member-sign-out-spin .75s linear infinite; }
+  .member-card[data-signing-out='leaving'] { animation: member-sign-out-leave .24s ease-in both; }
+}
+@keyframes member-sign-out-spin { to { transform: rotate(360deg); } }
+@keyframes member-sign-out-leave { to { opacity: 0; transform: translateY(.45rem) scale(.98); } }
 .ratings-community {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -107,7 +107,9 @@ export const SummaryStickerView: React.FC = () => {
         <button
           type="button"
           className="btn btn-secondary btn-lg"
-          disabled={!bootstrap?.dailyChallenges[sticker.competition]}
+          disabled={!bootstrap?.dailyChallenges[sticker.competition] ||
+            Boolean(bootstrap.dailyChallenges[sticker.competition]?.completedSessionId ||
+              (session?.dailyChallengeId && session.dailyChallengeId === bootstrap.dailyChallenges[sticker.competition]?.challengeId))}
           onClick={() => {
             const dc = bootstrap?.dailyChallenges[sticker.competition];
             if (dc) {

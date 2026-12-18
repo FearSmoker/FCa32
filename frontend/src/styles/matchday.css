@@ -56,7 +56,6 @@
 .btn-lg { font-size: 1rem; min-block-size: 2.9rem; }
 .btn-primary { color: var(--button-ink); font: 850 .9rem/1.25 var(--font-sans);
   text-transform: none; border: 1px solid var(--cta-primary-edge); box-shadow: 0 2px 0 var(--cta-primary-edge); }
-.btn-primary:disabled { opacity: .54; }
 .archive-squad-action {
   --cta-primary: var(--pack-color);
   --cta-primary-hover: color-mix(in srgb, var(--pack-color), black 10%);
@@ -76,9 +75,12 @@
 .comp-pill[data-comp][aria-pressed=true] { box-shadow: none; }
 .archive-competition { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.25rem; min-inline-size: 0; }
 .archive-league-filter { display: inline-flex; align-items: center; gap: .6rem; max-inline-size: 100%; }
-.archive-league-filter > span { font-weight: 700; }
-.archive-league-filter > select { min-inline-size: 0; min-block-size: 2.25rem; padding-inline: .55rem;
+.archive-league-filter > span:first-child { font-weight: 700; }
+.archive-league-select { position: relative; display: grid; min-inline-size: 0; }
+.archive-league-select > select { appearance: none; min-inline-size: 0; min-block-size: 2.25rem; padding-inline: .55rem 1.85rem;
   color: var(--ink-primary); background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
+.archive-league-select > svg { position: absolute; inset-inline-end: .6rem; align-self: center;
+  color: var(--ink-primary); pointer-events: none; }
 :where(.panel-card, .app-dialog, .matchday-home) .section-kicker { letter-spacing: .03em; }
 .app-main h1:not(.hero-headline) { overflow-wrap: anywhere; text-wrap: balance; }
 .app-main :is(h1,h2,h3).font-display { text-transform: none !important; }
@@ -99,7 +101,6 @@
   .roll-control:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 .45rem 0 var(--roll-depth), 0 .8rem 1.1rem #210c4b44; }
 }
 .roll-control:active:not(:disabled) { transform: translateY(3px); background: #f45e0a; box-shadow: 0 .06rem 0 var(--roll-depth); }
-.roll-control:disabled:not([aria-busy=true]) { filter: saturate(.5); opacity: .65; }
 .roll-control[aria-busy=true] { background: light-dark(var(--night), #f4efff); color: light-dark(#f4efff, var(--night));
   border-color: var(--lemon); box-shadow: 0 .3rem 0 var(--ultraviolet); opacity: 1; }
 .roll-control[aria-busy=true]::after { border: 3px solid light-dark(#d4c8ee,#47327f);
@@ -119,10 +120,12 @@
 .matchday-stage .hero-lead { grid-area: lead; min-block-size: 0; max-width: 42ch; margin: 0; font-size: clamp(.88rem, 1.45vw, 1.05rem); }
 .matchday-competitions { grid-area: tickets; }
 .matchday-stage .hero-showcase { grid-area: pitch; width: 100%; max-width: none; gap: .75rem; }
+.hero-showcase { --showcase-link-color: #62f9c3; --showcase-link-opacity: .82; --showcase-link-glow: #40f2b2; }
 .matchday-stage .hero-showcase-caption { display: flex; align-items: start; justify-content: space-between; width: 100%; }
 .hero-showcase-caption h2 { font-size: clamp(1rem, 2.1vw, 1.5rem); line-height: 1.2; }
 .showcase-legend { font-size: .72rem; font-weight: 700; white-space: nowrap; }
-.showcase-legend::before { content: ''; display: inline-block; width: 1rem; border-top: 2px solid var(--success);
+.showcase-legend::before { content: ''; display: inline-block; width: 1rem; height: 2px; border-radius: 99px;
+  background: color-mix(in srgb, var(--showcase-link-color) calc(var(--showcase-link-opacity) * 100%), transparent);
   margin-inline-end: .36rem; vertical-align: middle; }
 .showcase-console { grid-area: console; display: flex; align-items: center; justify-content: stretch; gap: clamp(.5rem, 2vw, 1.5rem); }
 .showcase-reels { flex: 1; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .5rem; padding: .65rem; min-width: 0;
@@ -539,9 +542,6 @@
 @media (width <= 759px) { .matchday-sticker { grid-template-columns: minmax(0,1fr); } }
 
 .matchday-home .hero-showcase-hint { text-align: start; }
-@media (width >= 1000px) {
-  .matchday-top.streamer-safe { padding-inline-end: clamp(2rem,9vw,9rem); }
-}
 .match-momentum { display: grid; gap: .45rem; padding: clamp(.72rem,1.6vw,1.28rem);
   background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); }
 .match-momentum header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .22rem .5rem; }
@@ -777,8 +777,9 @@ body {
 }
 
 /* Spacing and hierarchy shared by the light and dark reference screens */
+.mobile-theme-controls, .desktop-theme-controls { justify-items: center; gap: .35rem; }
 .mobile-theme-controls { display: none; }
-.desktop-theme-controls { justify-self: center; margin-block: .25rem .35rem; }
+.desktop-theme-controls { display: grid; justify-self: center; margin-block: .25rem .35rem; }
 .desktop-theme-controls .theme-switch { display: grid; gap: .12rem; }
 .matchday-rail { inline-size: 4.75rem; }
 .matchday-header .matchday-top:not(:has(.competition-tickets)) { padding-block: .55rem .05rem; }
@@ -801,7 +802,9 @@ body {
     radial-gradient(ellipse 17% 35% at 69% var(--floodlight-depth, 17%), var(--floodlight-reflection), var(--floodlight-spill) 48%, transparent 100%),
     repeating-linear-gradient(var(--showcase-stripe-angle, 0deg), var(--pitch-stripe-a) 0 10%, var(--pitch-stripe-b) 10% 20%);
 }
-.pitch-board[data-layout=showcase] [data-chemistry-link] { filter: drop-shadow(0 0 .2rem #40f2b2); }
+.showcase-legend::before, .pitch-board[data-layout=showcase] [data-chemistry-link] {
+  filter: drop-shadow(0 0 .2rem var(--showcase-link-glow));
+}
 .matchday-draft .pitch-slot-btn:not(.is-filled,.is-eligible) { background: transparent; border: 2px dashed #e9dcffbb; }
 .draft-pitch-guidance { margin-block-start: .55rem; }
 .matchday-draft .draft-pitch-guidance:has(.btn) { margin-block-start: .8rem; }
@@ -848,7 +851,7 @@ body {
 .scores-view .hero-cta-row { display: flex; flex-wrap: wrap; }
 .bracket-hint { display: none; }
 @media (width <= 759px) {
-  .mobile-theme-controls { display: block; }
+  .mobile-theme-controls { display: grid; }
   .desktop-theme-controls { display: none; }
   .matchday-rail { inline-size: auto; }
   .matchday-header .matchday-top:not(:has(.competition-tickets)) { padding-block: max(.83rem, env(safe-area-inset-top)) .22rem; }
@@ -965,7 +968,7 @@ body {
   .pitch-board[data-layout=showcase] [data-chemistry-link] { transition: stroke-opacity .22s ease; }
 }
 @media (hover: hover) {
-  .pitch-board[data-layout=showcase] .pitch-slot-btn:hover { transform: translateY(-.24rem) scale(1.04); }
+  .pitch-board[data-layout=showcase] .pitch-slot-btn:hover:not(:disabled) { transform: translateY(-.24rem) scale(1.04); }
 }
 
 /* Interactive holo orbit, glare and resting tilt from the championship card. */

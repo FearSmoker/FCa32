@@ -36,8 +36,9 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
+:is(button, input:is([type='button'], [type='submit'], [type='reset'])):disabled {
   cursor: not-allowed;
+  filter: grayscale(1);
 }
 
 h1,
@@ -887,10 +888,6 @@ dialog.app-dialog::backdrop {
   color: var(--bg-surface);
 }
 
-.option-chip:disabled {
-  opacity: 0.42;
-}
-
 .draft-roll-card > button {
   inline-size: 100%;
 }
@@ -1210,7 +1207,7 @@ dialog.app-dialog::backdrop {
   transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
 }
 
-button.pitch-slot-btn:hover {
+button.pitch-slot-btn:hover:not(:disabled) {
   transform: scale(1.07);
 }
 

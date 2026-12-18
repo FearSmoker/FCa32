@@ -115,6 +115,7 @@ export function createCommunity(sqlite,{
         users.createIndex({email:1},{unique:true}),
         users.createIndex({handle:1},{unique:true,partialFilterExpression:{handle:{$type:'string'}}}),
         tokens.createIndex({expiresAt:1},{expireAfterSeconds:0}),
+        tokens.createIndex({linkId:1},{unique:true,sparse:true}),
         stickers.createIndex({userId:1,catalogId:1,createdAt:-1}),
         suggestions.createIndex({guestKey:1,guestSlot:1},{unique:true,partialFilterExpression:{guestKey:{$type:'string'}}}),
         suggestions.createIndex({status:1,catalogId:1,supportCount:-1,createdAt:-1}),
@@ -170,24 +171,44 @@ export function createCommunity(sqlite,{
     const url=new URL('/?community=profile',origin);
     url.hash='sign-in='+token;
     return withMongo(async ({tokens})=>{
-      await tokens.insertOne({_id:id,email,expiresAt:new Date(clock()+LINK_MS)});
       try {
         await sendEmail({to:email,subject:'Sign in to FCa32',
           text:'Open this link to sign in to FCa32. It expires in 15 minutes and works once.\n\n'+url.href,key:id});
       } catch {
-        await tokens.deleteOne({_id:id});
         fail(503,'MAIL_UNAVAILABLE','The sign-in email could not be sent. Try again shortly.');
       }
+      // Replace the pending link only after delivery has been accepted.
+      const current={_id:'pending-link:'+sha(email)};
+      await tokens.updateOne(current,{$set:{linkId:id,email,expiresAt:new Date(clock()+LINK_MS)}},{upsert:true});
+      // Invalidate outstanding links sent before the pending-link slot was introduced.
+      await tokens.deleteMany({email,_id:/^link:/});
       return {sent:true};
     });
   }
 
+  function invalidLink() {
+    fail(400,'LINK_EXPIRED','This sign-in link is invalid, expired, or already used. Request a new one.');
+  }
+
+  function pendingLink(token) {
+    if(typeof token!=='string'||!TOKEN.test(token)) invalidLink();
+    const id=tokenId('link',token);
+    return {$or:[{linkId:id},{_id:id}],expiresAt:{$gt:date()}};
+  }
+
+  async function checkLink(body,ip) {
+    limit('check-sign-in:'+ip,24,60_000);
+    const query=pendingLink(body.token);
+    if(!await withMongo(({tokens})=>tokens.findOne(query,{projection:{_id:1}}))) invalidLink();
+    return {valid:true};
+  }
+
   async function confirmLink(body,ip,header) {
     limit('confirm-sign-in:'+ip,24,60_000);
-    check(typeof body.token==='string'&&TOKEN.test(body.token),'The sign-in link is invalid.');
+    const query=pendingLink(body.token);
     return withMongo(async ({tokens,users})=>{
-      const link=await tokens.findOneAndDelete({_id:tokenId('link',body.token),expiresAt:{$gt:date()}});
-      if(!link) fail(400,'LINK_EXPIRED','This link expired or was already used. Request a new one.');
+      const link=await tokens.findOneAndDelete(query);
+      if(!link) invalidLink();
       const key={email:link.email};
       let user;
       try {user=await users.findOneAndUpdate(key,{$setOnInsert:{_id:randomUUID(),email:link.email,createdAt:date()}},
@@ -321,6 +342,7 @@ export function createCommunity(sqlite,{
         cookie:enabled&&!user?guestDevice(header,owner).cookie:undefined};
     }
     if(path==='/account/sign-in'&&method==='POST') return {status:202,data:await requestLink(body,ip)};
+    if(path==='/account/sign-in/check'&&method==='POST') return {data:await checkLink(body,ip)};
     if(path==='/account/sign-in/confirm'&&method==='POST') return confirmLink(body,ip,header);
     if(path==='/account/sign-out'&&method==='POST') {
       const token=readCookie(header);

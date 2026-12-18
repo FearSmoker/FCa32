@@ -2,7 +2,7 @@ import { COMPETITION_TABS } from '../config/brand';
 import { userFacingError } from '../api/userFacingError';
 import { PlayerPositions } from '../components/PlayerPositions';
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { gameApi, isBackendConfigured } from '../api';
 import { useGame } from '../state/GameContext';
 import type { ArchiveSquadDetailResponse } from '../types/api';
@@ -133,11 +133,14 @@ export const ArchiveView: React.FC = () => {
           </div>
           <label className="archive-league-filter">
             <span>League</span>
-            <select aria-label="League" value={catalogId} disabled={!domestic.length} onChange={event => selectCatalog(event.target.value as AlbumCatalogId)}>
-              {!!domestic.length && !inLeagues && <option value="" disabled>Choose a league</option>}
-              {!domestic.length && <option value="">{bootstrap ? 'No leagues available' : 'Loading leagues…'}</option>}
-              {domestic.map(league => <option key={league.id} value={league.id}>{league.name}</option>)}
-            </select>
+            <span className="archive-league-select">
+              <select aria-label="League" value={catalogId} disabled={!domestic.length} onChange={event => selectCatalog(event.target.value as AlbumCatalogId)}>
+                {!!domestic.length && !inLeagues && <option value="" disabled>Choose a league</option>}
+                {!domestic.length && <option value="">{bootstrap ? 'No leagues available' : 'Loading leagues…'}</option>}
+                {domestic.map(league => <option key={league.id} value={league.id}>{league.name}</option>)}
+              </select>
+              <ChevronDown size={15} aria-hidden="true" />
+            </span>
           </label>
         </div>
       </div>

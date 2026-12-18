@@ -84,6 +84,7 @@ export const DraftArenaView: React.FC = () => {
   const isTurn = !alternating || (room?.status === 'drafting' && room.turnSessionId === session?.sessionId && (!timed || seconds > 0));
   const roll = pendingRoll?.sessionId === session?.sessionId ? pendingRoll : null;
   const rolling = roll?.kind ?? null;
+  const rollDisabled = busyAction || rolling !== null || !isTurn;
   const freeChoice = queuedSquad?.pick === session?.telemetry.filledCount ? queuedSquad?.value ?? '' : '';
   const switchingSquad = Boolean(freeChoice && freeChoice !== session?.currentDraw?.squad.squad_id);
   const showReel = Boolean(roll?.animate && (!timed || (isTurn && seconds > 2)));
@@ -129,7 +130,7 @@ export const DraftArenaView: React.FC = () => {
     : [];
 
   async function requestRoll(kind: RollKind) {
-    if (!session || rolling || busyAction || !isTurn || (session.mode === 'free' && !freeChoice)) return;
+    if (!session || rollDisabled || (session.mode === 'free' && !freeChoice)) return;
     const animate = (!timed || seconds > 2) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const pending: SquadRoll = { sessionId: session.sessionId, kind, animate, durationMs: 0 };
     const started = performance.now();
@@ -270,7 +271,7 @@ export const DraftArenaView: React.FC = () => {
   const LineupPlayerName = hideOvr ? 'span' : 'button';
   const freeMode = session.mode === 'free';
   const filledCount = session.telemetry.filledCount;
-  const displayTelemetry = filledCount === 0 ? {
+  const displayTelemetry = filledCount < 2 ? {
     ...session.telemetry, chemistryScore: 0, chemistryBonus: 0, chemistryBreakdown: undefined,
   } : session.telemetry;
   const readyToSim = filledCount >= 11;
@@ -317,11 +318,11 @@ export const DraftArenaView: React.FC = () => {
           </p>
           {showReel && roll && !readyToSim && <SquadDrawReel competition={activeComp} draw={roll.draw}
             durationMs={roll.durationMs} onSettled={() => finishRoll(roll)} />}
-          {freeMode && !showReel && !readyToSim && isTurn && (
+          {freeMode && !showReel && !readyToSim && (
             <section className="surface-card panel-card free-draft-sources" aria-label="Free mode squads">
               <label>
                 Shortlisted squads
-                <select value={freeChoice} disabled={busyAction || rolling !== null || !session.freeSquads?.length}
+                <select value={freeChoice} disabled={rollDisabled || !session.freeSquads?.length}
                   onChange={event => {
                     setQueuedSquad({ pick: filledCount, value: event.target.value });
                     setSelectedPoolCardId(null);
@@ -333,7 +334,7 @@ export const DraftArenaView: React.FC = () => {
                   </option>)}
                 </select>
               </label>
-              <button type="button" className="btn btn-primary squad-roll-btn" disabled={!freeChoice || busyAction || rolling !== null}
+              <button type="button" className="btn btn-primary squad-roll-btn" disabled={!freeChoice || rollDisabled}
                 data-rolling={rolling === 'initial'} onClick={() => void requestRoll('initial')}>
                 <span>{rolling === 'initial' ? 'Rolling squad…' : t('draft.rollButton')}</span>
                 <Dices size={20} aria-hidden="true" />
@@ -343,11 +344,11 @@ export const DraftArenaView: React.FC = () => {
               </button>}
             </section>
           )}
-          {!freeMode && (!session.currentDraw || rolling === 'initial') && !readyToSim && isTurn && (
+          {!freeMode && (!session.currentDraw || rolling === 'initial') && !readyToSim && (
             <section className="surface-card panel-card draft-roll-card" aria-label="Squad draw">
               <RollControl className="draft-mobile-roll" label={rolling === 'initial' ? 'Rolling squad…' : t('draft.rollButton')}
                 subtitle="draw a squad" rolling={rolling === 'initial'}
-                disabled={busyAction || rolling !== null}
+                disabled={rollDisabled}
                 onClick={() => void requestRoll('initial')}
               />
             </section>
@@ -370,7 +371,7 @@ export const DraftArenaView: React.FC = () => {
                     <button
                       type="button"
                       className="btn btn-sm btn-secondary squad-roll-btn"
-                      disabled={session.currentDraw.rerollsRemaining <= 0 || busyAction || rolling !== null || !isTurn}
+                      disabled={session.currentDraw.rerollsRemaining <= 0 || rollDisabled}
                       data-rolling={rolling === 'another_team'}
                       onClick={() => void requestRoll('another_team')}
                     >
@@ -380,7 +381,7 @@ export const DraftArenaView: React.FC = () => {
                     {!fixedEdition && <button
                       type="button"
                       className="btn btn-sm btn-secondary squad-roll-btn"
-                      disabled={session.currentDraw.rerollsRemaining <= 0 || busyAction || rolling !== null || !isTurn}
+                      disabled={session.currentDraw.rerollsRemaining <= 0 || rollDisabled}
                       data-rolling={rolling === 'another_edition'}
                       onClick={() => void requestRoll('another_edition')}
                     >
@@ -508,7 +509,7 @@ export const DraftArenaView: React.FC = () => {
                         <button
                           type="button"
                           className="pool-select-btn"
-                          disabled={!isEligible || busyAction || rolling !== null || !isTurn}
+                          disabled={!isEligible || rollDisabled}
                           aria-pressed={isSelected}
                           onClick={() => handlePoolRowSelect(card)}
                         >
@@ -599,6 +600,7 @@ export const DraftArenaView: React.FC = () => {
             moveTargetIndices={moveTargets}
             selectedSlotIndex={selectedPitchSlot}
             onSlotClick={handlePitchSlotClick}
+            controlsDisabled={busyAction || rolling !== null}
             showRatingBadge={false}
             animatedSlotIndices={motion?.slots}
           />

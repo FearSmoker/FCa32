@@ -571,6 +571,8 @@ export interface DailyChallengeInfo {
   subtitle: string;
   bonusMission: string;
   playedCount: number;
+  completedSessionId?: string;
+  bonusAchieved?: boolean;
   closesAtUtc: string;
   seed: string;
   formation: FormationId;

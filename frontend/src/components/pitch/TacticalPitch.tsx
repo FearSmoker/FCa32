@@ -20,6 +20,7 @@ interface TacticalPitchProps<Card extends PitchCard> {
   moveTargetIndices?: number[];
   selectedSlotIndex?: number | null;
   onSlotClick?: (slotIndex: number, currentCard: Card | null) => void;
+  controlsDisabled?: boolean;
   compact?: boolean;
   showRatingBadge?: boolean;
   animatedSlotIndices?: number[];
@@ -50,6 +51,7 @@ export function TacticalPitch<Card extends PitchCard>({
   moveTargetIndices = [],
   selectedSlotIndex = null,
   onSlotClick,
+  controlsDisabled = false,
   compact = false,
   showRatingBadge = !compact,
   animatedSlotIndices = [],
@@ -210,9 +212,9 @@ export function TacticalPitch<Card extends PitchCard>({
               y1={y1}
               x2={x2}
               y2={y2}
-              stroke={isShowcase ? '#62f9c3' : style.color}
+              stroke={isShowcase ? 'var(--showcase-link-color)' : style.color}
               strokeWidth={style.width}
-              strokeOpacity={highlighting ? (incident ? 1 : .22) : .82}
+              strokeOpacity={highlighting ? (incident ? 1 : .22) : isShowcase ? 'var(--showcase-link-opacity)' : .82}
               strokeDasharray={style.dash}
               strokeLinecap={isShowcase ? 'round' : undefined}
             />
@@ -265,6 +267,7 @@ export function TacticalPitch<Card extends PitchCard>({
           >
             <SlotMarker
               type={onSlotClick ? 'button' : undefined}
+              disabled={onSlotClick && controlsDisabled ? true : undefined}
               role={onSlotClick ? undefined : 'img'}
               className={[
                 'pitch-slot-btn',

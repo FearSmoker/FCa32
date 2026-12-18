@@ -72,13 +72,20 @@ test('membership, ratings and account stickers use real MongoDB', {skip:!mongoUr
   const initial=await get(guest,'/account');
   assert.deepEqual(initial,{enabled:true,canSend:true,user:null});
   const firstToken=await link(member,'MEMBER@example.test');
+  const reissued=await link(member,'member@example.test');
+  assert.notEqual(firstToken,reissued);
+  assert.equal((await request(member,'/account/sign-in/check',{token:firstToken})).body.code,'LINK_EXPIRED');
+  assert.equal((await request(member,'/account/sign-in/confirm',{token:firstToken})).body.code,'LINK_EXPIRED');
+  assert.deepEqual(await get(member,'/account/sign-in/check',{token:reissued}),{valid:true});
+  assert.equal((await get(member,'/account')).user,null);
   const [accepted,reused]=await Promise.all([
-    request(member,'/account/sign-in/confirm',{token:firstToken}),
-    request(member,'/account/sign-in/confirm',{token:firstToken}),
+    request(member,'/account/sign-in/confirm',{token:reissued}),
+    request(member,'/account/sign-in/confirm',{token:reissued}),
   ]).then(results=>results.sort((a,b)=>a.status-b.status));
   assert.equal(accepted.status,200);
   assert.equal(reused.body.code,'LINK_EXPIRED');
   member.cookie=accepted.cookie.split(';')[0];
+  assert.equal((await request(member,'/account/sign-in/check',{token:reissued})).body.code,'LINK_EXPIRED');
   const {id:userId}=accepted.body.user;
   const profile=await get(member,'/account/handle',{handle:'PostMatch_10'});
   assert.equal(profile.user.handle,'postmatch_10');
@@ -91,7 +98,14 @@ test('membership, ratings and account stickers use real MongoDB', {skip:!mongoUr
   assert.equal((await request(member,'/ratings/review')).status,403);
   assert.equal((await request(guest,'/ratings/mine')).status,401);
   const expired=await link(guest,'expired@example.test');
+  const retained=await link(guest,'retain@example.test');
+  mailFailure=true;
+  assert.equal((await request(guest,'/account/sign-in',{email:'retain@example.test'})).body.code,'MAIL_UNAVAILABLE');
+  assert.deepEqual(await get(guest,'/account/sign-in/check',{token:retained}),{valid:true});
+  mailFailure=false;
   clock+=16*60_000;
+  assert.equal((await request(guest,'/account/sign-in/check',{token:expired})).body.code,'LINK_EXPIRED');
+  assert.equal((await request(guest,'/account/sign-in/check',{token:'bad-link'})).body.code,'LINK_EXPIRED');
   assert.equal((await request(guest,'/account/sign-in/confirm',{token:expired})).body.code,'LINK_EXPIRED');
   assert.equal(await database.collection('users').countDocuments({email:'expired@example.test'}),0);
   mailFailure=true;
@@ -226,12 +240,27 @@ test('membership, ratings and account stickers use real MongoDB', {skip:!mongoUr
   assert.equal((await get(anon,'/sessions/'+joined.sessionId+'/sticker')).stickerId,joined.sessionId);
   assert.equal((await get(anon,'/album?competition=worldcup')).collectedCount,0);
   assert.equal((await request(otherDevice,'/account/stickers/'+joined.sessionId)).status,404);
+
+  let daily=await get(member,'/sessions',{competition:'worldcup',mode:'daily'});
+  const dailyPath='/sessions/'+daily.sessionId;
+  while(daily.draftedPlayerIds.length<11) {
+    daily=await get(member,dailyPath+'/roll',{rerollKind:'initial',revision:daily.draftRevision});
+    const card=daily.currentDraw.cards.find(player=>daily.currentDraw.eligibleSlotIndicesByCard[player.card_id]?.length);
+    assert.ok(card);
+    daily=await get(member,dailyPath+'/picks',{cardId:card.card_id,revision:daily.draftRevision,
+      slotIndex:daily.currentDraw.eligibleSlotIndicesByCard[card.card_id][0]});
+  }
+  const dailyResult=await finish(member,daily);
+  assert.equal((await get(otherDevice,'/bootstrap')).dailyChallenges.worldcup.completedSessionId,dailyResult.stickerId);
+  assert.equal((await request(otherDevice,dailyPath+'/sticker')).status,404);
+  assert.equal((await get(otherDevice,'/account/stickers/'+dailyResult.stickerId)).stickerId,dailyResult.stickerId);
+  assert.equal((await get(admin,'/bootstrap')).dailyChallenges.worldcup.completedSessionId,undefined);
   await get(otherDevice,'/account/sign-out',{});
   assert.equal((await get(otherDevice,'/account')).user,null);
   assert.equal((await request(otherDevice,'/account/stickers/'+cup.stickerId)).status,401);
   assert.equal((await get(member,'/account')).user.id,userId);
 
-  const expectedStickers=collected.length+1;
+  const expectedStickers=collected.length+2;
   for(let i=0;i<50&&await database.collection('stickers').countDocuments({userId})<expectedStickers;i++) await wait(200);
   assert.equal(await database.collection('stickers').countDocuments({userId}),expectedStickers);
   assert.equal(await database.collection('stickers').countDocuments({_id:{$in:[guestResult.stickerId,joined.sessionId]}}),0);

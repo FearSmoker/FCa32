@@ -453,7 +453,12 @@ function sticker(archive,t,s) {
   const scored=[...tally.values()].filter(x=>x.goals).sort((a,b)=>b.goals-a.goals||a.playerName.localeCompare(b.playerName));
   const isChampion=t.engine.championId===s.sessionId;
   const featured=s.featuredSquad;
+  const dailyBonusAchieved=s.dailyChallengeId ? s.competition==='ucl'
+    ? t.engine.table.some(row=>row.squadId===s.sessionId&&row.rank<=8)
+    : t.engine.ties.some(tie=>tie.roundCode!=='THIRD'&&(tie.winnerSide==='home'?tie.homeId:tie.awayId)===s.sessionId)
+    : undefined;
   return {stickerId:s.sessionId,seedNumber:s.seedNumber,competition:s.competition,leagueId:s.season?.id,season:s.season?.edition,stickerNumber:archive.teams.findIndex(x=>x.team_id===featured.team_id)+1,
+    dailyBonusAchieved,
     totalStickersInAlbum:archive.teams.length,featuredTeamName:featured.team_name,featuredTeamCode:featured.team_code,
     featuredCountryCode:featured.country_code,featuredEdition:featured.edition,...record,isChampion,
     ...leagueFinish(t.engine,s.sessionId),finishLabel:t.engine.season?undefined:cupFinish(t.engine,s.sessionId),
@@ -504,11 +509,23 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
   const communityLookup={catalog,card:id=>catalog(id.split('/')[0])?.findCard(id),
     squad:id=>catalog(id.split('/')[0])?.byId.get(id)};
   const date=()=>now().slice(0,10);
-  const daily=code=>({challengeId:`daily-${code}-${date()}`,competition:code,dateUtc:date(),
+  const daily=(code,day)=>({challengeId:`daily-${code}-${day}`,competition:code,dateUtc:day,
     title:code==='ucl'?'European Royalty':code==='worldcup'?'Global XI':COMPETITIONS_META[code].shortName+' Daily XI',subtitle:'Today’s shared draft sequence.',
     bonusMission:code==='ucl'?'Finish the league phase in the top eight':'Win a knockout tie',
-    playedCount:store.db.prepare("SELECT count(*) n FROM sessions WHERE created>=? AND json_extract(data,'$.dailyChallengeId')=? AND json_array_length(data,'$.draftedPlayerIds')=11").get(date(),`daily-${code}-${date()}`).n,
-    closesAtUtc:date()+'T23:59:59Z',seed:`fca-daily-${code}-${date()}`,formation:'4-3-3',style:'balanced',difficulty:'classic'});
+    closesAtUtc:day+'T23:59:59Z',seed:`fca-daily-${code}-${day}`,formation:'4-3-3',style:'balanced',difficulty:'classic'});
+  const dailyDate=()=>new Date(clock()).toISOString().slice(0,10);
+  const completedDaily=store.db.prepare(`
+    SELECT s.id sessionId,json_extract(k.data,'$.dailyBonusAchieved') bonusAchieved FROM sessions s
+    JOIN stickers k ON k.session=s.id
+    WHERE json_extract(s.data,'$.status')='completed' AND json_extract(s.data,'$.dailyChallengeId')=?
+      AND (s.owner=? OR json_extract(s.data,'$.accountUserId')=?)
+    ORDER BY bonusAchieved DESC,json_extract(k.data,'$.createdAt') DESC,s.id LIMIT 1
+  `);
+  const dailyCount=store.db.prepare(`
+    SELECT count(DISTINCT coalesce(json_extract(s.data,'$.accountUserId'),s.owner)) n FROM sessions s
+    JOIN stickers k ON k.session=s.id
+    WHERE json_extract(s.data,'$.status')='completed' AND json_extract(s.data,'$.dailyChallengeId')=?
+  `);
   function showcaseLineup(a,team) {
     const formation='4-3-3';
     const cards=team?a.roster(team):[];
@@ -980,11 +997,18 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
   function routes(method,path,params,body,owner,ip,{accountUserId,accountStickers}={}) {
     if(method==='GET'&&path==='/health') return {status:'ok'};
     if(method==='GET'&&path==='/bootstrap') {
+      const day=dailyDate();
       const counts=accountStickers
         ? [...Map.groupBy(accountStickers,row=>row.comp)].map(([comp,rows])=>({comp,n:new Set(rows.map(row=>row.team)).size}))
         : store.db.prepare('SELECT comp,count(DISTINCT team) n FROM stickers WHERE owner=? GROUP BY comp').all(owner);
       return {competitions:Object.values(archives).map(a=>({...a.overview(counts.find(r=>r.comp===a.code)?.n??0),draftEditions:a.editions})),
-        dailyChallenges:Object.fromEntries(Object.keys(archives).map(code=>[code,{...daily(code),seed:undefined}])),
+        dailyChallenges:Object.fromEntries(Object.keys(archives).map(code=>{
+          const {seed,...challenge}=daily(code,day);
+          const result=completedDaily.get(challenge.challengeId,owner,accountUserId??null);
+          return [code,{...challenge,playedCount:dailyCount.get(challenge.challengeId).n,
+            ...(result?{completedSessionId:result.sessionId,
+              bonusAchieved:result.bonusAchieved===null?undefined:Boolean(result.bonusAchieved)}:{})}];
+        })),
         squadsBuiltToday:store.db.prepare('SELECT count(*) n FROM sessions WHERE created>=? AND json_array_length(data,\'$.draftedPlayerIds\')=11').get(date()).n,
         showcaseLineups:showcase,recentCups:recaps.list(),leagues:Array.from(leagues.values(),publicLeagueCatalog)};
     }
@@ -1073,9 +1097,11 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
       const featured=leagueClubId ? league?.pool?.find(squad=>squad.squad_id===leagueClubId) : undefined;
       check(!leagueClubId||(featured&&mode==='standard'),'Choose a club from the selected season for a standard campaign.');
       check(!league||league.draftAvailable!==false||featured,'Choose a club for this season.');
-      const challenge=daily(source.code);
+      const challenge=daily(source.code,dailyDate());
       if(mode==='daily'&&body.dailyChallengeId&&body.dailyChallengeId!==challenge.challengeId)
-        fail(409,errors.state,'This daily challenge has expired.');
+        fail(409,'DAILY_EXPIRED','This daily challenge has expired.');
+      if(mode==='daily'&&completedDaily.get(challenge.challengeId,owner,accountUserId??null))
+        fail(409,'DAILY_COMPLETED','You already finished today’s challenge.');
       const s=session(a,mode==='daily'?{...body,...challenge,mode,
         formation:body.formation??challenge.formation,style:body.style??challenge.style}:{...body,mode},
         {...(mode==='daily'?{seed:challenge.seed,dailyChallengeId:challenge.challengeId}:leagueSetup(league)),accountUserId});

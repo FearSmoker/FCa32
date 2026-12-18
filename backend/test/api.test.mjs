@@ -72,6 +72,52 @@ async function draft(owner,id) {
   return draft;
 }
 
+test('Global XI completion follows the saved result, participant, and UTC challenge date',async t=>{
+  let clock=Date.parse('2026-12-18T23:55:00Z');
+  const server=createApp({statePath:':memory:',clock:()=>clock,
+    recapOptions:{mongoUri:'',redisUrl:''},communityOptions:{mongoUri:''}});
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  origin='http://127.0.0.1:'+server.address().port;
+  const player=token(), spectator=token();
+  const challenge=async owner=>(await get(owner,'/bootstrap')).dailyChallenges.worldcup;
+  const today=await challenge(player);
+  assert.equal(today.title,'Global XI');
+  assert.equal(today.playedCount,0);
+  assert.equal(today.completedSessionId,undefined);
+  const startBody={competition:'worldcup',mode:'daily',dailyChallengeId:today.challengeId};
+  const started=await get(player,'/sessions','POST',startBody);
+  const path='/sessions/'+started.sessionId;
+  const lineup=await draft(player,started.sessionId);
+  const drafted=await challenge(player);
+  assert.equal(drafted.playedCount,0);
+  assert.equal(drafted.completedSessionId,undefined);
+  const kickoff=await get(player,path+'/simulate/start','POST',{revision:lineup.draftRevision});
+  const done=await get(player,path+'/simulate/advance','POST',{action:'skip_to_end',revision:kickoff.revision});
+  assert.equal(done.phase,'completed');
+  const wonTie=done.knockoutBracket.some(tie=>tie.roundCode!=='THIRD'&&
+    (tie.winnerSide==='home'?tie.homeId:tie.awayId)===started.sessionId);
+  const result=await challenge(player);
+  assert.equal(result.completedSessionId,started.sessionId);
+  assert.equal(result.bonusAchieved,wonTie);
+  assert.equal(result.playedCount,1);
+  assert.equal((await get(player,path+'/sticker')).stickerId,started.sessionId);
+  assert.equal((await challenge(spectator)).completedSessionId,undefined);
+  assert.equal((await challenge(spectator)).playedCount,1);
+  assert.equal((await request(player,'/sessions','POST',startBody)).data.code,'DAILY_COMPLETED');
+  await get(player,'/sessions','POST',{competition:'worldcup',mode:'standard'});
+  assert.equal((await challenge(player)).completedSessionId,started.sessionId);
+  clock=Date.parse('2026-12-19T00:00:00Z');
+  const tomorrow=await challenge(player);
+  assert.equal(tomorrow.dateUtc,'2026-12-19');
+  assert.equal(tomorrow.playedCount,0);
+  assert.equal(tomorrow.completedSessionId,undefined);
+  assert.equal((await request(player,'/sessions','POST',startBody)).data.code,'DAILY_EXPIRED');
+  assert.equal((await get(player,'/sessions','POST',{...startBody,dailyChallengeId:tomorrow.challengeId})).dailyChallengeId,
+    tomorrow.challengeId);
+});
+
 test('each manager can restart their own timed XI, and only the host can dissolve the room',async t=>{
   const dir=mkdtempSync(join(tmpdir(),'fca32-room-restart-'));
   let now=Date.now();

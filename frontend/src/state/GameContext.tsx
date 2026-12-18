@@ -290,15 +290,19 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
+  const bootstrapRequest = useRef(0);
   const refreshBootstrap = useCallback(async () => {
+    const request = ++bootstrapRequest.current;
     setBootstrapLoading(true);
     try {
       const data = await gameApi.getBootstrap();
-      setBootstrap(data);
+      if (bootstrapRequest.current === request) setBootstrap(data);
     } catch (err) {
-      setErrorMessage(userFacingError(err, 'Could not load the competitions. Please try again.'));
+      if (bootstrapRequest.current === request) {
+        setErrorMessage(userFacingError(err, 'Could not load the competitions. Please try again.'));
+      }
     } finally {
-      setBootstrapLoading(false);
+      if (bootstrapRequest.current === request) setBootstrapLoading(false);
     }
   }, []);
 
@@ -375,9 +379,11 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (created) {
         setPendingDraft(undefined);
         openDraft(created);
+      } else if (opts.mode === 'daily') {
+        void refreshBootstrap();
       }
     },
-    [competition, runAction, openDraft]
+    [competition, runAction, openDraft, refreshBootstrap]
   );
   const chooseDraftMode = async (difficulty: DifficultyMode) => {
     if (pendingDraft) await startNewGame({ ...pendingDraft, difficulty });

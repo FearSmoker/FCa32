@@ -9,18 +9,25 @@ import { SettingsPopover } from '../overlays/SettingsPopover';
 
 export function AppHeader() {
   const { view, setView, competition, competitionTab, draftForCompetition: session, openDraftArena,
-    startNewGame, busyAction, streamerMode, bootstrap, setHowToPlayOpen, t } = useGame();
+    startNewGame, busyAction, room, streamerMode, bootstrap, setHowToPlayOpen, t } = useGame();
   const { setProfileOpen } = useAccount();
   const theme = useTheme();
   const menu = useRef<HTMLElement>(null);
   const playView = session?.status === 'completed' ? 'sticker' : session?.status === 'simulating' ? 'simulation' : 'draft';
   const filled = session?.telemetry.filledCount ?? 0;
+  const waitingForPick = view === 'draft' && session?.friendRoomCode === room?.roomCode &&
+    Boolean(room?.turnSessionId && room.turnSessionId !== session?.sessionId);
   const scorePage = view === 'scores' || (view === 'simulation' && playView === 'sticker');
   const showCompetition = view !== 'home' && !['simulation', 'sticker', 'scores'].includes(view) && !(view === 'draft' && session);
   const themeButtons = <div className="theme-switch" role="group" aria-label="Color theme">
     <button type="button" aria-label="Light theme" aria-pressed={theme.resolvedTheme === 'light'} onClick={() => theme.setTheme('light')}><Sun size={15} aria-hidden="true" /></button>
     <button type="button" aria-label="Dark theme" aria-pressed={theme.resolvedTheme === 'dark'} onClick={() => theme.setTheme('dark')}><Moon size={15} aria-hidden="true" /></button>
   </div>;
+  const profileButton = isBackendConfigured && (
+    <button type="button" className="icon-pill-btn" aria-label="Profile" title="Profile" onClick={() => setProfileOpen(true)}>
+      <UserRound size={17} aria-hidden="true" />
+    </button>
+  );
   const playLabel = playView === 'simulation' ? session?.season ? 'Live Season' : 'Live Tournament'
     : playView === 'sticker' ? session?.season ? 'Season Results' : 'Tournament Results'
     : t('nav.draft') + (session ? ` (${filled}/11)` : '');
@@ -54,16 +61,17 @@ export function AppHeader() {
   }
 
   return <header className="app-header matchday-header">
-    <div className={`matchday-top ${streamerMode ? 'streamer-safe' : ''}`}>
+    <div className="matchday-top">
       <button type="button" className="brand-btn" aria-label="FCa32 — Return to hub" onClick={() => navigate('home')}>
         <span className="brand-mark">FCa32</span>
       </button>
       {showCompetition && <CompetitionTickets />}
       <div className="matchday-tools">
-        <div className="mobile-theme-controls">{themeButtons}</div>
-        {isBackendConfigured && <button type="button" className="icon-pill-btn" aria-label="Profile" title="Profile" onClick={() => setProfileOpen(true)}>
-          <UserRound size={17} aria-hidden="true" />
-        </button>}
+        <div className="mobile-theme-controls">
+          {streamerMode && profileButton}
+          {themeButtons}
+        </div>
+        {!streamerMode && profileButton}
       </div>
     </div>
 
@@ -79,10 +87,13 @@ export function AppHeader() {
         </button>)}
       <span className="dock-roll-slot">
         <RollControl onClick={rollFromDock} label={view === 'home' ? 'Roll and play' : view === 'draft' ? 'Go to draft controls' : 'Open Draft Arena'}
-          subtitle={view === 'home' ? 'and play' : 'draft'} disabled={busyAction} rolling={view === 'home' && busyAction} />
+          subtitle={view === 'home' ? 'and play' : 'draft'} disabled={busyAction || waitingForPick} rolling={view === 'home' && busyAction} />
       </span>
       <div className="rail-utilities">
-        <div className="desktop-theme-controls">{themeButtons}</div>
+        <div className="desktop-theme-controls">
+          {streamerMode && profileButton}
+          {themeButtons}
+        </div>
         <button type="button" className="rail-link rail-desktop-only" aria-label="How to Play" title="How to Play"
           onClick={() => setHowToPlayOpen(true)}><CircleHelp size={19} aria-hidden="true" /></button>
         <button type="button" className="rail-link rail-desktop-only" popoverTarget="settings-popover"
