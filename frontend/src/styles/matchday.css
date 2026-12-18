@@ -527,16 +527,15 @@
 .sim-bottom-bar { background: var(--night); color: var(--night-ink); border-color: #593da1; }
 
 /* Matchday reference layouts */
-.matchday-home { position: relative; isolation: isolate; }
-.matchday-home::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: -1rem 0 0;
+.app-shell:has(.matchday-home) {
   background:
-    radial-gradient(ellipse 46% 30% at 22% 6%, light-dark(#fff8,#382892aa), transparent),
-    radial-gradient(ellipse 42% 28% at 84% 9%, light-dark(#e0d5fb88,#34268e90), transparent),
-    radial-gradient(ellipse 56% 33% at 52% 28%, light-dark(#ece5ff77,#3a28a252), transparent),
-    linear-gradient(180deg,light-dark(#ece7f8,#120b33),var(--bg-canvas) 68%);
+    radial-gradient(ellipse 62% 35rem at 20% 6rem, light-dark(#fff8,#382892aa), transparent),
+    radial-gradient(ellipse 50% 32rem at 86% 8rem, light-dark(#e0d5fb88,#34268e90), transparent),
+    radial-gradient(ellipse 68% 30rem at 52% 27rem, light-dark(#ece5ff77,#3a28a252), transparent),
+    linear-gradient(180deg, light-dark(#ece7f8,#191344), light-dark(var(--bg-canvas),#100c30));
 }
-.stadium-floodlights { position: absolute; pointer-events: none; inset: -3rem 0 auto; inline-size: 100%;
-  height: 95%; opacity: light-dark(.55,1); }
+.stadium-floodlights { position: absolute; z-index: 1; pointer-events: none; inset: 0 0 auto;
+  block-size: clamp(8.5rem, 23vw, 18rem); opacity: light-dark(.48,.9); }
 .stadium-floodlights svg { inline-size: 100%; block-size: 100%; overflow: visible; }
 @keyframes stadium-breathe { 50% { opacity: .76; } }
 @media (prefers-reduced-motion: no-preference) {
@@ -558,7 +557,7 @@
 .matchday-today strong { display: inline-flex; gap: .2rem; background: none; padding: 0; margin-inline-end: .35rem; }
 .matchday-today strong span { display: grid; place-items: center; inline-size: 1.22rem; block-size: 1.4rem;
   border-radius: .28rem; background: light-dark(var(--night), #3c2578); color: white; font: 800 .83rem var(--font-display); }
-.showcase-field { position: relative; padding-block-start: .65rem; min-inline-size: 0; }
+.showcase-field { position: relative; padding-block-start: clamp(1.65rem, 3.1vw, 2.5rem); min-inline-size: 0; }
 .showcase-reels { grid-template-columns: repeat(4,minmax(0,1fr)); align-items: start; }
 .showcase-reels .showcase-reel { display: grid; gap: 0; min-inline-size: 0; border-radius: .7rem;
   overflow: hidden; background: var(--bg-subtle); text-align: center; }
@@ -573,8 +572,6 @@
 @media (width >= 960px) {
   .showcase-reels { grid-template-columns: repeat(4,minmax(0,1fr)) minmax(0,1.1fr); align-items: center; }
   .reel-hint { grid-column: auto; padding-inline: .42rem; }
-  .showcase-field { padding-block-start: 1.3rem; }
-
 }
 .pitch-slot-btn.is-filled { --sticker-face: linear-gradient(153deg,
   light-dark(#edf8ff,#38247d), light-dark(#bcdff8,#1a103f)); }
@@ -863,7 +860,7 @@
   background: radial-gradient(ellipse, #ff9c51d9, #ff743644 57%, transparent 72%); pointer-events: none; }
 @media (width < 760px) {
   .pitch-board[data-layout=tactical] { --showcase-tilt: 12deg; --showcase-rise: .53rem; }
-  .stadium-floodlights { inset-block-start: -3.8rem; height: 76%; opacity: light-dark(.42,.78); }
+  .stadium-floodlights { max-inline-size: 30rem; margin-inline: auto; }
 }
 
 .showcase-reel .reel-step { display: grid; place-items: center; width: 100%; min-height: 1.45rem;

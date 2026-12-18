@@ -7,9 +7,9 @@ export function StadiumFloodlights() {
       aria-hidden="true"
       className="stadium-floodlights"
     >
-      {/* Full-Canvas SVG Volumetric Floodlight Cones */}
+      {/* Frame the lamps and beams as an overlay over the rear of the pitch. */}
       <svg
-        viewBox="0 0 1440 900"
+        viewBox="0 158 1440 542"
         preserveAspectRatio="none"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
