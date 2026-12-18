@@ -85,7 +85,7 @@ const MatchMomentum = memo(function MatchMomentum({ events, duration, minute, ho
       {intervals.slice(0, elapsed).map((value, index) => {
         if (Math.abs(value) < .01) return null;
         const height = 33 * Math.tanh(Math.abs(value) / 3.5);
-        return <rect key={index} x={index * 8 + 1} y={value > 0 ? 36 - height : 36} width="5.5" height={height}
+        return <rect key={index} x={index * 8 + .5} y={value > 0 ? 36 - height : 36} width="7" height={height}
           rx="1.8" fill={value > 0 ? 'var(--tangerine)' : 'var(--mint)'} />;
       })}
     </svg>

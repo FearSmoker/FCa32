@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useEffect, useRef } from 'react';
-import { AlertCircle, RotateCcw, X } from 'lucide-react';
+import { AlertCircle, Heart, RotateCcw, X } from 'lucide-react';
 import { AppDialog } from './components/overlays/AppDialog';
 import { AppHeader } from './components/layout/AppHeader';
 import { leagueOpponentEditions, SoloCampaignOptions } from './components/DraftOptions';
@@ -132,9 +132,12 @@ const AppContent: React.FC = () => {
             gap: '0.75rem',
           }}
         >
-          <span>
-            <strong>FCa32</strong> · Football Draft Simulator
-          </span>
+          <div className="footer-brand">
+            <span><strong>FCa32</strong> · Football Draft Simulator</span>
+            {view === 'home' && <button type="button" className="footer-support" disabled>
+              <Heart size={14} aria-hidden="true" /> Support FCa32
+            </button>}
+          </div>
           <nav className="footer-nav" aria-label="Footer">
             <button
               type="button"

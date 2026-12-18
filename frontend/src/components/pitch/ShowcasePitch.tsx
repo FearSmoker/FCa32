@@ -18,8 +18,6 @@ const landscapeAnchors: Partial<Record<FormationId, ReadonlyArray<readonly [numb
 const compactAnchors: typeof landscapeAnchors = {
   '3-5-2': [[12, 50], [29, 24], [27, 50], [29, 76], [56, 14], [46, 34],
     [46, 66], [59, 50], [56, 86], [74, 34], [74, 66]],
-  '3-2-5': [[12, 50], [29, 24], [27, 50], [29, 76], [45, 33], [45, 67],
-    [62, 33], [62, 67], [72, 14], [72, 86], [78, 50]],
 };
 
 const landscapeQuery = '(min-width: 760px)';

@@ -270,6 +270,9 @@ export const DraftArenaView: React.FC = () => {
   const LineupPlayerName = hideOvr ? 'span' : 'button';
   const freeMode = session.mode === 'free';
   const filledCount = session.telemetry.filledCount;
+  const displayTelemetry = filledCount === 0 ? {
+    ...session.telemetry, chemistryScore: 0, chemistryBonus: 0, chemistryBreakdown: undefined,
+  } : session.telemetry;
   const readyToSim = filledCount >= 11;
   const motion = draftMotion?.sessionId === session.sessionId ? draftMotion : undefined;
   const canHostKickoff = !session.friendRoomCode || (room?.roomCode === session.friendRoomCode && room.host);
@@ -648,8 +651,8 @@ export const DraftArenaView: React.FC = () => {
                 Team sheet
               </div>
               <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)' }}>
-                {session.telemetry.chemistryBonus !== 0
-                  ? `${session.telemetry.chemistryBonus > 0 ? '+' : ''}${session.telemetry.chemistryBonus} Chemistry effect`
+                {displayTelemetry.chemistryBonus !== 0
+                  ? `${displayTelemetry.chemistryBonus > 0 ? '+' : ''}${displayTelemetry.chemistryBonus} Chemistry effect`
                   : 'Link teammates for a chemistry bonus'}
               </div>
             </div>
@@ -678,7 +681,7 @@ export const DraftArenaView: React.FC = () => {
               },
               {
                 label: t('draft.chemistry'),
-                val: session.telemetry.chemistryScore,
+                val: displayTelemetry.chemistryScore,
                 color: 'var(--success)',
                 alwaysShow: true,
                 scale: '/100',
@@ -757,7 +760,7 @@ export const DraftArenaView: React.FC = () => {
           </div>
         </aside>
       </div>
-      {chemistryOpen && <ChemistryBreakdownDialog telemetry={session.telemetry} onClose={() => setChemistryOpen(false)} />}
+      {chemistryOpen && <ChemistryBreakdownDialog telemetry={displayTelemetry} onClose={() => setChemistryOpen(false)} />}
     </div>
   );
 };

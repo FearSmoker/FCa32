@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Dices, Network, Play, Shuffle } from 'lucide-react';
+import { Shuffle } from 'lucide-react';
 import { gameApi } from '../api';
 import { COMPETITIONS_META, FORMATIONS } from '../config/brand';
 import { buildShowcaseLineup } from '../config/showcaseLineup';
@@ -8,11 +8,10 @@ import type { ArchiveSquadDetailResponse } from '../types/api';
 import type { ActiveSlotChemistryEdge, CompetitionTab, DraftSlotAssignment, DraftSquad, FormationId } from '../types/game';
 import { ShowcasePitch } from '../components/pitch/ShowcasePitch';
 import { StadiumFloodlights } from '../components/StadiumFloodlights';
+import { RunFlow } from '../components/RunFlow';
 import { CompetitionTickets, FreeModeIcon, RollControl, SquadProgress } from '../components/MatchdayControls';
 const CompetitionTrophy = lazy(() => import('../components/icons/CompetitionTrophy'));
 
-const loopIcons = [Dices, Network, Play];
-const loopSteps = ['01', '02', '03'] as const;
 
 function reelNeighbor<T>(items: readonly T[], index: number, offset: number): T | undefined {
   if (!items.length || (items.length === 1 && index === 0)) return;
@@ -310,14 +309,7 @@ export function HomeView() {
           span="Full club seasons" target={String(domesticLeagueCount)} note="leagues to choose from" onChoose={setCompetitionTab} />}
       </div>
     </section>
-    <section className="matchday-loop" aria-labelledby="loop-heading">
-      <h2 id="loop-heading" className="font-display">How a run works</h2>
-      <ol><li className="run-path" aria-hidden="true"><svg viewBox="0 0 600 74" preserveAspectRatio="none"><path d="M0 38 Q150 -37 300 38 T600 38" /></svg></li>{loopSteps.map((num, index) => {
-        const Icon = loopIcons[index];
-        return <li key={num}><span className="loop-icon"><Icon size={21} aria-hidden="true" /></span>
-          <div><h3 className="font-display">{t(`steps.${num}.title`)}</h3><p>{t(`steps.${num}.desc`)}</p></div></li>;
-      })}</ol>
-    </section>
+    <RunFlow />
     <div className="matchday-today">
       <strong className="tabular-nums" aria-label={bootstrap?.squadsBuiltToday.toLocaleString()}>
         {(String(bootstrap?.squadsBuiltToday ?? '—')).split('').map((digit, i) => <span key={i} aria-hidden="true">{digit}</span>)}
