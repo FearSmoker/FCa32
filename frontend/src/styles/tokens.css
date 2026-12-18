@@ -6,13 +6,13 @@
 
   /* Light/Dark base pairs */
   --bg-canvas-light: #eeeafb;
-  --bg-canvas-dark: #150a2e;
+  --bg-canvas-dark: #0c0d24;
   --bg-surface-light: #fffdff;
-  --bg-surface-dark: #231443;
+  --bg-surface-dark: #191735;
   --bg-subtle-light: #e4daf5;
-  --bg-subtle-dark: #2c1b55;
+  --bg-subtle-dark: #242046;
   --bg-elevated-light: #f5effe;
-  --bg-elevated-dark: #2c1a52;
+  --bg-elevated-dark: #242043;
 
   --ink-primary-light: #1c1145;
   --ink-primary-dark: #f4efff;

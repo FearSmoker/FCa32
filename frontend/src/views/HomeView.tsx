@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Dices, Network, Play, Shuffle } from 'lucide-react';
 import { gameApi } from '../api';
 import { COMPETITIONS_META, FORMATIONS } from '../config/brand';
@@ -6,7 +6,7 @@ import { buildShowcaseLineup } from '../config/showcaseLineup';
 import { useGame } from '../state/GameContext';
 import type { ArchiveSquadDetailResponse } from '../types/api';
 import type { ActiveSlotChemistryEdge, CompetitionTab, DraftSlotAssignment, DraftSquad, FormationId } from '../types/game';
-import { TacticalPitch } from '../components/pitch/TacticalPitch';
+import { ShowcasePitch } from '../components/pitch/ShowcasePitch';
 import { StadiumFloodlights } from '../components/StadiumFloodlights';
 import { CompetitionTickets, FreeModeIcon, RollControl, SquadProgress } from '../components/MatchdayControls';
 const CompetitionTrophy = lazy(() => import('../components/icons/CompetitionTrophy'));
@@ -14,14 +14,15 @@ const CompetitionTrophy = lazy(() => import('../components/icons/CompetitionTrop
 const loopIcons = [Dices, Network, Play];
 const loopSteps = ['01', '02', '03'] as const;
 
-export function HomeView() {
-  const { catalogId, leagueChoice } = useGame();
-  return <HomeShowcase key={`${catalogId}:${leagueChoice.editionYear ?? ''}`} />;
+function reelNeighbor<T>(items: readonly T[], index: number, offset: number): T | undefined {
+  if (!items.length || (items.length === 1 && index === 0)) return;
+  const next = index < 0 ? (offset < 0 ? items.length - 1 : 0) : (index + offset + items.length) % items.length;
+  return items[next];
 }
 
-function HomeShowcase() {
+export function HomeView() {
   const { competition, competitionTab, setCompetitionTab, catalogId, leagueChoice, bootstrap, bootstrapLoading,
-    startNewGame, busyAction, setFriendsLobbyMode, setFreeModeOpen, setInspectedCard, setView, session, t } = useGame();
+    startNewGame, busyAction, setFriendsLobbyMode, setFreeModeOpen, inspectedCard, setInspectedCard, setView, session, t } = useGame();
   const inLeague = competitionTab === 'leagues';
   const daily = inLeague ? undefined : bootstrap?.dailyChallenges[competition];
   const league = inLeague ? bootstrap?.leagues?.find(item => item.id === catalogId) : undefined;
@@ -33,9 +34,21 @@ function HomeShowcase() {
   const [defaultRoster, setDefaultRoster] = useState<ArchiveSquadDetailResponse>();
   const [shape, setShape] = useState<FormationId>();
   const [reelSquads, setReelSquads] = useState<DraftSquad[]>([]);
+  const initialEdition = leagueChoice.editionYear ?? league?.editionYear;
+  const catalogKey = `${catalogId}:${leagueChoice.editionYear ?? ''}`;
+  const [previewCatalog, setPreviewCatalog] = useState(catalogKey);
   const [lookup, setLookup] = useState<{ edition?: number; squad?: DraftSquad } | undefined>(() => domesticLeague
-    ? { edition: leagueChoice.editionYear ?? league?.editionYear } : undefined);
+    ? { edition: initialEdition } : undefined);
   const [notice, setNotice] = useState('');
+  if (previewCatalog !== catalogKey) {
+    setPreviewCatalog(catalogKey);
+    setPreview(undefined);
+    setDefaultRoster(undefined);
+    setShape(undefined);
+    setReelSquads([]);
+    setLookup(domesticLeague ? { edition: initialEdition } : undefined);
+    setNotice('');
+  }
   const start = () => inLeague ? setView('league-setup') : void startNewGame({ competition });
   const showcaseId = showcase?.squadId;
   const dailyPlayed = Boolean(daily && session?.dailyChallengeId === daily.challengeId && session.status === 'completed');
@@ -109,17 +122,26 @@ function HomeShowcase() {
     const positions = FORMATIONS[formation].slots;
     const occupied = slots.filter(slot => slot.card);
     const links: ActiveSlotChemistryEdge[] = [];
+    function link(from: DraftSlotAssignment | undefined, to: DraftSlotAssignment | undefined) {
+      if (!from?.card || !to?.card) return;
+      if (links.some(edge => (edge.fromSlotIndex === from.slotIndex && edge.toSlotIndex === to.slotIndex) ||
+        (edge.fromSlotIndex === to.slotIndex && edge.toSlotIndex === from.slotIndex))) return;
+      links.push({ fromSlotIndex: from.slotIndex, toSlotIndex: to.slotIndex, fromPlayerId: from.card.player_id,
+        toPlayerId: to.card.player_id, sharedMatches: 0, tier: 'edition' });
+    }
     for (const from of occupied) {
       const origin = positions[from.slotIndex];
       const neighbors = occupied.filter(to => to.slotIndex !== from.slotIndex).sort((a, b) => {
         const distance = ({ slotIndex }: DraftSlotAssignment) => Math.hypot(positions[slotIndex].x - origin.x, positions[slotIndex].y - origin.y);
         return distance(a) - distance(b);
       });
-      neighbors.slice(0, 2).forEach(to => {
-        if (links.some(edge => edge.fromSlotIndex === to.slotIndex && edge.toSlotIndex === from.slotIndex)) return;
-        links.push({ fromSlotIndex: from.slotIndex, toSlotIndex: to.slotIndex, fromPlayerId: from.card!.player_id,
-          toPlayerId: to.card!.player_id, sharedMatches: 0, tier: 'edition' });
-      });
+      neighbors.slice(0, 2).forEach(to => link(from, to));
+    }
+    if (formation === '3-2-5') {
+      const pivots = occupied.filter(slot => slot.role === 'DM');
+      const insideForwards = occupied.filter(slot => slot.role === 'CF');
+      // Connect each pivot to its inside forward in the same squad preview.
+      pivots.forEach((pivot, i) => link(pivot, insideForwards[i]));
     }
     return links;
   }, [slots, formation]);
@@ -163,11 +185,10 @@ function HomeShowcase() {
   const squadIndex = nearbySquads.findIndex(squad => squad.squad_id === currentSquadId);
   const competitionIndex = competingPacks.findIndex(([id]) => id === competitionTab);
   function squadStep(offset: number) {
-    const squad = nearbySquads[(squadIndex + offset + nearbySquads.length) % nearbySquads.length];
-    if (squad && squad.squad_id !== currentSquadId) {
-      setNotice('');
-      setLookup({ squad });
-    } else selectPreview(currentYear);
+    const squad = reelNeighbor(nearbySquads, squadIndex, offset);
+    if (!squad) return;
+    setNotice('');
+    setLookup({ squad });
   }
 
   return <div className="home-stack matchday-home">
@@ -185,18 +206,18 @@ function HomeShowcase() {
             <p className="hero-showcase-hint">Tap a sticker to see the player</p></div>
           {!!edges.length && <span className="showcase-legend">Played together</span>}
         </div>
-        {slots.length ? <div className="showcase-field"><StadiumFloodlights /><TacticalPitch competition={competition} formation={formation} slots={slots}
-          activeEdges={edges} compact layout="showcase" pitchLabel={name ?? 'Historical XI'}
-          onSlotClick={(_, card) => { if (card) setInspectedCard(card); }} /></div>
+        {slots.length ? <div className="showcase-field"><StadiumFloodlights /><ShowcasePitch key={currentSquadId} competition={competition} formation={formation} slots={slots}
+          edges={edges} team={name ?? 'Historical XI'} selectedCard={inspectedCard} onPlayerClick={setInspectedCard} /></div>
           : <div className="surface-card hero-showcase-placeholder" role="status">
             {bootstrapLoading ? 'Loading archive showcase…' : 'Showcase unavailable'}
           </div>}
       </div>
       <div className="showcase-console">
         <div className="showcase-reels" data-spinning={Boolean(lookup || busyAction)}>
-          <PreviewReel before={competingPacks[competitionIndex - 1]?.[1]} after={competingPacks[competitionIndex + 1]?.[1]}
+          <PreviewReel label="Competition reel" value={competitionName}
+            before={reelNeighbor(competingPacks, competitionIndex, -1)?.[1]} after={reelNeighbor(competingPacks, competitionIndex, 1)?.[1]}
             onStep={offset => {
-              const next = competingPacks[competitionIndex + offset];
+              const next = reelNeighbor(competingPacks, competitionIndex, offset);
               if (next) setCompetitionTab(next[0]);
             }}>
             <select aria-label="Preview competition" value={competitionTab}
@@ -206,16 +227,18 @@ function HomeShowcase() {
                 <option value={competitionTab}>{competitionName}</option>}
             </select>
           </PreviewReel>
-          <PreviewReel before={nearbySquads[squadIndex - 1]?.team_name ?? 'Previous squad'}
-            after={nearbySquads[squadIndex + 1]?.team_name ?? 'Next squad'} onStep={squadStep} disabled={Boolean(lookup) || !bootstrap}>
+          <PreviewReel label="Squad reel" value={currentSquadId}
+            before={reelNeighbor(nearbySquads, squadIndex, -1)?.team_name}
+            after={reelNeighbor(nearbySquads, squadIndex, 1)?.team_name} onStep={squadStep} disabled={Boolean(lookup) || !bootstrap}>
             <button type="button" disabled={Boolean(lookup) || !bootstrap} aria-label="Change squad" onClick={() => selectPreview()}>
               <Shuffle size={11} aria-hidden="true" />{name ?? 'Any squad'}
             </button>
           </PreviewReel>
-          <PreviewReel before={editionOptions[editionIndex - 1]?.edition}
-            after={editionOptions[editionIndex + 1]?.edition} disabled={Boolean(lookup)}
+          <PreviewReel label="Edition reel" value={edition}
+            before={reelNeighbor(editionOptions, editionIndex, -1)?.edition}
+            after={reelNeighbor(editionOptions, editionIndex, 1)?.edition} disabled={Boolean(lookup)}
             onStep={offset => {
-              const next = editionOptions[editionIndex + offset];
+              const next = reelNeighbor(editionOptions, editionIndex, offset);
               if (next) selectPreview(next.edition_year);
             }}>
             {!editions.length ? <strong>{edition ?? '—'}</strong> :
@@ -225,9 +248,10 @@ function HomeShowcase() {
                 {editionOptions.map(item => <option key={item.edition_year} value={item.edition_year}>{item.edition}</option>)}
               </select>}
           </PreviewReel>
-          <PreviewReel before={formationOptions[formationIndex - 1]} after={formationOptions[formationIndex + 1]}
+          <PreviewReel label="Formation reel" value={formation}
+            before={reelNeighbor(formationOptions, formationIndex, -1)} after={reelNeighbor(formationOptions, formationIndex, 1)}
             disabled={Boolean(lookup)} onStep={offset => {
-              const next = formationOptions[formationIndex + offset];
+              const next = reelNeighbor(formationOptions, formationIndex, offset);
               if (next) setShape(next);
             }}>
             <select aria-label="Preview formation" value={formation} disabled={Boolean(lookup) || !lineups.size}
@@ -302,13 +326,51 @@ function HomeShowcase() {
   </div>;
 }
 
-function PreviewReel({ before, after, children, onStep, disabled }: {
-  before?: string; after?: string; children: React.ReactNode; onStep: (offset: number) => void; disabled?: boolean;
+function PreviewReel({ label, value, before, after, children, onStep, disabled }: {
+  label: string; value?: string; before?: string; after?: string; children: React.ReactNode;
+  onStep: (offset: number) => void; disabled?: boolean;
 }) {
-  return <div className="showcase-reel">
-    {before ? <button type="button" className="reel-step" disabled={disabled} onClick={() => onStep(-1)}>{before}</button> : <span className="reel-step" />}
-    {children}
-    {after ? <button type="button" className="reel-step" disabled={disabled} onClick={() => onStep(1)}>{after}</button> : <span className="reel-step" />}
+  const reel = useRef<HTMLDivElement>(null);
+  const center = useRef<HTMLDivElement>(null);
+  const previousValue = useRef(value);
+  const direction = useRef(1);
+  const lastWheel = useRef(-Infinity);
+
+  useLayoutEffect(() => {
+    if (previousValue.current === value) return;
+    previousValue.current = value;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const animation = center.current?.animate([
+      { transform: `translateY(${direction.current * 60}%)`, opacity: .5 },
+      { transform: 'translateY(0)', opacity: 1 },
+    ], { duration: 180, easing: 'ease-out' });
+    direction.current = 1;
+    return () => animation?.cancel();
+  }, [value]);
+
+  useEffect(() => {
+    const node = reel.current;
+    if (!node || disabled || (!before && !after)) return;
+    function spin(event: WheelEvent) {
+      if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      event.preventDefault();
+      const now = performance.now();
+      const sinceLastEvent = now - lastWheel.current;
+      lastWheel.current = now;
+      if (sinceLastEvent < 150) return;
+      direction.current = Math.sign(event.deltaY);
+      onStep(direction.current);
+    }
+    node.addEventListener('wheel', spin, { passive: false });
+    return () => node.removeEventListener('wheel', spin);
+  }, [after, before, disabled, onStep]);
+
+  return <div className="showcase-reel" role="group" aria-label={label} ref={reel}>
+    {before ? <button type="button" className="reel-step" disabled={disabled}
+      onClick={() => { direction.current = -1; onStep(-1); }}>{before}</button> : <span className="reel-step" />}
+    <div className="reel-window"><div className="reel-current" ref={center}>{children}</div></div>
+    {after ? <button type="button" className="reel-step" disabled={disabled}
+      onClick={() => { direction.current = 1; onStep(1); }}>{after}</button> : <span className="reel-step" />}
   </div>;
 }
 

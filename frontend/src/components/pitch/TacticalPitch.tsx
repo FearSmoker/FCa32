@@ -25,6 +25,7 @@ interface TacticalPitchProps<Card extends PitchCard> {
   animatedSlotIndices?: number[];
   pitchLabel?: string;
   layout?: 'showcase';
+  showcasePositions?: ReadonlyArray<{ x: number; y: number }>;
 }
 
 const surnameParticles = new Set(['di', 'de', 'da', 'do', 'dos', 'das', 'van', 'von', 'del', 'la', 'el', 'mac']);
@@ -54,13 +55,24 @@ export function TacticalPitch<Card extends PitchCard>({
   animatedSlotIndices = [],
   pitchLabel = 'Tactical Formation Pitch',
   layout,
+  showcasePositions,
 }: TacticalPitchProps<Card>) {
   const floodlightId = useId();
   const formConfig = FORMATIONS[formation];
+  const isShowcase = layout === 'showcase';
+  const positions = showcasePositions ?? formConfig.slots;
   const hideRatings = difficulty === 'from_memory';
   const eligibleSet = new Set(eligibleSlotIndices);
   const moveTargets = new Set(moveTargetIndices);
   const SlotMarker = onSlotClick ? 'button' : 'div';
+  const highlighting = isShowcase && selectedSlotIndex !== null;
+  const connected = new Set(highlighting ? [selectedSlotIndex] : []);
+  if (highlighting) {
+    for (const edge of activeEdges) {
+      if (edge.fromSlotIndex === selectedSlotIndex) connected.add(edge.toSlotIndex);
+      if (edge.toSlotIndex === selectedSlotIndex) connected.add(edge.fromSlotIndex);
+    }
+  }
 
   return (
     <div
@@ -70,6 +82,7 @@ export function TacticalPitch<Card extends PitchCard>({
       aria-label={`${pitchLabel} (${formation})`}
     >
       <span className="pitch-front-face" aria-hidden="true" />
+      {isShowcase && <ShowcaseMarkings />}
       {/* The markings and all chemistry tiers share the same playing surface. */}
       <svg
         className="pitch-markings"
@@ -78,6 +91,7 @@ export function TacticalPitch<Card extends PitchCard>({
         aria-hidden="true"
       >
         <g className="pitch-orientation"><g transform="scale(1 .74074074)">
+        <g className="pitch-portrait-markings">
         <defs>
           <radialGradient id={floodlightId} cx="50%" cy="40%" r="70%">
             <stop offset="0%" stopColor="rgba(255,255,255,0.12)" />
@@ -175,29 +189,32 @@ export function TacticalPitch<Card extends PitchCard>({
         <path d="M 282 10 A 8 8 0 0 0 290 18" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.3" />
         <path d="M 10 387 A 8 8 0 0 1 18 395" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.3" />
         <path d="M 282 395 A 8 8 0 0 1 290 387" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.3" />
+        </g>
 
         {/* Chemistry links between drafted players */}
         {activeEdges.map((edge) => {
-          const fromSpec = formConfig.slots[edge.fromSlotIndex];
-          const toSpec = formConfig.slots[edge.toSlotIndex];
+          const fromSpec = positions[edge.fromSlotIndex];
+          const toSpec = positions[edge.toSlotIndex];
           if (!fromSpec || !toSpec) return null;
           const x1 = (fromSpec.x / 100) * 300;
           const y1 = (fromSpec.y / 100) * 405;
           const x2 = (toSpec.x / 100) * 300;
           const y2 = (toSpec.y / 100) * 405;
           const style = CHEMISTRY_LINE_STYLES[edge.tier];
+          const incident = selectedSlotIndex === edge.fromSlotIndex || selectedSlotIndex === edge.toSlotIndex;
           return (
             <line
-              key={`${edge.fromSlotIndex}-${edge.toSlotIndex}`}
+              key={isShowcase ? [edge.fromPlayerId, edge.toPlayerId].sort().join(':') : `${edge.fromSlotIndex}-${edge.toSlotIndex}`}
               data-chemistry-link={edge.tier}
               x1={x1}
               y1={y1}
               x2={x2}
               y2={y2}
-              stroke={layout === 'showcase' ? '#28efb8' : style.color}
+              stroke={isShowcase ? '#62f9c3' : style.color}
               strokeWidth={style.width}
-              strokeOpacity="0.82"
+              strokeOpacity={highlighting ? (incident ? 1 : .22) : .82}
               strokeDasharray={style.dash}
+              strokeLinecap={isShowcase ? 'round' : undefined}
             />
           );
         })}
@@ -208,6 +225,7 @@ export function TacticalPitch<Card extends PitchCard>({
       {formConfig.slots.map((spec) => {
         const assignment = slots.find((s) => s.slotIndex === spec.slotIndex);
         const card = assignment?.card ?? null;
+        const point = positions[spec.slotIndex] ?? spec;
         const isEligible = !card && eligibleSet.has(spec.slotIndex);
         const isMoveTarget = moveTargets.has(spec.slotIndex);
         const isSelected = selectedSlotIndex === spec.slotIndex;
@@ -239,10 +257,11 @@ export function TacticalPitch<Card extends PitchCard>({
 
         return (
           <div
-            key={spec.slotIndex}
+            key={isShowcase ? card?.card_id ?? `slot:${spec.slotIndex}` : spec.slotIndex}
             className="pitch-node-wrapper"
             data-place={isEligible || undefined}
-            style={{ '--slot-x': `${spec.x}%`, '--slot-y': `${spec.y}%`, '--pitch-name-width': `${nameWidth}cqi` } as React.CSSProperties}
+            data-dimmed={highlighting && !connected.has(spec.slotIndex) || undefined}
+            style={{ '--slot-x': `${point.x}%`, '--slot-y': `${point.y}%`, '--pitch-name-width': `${nameWidth}cqi` } as React.CSSProperties}
           >
             <SlotMarker
               type={onSlotClick ? 'button' : undefined}
@@ -306,4 +325,15 @@ export function TacticalPitch<Card extends PitchCard>({
       })}
     </div>
   );
+}
+
+function ShowcaseMarkings() {
+  return <svg className="pitch-markings showcase-landscape-markings" viewBox="0 0 950 408" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="none" stroke="#eee8ff" strokeOpacity=".68" strokeWidth="2.4">
+      <rect x="22" y="16" width="906" height="376" />
+      <path d="M475 16V392 M22 76H176V332H22 M22 142H82V266H22 M176 154A62 62 0 0 1 176 254
+        M928 76H774V332H928 M928 142H868V266H928 M774 154A62 62 0 0 0 774 254" />
+      <circle cx="475" cy="204" r="72" />
+    </g>
+  </svg>;
 }

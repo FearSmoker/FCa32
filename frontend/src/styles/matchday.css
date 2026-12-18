@@ -266,13 +266,14 @@
 .pitch-ovr-tag { font-family: var(--font-sans); font-size: .59rem; border-color: #4020aa; }
 .pitch-board[data-layout=showcase] { max-inline-size: none; min-inline-size: 0; }
 .pitch-board[data-layout=showcase] .pitch-markings { border-radius: inherit; }
-.pitch-board[data-layout=showcase] .pitch-slot-btn { rotate: -3deg; }
-.pitch-board[data-layout=showcase] .pitch-node-wrapper:nth-of-type(2n) .pitch-slot-btn { rotate: 3deg; }
+.showcase-landscape-markings { display: none; }
 @media (width >= 760px) {
-  .pitch-board[data-layout=showcase] { aspect-ratio: 2.65; min-block-size: clamp(22rem, 43vw, 28rem); background: repeating-linear-gradient(90deg,var(--pitch-stripe-a) 0 10%,var(--pitch-stripe-b) 10% 20%); }
+  .pitch-board[data-layout=showcase] { --showcase-stripe-angle: 90deg; aspect-ratio: 950 / 408; }
+  .showcase-landscape-markings { display: block; }
+  .pitch-board[data-layout=showcase] .pitch-portrait-markings { display: none; }
   .pitch-board[data-layout=showcase] .pitch-orientation { transform-origin: 150px 150px; transform: rotate(90deg); }
   .pitch-board[data-layout=showcase] .pitch-node-wrapper { left: calc(100% - var(--slot-y)); top: var(--slot-x); }
-  .pitch-board[data-layout=showcase] .pitch-slot-btn { inline-size: clamp(1.8rem, 3.7cqi, 2.85rem); }
+  .pitch-board[data-layout=showcase] .pitch-slot-btn { inline-size: clamp(1.8rem, 5.7cqi, 3.7rem); }
   .pitch-board[data-layout=showcase] .pitch-name-plate { max-inline-size: 8.5rem; }
   .pitch-board[data-layout=showcase] .pitch-name-plate[data-landscape-label] {
     inset-block-start: 50%; max-inline-size: 11cqi; translate: 0 -50%;
@@ -529,13 +530,20 @@
 /* Matchday reference layouts */
 .app-shell:has(.matchday-home) {
   background:
-    radial-gradient(ellipse 62% 35rem at 20% 6rem, light-dark(#fff8,#382892aa), transparent),
-    radial-gradient(ellipse 50% 32rem at 86% 8rem, light-dark(#e0d5fb88,#34268e90), transparent),
-    radial-gradient(ellipse 68% 30rem at 52% 27rem, light-dark(#ece5ff77,#3a28a252), transparent),
-    linear-gradient(180deg, light-dark(#ece7f8,#191344), light-dark(var(--bg-canvas),#100c30));
+    radial-gradient(ellipse 62% 35rem at 20% 6rem, light-dark(#fff8,#26336a79), transparent),
+    radial-gradient(ellipse 50% 32rem at 86% 8rem, light-dark(#e0d5fb88,#212b5a87), transparent),
+    radial-gradient(ellipse 68% 30rem at 52% 27rem, light-dark(#ece5ff77,#26285b55), transparent),
+    linear-gradient(180deg, light-dark(#ece7f8,#101331), var(--bg-canvas));
 }
-.stadium-floodlights { position: absolute; z-index: 1; pointer-events: none; inset: 0 0 auto;
-  block-size: clamp(8.5rem, 23vw, 18rem); opacity: light-dark(.48,.9); }
+.stadium-floodlights {
+  --floodlight-core: light-dark(#202053,#f9faff);
+  --floodlight-halo: light-dark(#554996,#b8c8ff);
+  --floodlight-beam-top: light-dark(#312b79,#eef3ff);
+  --floodlight-beam-mid: light-dark(#4f50ab,#c2cfff);
+  --floodlight-beam-base: light-dark(#a1b9ff,#9cb0fa);
+  position: absolute; z-index: 1; pointer-events: none; inset: 0 0 auto;
+  block-size: clamp(8.5rem, 23vw, 18rem); opacity: .9;
+}
 .stadium-floodlights svg { inline-size: 100%; block-size: 100%; overflow: visible; }
 @keyframes stadium-breathe { 50% { opacity: .76; } }
 @media (prefers-reduced-motion: no-preference) {
@@ -558,19 +566,25 @@
 .matchday-today strong span { display: grid; place-items: center; inline-size: 1.22rem; block-size: 1.4rem;
   border-radius: .28rem; background: light-dark(var(--night), #3c2578); color: white; font: 800 .83rem var(--font-display); }
 .showcase-field { position: relative; padding-block-start: clamp(1.65rem, 3.1vw, 2.5rem); min-inline-size: 0; }
-.showcase-reels { grid-template-columns: repeat(4,minmax(0,1fr)); align-items: start; }
+.showcase-reels { grid-template-columns: minmax(0,1.5fr) minmax(0,1.25fr) repeat(2,minmax(0,.8fr)); align-items: start; }
 .showcase-reels .showcase-reel { display: grid; gap: 0; min-inline-size: 0; border-radius: .7rem;
   overflow: hidden; background: var(--bg-subtle); text-align: center; }
 .showcase-reel > .reel-step { font-size: .63rem; color: var(--ink-secondary); }
-.showcase-reel > :is(select,button,strong):not(.reel-step) { inline-size: 100%; min-inline-size: 0; min-block-size: 1.65rem; padding: .15rem .25rem;
-  border: 0; border-block: 1px solid var(--ucl-accent); border-radius: 0; color: var(--ink-primary);
-  background: var(--bg-surface); font: 750 clamp(.63rem,1.25vw,.93rem)/1.25 var(--font-display); }
-.showcase-reel > button:not(.reel-step) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.showcase-reel > select { appearance: none; }
-.showcase-reel > button svg { display: inline; vertical-align: middle; margin-inline-end: .25rem; }
+.showcase-reel .reel-window { overflow: clip; border-block: 1px solid var(--ucl-accent); background: var(--bg-surface); }
+.showcase-reel .reel-current > :is(select,button,strong) { inline-size: 100%; min-inline-size: 0; min-block-size: 1.85rem; padding: .15rem .25rem;
+  border: 0; border-radius: 0; color: var(--ink-primary); background: transparent;
+  font: 750 clamp(.63rem,1.25vw,.93rem)/1.25 var(--font-display); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.showcase-reel .reel-current > button { display: block; }
+.showcase-reel .reel-current > select { appearance: none; text-align: center; }
+.showcase-reel .reel-current > :focus-visible { outline-offset: -2px; }
+.showcase-reel .reel-current > button svg { display: inline; vertical-align: middle; margin-inline-end: .25rem; }
+.showcase-roll:not(:disabled, :active) {
+  background: linear-gradient(#ff8333, #f76d20 62%, #ea5e14);
+  box-shadow: inset 0 2px 3px #ffe0c273, 0 .28rem 0 var(--roll-depth), 0 .65rem 1rem #210c4b4d;
+}
 .reel-hint { grid-column: 1/-1; font-size: .72rem; color: var(--ink-secondary); }
 @media (width >= 960px) {
-  .showcase-reels { grid-template-columns: repeat(4,minmax(0,1fr)) minmax(0,1.1fr); align-items: center; }
+  .showcase-reels { grid-template-columns: minmax(0,1.5fr) minmax(0,1.25fr) repeat(2,minmax(0,.8fr)) minmax(0,1.35fr); align-items: center; }
   .reel-hint { grid-column: auto; padding-inline: .42rem; }
 }
 .pitch-slot-btn.is-filled { --sticker-face: linear-gradient(153deg,
@@ -723,15 +737,22 @@
 .matchday-stage .hero-showcase { gap: .55rem; }
 .showcase-reels { padding: .72rem; }
 .showcase-reels .showcase-reel > .reel-step { min-block-size: 1.38rem; }
-.showcase-reel > :is(select,button,strong):not(.reel-step) { min-block-size: 1.85rem; }
 .matchday-home .matchday-actions > button { min-block-size: 4.25rem; }
 .matchday-free svg { stroke-width: 2; }
 .matchday-loop .loop-icon { inline-size: 3rem; }
 .matchday-loop li:not(.run-path) p { max-inline-size: 44ch; }
 .matchday-loop .loop-icon + div { padding-block-start: .2rem; }
 .pitch-board { box-shadow: 0 .68rem 0 light-dark(#3012a8,#4326a2), 0 .9rem 0 light-dark(#291389,#301170), 0 1.3rem 1.6rem #28123e3b; }
-.pitch-board[data-layout=showcase] { --pitch-stripe-a: light-dark(#4626e4,#2d176a); --pitch-stripe-b: light-dark(#5237ef,#352080); }
-.pitch-board[data-layout=showcase] [data-chemistry-link] { filter: drop-shadow(0 0 .16rem #35eeca); }
+.pitch-board[data-layout=showcase] {
+  --pitch-stripe-a: light-dark(#492cd9,#201951);
+  --pitch-stripe-b: light-dark(#5235e4,#292065);
+  --floodlight-reflection: light-dark(#96b7ff52,#aebdff43);
+  background:
+    radial-gradient(ellipse 16% 35% at 29% 14%, var(--floodlight-reflection), transparent),
+    radial-gradient(ellipse 16% 35% at 71% 14%, var(--floodlight-reflection), transparent),
+    repeating-linear-gradient(var(--showcase-stripe-angle, 0deg), var(--pitch-stripe-a) 0 10%, var(--pitch-stripe-b) 10% 20%);
+}
+.pitch-board[data-layout=showcase] [data-chemistry-link] { filter: drop-shadow(0 0 .2rem #40f2b2); }
 .matchday-draft .pitch-slot-btn:not(.is-filled,.is-eligible) { background: transparent; border: 2px dashed #e9dcffbb; }
 .draft-pitch-guidance { margin-block-start: .55rem; }
 .matchday-draft .draft-pitch-guidance:has(.btn) { margin-block-start: .8rem; }
@@ -819,18 +840,28 @@
   z-index: 3;
 }
 .pitch-board[data-layout=showcase] .pitch-slot-btn {
-  box-shadow: 0 .2rem 0 #26164eae, 0 .33rem .32rem #180c4980;
+  box-shadow: 0 .2rem 0 #26164eae, 0 .33rem .32rem #180c4980; border-radius: .6rem;
 }
+.pitch-board[data-layout=showcase] .pitch-slot-btn.is-active-slot { outline-color: var(--mint); }
+.pitch-board[data-layout=showcase] .pitch-node-wrapper[data-dimmed=true] > * { opacity: .55; }
 @media (width >= 760px) {
-  .showcase-field { padding-inline: 6%; }
+  .showcase-field { padding: .75rem 7% 1rem; perspective: clamp(36rem, 82vw, 88rem); perspective-origin: 50% 42%; }
   .matchday-stage .pitch-board[data-layout=showcase] {
-    --showcase-tilt: 35deg;
-    --showcase-rise: 1.65rem;
-    transform: perspective(clamp(42rem, 76vw, 68rem)) rotateX(var(--showcase-tilt));
-    min-block-size: clamp(24rem, 39vw, 30rem);
+    --showcase-tilt: 42deg;
+    --showcase-rise: .375rem;
+    transform: rotateX(var(--showcase-tilt));
     border-radius: .27rem;
     box-shadow: 0 1.25rem 1.5rem #28123e5c;
   }
+  .pitch-board[data-layout=showcase] .pitch-node-wrapper {
+    display: grid;
+    justify-items: center;
+    row-gap: .14rem;
+    transform-origin: 50% 100%;
+    transform: translate3d(-50%, -100%, var(--showcase-rise)) rotateX(calc(-1 * var(--showcase-tilt)));
+  }
+  .pitch-board[data-layout=showcase] .pitch-name-plate:not([data-landscape-label]) { position: static; translate: none; }
+  .pitch-board[data-layout=showcase] .pitch-front-face { block-size: 4%; min-block-size: .82rem; }
 }
 @media (760px <= width < 930px) {
   .showcase-field { padding-inline: 10%; }
@@ -863,15 +894,23 @@
   .stadium-floodlights { max-inline-size: 30rem; margin-inline: auto; }
 }
 
-.showcase-reel .reel-step { display: grid; place-items: center; width: 100%; min-height: 1.45rem;
+.showcase-reel .reel-step { display: block; width: 100%; min-height: 1.45rem;
   padding: .15rem; border: 0; font: 750 .66rem var(--font-sans); color: var(--ink-secondary);
   background: transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .showcase-reel button.reel-step:hover:not(:disabled), .showcase-reel button.reel-step:focus-visible { background: var(--bg-elevated); }
 @keyframes reel-shift { 50% { transform: translateY(-1px); opacity: .72; } }
+@keyframes showcase-die-tumble { 50% { transform: rotate(215deg) scale(1.12); } to { transform: rotate(360deg); } }
+@keyframes showcase-sticker-arrive { from { opacity: 0; transform: translateY(-.3rem); } }
 @media (prefers-reduced-motion: no-preference) {
-  .showcase-reels[data-spinning=true] .showcase-reel > :is(select,button,strong):not(.reel-step) {
-    animation: reel-shift .3s ease-in-out infinite;
-  }
+  .showcase-reels[data-spinning=true] .reel-current > * { animation: reel-shift .3s ease-in-out infinite; }
+  .matchday-home .showcase-roll[aria-busy=true] svg,
+  .app-shell:has(.matchday-home) .dock-roll-slot .roll-control[aria-busy=true] svg { animation: showcase-die-tumble .56s ease-in-out infinite; }
+  .pitch-board[data-layout=showcase] .pitch-slot-btn { animation: showcase-sticker-arrive .24s ease-out; transition: transform .18s ease-out, rotate .24s ease-out, opacity .22s ease; }
+  .pitch-board[data-layout=showcase] .pitch-name-plate { transition: opacity .22s ease; }
+  .pitch-board[data-layout=showcase] [data-chemistry-link] { transition: stroke-opacity .22s ease; }
+}
+@media (hover: hover) {
+  .pitch-board[data-layout=showcase] .pitch-slot-btn:hover { transform: translateY(-.24rem) scale(1.04); }
 }
 
 /* Interactive holo orbit, glare and resting tilt from the championship card. */

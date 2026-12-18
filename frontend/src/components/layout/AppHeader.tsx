@@ -79,7 +79,7 @@ export function AppHeader() {
         </button>)}
       <span className="dock-roll-slot">
         <RollControl onClick={rollFromDock} label={view === 'home' ? 'Roll and play' : view === 'draft' ? 'Go to draft controls' : 'Open Draft Arena'}
-          subtitle={view === 'home' ? 'and play' : 'draft'} disabled={busyAction} />
+          subtitle={view === 'home' ? 'and play' : 'draft'} disabled={busyAction} rolling={view === 'home' && busyAction} />
       </span>
       <div className="rail-utilities">
         <div className="desktop-theme-controls">{themeButtons}</div>
