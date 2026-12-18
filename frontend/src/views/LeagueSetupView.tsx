@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, SlidersHorizontal, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Users } from 'lucide-react';
 import { gameApi } from '../api';
 import { userFacingError } from '../api/userFacingError';
 import { LeaguePicker, resolveLeague } from '../components/LeaguePicker';
+import { FreeModeIcon } from '../components/MatchdayControls';
 import { useGame } from '../state/GameContext';
 import type { DraftSquad } from '../types/game';
 
@@ -82,7 +83,7 @@ export function LeagueSetupView({ onBackToArena }: { onBackToArena?: () => void 
           <Users size={17} aria-hidden="true" /> {t('hero.withFriends')}
         </button>
         <button type="button" className="btn" onClick={() => setFreeModeOpen(true)}>
-          <SlidersHorizontal size={17} aria-hidden="true" /> {t('hero.freeMode')}
+          <FreeModeIcon size={17} /> {t('hero.freeMode')}
         </button>
       </div>}
     </div>

@@ -1,5 +1,6 @@
 import { userFacingError } from '../api/userFacingError';
 import { lazy, memo, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { CircleX, Flag, Goal, Square, Trophy } from 'lucide-react';
 import { gameApi } from '../api';
 import type { MatchEventItem, MatchReplay, SimulationSnapshot } from '../types/game';
@@ -42,47 +43,57 @@ const MatchTimeline = memo(function MatchTimeline({ events, ended, homeCode, awa
     <h3 className="font-display">Timeline</h3>
     {events.length === 0 && <span>{ended ? 'No recorded events' : 'Waiting for the first event'}</span>}
     {[...events].reverse().map(event => (
-      <div key={event.id} className="match-event" data-side={event.side} data-tone={momentTone(event)}>
+      <div key={event.id} className="match-event" data-side={event.side} data-tone={event.type === 'save' ? 'save' : momentTone(event)}>
         <span className="font-display">{event.type === 'shootout' ? 'PEN' : `${event.minute}′`}</span>
         <span className="timeline-event-icon" aria-hidden="true">{event.type === 'yellow_card' ? 'Y' : event.type === 'red_card' ? 'R'
           : event.type === 'save' ? 'S' : event.type === 'foul' ? 'F' : event.type === 'shootout' ? 'P' : 'G'}</span>
-        <span>{eventLabel(event)}{event.playerName ? ` · ${event.playerName}` : ''}
-          {event.assistPlayerName && <small> · Assist {event.assistPlayerName}</small>}</span>
+        <span><strong>{eventLabel(event)}{event.playerName ? `, ${event.playerName}` : ''}</strong>
+          {event.assistPlayerName && <small>Assist {event.assistPlayerName}</small>}</span>
         <small>{event.side === 'home' ? homeCode : awayCode}</small>
       </div>
     ))}
   </div>;
 });
 
-const MatchMomentum = memo(function MatchMomentum({ events, duration, home, away }: {
-  events: MatchEventItem[]; duration: number; home: string; away: string;
+const MatchMomentum = memo(function MatchMomentum({ events, duration, minute, home, away }: {
+  events: MatchEventItem[]; duration: number; minute: number; home: string; away: string;
 }) {
-  const intervals = Array.from({ length: Math.ceil(duration / 3) }, () => 0);
-  for (const item of events) {
-    // Shots saved are credited to the defending side in the replay.
-    if (item.type !== 'save' && item.type !== 'penalty_missed' && !goals.has(item.type)) continue;
-    const side = item.type === 'save' ? item.side === 'away' : item.side === 'home';
-    const index = Math.max(0, Math.min(intervals.length - 1, Math.floor((item.minute - 1) / 3)));
-    intervals[index] += (side ? 1 : -1) * (goals.has(item.type) ? 3 : 2);
-  }
-  const max = Math.max(3, ...intervals.map(Math.abs));
+  const intervals = useMemo(() => {
+    const bars = Array.from({ length: Math.ceil(duration / 1.5) }, () => 0);
+    for (const item of events) {
+      // Saves and fouls are recorded for the defending side. Credit the
+      // opponent for the shot or free kick and spread it across nearby bins.
+      const fromDefender = item.type === 'save' || item.type === 'foul';
+      if (!fromDefender && item.type !== 'penalty_missed' && !goals.has(item.type)) continue;
+      const homeChance = fromDefender ? item.side === 'away' : item.side === 'home';
+      const index = Math.min(bars.length - 1, Math.max(0, Math.ceil(item.minute / 1.5) - 1));
+      const weight = (homeChance ? 1 : -1) * (item.type === 'foul' ? .9 : goals.has(item.type) ? 3 : 2);
+      for (let offset = -2; offset <= 2; offset++) {
+        const bin = index + offset;
+        if (bin >= 0 && bin < bars.length) bars[bin] += weight * (1 - Math.abs(offset) / 3);
+      }
+    }
+    return bars;
+  }, [events, duration]);
+  const elapsed = Math.min(intervals.length, Math.ceil(minute / 1.5));
   return <section className="match-momentum">
     <header><h3 className="font-display">Momentum</h3><small>Up is {home}, down is {away}</small></header>
-    <svg viewBox={`0 0 ${intervals.length * 8} 72`} role="img" aria-label={`Chances by three-minute interval. Up for ${home}, down for ${away}.`}
+    <svg viewBox={`0 0 ${intervals.length * 8} 72`} role="img"
+      aria-label={`Momentum from recorded chances and fouls won. Up for ${home}, down for ${away}.`}
       preserveAspectRatio="none">
-      <path d={`M0 36H${intervals.length * 8}`} stroke="currentColor" opacity=".35" />
-      {intervals.map((value, index) => {
-        const height = Math.abs(value) * 33 / max;
-        return <rect key={index} x={index * 8 + 1} y={value > 0 ? 36 - height : 36} width="5" height={height || 1}
-          rx="1.8" fill={value > 0 ? 'var(--tangerine)' : value < 0 ? 'var(--mint)' : 'currentColor'}
-          opacity={value ? 1 : .26} />;
+      <path d={`M0 36H${elapsed * 8}`} stroke="currentColor" vectorEffect="non-scaling-stroke" opacity=".35" />
+      {intervals.slice(0, elapsed).map((value, index) => {
+        if (Math.abs(value) < .01) return null;
+        const height = 33 * Math.tanh(Math.abs(value) / 3.5);
+        return <rect key={index} x={index * 8 + 1} y={value > 0 ? 36 - height : 36} width="5.5" height={height}
+          rx="1.8" fill={value > 0 ? 'var(--tangerine)' : 'var(--mint)'} />;
       })}
     </svg>
   </section>;
 });
 
 export function MatchClock({ match, liveClock, skipPlayback, initialProgress = 0, playbackMs, finalLabel = 'Full time',
-  onPlaybackEnd, graphicsOpen, setGraphicsOpen, friendlyTactics, hideRatings = false }: {
+  onPlaybackEnd, graphicsOpen, setGraphicsOpen, friendlyTactics, hideRatings = false, viewerTeamId }: {
   match: MatchReplay; liveClock?: LivePlaybackClock | null; skipPlayback?: boolean; initialProgress?: number;
   playbackMs: number; finalLabel?: string;
   onPlaybackEnd?: () => void;
@@ -90,6 +101,7 @@ export function MatchClock({ match, liveClock, skipPlayback, initialProgress = 0
   setGraphicsOpen?: (open: boolean) => void;
   friendlyTactics?: FriendlyPitchTactics;
   hideRatings?: boolean;
+  viewerTeamId?: string;
 }) {
   const start = skipPlayback ? playbackMs : initialProgress * playbackMs;
   // Keep the rendered position independent of speed. Reinterpreting an old
@@ -185,6 +197,8 @@ export function MatchClock({ match, liveClock, skipPlayback, initialProgress = 0
   const detail = event ? event.playerName || (event.side === 'home' ? match.homeTeamName : match.awayTeamName)
     : match.penalties ? 'On penalties' : match.aggregate?.leg === 2 ? 'On aggregate' : '';
   const scoreChanged = !!event && goals.has(event.type);
+  const homeIsViewer = Boolean(viewerTeamId && match.homeId === viewerTeamId);
+  const awayIsViewer = Boolean(viewerTeamId && match.awayId === viewerTeamId);
   const currentCount = (side: 'home' | 'away', type: string) =>
     feed.filter(item => item.side === side && item.type === type).length;
   const eventStats = [
@@ -240,13 +254,18 @@ export function MatchClock({ match, liveClock, skipPlayback, initialProgress = 0
       </div>}
     </div>}
     <div className="matchday-broadcast">
-    <div id={pitchId} className="matchday-visual" hidden={!graphicsOpen}>
-      {graphicsOpen && <Suspense fallback={<p role="status">Loading the graphical pitch…</p>}>
-        <GraphicalMatch match={match} clips={clips} feed={feed} clock={getPitchClock} eventLabel={eventLabel} friendlyTactics={friendlyTactics} />
-      </Suspense>}
-    </div>
+      <div className="matchday-field-panels" hidden={!graphicsOpen}>
+        <div id={pitchId} className="matchday-visual">
+          {graphicsOpen && <Suspense fallback={<p role="status">Loading the graphical pitch…</p>}>
+            <GraphicalMatch match={match} clips={clips} feed={feed} clock={getPitchClock} eventLabel={eventLabel} friendlyTactics={friendlyTactics} />
+          </Suspense>}
+        </div>
+        {graphicsOpen && <MatchMomentum events={feed} duration={match.duration} minute={ended ? match.duration : minute}
+          home={homeIsViewer ? 'you' : match.homeTeamName} away={awayIsViewer ? 'you' : match.awayTeamName} />}
+      </div>
       <div className="matchday-event-panels">
-    <MatchTimeline events={feed} ended={ended} homeCode={match.homeTeamCode} awayCode={match.awayTeamCode} />
+    <MatchTimeline events={feed} ended={ended} homeCode={homeIsViewer ? 'You' : match.homeTeamCode}
+      awayCode={awayIsViewer ? 'You' : match.awayTeamCode} />
     {(ended || graphicsOpen) && <details className="match-metrics" open><summary>Match stats</summary>
       {ended && <div className="match-comparison match-tactics">
         <span>{[match.homeTactics?.formation, playstyleLabels.get(match.metrics.home.playstyle)].filter(Boolean).join(' · ')}</span>
@@ -262,14 +281,14 @@ export function MatchClock({ match, liveClock, skipPlayback, initialProgress = 0
       })}
     </details>}
       </div>
-      {graphicsOpen && <MatchMomentum events={feed} duration={match.duration} home={match.homeTeamName} away={match.awayTeamName} />}
     </div>
   </div>;
 }
 
-export function MatchPlayback({ snapshot, onSkipMatch, playbackFinished, speed, clock, graphicsOpen, setGraphicsOpen }: {
+export function MatchPlayback({ snapshot, onSkipMatch, skipControlSlot, playbackFinished, speed, clock, graphicsOpen, setGraphicsOpen }: {
   snapshot: SimulationSnapshot;
   onSkipMatch?: (matchId: string) => void;
+  skipControlSlot?: HTMLElement | null;
   playbackFinished: boolean;
   speed: PlaybackSpeed;
   clock: LivePlaybackClock | null;
@@ -290,6 +309,8 @@ export function MatchPlayback({ snapshot, onSkipMatch, playbackFinished, speed, 
   const showing = replay?.match ?? active;
   const finished = active && (snapshot.skippedMatchIds?.includes(active.matchId) ||
     snapshot.finishedPlaybackMatchIds?.includes(active.matchId));
+  const skipControl = active && !replay && !finished && !playbackFinished && onSkipMatch &&
+    <button type="button" className="btn btn-sm" onClick={() => onSkipMatch(active.matchId)}>Skip match</button>;
 
   function startReplay(match: MatchReplay) {
     setReplaySpeed(previous => previous ?? speed);
@@ -325,8 +346,10 @@ export function MatchPlayback({ snapshot, onSkipMatch, playbackFinished, speed, 
     {replay && <div className="section-kicker replay-round">{roundLabel(replay.match.stageId, replay.match.roundLabel)}</div>}
     {showing && <MatchClock key={replay ? `${showing.matchId}-replay-${replay.turn}` : showing.matchId}
       match={showing} liveClock={replay ? undefined : clock} skipPlayback={!replay && Boolean(finished)}
+      viewerTeamId={snapshot.sessionId}
       graphicsOpen={graphicsOpen} setGraphicsOpen={setGraphicsOpen}
       playbackMs={replay ? PLAYBACK_SPEEDS[localSpeed].durationMs : playbackMs} />}
+    {skipControlSlot && skipControl && createPortal(skipControl, skipControlSlot)}
     <div className="room-input-row match-playback-controls">
       {matches.length > 1 && <label><span className="visually-hidden">Match</span><select aria-label="Match" value={active?.matchId ?? ''} onChange={e => {
         setReplay(null);
@@ -334,8 +357,7 @@ export function MatchPlayback({ snapshot, onSkipMatch, playbackFinished, speed, 
       }}>
         {matches.map(match => <option key={match.matchId} value={match.matchId}>{match.homeTeamName} vs {match.awayTeamName}</option>)}
       </select></label>}
-      {active && !replay && !finished && !playbackFinished && onSkipMatch &&
-        <button type="button" className="btn btn-sm" onClick={() => onSkipMatch(active.matchId)}>Skip match</button>}
+      {!skipControlSlot && skipControl}
       <button className="btn btn-sm" disabled={loadingReplays} onClick={() => void loadReplays()}>
         {loadingReplays ? 'Loading replays…' : 'Browse replays'}
       </button>

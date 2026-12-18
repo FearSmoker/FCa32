@@ -5,19 +5,19 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Light/Dark base pairs */
-  --bg-canvas-light: #eee7fa;
-  --bg-canvas-dark: #160b2c;
+  --bg-canvas-light: #eeeafb;
+  --bg-canvas-dark: #150a2e;
   --bg-surface-light: #fffdff;
   --bg-surface-dark: #231443;
   --bg-subtle-light: #e4daf5;
-  --bg-subtle-dark: #32205b;
+  --bg-subtle-dark: #2c1b55;
   --bg-elevated-light: #f5effe;
   --bg-elevated-dark: #2c1a52;
 
-  --ink-primary-light: #1c1141;
-  --ink-primary-dark: #faf4ff;
+  --ink-primary-light: #1c1145;
+  --ink-primary-dark: #f4efff;
   --ink-secondary-light: #4d3c65;
-  --ink-secondary-dark: #d6c7ed;
+  --ink-secondary-dark: #b9a9df;
   --ink-muted-light: #64537d;
   --ink-muted-dark: #beb0dc;
 
@@ -27,15 +27,15 @@
   --border-strong-dark: rgba(255, 255, 255, 0.24);
 
   /* Brand & Competition tokens */
-  --cta-primary-light: #ff7126;
-  --cta-primary-dark: #ff8539;
+  --cta-primary-light: #ff6a1a;
+  --cta-primary-dark: #ff7d33;
   --cta-primary-hover-light: #ff8d49;
   --cta-primary-hover-dark: #ffa05f;
   --cta-primary-edge-light: #a33a07;
   --cta-primary-edge-dark: #ab491b;
 
-  --ucl-accent-light: #4b2bdb;
-  --ucl-accent-dark: #a686fc;
+  --ucl-accent-light: #4b2fe3;
+  --ucl-accent-dark: #9577ff;
   --wc-accent-light: #7a5702;
   --wc-accent-dark: #ffdc54;
 
@@ -88,15 +88,15 @@
   --radius-lg: 20px;
   --radius-xl: 26px;
 
-  --tangerine: #ff782c;
-  --mint: #21d7a2;
-  --lemon: #ffda50;
-  --pink: #ff629e;
-  --ultraviolet: #5030e7;
+  --tangerine: light-dark(#ff6a1a, #ff7d33);
+  --mint: light-dark(#13d6a0, #3df2bf);
+  --lemon: light-dark(#ffd84a, #ffe066);
+  --pink: light-dark(#ff4f93, #ff6ba8);
+  --ultraviolet: #4b2fe3;
   --sky: #7dc8ea;
   --night: #130a29;
-  --night-ink: #fbf5ff;
-  --button-ink: #211137;
+  --night-ink: #f4efff;
+  --button-ink: #1c1145;
   --rail-offset: 6rem;
   color-scheme: light dark;
   accent-color: var(--cta-primary);

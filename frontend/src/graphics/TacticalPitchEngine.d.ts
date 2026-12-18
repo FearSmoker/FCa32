@@ -8,7 +8,10 @@ export interface PitchEvent {
   type: PitchEventType;
   team: 'home' | 'away';
   actorId?: string;
+  actorName?: string;
+  keeperId?: string;
   assistId?: string;
+  assistName?: string;
   secondYellow?: boolean;
   seed: number;
 }

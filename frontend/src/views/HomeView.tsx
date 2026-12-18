@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, AlignLeft, ChevronsUp, Dices, Globe, Link2, Network, Play, Shuffle, SlidersHorizontal, Sun } from 'lucide-react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { Dices, Network, Play, Shuffle } from 'lucide-react';
 import { gameApi } from '../api';
 import { COMPETITIONS_META, FORMATIONS } from '../config/brand';
 import { buildShowcaseLineup } from '../config/showcaseLineup';
@@ -7,9 +7,9 @@ import { useGame } from '../state/GameContext';
 import type { ArchiveSquadDetailResponse } from '../types/api';
 import type { ActiveSlotChemistryEdge, CompetitionTab, DraftSlotAssignment, FormationId } from '../types/game';
 import { TacticalPitch } from '../components/pitch/TacticalPitch';
-import { CompetitionTickets, RollControl, SquadProgress } from '../components/MatchdayControls';
+import { CompetitionTickets, FreeModeIcon, RollControl, SquadProgress } from '../components/MatchdayControls';
+const CompetitionTrophy = lazy(() => import('../components/icons/CompetitionTrophy'));
 
-const packIcons = { worldcup: Globe, ucl: ChevronsUp, euro: Link2, copa: Sun, leagues: AlignLeft };
 const loopIcons = [Dices, Network, Play];
 const loopSteps = ['01', '02', '03'] as const;
 
@@ -133,6 +133,7 @@ function HomeShowcase() {
   };
   const resumeLabel = currentSession?.status === 'completed' ? 'View results' : currentSession?.status === 'simulating' ? 'Resume campaign'
     : filled === 11 ? 'XI complete' : currentSession ? 'Resume your XI' : 'Start your XI';
+  const readyForKickoff = currentSession?.status === 'ready_to_simulate' && !currentSession.friendRoomCode;
   const selectPreview = (edition?: number) => { setNotice(''); setLookup({ edition }); };
   const formationOptions = lineups.size ? [...lineups.keys()] : [formation];
   const editionOptions = [...editions].reverse();
@@ -201,7 +202,7 @@ function HomeShowcase() {
         <RollControl className="showcase-roll" onClick={start} disabled={busyAction} rolling={busyAction} />
       </div>
       {daily && <section className="matchday-ticket" aria-label="Daily challenge" data-played={dailyPlayed}>
-        <div><h2 className="font-display">{daily.title}</h2>
+        <div className="matchday-ticket-copy"><h2 className="font-display">{daily.title}</h2>
           <p>{dailyPlayed ? 'Come back tomorrow for a new draw.' :
             `Today’s challenge: ${daily.bonusMission.charAt(0).toLowerCase() + daily.bonusMission.slice(1)}. ${daily.formation}, closes at ${daily.closesAtUtc.match(/T(\d{2}:\d{2})/)?.[1] ?? '23:59'} UTC.`}</p>
           {daily.playedCount > 0 && <small>{daily.playedCount.toLocaleString()} played</small>}
@@ -222,11 +223,13 @@ function HomeShowcase() {
           <span><strong>{t('hero.withFriends')}</strong><small>Make a room and draft with friends</small></span>
         </button>
         <button type="button" className="matchday-free" onClick={() => setFreeModeOpen(true)}>
-          <SlidersHorizontal size={21} aria-hidden="true" />
+          <FreeModeIcon />
           <span><strong>{t('hero.freeMode')}</strong><small>Pick your squads from the archive</small></span>
         </button>
-        <button type="button" className="squad-progress" disabled={busyAction} onClick={resume}>
-          <SquadProgress filled={filled} label={resumeLabel} /><ArrowRight size={16} aria-hidden="true" />
+        <button type="button" className="squad-progress" disabled={busyAction} onClick={resume}
+          aria-label={readyForKickoff ? 'XI complete. Continue to kickoff' : undefined}>
+          <SquadProgress filled={filled} label={resumeLabel} />
+          {readyForKickoff && <span className="squad-progress-kickoff" aria-hidden="true">Kick off</span>}
         </button>
       </div>
     </section>
@@ -269,12 +272,13 @@ function PreviewReel({ before, after, children }: { before: string; after?: stri
 function CompetitionPack({ id, name, span, target, note, selected, onChoose }: {
   id: CompetitionTab; name: string; span: string; target: string; note: string; selected: boolean; onChoose: (id: CompetitionTab) => void;
 }) {
-  const Icon = packIcons[id];
   return <button type="button" className="matchday-pack" data-comp={id} aria-pressed={selected}
     onClick={() => { onChoose(id); document.getElementById('hero-heading')?.scrollIntoView({ block: 'start' }); }}>
-    <span className="pack-status">{selected ? 'On the pitch' : '\u00a0'}</span>
+    {selected && <span className="pack-status" aria-hidden="true">On the pitch</span>}
     <strong className="font-display">{name}</strong><span>{span}</span>
-    <Icon size={40} strokeWidth={1.7} aria-hidden="true" />
-    <span className="pack-target"><b>{target}</b>{note}</span>
+    <span className="pack-trophy" aria-hidden="true">
+      <Suspense fallback={null}><CompetitionTrophy competition={id} strokeWidth={3.2} focusable="false" /></Suspense>
+    </span>
+    <span className="pack-target"><b>{target}</b><span>{note}</span></span>
   </button>;
 }

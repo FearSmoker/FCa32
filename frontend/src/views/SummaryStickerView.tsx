@@ -3,7 +3,6 @@ import { Calendar, Check, Share2 } from 'lucide-react';
 import { COMPETITIONS_META, getCupChallenge } from '../config/brand';
 import { formatMatchRecord } from '../config/matchResult';
 import { useGame } from '../state/GameContext';
-import { TeamBadge } from '../components/icons/TeamBadge';
 import { downloadSticker, ShareStickerModal } from '../components/overlays/ShareStickerModal';
 import { AppDialog } from '../components/overlays/AppDialog';
 import { StickerCampaignPanels } from '../components/CampaignSheet';
@@ -98,9 +97,9 @@ export const SummaryStickerView: React.FC = () => {
 
         <div className="sticker-stats">
           {[
-            { label: 'Goals For', value: sticker.goalsFor },
+            { label: 'Goals for', value: sticker.goalsFor },
             { label: 'Against', value: sticker.goalsAgainst },
-            { label: 'OVR', value: sticker.overallRating ?? '—' },
+            { label: 'Overall', value: sticker.overallRating ?? '—' },
             { label: 'Points', value: sticker.points },
           ].map(({label, value}) => <div key={label}>
             <strong className="font-display tabular-nums">{value}</strong>
@@ -108,7 +107,7 @@ export const SummaryStickerView: React.FC = () => {
           </div>)}
         </div>
 
-        <p className="sticker-golden-boot">Golden Boot{' '}
+        <p className="sticker-golden-boot">Golden Boot: {' '}
           <strong>{sticker.goldenBootLeader.playerName}, {sticker.goldenBootLeader.goals} goals.</strong>
           {sticker.goldenBootRunnersUp.length > 0 && <> Then {sticker.goldenBootRunnersUp.map(r => `${r.playerName} ${r.goals}`).join(', ')}.</>}
         </p>
@@ -123,26 +122,16 @@ export const SummaryStickerView: React.FC = () => {
                 type="button"
                 className={`sticker-lineup-item ${item.isGoldenHighlight ? 'is-gold' : ''}`}
                 data-team={item.card.team_code}
+                data-role={item.role}
                 onClick={() => setInspectedCard(item.card)}
               >
                 <span className="sticker-shirt-number font-display tabular-nums">
                   {shirt ?? item.role}
                 </span>
                 <span className="sticker-player-name">{item.card.player_name}</span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                  <TeamBadge
-                    teamCode={item.card.team_code}
-                    countryCode={item.card.nationality_code}
-                    competition={sticker.competition}
-                    size={18}
-                  />
-                  <div className="sticker-lineup-team">
-                    <div style={{ fontWeight: 800, fontSize: '0.75rem' }}>{isLeague ? item.card.team_name : item.card.team_code}</div>
-                    <div className="font-mono" style={{ fontSize: '0.68rem', color: 'var(--ink-muted)' }}>
-                      {item.card.edition}
-                    </div>
-                  </div>
-                </div>
+                <span className="sticker-lineup-team" title={`${item.card.team_name} ${item.card.edition}`}>
+                  {item.card.team_name} {item.card.edition}
+                </span>
               </button>
             );
           })}

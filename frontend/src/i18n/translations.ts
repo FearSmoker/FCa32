@@ -14,8 +14,8 @@ const EN = {
   'hero.subtitle':
     'Roll historical Champions League & World Cup squads, uncover verified pitch chemistry between teammates, and simulate your XI through knockout history.',
   'hero.playNow': 'Play Now',
-  'hero.withFriends': 'With Friends',
-  'hero.freeMode': 'Free Mode',
+  'hero.withFriends': 'Play with friends',
+  'hero.freeMode': 'Free mode',
   'hero.squadsToday': 'squads built today',
   'steps.01.title': 'Roll',
   'steps.01.desc': 'Draws a club or national team & tournament edition from the archive',

@@ -214,7 +214,8 @@ export function GraphicalMatch({ match, clips, feed, clock, eventLabel, friendly
       </div>}
     </div>
     <div className="graphical-event" data-active={Boolean(caption)} aria-live="off">
-      {caption ? <><strong>{eventLabel(caption)}</strong> <span>{caption.playerName || match[caption.side === 'home' ? 'homeTeamName' : 'awayTeamName']}{caption.type !== 'shootout' && ` · ${caption.minute}′`}</span></>
+      {caption ? <><strong>{caption.type === 'goal' ? 'Goal!' : eventLabel(caption)}</strong>
+        <span>{caption.playerName || match[caption.side === 'home' ? 'homeTeamName' : 'awayTeamName']}{caption.type !== 'shootout' && ` · ${caption.minute}′`}</span></>
         : <span>Tactical animation · Recorded match events appear as they happen</span>}
     </div>
   </figure>;

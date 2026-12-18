@@ -768,21 +768,58 @@ export class TacticalPitchEngine {
       ctx.fillRect(0, 0, this.W, this.H);
     }
     if (horizontal) ctx.restore();
+    if (horizontal && !shootout) this._drawMatchLabels(ctx);
+  }
+
+  _drawMatchLabels(ctx) {
+    const scene = this.activeEvent?.data;
+    if (!scene) return;
+    const { event, attacker, assister, fouler, oppGK } = scene;
+    const actor = fouler ?? (event.type === "save" ? oppGK : attacker);
+    const tags = [
+      [actor, event.actorName, event.type === "save" ? event.keeperId : event.actorId],
+      [assister, event.assistName, event.assistId],
+    ];
+    const radius = this.playerRadius;
+    const placed = [];
+    const height = Math.max(11, radius * 1.25);
+    const screenX = player => this.H - this.ny(player.y);
+    const screenY = player => this.nx(player.x);
+    ctx.save();
+    ctx.font = `800 ${height * .77}px Figtree, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const [player, name, id] of tags) {
+      if (!player || !name || !id || player.cardId !== id || player.walkOffAlpha < .6) continue;
+      const width = Math.min(ctx.measureText(name).width + 10, this.H * .26);
+      const x = clamp(screenX(player) - width / 2, 2, this.H - width - 2);
+      const y = [screenY(player) + radius + 3, screenY(player) - radius - height - 3].find(top =>
+        top >= 2 && top + height < this.W - 2 &&
+        !this.allPlayers.some(other => other !== player && other.walkOffAlpha > .1 &&
+          screenX(other) > x - radius && screenX(other) < x + width + radius &&
+          screenY(other) > top - radius && screenY(other) < top + height + radius) &&
+        !placed.some(tag => x < tag.x + tag.width && x + width > tag.x && top < tag.y + height && top + height > tag.y));
+      if (y === undefined) continue;
+      placed.push({ x, y, width });
+      ctx.beginPath();
+      ctx.roundRect(x, y, width, height, height / 2);
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+      ctx.fillStyle = "#1c1145";
+      ctx.fillText(name, x + width / 2, y + height * .53, width - 6);
+    }
+    ctx.restore();
   }
 
   _drawPitch(ctx) {
-    const grass = ctx.createRadialGradient(this.W / 2, this.H * .44, 0, this.W / 2, this.H / 2, Math.hypot(this.W, this.H) * .53);
-    grass.addColorStop(0, this.lightPitch ? "#6042ef" : "#35217f");
-    grass.addColorStop(.72, this.lightPitch ? "#4a2ddd" : "#2b176d");
-    grass.addColorStop(1, this.lightPitch ? "#3e20c1" : "#23125b");
-    ctx.fillStyle = grass;
+    ctx.fillStyle = this.lightPitch ? "#4b2fe3" : "#291669";
     ctx.fillRect(0, 0, this.W, this.H);
     const stripe = this.fieldH / 12;
-    ctx.fillStyle = "rgba(210,184,255,.09)";
+    ctx.fillStyle = this.lightPitch ? "#583ced" : "#2e1974";
     for (let i = 0; i < 12; i += 2) ctx.fillRect(this.padX, this.padY + i * stripe, this.fieldW, stripe);
 
-    ctx.strokeStyle = "rgba(226, 209, 255, 0.64)";
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = this.lightPitch ? "#cbbaff" : "#9179d9";
+    ctx.lineWidth = 1.4;
     const circle = Math.min(this.fieldW * .135, this.fieldH * .11);
     // Outer boundary
     ctx.strokeRect(this.nx(0), this.ny(0), this.fieldW, this.fieldH);
@@ -939,24 +976,26 @@ export class TacticalPitchEngine {
       if (p.walkOffAlpha <= .02) continue;
       if (scene?.shootout && p !== scene.attacker && p !== scene.oppGK) continue;
       const x = this.nx(p.x), y = this.ny(p.y);
-      const kit = p.team === "home" ? "#ff8539" : "#3de8b5";
+      const kit = p.team === "home"
+        ? this.lightPitch ? "#ff6a1a" : "#ff7d33"
+        : this.lightPitch ? "#13d6a0" : "#3df2bf";
       const focus = p === this.ball.carrier || (scene?.penalty && scene.attacker === p);
       const dive = p.diveTimer > 0 ? Math.sin(Math.PI * p.diveTimer / .95) : 0;
       ctx.globalAlpha = p.walkOffAlpha;
       if (focus || dive) {
-        ctx.strokeStyle = dive ? "#77edbe" : kit;
+        ctx.strokeStyle = dive ? "#3df2bf" : "#ffd84a";
         ctx.lineWidth = 1.55;
         ctx.beginPath();
         ctx.arc(x, y, r + 3.4 + dive * 2.4, 0, Math.PI * 2);
         ctx.stroke();
       }
-      ctx.fillStyle = "rgba(3,14,18,.34)";
+      ctx.fillStyle = "rgba(18,10,45,.6)";
       ctx.beginPath();
       ctx.arc(x, y + 2, r + .4, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = kit;
-      ctx.strokeStyle = "#f8efff";
-      ctx.lineWidth = 1.75;
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 2;
       ctx.beginPath();
       if (dive) ctx.ellipse(x, y, r * (1 + dive * .5), r * (1 - dive * .29), -.32 * p.diveDir * dive, 0, Math.PI * 2);
       else ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -964,7 +1003,7 @@ export class TacticalPitchEngine {
       ctx.stroke();
       // The maximum width matters for LWB/RWB on small screens and when
       // the system font differs from the one used in the rest of the UI.
-      ctx.fillStyle = "#0b1720";
+      ctx.fillStyle = p.team === "home" ? "#1c1145" : "#063b2d";
       ctx.save();
       ctx.translate(x, y);
       if (flip) ctx.scale(1, -1);
@@ -990,7 +1029,7 @@ export class TacticalPitchEngine {
     for (let i = 1; i < this.ballTrail.length; i++) {
       const a = this.ballTrail[i - 1], b = this.ballTrail[i];
       const opacity = 1 - b.age / .14;
-      ctx.strokeStyle = b.isShot ? "#9feaff" : "#ffffff";
+      ctx.strokeStyle = "#fff";
       ctx.globalAlpha = opacity * (b.isShot ? .78 : .51);
       ctx.lineWidth = this.ballRadius * opacity * 1.2;
       ctx.beginPath();

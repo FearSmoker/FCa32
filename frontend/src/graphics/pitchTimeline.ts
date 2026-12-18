@@ -28,7 +28,9 @@ export function pitchTimeline(events: MatchEventItem[], lastMinute: number) {
       // A save is credited to the keeper. The animation starts on the shooting side.
       team: item.type === 'save' ? (item.side === 'home' ? 'away' : 'home') : item.side,
       actorId: item.type === 'save' ? undefined : item.cardId,
-      assistId: item.assistCardId, secondYellow: item.secondYellow,
+      actorName: item.playerName,
+      keeperId: item.type === 'save' ? item.cardId : undefined,
+      assistId: item.assistCardId, assistName: item.assistPlayerName, secondYellow: item.secondYellow,
       seed: visualSeed(item.cardId ?? item.id),
     } satisfies PitchEvent };
   });

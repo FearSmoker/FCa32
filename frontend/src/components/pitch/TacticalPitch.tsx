@@ -217,6 +217,20 @@ export function TacticalPitch<Card extends PitchCard>({
           if (neighbor === spec || Math.abs(neighbor.y - spec.y) > 5) return width;
           return Math.min(width, Math.abs(neighbor.x - spec.x) - 1.5);
         }, Math.min(27, spec.x * 2 - 4, (100 - spec.x) * 2 - 4));
+        // A portrait pitch leaves less room under a player in stacked lines.
+        // Give the name the clear side of its card in those formations.
+        let portraitLabel: 'above' | 'left' | 'right' | undefined;
+        let landscapeLabel: 'left' | 'right' | undefined;
+        if (layout === 'showcase') {
+          const close = formConfig.slots.filter(neighbor =>
+            Math.abs(neighbor.x - spec.x) < nameWidth / 2 + 5 && Math.abs(neighbor.y - spec.y) < 16);
+          if (close.some(neighbor => neighbor.y > spec.y)) {
+            portraitLabel = close.some(neighbor => neighbor.y < spec.y) ? (spec.x < 50 ? 'right' : 'left') : 'above';
+          }
+          if (formConfig.slots.filter(neighbor => Math.abs(neighbor.y - spec.y) < 2).length >= 5) {
+            landscapeLabel = spec.y >= 50 ? 'left' : 'right';
+          }
+        }
 
         const buttonLabel = card
           ? `${spec.role}: ${card.player_name} (${card.team_code} ${card.edition})${rating === undefined ? '' : `, OVR ${rating}`}`
@@ -252,7 +266,11 @@ export function TacticalPitch<Card extends PitchCard>({
                 <>
                   {arriving && <span key={`arrival:${card.card_id}`} className="pitch-pick-ring" aria-hidden="true" />}
                   <span key={card.card_id} className={`shirt-token tabular-nums${arriving ? ' pitch-pick-mark' : ''}`}>
-                    {shirt ?? spec.role}
+                    <svg viewBox="0 0 48 48" aria-hidden="true">
+                      <path className="shirt-body" d="M15 6l5-2c1 5 7 5 8 0l5 2 14 8-5 12-7-3v23H13V23l-7 3-5-12z" />
+                      <path className="shirt-trim" d="M20 4c1 5 7 5 8 0l3 1c-2 8-12 8-14 0zM5 23l8-3v3l-7 3zm38 0-8-3v3l7 3z" />
+                    </svg>
+                    <span>{shirt ?? spec.role}</span>
                   </span>
                   {showRatingBadge && rating !== undefined && (
                     <span className="pitch-ovr-tag" aria-hidden="true">
@@ -269,6 +287,8 @@ export function TacticalPitch<Card extends PitchCard>({
               <div
                 key={card.card_id}
                 className={arriving ? 'pitch-name-plate pitch-pick-name' : 'pitch-name-plate'}
+                data-portrait-label={portraitLabel}
+                data-landscape-label={landscapeLabel}
                 style={{
                   borderColor:
                     isNationalCup(competition)

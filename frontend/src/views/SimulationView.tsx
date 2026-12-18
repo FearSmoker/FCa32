@@ -35,6 +35,7 @@ export const SimulationView: React.FC = () => {
 
   const [fullTableOpen, setFullTableOpen] = useState(false);
   const [graphicsOpen, setGraphicsOpen] = useState(false);
+  const [skipControlSlot, setSkipControlSlot] = useState<HTMLSpanElement | null>(null);
   const moreFixtures = (simulation?.playbackIndex ?? 0) + 1 < (simulation?.playbackCount ?? 0);
   const entireRoundSkipped = simulation?.roundMatches?.length &&
     simulation.roundMatches.every(match => simulation.skippedMatchIds?.includes(match.matchId));
@@ -111,6 +112,7 @@ export const SimulationView: React.FC = () => {
           </div>}
           {simulation.phase !== 'completed' && <PlaybackSpeedSelect speed={playbackSpeed} label="Speed"
             onChange={setPlaybackSpeed} />}
+          {authoritative && <span className="skip-control-slot" ref={setSkipControlSlot} />}
           {canSkipStage && !skippingRoomPlayback &&
           <button type="button" className="btn btn-sm" disabled={busyAction}
             onClick={() => void advanceSimulation('skip_round')}>
@@ -137,6 +139,7 @@ export const SimulationView: React.FC = () => {
 
       {authoritative && <MatchPlayback key={playbackKey} snapshot={simulation} playbackFinished={playbackFinished}
         speed={playbackSpeed} clock={livePlaybackClock} graphicsOpen={graphicsOpen} setGraphicsOpen={setGraphicsOpen}
+        skipControlSlot={skipControlSlot}
         onSkipMatch={!busyAction ? matchId => void advanceSimulation('skip_match', matchId) : undefined} />}
       <p className="simulation-context">
         {session.formation} · {styleLabel} · {simulation.simulationPreset
