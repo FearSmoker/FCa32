@@ -57,6 +57,12 @@
 .btn-primary { color: var(--button-ink); font: 850 .9rem/1.25 var(--font-sans);
   text-transform: none; border: 1px solid var(--cta-primary-edge); box-shadow: 0 2px 0 var(--cta-primary-edge); }
 .btn-primary:disabled { opacity: .54; }
+.archive-squad-action {
+  --cta-primary: var(--pack-color);
+  --cta-primary-hover: color-mix(in srgb, var(--pack-color), black 10%);
+  --cta-primary-edge: color-mix(in srgb, var(--pack-color), black 30%);
+  color: var(--pack-ink);
+}
 .btn-secondary { border-color: var(--border-strong); box-shadow: 0 2px 0 var(--border-subtle); }
 .icon-pill-btn { border-color: var(--border-subtle); }
 .option-chip:not(.draft-mode-choices .option-chip):not([aria-pressed=true]) { background: var(--bg-subtle); }
@@ -536,19 +542,32 @@
     linear-gradient(180deg, light-dark(#ece7f8,#101331), var(--bg-canvas));
 }
 .stadium-floodlights {
-  --floodlight-core: light-dark(#202053,#f9faff);
-  --floodlight-halo: light-dark(#554996,#b8c8ff);
-  --floodlight-beam-top: light-dark(#312b79,#eef3ff);
-  --floodlight-beam-mid: light-dark(#4f50ab,#c2cfff);
-  --floodlight-beam-base: light-dark(#a1b9ff,#9cb0fa);
-  position: absolute; z-index: 1; pointer-events: none; inset: 0 0 auto;
-  block-size: clamp(8.5rem, 23vw, 18rem); opacity: .9;
+  --floodlight-case: light-dark(#1b1536,#717fb5);
+  --floodlight-lens: light-dark(#2c234e,#f3f7ff);
+  --floodlight-halo: light-dark(#38266476,#b1c4ff80);
+  --floodlight-air-top: light-dark(#211645d0,#edf3ff91);
+  --floodlight-air-mid: light-dark(#3b2b75b0,#c2d3ff59);
+  --floodlight-air-low: light-dark(#6153b880,#a5bcff38);
+  position: absolute; pointer-events: none; inset: 0 0 auto;
+  block-size: clamp(8.75rem, 23vw, 17rem);
 }
-.stadium-floodlights svg { inline-size: 100%; block-size: 100%; overflow: visible; }
-@keyframes stadium-breathe { 50% { opacity: .76; } }
-@media (prefers-reduced-motion: no-preference) {
-  .stadium-lamp-pulse, .stadium-beam-left { animation: stadium-breathe 6.5s ease-in-out infinite; }
-  .stadium-lamp-pulse-delayed, .stadium-beam-right { animation: stadium-breathe 6.5s ease-in-out 1.4s infinite; }
+.stadium-floodlights svg {
+  --floodlight-extension: calc(1.28 * var(--floodlight-clearance));
+  display: block; inline-size: 100%; block-size: calc(100% + var(--floodlight-extension));
+  /* Keep the beam origin at the lamp as the beam extends farther down. */
+  margin-block-start: calc(-.055 * var(--floodlight-extension)); overflow: visible;
+}
+.stadium-floodlight-fixture {
+  position: absolute; left: 25%; top: 5.5%; translate: -50% -50%;
+  inline-size: clamp(1.15rem, 2.65vw, 2.7rem); block-size: clamp(.36rem, .67vw, .61rem);
+  border: 1px solid var(--floodlight-case); border-radius: 1rem;
+  background: var(--floodlight-lens);
+  box-shadow: 0 0 .25rem var(--floodlight-halo), 0 0 .8rem .14rem var(--floodlight-halo);
+}
+.stadium-floodlight-fixture:last-child { left: 75%; }
+.stadium-floodlight-fixture::after {
+  content: ''; position: absolute; inset: 1px 16% auto; block-size: 1px;
+  background: light-dark(#a8a1ce78,#fff); border-radius: inherit;
 }
 .matchday-section-heading { align-items: baseline; }
 .matchday-section-heading p { text-align: end; }
@@ -565,7 +584,11 @@
 .matchday-today strong { display: inline-flex; gap: .2rem; background: none; padding: 0; margin-inline-end: .35rem; }
 .matchday-today strong span { display: grid; place-items: center; inline-size: 1.22rem; block-size: 1.4rem;
   border-radius: .28rem; background: light-dark(var(--night), #3c2578); color: white; font: 800 .83rem var(--font-display); }
-.showcase-field { position: relative; padding-block-start: clamp(1.65rem, 3.1vw, 2.5rem); min-inline-size: 0; }
+.showcase-field {
+  --floodlight-clearance: clamp(1.75rem, 7vw, 2.75rem);
+  --showcase-field-top: clamp(2.55rem, 6.5vw, 3rem);
+  position: relative; padding-block-start: calc(var(--showcase-field-top) + var(--floodlight-clearance)); min-inline-size: 0;
+}
 .showcase-reels { grid-template-columns: minmax(0,1.5fr) minmax(0,1.25fr) repeat(2,minmax(0,.8fr)); align-items: start; }
 .showcase-reels .showcase-reel { display: grid; gap: 0; min-inline-size: 0; border-radius: .7rem;
   overflow: hidden; background: var(--bg-subtle); text-align: center; }
@@ -746,10 +769,11 @@
 .pitch-board[data-layout=showcase] {
   --pitch-stripe-a: light-dark(#492cd9,#201951);
   --pitch-stripe-b: light-dark(#5235e4,#292065);
-  --floodlight-reflection: light-dark(#96b7ff52,#aebdff43);
+  --floodlight-reflection: light-dark(#c7dbffab,#c5d1ff44);
+  --floodlight-spill: light-dark(#96b4ff65,#859dff29);
   background:
-    radial-gradient(ellipse 16% 35% at 29% 14%, var(--floodlight-reflection), transparent),
-    radial-gradient(ellipse 16% 35% at 71% 14%, var(--floodlight-reflection), transparent),
+    radial-gradient(ellipse 17% 35% at 31% var(--floodlight-depth, 17%), var(--floodlight-reflection), var(--floodlight-spill) 48%, transparent 100%),
+    radial-gradient(ellipse 17% 35% at 69% var(--floodlight-depth, 17%), var(--floodlight-reflection), var(--floodlight-spill) 48%, transparent 100%),
     repeating-linear-gradient(var(--showcase-stripe-angle, 0deg), var(--pitch-stripe-a) 0 10%, var(--pitch-stripe-b) 10% 20%);
 }
 .pitch-board[data-layout=showcase] [data-chemistry-link] { filter: drop-shadow(0 0 .2rem #40f2b2); }
@@ -845,8 +869,14 @@
 .pitch-board[data-layout=showcase] .pitch-slot-btn.is-active-slot { outline-color: var(--mint); }
 .pitch-board[data-layout=showcase] .pitch-node-wrapper[data-dimmed=true] > * { opacity: .55; }
 @media (width >= 760px) {
-  .showcase-field { padding: .75rem 7% 1rem; perspective: clamp(36rem, 82vw, 88rem); perspective-origin: 50% 42%; }
+  .showcase-field {
+    --floodlight-clearance: clamp(2.5rem, 3.8vw, 4.5rem);
+    --showcase-field-top: clamp(1.5rem, 2.1vw, 2.25rem);
+    padding-inline: 7%; padding-block-end: 1rem;
+    perspective: clamp(36rem, 82vw, 88rem); perspective-origin: 50% 42%;
+  }
   .matchday-stage .pitch-board[data-layout=showcase] {
+    --floodlight-depth: 24%;
     --showcase-tilt: 42deg;
     --showcase-rise: .375rem;
     transform: rotateX(var(--showcase-tilt));

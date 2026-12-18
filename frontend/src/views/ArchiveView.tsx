@@ -319,7 +319,8 @@ export const ArchiveView: React.FC = () => {
                   </button>
                   <button
                     type="button"
-                    className="btn btn-sm btn-primary"
+                    className="btn btn-sm btn-primary archive-squad-action"
+                    data-comp={competitionTab}
                     onClick={() => void startNewGame(catalogId
                       ? { competition: 'ucl', leagueId: catalogId, leagueEditionYear: catalogId === 'archive' ? undefined : sq.edition_year,
                           leagueClubId: edition?.historical || edition?.inProgress ? sq.squad_id : undefined }
