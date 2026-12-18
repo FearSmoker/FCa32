@@ -907,7 +907,7 @@ const possessionBias = ({ traits,school }) => traits ? .058*(traits.short??0)-.0
 /**
  * Interactive match.  const m = createMatch(home, away, opts);
  * m.playTo(45); m.setTactics('home', { mindset: 'attacking' }); m.playTo(90); m.result();
- * opts: { competition, neutral, seed, rng, cfg, ratings:{home,away} }
+ * opts: { competition, neutral, seed, rng, cfg, ratings:{home,away}, recordLiveStats }
  */
 export function createMatch(home, away, opts = {}) {
   const { competition = 'ucl', seed, cfg = CONFIG, ratings, lead = 0 } = opts;
@@ -952,6 +952,8 @@ export function createMatch(home, away, opts = {}) {
 
   const events = [];
   const fouls = [];
+  // Index these cumulative samples by completed minute, including kick-off.
+  const liveStats = opts.recordLiveStats ? [[50, 0, 0, 0, 0, 0, 0]] : null;
   let minute = 0;
   const onPitch = s => s.team.players.filter(p => !s.off.has(p.pid));
 
@@ -1049,6 +1051,8 @@ export function createMatch(home, away, opts = {}) {
         a.possession += 1 - p;
         const order = rng() < 0.5 ? ['home', 'away'] : ['away', 'home'];
         tick(order[0], order[1]); tick(order[1], order[0]);
+        if (liveStats) liveStats.push([Math.round(h.possession / minute * 100), h.shots, a.shots,
+          h.shotsOnTarget, a.shotsOnTarget, Math.round(h.xg * 100) / 100, Math.round(a.xg * 100) / 100]);
       }
       return api.result();
     },
@@ -1087,6 +1091,7 @@ export function createMatch(home, away, opts = {}) {
         xg: [sides.home.xg, sides.away.xg], reds: [sides.home.reds, sides.away.reds],
         shots: [sides.home.shots, sides.away.shots], shotsOnTarget: [sides.home.shotsOnTarget, sides.away.shotsOnTarget],
         possession: minute ? sides.home.possession / minute : 0.5,
+        ...(liveStats && {liveStats: [...liveStats]}),
       };
     },
     shootout() {
@@ -1181,7 +1186,7 @@ export function playTie(a, b, { legs = 1, awayGoals = false, ...opts } = {}) {
  * Round-robin. legs: 2 = league season (home and away), 1 = group stage.
  * Teams gain familiarity as the season goes on (matchesTogether grows, ratings refresh every `gelEvery` rounds).
  */
-export function simulateLeague(teams, { competition = 'premierLeague', seed, cfg = CONFIG, gelEvery = 5, legs = 2, schedule, tacticsAt, prepareFixture } = {}) {
+export function simulateLeague(teams, { competition = 'premierLeague', seed, cfg = CONFIG, gelEvery = 5, legs = 2, schedule, tacticsAt, prepareFixture, recordLiveStats } = {}) {
   const rng = makeRng(seed);
   const squads = teams.map(t => ({ ...normalizeTeam(t), matchesTogether: t.matchesTogether || 0 }));
   const table = squads.map((t, i) => ({ i, name: t.name, P: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, Pts: 0 }));
@@ -1211,7 +1216,7 @@ export function simulateLeague(teams, { competition = 'premierLeague', seed, cfg
       const homeRatings = homeTactics || home !== homePlan ? teamRatings(home, competition, { cfg }) : ratings[h];
       const awayRatings = awayTactics || away !== awayPlan ? teamRatings(away, competition, { cfg }) : ratings[a];
       const res = createMatch(home, away, { competition, neutral: !!COMPETITIONS[competition]?.neutral, rng, cfg,
-        ratings: { home: homeRatings, away: awayRatings } }).playTo(90);
+        ratings: { home: homeRatings, away: awayRatings }, recordLiveStats }).playTo(90);
       fixtures.push({ round: r + 1, home: h, away: a, ...res, ratings: [homeRatings, awayRatings], ...(plans && {plans}) });
       const [x, y] = res.score;
       for (const [row, gf, ga] of [[table[h], x, y], [table[a], y, x]]) {

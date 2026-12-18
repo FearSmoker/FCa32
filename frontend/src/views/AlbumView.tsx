@@ -10,7 +10,8 @@ import type { AlbumResponse } from '../types/api';
 import type { TournamentSticker } from '../types/game';
 import { TeamBadge } from '../components/icons/TeamBadge';
 import { AppDialog } from '../components/overlays/AppDialog';
-import { CupChallengeBadge } from '../components/CupChallengeBadge';
+import { ChampionshipSticker } from '../components/ChampionshipSticker';
+import { downloadSticker } from '../components/overlays/ShareStickerModal';
 import { useCatalogChoices } from '../state/useCatalogChoices';
 
 const ALBUM_PAGE_SIZE = 60;
@@ -323,15 +324,13 @@ export const AlbumView: React.FC = () => {
       )}
       <AppDialog open={!!openedId} title={openedSticker?.featuredTeamName ?? 'Tournament sticker'}
         titleId="album-sticker-title" onClose={() => setOpenedId(undefined)}>
-        {stickerError ? <p role="alert">{stickerError}</p> : !openedSticker ? <p role="status">Loading sticker…</p> : <>
-          <div className="sticker-record-row">
-            <p>{openedSticker.featuredEdition} · {openedSticker.finishLabel ?? openedSticker.outcomeHeadline} · {openedSticker.wins}–{openedSticker.draws}–{openedSticker.losses}</p>
-            <CupChallengeBadge sticker={openedSticker} />
-          </div>
+        {stickerError ? <p role="alert">{stickerError}</p> : !openedSticker ? <p role="status">Loading sticker…</p> : <div className="matchday-sticker album-sticker-preview">
+          <ChampionshipSticker sticker={openedSticker} />
+          <button type="button" className="btn" onClick={() => downloadSticker(openedSticker)}>Download image</button>
           <ul className="room-roster">{openedSticker.lineup.map(({ slotIndex, role, card, tournamentGoals }) =>
             <li key={slotIndex}><span>{role} · {card.player_name}</span><strong>{tournamentGoals ? `${tournamentGoals} goals` : ''}</strong></li>
           )}</ul>
-        </>}
+        </div>}
       </AppDialog>
     </div>
   );

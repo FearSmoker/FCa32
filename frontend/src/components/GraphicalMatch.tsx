@@ -205,7 +205,7 @@ export function GraphicalMatch({ match, clips, feed, clock, eventLabel, friendly
         {(['home', 'away'] as const).map(side => {
           const taken = kicks.filter(kick => kick.side === side);
           return <div key={side} data-side={side}>
-            <strong>{side === 'home' ? match.homeTeamCode : match.awayTeamCode}</strong>
+            <strong>{side === 'home' ? match.homeTeamName : match.awayTeamName}</strong>
             <span>{taken.slice(-6).map(kick => <b key={kick.id} data-goal={Boolean(kick.scored)}
               aria-label={kick.scored ? 'Scored' : 'Missed'}>{kick.scored ? '✓' : '×'}</b>)}</span>
             <strong>{taken.filter(kick => kick.scored).length}</strong>
@@ -213,11 +213,12 @@ export function GraphicalMatch({ match, clips, feed, clock, eventLabel, friendly
         })}
       </div>}
     </div>
-    <div className="graphical-event" data-active={Boolean(caption)} aria-live="off">
+    {caption && <div key={caption.id} className="graphical-event" data-active="true"
+      data-goal={caption.type === 'goal' || caption.type === 'penalty_goal' || caption.type === 'own_goal'} aria-live="off">
       {caption ? <><strong>{caption.type === 'goal' ? 'Goal!' : eventLabel(caption)}</strong>
         <span>{caption.playerName || match[caption.side === 'home' ? 'homeTeamName' : 'awayTeamName']}{caption.type !== 'shootout' && ` · ${caption.minute}′`}</span></>
         : <span>Tactical animation · Recorded match events appear as they happen</span>}
-    </div>
+    </div>}
   </figure>;
 }
 

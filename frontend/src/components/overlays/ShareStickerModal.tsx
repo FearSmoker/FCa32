@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
-import { COMPETITIONS_META, getCupChallenge } from '../../config/brand';
+import { stickerPresentation, stickerShirt } from '../../config/stickerPresentation';
 import type { TournamentSticker } from '../../types/game';
 import { AppDialog } from './AppDialog';
 
@@ -10,182 +10,199 @@ interface ShareStickerModalProps {
   sticker: TournamentSticker | null;
 }
 
-function drawGoldBadge(ctx: CanvasRenderingContext2D, left: number, top: number, width: number, height: number) {
-  const gold = ctx.createLinearGradient(left, top, left + width, top + height);
-  gold.addColorStop(0, '#fff0aa');
-  gold.addColorStop(1, '#d9ad48');
+const displayFont = '"Unbounded Variable", system-ui, sans-serif';
+const textFont = '"Figtree Variable", system-ui, sans-serif';
+
+function textLines(ctx: CanvasRenderingContext2D, text: string, width: number) {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(/\s+/)) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(next).width > width) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function roundedFill(ctx: CanvasRenderingContext2D, color: string | CanvasGradient,
+  x: number, y: number, width: number, height: number, radius: number) {
   ctx.beginPath();
-  ctx.roundRect(left, top, width, height, 9);
-  ctx.fillStyle = gold;
+  ctx.roundRect(x, y, width, height, radius);
+  ctx.fillStyle = color;
   ctx.fill();
-  ctx.strokeStyle = '#9b6e19';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = '#34250d';
 }
 
 function renderSticker(canvas: HTMLCanvasElement, sticker: TournamentSticker) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-
+  const presentation = stickerPresentation(sticker);
   const w = 720;
-  const h = 960;
+  const inset = 46;
+  const content = w - inset * 2;
+  const ink = '#1c1145', night = '#130a29', white = '#fff', lemon = '#ffe066';
+  const titleWidth = presentation.challenge ? content - 166 : content;
+  const titleFont = `850 45px ${displayFont}`;
+  ctx.font = titleFont;
+  const title = textLines(ctx, presentation.title, titleWidth);
+  ctx.font = `700 17px ${textFont}`;
+  const runnersUp = textLines(ctx, presentation.runnersUp.trim(), content);
+  const titleY = 120;
+  const recordY = titleY + 13 + title.length * 48;
+  const statsTop = Math.max(recordY + (presentation.finish ? 62 : 29), presentation.challenge ? 251 : 0);
+  const bootY = statsTop + 104;
+  const gridY = bootY + 18 + runnersUp.length * 20;
+  const rows = Math.ceil((sticker.lineup.length + Number(sticker.stickerNumber > 0)) / 4);
+  const gap = 10;
+  const tileWidth = (content - 3 * gap) / 4;
+  const tileHeight = 108;
+  const h = gridY + Math.max(1, rows) * (tileHeight + gap) + 31;
   canvas.width = w;
   canvas.height = h;
 
-  const accent = '#ffda50';
   const foil = ctx.createLinearGradient(0, 0, w, h);
-  foil.addColorStop(0, '#ffeb86');
-  foil.addColorStop(.35, '#ffa6d4');
-  foil.addColorStop(.65, '#68f1c6');
-  foil.addColorStop(1, '#ffe276');
-  ctx.beginPath();
-  ctx.roundRect(10, 10, w - 20, h - 20, 40);
-  ctx.fillStyle = foil;
-  ctx.fill();
-  const paper = ctx.createLinearGradient(0, 0, w, h);
-  paper.addColorStop(0, '#3e20bc');
-  paper.addColorStop(1, '#2a146f');
-  ctx.beginPath();
-  ctx.roundRect(21, 21, w - 42, h - 42, 31);
-  ctx.fillStyle = paper;
-  ctx.fill();
+  foil.addColorStop(0, '#fff197');
+  foil.addColorStop(.22, '#ffdb55');
+  foil.addColorStop(.47, '#ffa0c7');
+  foil.addColorStop(.7, '#83f2d3');
+  foil.addColorStop(1, '#ffdf64');
+  roundedFill(ctx, foil, 7, 7, w - 14, h - 14, 41);
+  roundedFill(ctx, '#2c168e', 21, 21, w - 42, h - 42, 29);
 
-  // Header
-  ctx.fillStyle = '#fbf5ff';
-  ctx.font = '800 42px sans-serif';
-  ctx.fillText('FCa32', 48, 80);
-
-  ctx.fillStyle = '#ddd0f9';
-  ctx.font = '700 20px sans-serif';
+  ctx.fillStyle = white;
+  ctx.font = `850 21px ${displayFont}`;
+  ctx.fillText('FCa32', inset, 65);
   ctx.textAlign = 'right';
-  ctx.fillText(
-    `${(sticker.leagueName ?? COMPETITIONS_META[sticker.competition].name).toUpperCase()}${sticker.seedNumber && sticker.seedNumber > 0 ? ` · Seed #${sticker.seedNumber}` : ''}`,
-    w - 48,
-    74,
-    w - 250,
-  );
-  ctx.textAlign = 'left';
-
-  ctx.fillStyle = accent;
-  ctx.fillRect(48, 98, w - 96, 4);
-
-  // Sticker Pill & Outcome
-  ctx.fillStyle = '#fbf5ff';
-  ctx.font = '700 18px sans-serif';
-  if (sticker.stickerNumber > 0) ctx.fillText(`STICKER #${sticker.stickerNumber}/${sticker.totalStickersInAlbum}`, 48, 134);
-
-  ctx.textAlign = 'right';
-  ctx.fillText(`${sticker.leagueName ? sticker.featuredTeamName : sticker.featuredTeamCode} ${sticker.featuredEdition}`,
-    w - 48, 134, w - 300);
-  ctx.textAlign = 'left';
-
-  ctx.textAlign = 'center';
-  ctx.font = '800 34px sans-serif';
-  ctx.fillStyle = '#fbf5ff';
-  const rank = sticker.finalLeaguePosition;
-  const finish = rank ? `#${rank}` : sticker.finishLabel;
-  const badgeWidth = rank ? 99 : 185;
-  ctx.fillText(sticker.finishLabel ? 'TOURNAMENT COMPLETE' : sticker.outcomeHeadline,
-    finish ? w / 2 - badgeWidth / 2 : w / 2, 194, w - 96 - (finish ? badgeWidth + 14 : 0));
-  if (finish) {
-    const left = w - 48 - badgeWidth;
-    const center = left + badgeWidth / 2;
-    drawGoldBadge(ctx, left, 153, badgeWidth, 62);
-    ctx.font = '800 11px sans-serif';
-    ctx.fillText(rank ? 'FINAL RANK' : 'FINAL FINISH', center, 172);
-    ctx.font = rank ? '800 31px sans-serif' : '800 21px sans-serif';
-    ctx.fillText(finish, center, 198, badgeWidth - 18);
-  }
-
-  // Big W-D-L Record
-  const challenge = getCupChallenge(sticker);
-  const recordX = challenge ? 266 : w / 2;
-  const record = `${sticker.wins}-${sticker.draws}-${sticker.losses}`;
-  ctx.font = '800 84px sans-serif';
-  ctx.fillStyle = '#ffda50';
-  ctx.fillText(record, recordX + 4, 282, 410);
-  ctx.fillStyle = '#fbf5ff';
-  ctx.fillText(record, recordX, 278, 410);
-  if (challenge) {
-    ctx.font = '700 13px sans-serif';
-    ctx.fillText('W · D · L', recordX, 300);
-    drawGoldBadge(ctx, 502, 220, 170, 72);
-    ctx.font = '800 13px sans-serif';
-    ctx.fillText(`${challenge.target} CHALLENGE`, 587, 245, 150);
-    ctx.font = '800 24px sans-serif';
-    ctx.fillText(challenge.passed ? 'PASSED' : 'FAILED', 587, 273);
-  }
-
-  // 4-Box Stats
-  const statItems = [
-    ['GOALS FOR', String(sticker.goalsFor)],
-    ['AGAINST', String(sticker.goalsAgainst)],
-    ['OVR', String(sticker.overallRating ?? '—')],
-    ['POINTS', String(sticker.points)],
-  ];
-  ctx.beginPath();
-  ctx.roundRect(48, 315, w - 96, 86, 13);
-  ctx.fillStyle = '#150c2b';
-  ctx.fill();
-  statItems.forEach(([label, val], idx) => {
-    const colW = (w - 96) / 4;
-    const cx = 48 + colW * idx + colW / 2;
-    ctx.fillStyle = accent;
-    ctx.font = '800 34px sans-serif';
-    ctx.fillText(val, cx, 362);
+  ctx.font = `780 18px ${textFont}`;
+  ctx.fillText(presentation.edition, w - inset, 63, content - 109);
+  if (presentation.seed) {
+    ctx.font = `650 12px ${textFont}`;
     ctx.fillStyle = '#ddd0f9';
-    ctx.font = '700 13px sans-serif';
-    ctx.fillText(label, cx, 386);
+    ctx.fillText(presentation.seed, w - inset, 79);
+  }
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = white;
+  ctx.font = titleFont;
+  title.forEach((line, index) => ctx.fillText(line, inset, titleY + index * 48, titleWidth));
+  ctx.font = `750 18px ${textFont}`;
+  ctx.fillText(presentation.record, inset, recordY, titleWidth);
+  if (presentation.finish) {
+    const finish = `${presentation.finish.label} · ${presentation.finish.value}`;
+    ctx.font = `800 12px ${textFont}`;
+    roundedFill(ctx, lemon, inset, recordY + 12, Math.min(titleWidth, ctx.measureText(finish).width + 20), 21, 10);
+    ctx.fillStyle = ink;
+    ctx.fillText(finish, inset + 10, recordY + 26, titleWidth - 20);
+  }
+
+  if (presentation.challenge) {
+    ctx.save();
+    ctx.translate(w - inset - 67, 159);
+    ctx.rotate(.13);
+    ctx.fillStyle = '#ff7d33';
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(0, 0, 66, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = ink;
+    ctx.font = `850 32px ${displayFont}`;
+    ctx.fillText(presentation.challenge.target, 0, 5, 104);
+    ctx.font = `800 14px ${textFont}`;
+    ctx.fillText(presentation.challenge.passed ? 'Perfect run' : 'Challenge failed', 0, 25);
+    ctx.restore();
+  }
+
+  roundedFill(ctx, night, inset, statsTop, content, 74, 14);
+  ctx.textAlign = 'center';
+  presentation.stats.forEach(({label, value}, index) => {
+    const x = inset + content * (index + .5) / 4;
+    ctx.fillStyle = lemon;
+    ctx.font = `850 28px ${displayFont}`;
+    ctx.fillText(String(value), x, statsTop + 34);
+    ctx.fillStyle = '#cbb9ec';
+    ctx.font = `750 14px ${textFont}`;
+    ctx.fillText(label, x, statsTop + 55);
   });
 
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#ffda50';
-  ctx.font = '800 20px sans-serif';
-  ctx.fillText(`Golden Boot · ${sticker.goldenBootLeader.playerName}, ${sticker.goldenBootLeader.goals} goals`, 48, 439, w - 96);
+  ctx.font = `800 17px ${textFont}`;
+  ctx.fillStyle = white;
+  ctx.fillText('Golden Boot:', inset, bootY);
+  const bootOffset = ctx.measureText('Golden Boot: ').width;
+  ctx.fillStyle = lemon;
+  ctx.fillText(presentation.goldenBoot, inset + bootOffset, bootY, content - bootOffset);
+  ctx.font = `700 16px ${textFont}`;
+  ctx.fillStyle = white;
+  runnersUp.forEach((line, index) => ctx.fillText(line, inset, bootY + (index + 1) * 20, content));
 
-  const gap = 9;
-  const tile = (w - 96 - gap * 3) / 4;
   ctx.textAlign = 'center';
-  sticker.lineup.slice(0, 11).forEach((item, index) => {
-    const x = 48 + (index % 4) * (tile + gap);
-    const y = 461 + Math.floor(index / 4) * 148;
-    const highlighted = item.isGoldenHighlight;
-    ctx.beginPath();
-    ctx.roundRect(x, y, tile, 137, 12);
-    ctx.fillStyle = highlighted ? '#fff0aa' : '#fcfaff';
-    ctx.fill();
-    ctx.beginPath();
-    ctx.roundRect(x + 4, y + 4, tile - 8, 63, 8);
-    ctx.fillStyle = highlighted ? '#ffda50' : item.card.team_code === 'ARG' ? '#7dc8ea'
-      : item.card.team_code === 'BRA' ? '#ffda50' : '#5540d1';
-    ctx.fill();
-    ctx.font = '800 32px sans-serif';
-    ctx.fillStyle = highlighted || ['ARG', 'BRA'].includes(item.card.team_code) ? '#180e34' : '#ffffff';
-    ctx.fillText(String(item.card.shirt_numbers[0] ?? item.role), x + tile / 2, y + 47);
-    ctx.fillStyle = '#180e34';
-    ctx.font = '800 16px sans-serif';
-    ctx.fillText(item.card.player_name, x + tile / 2, y + 94, tile - 15);
-    ctx.fillStyle = '#554067';
-    ctx.font = '600 13px sans-serif';
-    ctx.fillText(`${sticker.leagueName ? item.card.team_name : item.card.team_code} ${item.card.edition}`,
-      x + tile / 2, y + 115, tile - 15);
+  sticker.lineup.forEach((item, index) => {
+    const x = inset + (index % 4) * (tileWidth + gap);
+    const y = gridY + Math.floor(index / 4) * (tileHeight + gap);
+    const center = x + tileWidth / 2;
+    const palette = stickerShirt(item, sticker.competition);
+    roundedFill(ctx, item.isGoldenHighlight ? lemon : white, x, y, tileWidth, tileHeight, 11);
+    roundedFill(ctx, palette.primary, x + 4, y + 4, tileWidth - 8, 47, 8);
+    ctx.fillStyle = palette.text;
+    ctx.font = `850 23px ${displayFont}`;
+    ctx.fillText(String(item.card.shirt_numbers[0] ?? item.role), center, y + 35, tileWidth - 20);
+    ctx.fillStyle = ink;
+    ctx.font = `850 13px ${textFont}`;
+    const wrappedName = textLines(ctx, item.card.player_name, tileWidth - 14);
+    const split = Math.ceil(wrappedName.length / 2);
+    const names = wrappedName.length <= 2 ? wrappedName : [
+      wrappedName.slice(0, split).join(' '), wrappedName.slice(split).join(' '),
+    ];
+    names.forEach((line, index) => ctx.fillText(line, center, y + 65 + index * 15, tileWidth - 14));
+    ctx.fillStyle = '#514578';
+    ctx.font = `750 11px ${textFont}`;
+    ctx.fillText(`${item.card.team_name} ${item.card.edition}`, center, y + 99, tileWidth - 14);
   });
+
+  if (sticker.stickerNumber > 0) {
+    const x = inset + (sticker.lineup.length % 4) * (tileWidth + gap);
+    const y = gridY + Math.floor(sticker.lineup.length / 4) * (tileHeight + gap);
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#9577ff';
+    ctx.beginPath(); ctx.roundRect(x, y, tileWidth, tileHeight, 11); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = white;
+    ctx.font = `800 15px ${textFont}`;
+    ctx.fillText('Sticker', x + tileWidth / 2, y + 48);
+    ctx.fillText(`${sticker.stickerNumber} of ${sticker.totalStickersInAlbum}`, x + tileWidth / 2, y + 68);
+  }
 }
 
-export function downloadSticker(sticker: TournamentSticker, canvas?: HTMLCanvasElement) {
-  const image = canvas ?? document.createElement('canvas');
-  if (!canvas) renderSticker(image, sticker);
+const stickerImages = new WeakMap<TournamentSticker, string>();
+
+function getStickerImage(sticker: TournamentSticker) {
+  const cached = stickerImages.get(sticker);
+  if (cached) return cached;
+  const canvas = document.createElement('canvas');
+  renderSticker(canvas, sticker);
+  const image = canvas.toDataURL('image/png');
+  stickerImages.set(sticker, image);
+  return image;
+}
+
+export function downloadSticker(sticker: TournamentSticker) {
   const link = document.createElement('a');
   link.download = `FCa32-${sticker.leagueId ?? sticker.competition}-${sticker.seedNumber || 'sticker'}.png`;
-  link.href = image.toDataURL('image/png');
+  link.href = getStickerImage(sticker);
   link.click();
 }
 
 export const ShareStickerModal: React.FC<ShareStickerModalProps> = ({ open, onClose, sticker }) => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [preview, setPreview] = useState<{ sticker: TournamentSticker; image: string }>();
+  const image = preview && preview.sticker === sticker ? preview.image : undefined;
   useEffect(() => {
-    if (open && sticker && canvasRef.current) renderSticker(canvasRef.current, sticker);
+    if (open && sticker) setPreview({ sticker, image: getStickerImage(sticker) });
   }, [open, sticker]);
 
   return (
@@ -200,7 +217,8 @@ export const ShareStickerModal: React.FC<ShareStickerModalProps> = ({ open, onCl
           <button type="button" className="btn btn-sm" onClick={onClose}>
             Close
           </button>
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => { if (sticker && canvasRef.current) downloadSticker(sticker, canvasRef.current); }}>
+          <button type="button" className="btn btn-primary btn-sm" disabled={!image}
+            onClick={() => { if (sticker) downloadSticker(sticker); }}>
             <Download size={15} aria-hidden="true" />
             <span>Download PNG</span>
           </button>
@@ -208,7 +226,7 @@ export const ShareStickerModal: React.FC<ShareStickerModalProps> = ({ open, onCl
       }
     >
       <div className="sticker-export-preview">
-        <canvas ref={canvasRef} role="img" aria-label="Collectible sticker preview" />
+        {image && <img src={image} alt="Collectible sticker preview" />}
       </div>
     </AppDialog>
   );

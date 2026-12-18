@@ -112,25 +112,23 @@ export const SimulationView: React.FC = () => {
           </div>}
           {simulation.phase !== 'completed' && <PlaybackSpeedSelect speed={playbackSpeed} label="Speed"
             onChange={setPlaybackSpeed} />}
-          {authoritative && <span className="skip-control-slot" ref={setSkipControlSlot} />}
-          {canSkipStage && !skippingRoomPlayback &&
-          <button type="button" className="btn btn-sm" disabled={busyAction}
-            onClick={() => void advanceSimulation('skip_round')}>
-            {simulation.season ? 'Skip matchday' : 'Skip round'}
-          </button>}
-          {canSkipCampaign && !skippingRoomPlayback &&
-          <button
-            type="button"
-            className="btn btn-sm"
-            disabled={busyAction}
-            onClick={() => void advanceSimulation('skip_to_end')}
-          >
-            <FastForward size={14} aria-hidden="true" />
-            <span>{simulation.season ? 'Skip to season result' : 'Skip cup'}</span>
-          </button>}
-          {skippingRoomPlayback && <button type="button" className="btn btn-sm" onClick={resumeRoomPlayback}>
-            Show match playback
-          </button>}
+          <div className="simulation-skip-controls">
+            {authoritative && <span className="skip-control-slot" ref={setSkipControlSlot} />}
+            {canSkipStage && !skippingRoomPlayback &&
+              <button type="button" className="btn btn-sm" disabled={busyAction}
+                onClick={() => void advanceSimulation('skip_round')}>
+                {simulation.season ? 'Skip matchday' : 'Skip round'}
+              </button>}
+            {canSkipCampaign && !skippingRoomPlayback &&
+              <button type="button" className="btn btn-sm" disabled={busyAction}
+                onClick={() => void advanceSimulation('skip_to_end')}>
+                <FastForward size={14} aria-hidden="true" />
+                <span>{simulation.season ? 'Skip to season result' : 'Skip cup'}</span>
+              </button>}
+            {skippingRoomPlayback && <button type="button" className="btn btn-sm" onClick={resumeRoomPlayback}>
+              Show match playback
+            </button>}
+          </div>
         </div>
       </header>
       {skippingRoomPlayback && <p className="room-skip-status" role="status">

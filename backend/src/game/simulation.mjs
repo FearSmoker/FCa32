@@ -199,6 +199,7 @@ export function replay(home,away,id,result,ratings,cfg,penalties) {
     homeCountryCode:home.country,awayCountryCode:away.country,homeGoals,awayGoals,duration:result.minute,
     events,penalties:penalties?{home:penalties[0],away:penalties[1]}:undefined,
     homeTactics:tactics(home),awayTactics:tactics(away),metrics:{home:metrics(home,0),away:metrics(away,1)},
+    ...(result.liveStats&&{liveStats:result.liveStats}),
     pitch:{home:pitchTeam(home),away:pitchTeam(away),
       fouls:result.fouls?.map((event,index)=>replayEvent(event,id+'-foul-'+index))??[]}};
 }
@@ -241,12 +242,12 @@ export function fixturePlans(home,away,{competition,neutral,decisive,cfg,seed,ai
 }
 
 export function simulateMatch(home,away,{id,seed,competition='ucl',cfg=engineConfig(competition),
-  neutral=false,decisive=false,lead=0,extraTime=true,halfTime,interactive=false,aiFormation,lockedAiPlans,historical,shortlist}) {
+  neutral=false,decisive=false,lead=0,extraTime=true,halfTime,interactive=false,aiFormation,lockedAiPlans,historical,shortlist,recordLiveStats=false}) {
   const random=rng(seed+'|match|'+id);
   const sides=fixturePlans(home,away,{competition,neutral,decisive,cfg,seed:seed+'|'+id,aiFormation,lockedAiPlans,historical,shortlist});
   const [a,b]=sides.map(side=>side.plan);
   const ratings=[a,b].map(plan=>engine.teamRatings(plan,competition,{cfg}));
-  const match=engine.createMatch(a,b,{competition,neutral,lead,cfg,rng:random,ratings:{home:ratings[0],away:ratings[1]}});
+  const match=engine.createMatch(a,b,{competition,neutral,lead,cfg,rng:random,ratings:{home:ratings[0],away:ratings[1]},recordLiveStats});
   if(interactive) return {...replay(...sides,id,match.playTo(45),ratings,cfg),winnerId:null};
   if(halfTime) {
     match.playTo(45);

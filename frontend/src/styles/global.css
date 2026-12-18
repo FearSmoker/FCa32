@@ -2143,7 +2143,7 @@ button.pitch-slot-btn:hover {
 .scorers-table :is(th, td):nth-child(2) { width: 100%; text-align: start; overflow-wrap: anywhere; }
 .share-result-input { width: 100%; padding: .55rem; resize: vertical; color: var(--ink-primary); background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
 .sticker-export-preview { display: grid; place-items: center; }
-.sticker-export-preview canvas {
+.sticker-export-preview img {
   display: block;
   inline-size: min(100%, 360px);
   block-size: auto;
@@ -2151,7 +2151,7 @@ button.pitch-slot-btn:hover {
   border-radius: var(--radius-md);
 }
 @media (max-height: 500px) {
-  .sticker-export-preview canvas { inline-size: auto; max-inline-size: 100%; max-block-size: calc(88dvb - 8.75rem); }
+  .sticker-export-preview img { inline-size: auto; max-inline-size: 100%; max-block-size: calc(88dvb - 8.75rem); }
 }
 .league-setup-page, .league-entry { display: grid; gap: 1rem; }
 .league-setup-back { justify-self: start; }

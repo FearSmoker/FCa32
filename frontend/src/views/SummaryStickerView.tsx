@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Calendar, Check, Share2 } from 'lucide-react';
-import { COMPETITIONS_META, getCupChallenge } from '../config/brand';
-import { formatMatchRecord } from '../config/matchResult';
+import { stickerPresentation } from '../config/stickerPresentation';
 import { useGame } from '../state/GameContext';
 import { downloadSticker, ShareStickerModal } from '../components/overlays/ShareStickerModal';
 import { AppDialog } from '../components/overlays/AppDialog';
+import { ChampionshipSticker } from '../components/ChampionshipSticker';
 import { StickerCampaignPanels } from '../components/CampaignSheet';
 import type { AlbumCatalogId } from '../types/game';
 
@@ -23,6 +23,7 @@ export const SummaryStickerView: React.FC = () => {
     setFriendsLobbyMode,
     setFreeModeOpen,
     setView,
+    selectCatalog,
     t,
   } = useGame();
 
@@ -43,19 +44,14 @@ export const SummaryStickerView: React.FC = () => {
     );
   }
 
-  const compMeta = COMPETITIONS_META[sticker.competition];
-  const campaignName = sticker.leagueName ?? simulation?.season?.name ?? compMeta.shortName;
-  const isLeague = Boolean(sticker.leagueName || simulation?.season || session?.season);
+  const presentation = stickerPresentation(sticker);
+  const isLeague = presentation.isLeague || Boolean(simulation?.season || session?.season);
   const rank = sticker.finalLeaguePosition;
-  const challenge = getCupChallenge(sticker);
-  const earnedDate = new Date(sticker.createdAt);
-  const successTitle = sticker.isChampion && sticker.competition === 'worldcup' && !isLeague ? 'World champions'
-    : !isLeague && sticker.finishLabel && !sticker.isChampion ? 'Tournament complete' : sticker.outcomeHeadline;
-  const seedLabel = sticker.seedNumber && sticker.seedNumber > 0 ? `Seed #${sticker.seedNumber}` : '';
+  const stickerCatalog = (sticker.leagueId ?? sticker.competition) as AlbumCatalogId;
 
   const copyResult = async () => {
     const rating = sticker.overallRating == null ? '' : ` (OVR ${sticker.overallRating})`;
-    const result = `FCa32 · ${campaignName}${rank ? ` · Finished #${rank}` : ''} · ${sticker.wins}-${sticker.draws}-${sticker.losses}${rating}${seedLabel ? ` · ${seedLabel}` : ''}`;
+    const result = `FCa32 · ${presentation.campaign}${rank ? ` · Finished #${rank}` : ''} · ${sticker.wins}-${sticker.draws}-${sticker.losses}${rating}${presentation.seed ? ` · ${presentation.seed}` : ''}`;
     try {
       await navigator.clipboard.writeText(result);
       setCopiedResult(true);
@@ -69,77 +65,7 @@ export const SummaryStickerView: React.FC = () => {
     <div className="matchday-sticker">
       <header className="sticker-page-heading"><h1 className="font-display">Your sticker</h1>
         <p>Saved to your album</p></header>
-      <article className="sticker-frame" data-comp={isLeague ? 'leagues' : sticker.competition}>
-        <header className="sticker-masthead">
-          <div className="sticker-brand">
-            <span className="brand-mark">FCa32</span>
-          </div>
-          <div className="sticker-edition">
-            <strong>{campaignName}{Number.isFinite(earnedDate.getTime()) && `, ${earnedDate.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`}</strong>
-            {seedLabel && <span className="font-mono">{seedLabel}</span>}
-          </div>
-        </header>
-
-        <div className="sticker-title-panel">
-          <div>
-            <h2 className="sticker-outcome font-display">{successTitle}</h2>
-            <p className="sticker-readable-record">{formatMatchRecord(sticker.wins, sticker.draws, sticker.losses)}</p>
-            {(rank || sticker.finishLabel) && <div className="sticker-rank sticker-finish">
-              <span>{rank ? 'Final rank' : 'Final finish'}</span>
-              <strong className="font-display">{rank ? `#${rank}` : sticker.finishLabel}</strong>
-            </div>}
-          </div>
-          {challenge && <div className="sticker-round-seal" data-passed={challenge.passed}>
-            <strong className="font-display">{challenge.target}</strong>
-            <small>{challenge.passed ? 'Perfect run' : 'Challenge failed'}</small>
-          </div>}
-        </div>
-
-        <div className="sticker-stats">
-          {[
-            { label: 'Goals for', value: sticker.goalsFor },
-            { label: 'Against', value: sticker.goalsAgainst },
-            { label: 'Overall', value: sticker.overallRating ?? '—' },
-            { label: 'Points', value: sticker.points },
-          ].map(({label, value}) => <div key={label}>
-            <strong className="font-display tabular-nums">{value}</strong>
-            <span className="section-kicker">{label}</span>
-          </div>)}
-        </div>
-
-        <p className="sticker-golden-boot">Golden Boot: {' '}
-          <strong>{sticker.goldenBootLeader.playerName}, {sticker.goldenBootLeader.goals} goals.</strong>
-          {sticker.goldenBootRunnersUp.length > 0 && <> Then {sticker.goldenBootRunnersUp.map(r => `${r.playerName} ${r.goals}`).join(', ')}.</>}
-        </p>
-
-        {/* 11-Card Lineup Stack */}
-        <div className="matchday-sticker-lineup">
-          {sticker.lineup.map((item) => {
-            const shirt = item.card.shirt_numbers[0];
-            return (
-              <button
-                key={item.card.card_id}
-                type="button"
-                className={`sticker-lineup-item ${item.isGoldenHighlight ? 'is-gold' : ''}`}
-                data-team={item.card.team_code}
-                data-role={item.role}
-                onClick={() => setInspectedCard(item.card)}
-              >
-                <span className="sticker-shirt-number font-display tabular-nums">
-                  {shirt ?? item.role}
-                </span>
-                <span className="sticker-player-name">{item.card.player_name}</span>
-                <span className="sticker-lineup-team" title={`${item.card.team_name} ${item.card.edition}`}>
-                  {item.card.team_name} {item.card.edition}
-                </span>
-              </button>
-            );
-          })}
-          {sticker.stickerNumber > 0 && <div className="sticker-card-index"><strong>Sticker</strong>
-            {sticker.stickerNumber} of {sticker.totalStickersInAlbum}
-          </div>}
-        </div>
-      </article>
+      <ChampionshipSticker sticker={sticker} onPlayerClick={setInspectedCard} />
 
       <aside className="sticker-side">
       {/* Post-Match Action Buttons */}
@@ -161,8 +87,9 @@ export const SummaryStickerView: React.FC = () => {
 
       </div>
 
-      <StickerCampaignPanels catalog={(sticker.leagueId ?? sticker.competition) as AlbumCatalogId}
-        champion={sticker.isChampion} stickerId={sticker.stickerId} sessionId={simulation?.revision === undefined ? undefined : simulation.sessionId} />
+      <StickerCampaignPanels catalog={stickerCatalog}
+        champion={sticker.isChampion} stickerId={sticker.stickerId} sessionId={simulation?.revision === undefined ? undefined : simulation.sessionId}
+        onOpenAlbum={() => { selectCatalog(stickerCatalog); setView('album'); }} />
       <div className="sticker-secondary-actions">
         {simulation?.phase === 'completed' && simulation.revision !== undefined && <button type="button" className="btn btn-sm"
           onClick={() => setView('scores')}>Scores and tables</button>}

@@ -36,8 +36,8 @@ function momentTone(event: MatchEventItem) {
   return 'goal';
 }
 
-const MatchTimeline = memo(function MatchTimeline({ events, ended, homeCode, awayCode }: {
-  events: MatchEventItem[]; ended: boolean; homeCode: string; awayCode: string;
+const MatchTimeline = memo(function MatchTimeline({ events, ended, homeLabel, awayLabel }: {
+  events: MatchEventItem[]; ended: boolean; homeLabel: string; awayLabel: string;
 }) {
   return <div className="event-feed matchday-timeline" aria-label="Match timeline">
     <h3 className="font-display">Timeline</h3>
@@ -49,7 +49,7 @@ const MatchTimeline = memo(function MatchTimeline({ events, ended, homeCode, awa
           : event.type === 'save' ? 'S' : event.type === 'foul' ? 'F' : event.type === 'shootout' ? 'P' : 'G'}</span>
         <span><strong>{eventLabel(event)}{event.playerName ? `, ${event.playerName}` : ''}</strong>
           {event.assistPlayerName && <small>Assist {event.assistPlayerName}</small>}</span>
-        <small>{event.side === 'home' ? homeCode : awayCode}</small>
+        <small className="timeline-team">{event.side === 'home' ? homeLabel : awayLabel}</small>
       </div>
     ))}
   </div>;
@@ -199,6 +199,8 @@ export function MatchClock({ match, liveClock, skipPlayback, initialProgress = 0
   const scoreChanged = !!event && goals.has(event.type);
   const homeIsViewer = Boolean(viewerTeamId && match.homeId === viewerTeamId);
   const awayIsViewer = Boolean(viewerTeamId && match.awayId === viewerTeamId);
+  const homeLabel = homeIsViewer ? 'You' : match.homeTeamName;
+  const awayLabel = awayIsViewer ? 'You' : match.awayTeamName;
   const currentCount = (side: 'home' | 'away', type: string) =>
     feed.filter(item => item.side === side && item.type === type).length;
   const eventStats = [
@@ -207,16 +209,26 @@ export function MatchClock({ match, liveClock, skipPlayback, initialProgress = 0
     ['Yellow cards', currentCount('home', 'yellow_card'), currentCount('away', 'yellow_card')],
     ['Red cards', currentCount('home', 'red_card'), currentCount('away', 'red_card')],
   ];
-  const metrics = ended ? [
-    ['Possession', `${match.metrics.home.possession}%`, `${match.metrics.away.possession}%`],
-    ['Shots', match.metrics.home.chances, match.metrics.away.chances],
-    ['Shots on target', match.metrics.home.shotsOnTarget, match.metrics.away.shotsOnTarget],
-    ['Expected goals', match.metrics.home.expectedGoals, match.metrics.away.expectedGoals],
-    ...(hideRatings ? [] : [['OVR', match.metrics.home.ovr, match.metrics.away.ovr]]),
+  // Don't show the end-of-minute totals while another incident from that
+  // minute is still waiting for its playback cue.
+  const recordedMinute = Math.max(0, Math.min(minute, match.duration, (events[visibleCount]?.minute ?? Infinity) - 1));
+  const [possession, shotsHome, shotsAway, onTargetHome, onTargetAway, xgHome, xgAway] = ended ? [
+    match.metrics.home.possession, match.metrics.home.chances, match.metrics.away.chances,
+    match.metrics.home.shotsOnTarget, match.metrics.away.shotsOnTarget,
+    match.metrics.home.expectedGoals, match.metrics.away.expectedGoals,
+  ] : match.liveStats?.[recordedMinute] ?? [];
+  const metrics = [
+    ['Possession', possession === undefined ? '—' : `${possession}%`, possession === undefined ? '—' : `${100 - possession}%`],
+    ['Shots', shotsHome ?? '—', shotsAway ?? '—'],
+    ['On target', onTargetHome ?? '—', onTargetAway ?? '—'],
+    ['Expected goals', xgHome?.toFixed(2) ?? '—', xgAway?.toFixed(2) ?? '—'],
     ['Chemistry', match.metrics.home.chemistry, match.metrics.away.chemistry],
-    ['Playstyle fit', match.metrics.home.fit, match.metrics.away.fit],
-    ...eventStats,
-  ] : [['Goals', score.home, score.away], ...eventStats];
+    ...(ended ? [
+      ...(hideRatings ? [] : [['OVR', match.metrics.home.ovr, match.metrics.away.ovr]]),
+      ['Playstyle fit', match.metrics.home.fit, match.metrics.away.fit],
+      ...eventStats,
+    ] : []),
+  ];
   const description = (side: 'home' | 'away') => {
     const edition = side === 'home' ? match.homeEdition : match.awayEdition;
     const tactic = side === 'home' ? friendlyTactics : undefined;
@@ -264,9 +276,9 @@ export function MatchClock({ match, liveClock, skipPlayback, initialProgress = 0
           home={homeIsViewer ? 'you' : match.homeTeamName} away={awayIsViewer ? 'you' : match.awayTeamName} />}
       </div>
       <div className="matchday-event-panels">
-    <MatchTimeline events={feed} ended={ended} homeCode={homeIsViewer ? 'You' : match.homeTeamCode}
-      awayCode={awayIsViewer ? 'You' : match.awayTeamCode} />
+    <MatchTimeline events={feed} ended={ended} homeLabel={homeLabel} awayLabel={awayLabel} />
     {(ended || graphicsOpen) && <details className="match-metrics" open><summary>Match stats</summary>
+      {!ended && possession === undefined && <p className="match-stats-note">This replay has full-time stats only.</p>}
       {ended && <div className="match-comparison match-tactics">
         <span>{[match.homeTactics?.formation, playstyleLabels.get(match.metrics.home.playstyle)].filter(Boolean).join(' · ')}</span>
         <small>vs</small>
@@ -274,9 +286,13 @@ export function MatchClock({ match, liveClock, skipPlayback, initialProgress = 0
       </div>}
       {metrics.map(([label, home, away]) => {
         const a = Number.parseFloat(String(home)), b = Number.parseFloat(String(away));
-        const share = Number.isFinite(a) && Number.isFinite(b) && a + b > 0 ? a / (a + b) : .5;
-        return <div className="match-comparison match-metric" key={label}><b>{home}</b><span>{label}</span><b>{away}</b>
-          <span className="match-stat-bar" aria-hidden="true" style={{ gridTemplateColumns: `minmax(0,${share}fr) minmax(0,${1 - share}fr)` }}><i /><i /></span>
+        const hasValue = Number.isFinite(a) && Number.isFinite(b) && a + b > 0;
+        const share = hasValue ? a / (a + b) : .5;
+        return <div className="match-comparison match-metric" key={label} data-value={hasValue}>
+          <b>{home}</b><span className="match-metric-label">{label}</span><b>{away}</b>
+          <span className="match-stat-bar" aria-hidden="true" style={{ gridTemplateColumns: `minmax(0,${share}fr) minmax(0,${1 - share}fr)` }}>
+            <i /><i />
+          </span>
         </div>;
       })}
     </details>}

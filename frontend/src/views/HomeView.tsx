@@ -5,8 +5,9 @@ import { COMPETITIONS_META, FORMATIONS } from '../config/brand';
 import { buildShowcaseLineup } from '../config/showcaseLineup';
 import { useGame } from '../state/GameContext';
 import type { ArchiveSquadDetailResponse } from '../types/api';
-import type { ActiveSlotChemistryEdge, CompetitionTab, DraftSlotAssignment, FormationId } from '../types/game';
+import type { ActiveSlotChemistryEdge, CompetitionTab, DraftSlotAssignment, DraftSquad, FormationId } from '../types/game';
 import { TacticalPitch } from '../components/pitch/TacticalPitch';
+import { StadiumFloodlights } from '../components/StadiumFloodlights';
 import { CompetitionTickets, FreeModeIcon, RollControl, SquadProgress } from '../components/MatchdayControls';
 const CompetitionTrophy = lazy(() => import('../components/icons/CompetitionTrophy'));
 
@@ -31,7 +32,8 @@ function HomeShowcase() {
   const [preview, setPreview] = useState<ArchiveSquadDetailResponse>();
   const [defaultRoster, setDefaultRoster] = useState<ArchiveSquadDetailResponse>();
   const [shape, setShape] = useState<FormationId>();
-  const [lookup, setLookup] = useState<{ edition?: number } | undefined>(() => domesticLeague
+  const [reelSquads, setReelSquads] = useState<DraftSquad[]>([]);
+  const [lookup, setLookup] = useState<{ edition?: number; squad?: DraftSquad } | undefined>(() => domesticLeague
     ? { edition: leagueChoice.editionYear ?? league?.editionYear } : undefined);
   const [notice, setNotice] = useState('');
   const start = () => inLeague ? setView('league-setup') : void startNewGame({ competition });
@@ -54,16 +56,19 @@ function HomeShowcase() {
     async function load() {
       try {
         const filters = { competition, catalogId: inLeague ? catalogId : undefined, editionYear: lookup?.edition, playable: true, pageSize: 12 };
-        const first = await gameApi.queryArchiveSquads(filters, signal);
-        const pages = Math.max(1, Math.ceil(first.total / first.pageSize));
-        const page = 1 + Math.floor(Math.random() * pages);
-        const { items } = page === 1 ? first : await gameApi.queryArchiveSquads({ ...filters, page }, signal);
+        const items = lookup?.squad ? [lookup.squad] : await (async () => {
+          const first = await gameApi.queryArchiveSquads(filters, signal);
+          const pages = Math.max(1, Math.ceil(first.total / first.pageSize));
+          const page = 1 + Math.floor(Math.random() * pages);
+          return page === 1 ? first.items : (await gameApi.queryArchiveSquads({ ...filters, page }, signal)).items;
+        })();
         const offset = Math.floor(Math.random() * items.length);
         for (const choice of [...items.slice(offset), ...items.slice(0, offset)]) {
           const next = await gameApi.getArchiveSquadDetail(choice.squad_id, signal);
           if (signal.aborted) return;
           if (!next.compatibleFormations.some(item => buildShowcaseLineup(next.cards, item))) continue;
           setPreview(next);
+          if (!lookup?.squad) setReelSquads(items);
           setShape(undefined);
           return;
         }
@@ -138,11 +143,32 @@ function HomeShowcase() {
   const formationOptions = lineups.size ? [...lineups.keys()] : [formation];
   const editionOptions = [...editions].reverse();
   const currentYear = preview?.squad.edition_year ?? firstCard?.edition_year;
+  useEffect(() => {
+    if (currentYear === undefined) return;
+    const controller = new AbortController();
+    void gameApi.queryArchiveSquads({
+      competition, catalogId: inLeague ? catalogId : undefined, editionYear: currentYear, playable: true, pageSize: 18,
+    }, controller.signal).then(({ items }) => {
+      if (!controller.signal.aborted) setReelSquads(items);
+    }).catch(() => { /* The random squad control remains available. */ });
+    return () => controller.abort();
+  }, [competition, inLeague, catalogId, currentYear]);
   const editionIndex = editionOptions.findIndex(item => item.edition_year === currentYear);
   const formationIndex = formationOptions.indexOf(formation);
   const competitionName = inLeague ? league?.name ?? 'Leagues' : activeMeta.shortName;
   const competitionOptions = (bootstrap?.competitions ?? []).map(item => [item.competition, COMPETITIONS_META[item.competition].shortName] as const);
   const competingPacks = bootstrap?.leagues?.length ? [...competitionOptions, ['leagues', 'Leagues'] as const] : competitionOptions;
+  const currentSquadId = preview?.squad.squad_id ?? showcaseId;
+  const nearbySquads = reelSquads.filter(squad => squad.edition_year === currentYear);
+  const squadIndex = nearbySquads.findIndex(squad => squad.squad_id === currentSquadId);
+  const competitionIndex = competingPacks.findIndex(([id]) => id === competitionTab);
+  function squadStep(offset: number) {
+    const squad = nearbySquads[(squadIndex + offset + nearbySquads.length) % nearbySquads.length];
+    if (squad && squad.squad_id !== currentSquadId) {
+      setNotice('');
+      setLookup({ squad });
+    } else selectPreview(currentYear);
+  }
 
   return <div className="home-stack matchday-home">
     <section className="matchday-stage" aria-labelledby="hero-heading">
@@ -159,7 +185,7 @@ function HomeShowcase() {
             <p className="hero-showcase-hint">Tap a sticker to see the player</p></div>
           {!!edges.length && <span className="showcase-legend">Played together</span>}
         </div>
-        {slots.length ? <div className="showcase-field"><div className="showcase-lamps" aria-hidden="true"><i /><i /></div><TacticalPitch competition={competition} formation={formation} slots={slots}
+        {slots.length ? <div className="showcase-field"><StadiumFloodlights /><TacticalPitch competition={competition} formation={formation} slots={slots}
           activeEdges={edges} compact layout="showcase" pitchLabel={name ?? 'Historical XI'}
           onSlotClick={(_, card) => { if (card) setInspectedCard(card); }} /></div>
           : <div className="surface-card hero-showcase-placeholder" role="status">
@@ -167,8 +193,12 @@ function HomeShowcase() {
           </div>}
       </div>
       <div className="showcase-console">
-        <div className="showcase-reels">
-          <PreviewReel before="Competition" after="Choose a pack">
+        <div className="showcase-reels" data-spinning={Boolean(lookup || busyAction)}>
+          <PreviewReel before={competingPacks[competitionIndex - 1]?.[1]} after={competingPacks[competitionIndex + 1]?.[1]}
+            onStep={offset => {
+              const next = competingPacks[competitionIndex + offset];
+              if (next) setCompetitionTab(next[0]);
+            }}>
             <select aria-label="Preview competition" value={competitionTab}
               onChange={event => setCompetitionTab(event.target.value as CompetitionTab)}>
               {competingPacks.length ? competingPacks.map(([id, label]) =>
@@ -176,13 +206,18 @@ function HomeShowcase() {
                 <option value={competitionTab}>{competitionName}</option>}
             </select>
           </PreviewReel>
-          <PreviewReel before="Squad" after="Spin for another">
+          <PreviewReel before={nearbySquads[squadIndex - 1]?.team_name ?? 'Previous squad'}
+            after={nearbySquads[squadIndex + 1]?.team_name ?? 'Next squad'} onStep={squadStep} disabled={Boolean(lookup) || !bootstrap}>
             <button type="button" disabled={Boolean(lookup) || !bootstrap} aria-label="Change squad" onClick={() => selectPreview()}>
               <Shuffle size={11} aria-hidden="true" />{name ?? 'Any squad'}
             </button>
           </PreviewReel>
-          <PreviewReel before={editionOptions[editionIndex - 1]?.edition ?? 'Edition'}
-            after={editionOptions[editionIndex + 1]?.edition ?? 'Any year'}>
+          <PreviewReel before={editionOptions[editionIndex - 1]?.edition}
+            after={editionOptions[editionIndex + 1]?.edition} disabled={Boolean(lookup)}
+            onStep={offset => {
+              const next = editionOptions[editionIndex + offset];
+              if (next) selectPreview(next.edition_year);
+            }}>
             {!editions.length ? <strong>{edition ?? '—'}</strong> :
               <select aria-label="Preview edition" disabled={Boolean(lookup)} value={currentYear ?? ''}
                 onChange={event => selectPreview(Number(event.target.value) || undefined)}>
@@ -190,7 +225,11 @@ function HomeShowcase() {
                 {editionOptions.map(item => <option key={item.edition_year} value={item.edition_year}>{item.edition}</option>)}
               </select>}
           </PreviewReel>
-          <PreviewReel before={formationOptions[formationIndex - 1] ?? 'Formation'} after={formationOptions[formationIndex + 1]}>
+          <PreviewReel before={formationOptions[formationIndex - 1]} after={formationOptions[formationIndex + 1]}
+            disabled={Boolean(lookup)} onStep={offset => {
+              const next = formationOptions[formationIndex + offset];
+              if (next) setShape(next);
+            }}>
             <select aria-label="Preview formation" value={formation} disabled={Boolean(lookup) || !lineups.size}
               onChange={event => setShape(event.target.value as FormationId)}>
               {formationOptions.map(item => <option key={item}>{item}</option>)}
@@ -263,9 +302,13 @@ function HomeShowcase() {
   </div>;
 }
 
-function PreviewReel({ before, after, children }: { before: string; after?: string; children: React.ReactNode }) {
+function PreviewReel({ before, after, children, onStep, disabled }: {
+  before?: string; after?: string; children: React.ReactNode; onStep: (offset: number) => void; disabled?: boolean;
+}) {
   return <div className="showcase-reel">
-    <small aria-hidden="true">{before}</small>{children}<small aria-hidden="true">{after ?? '\u00a0'}</small>
+    {before ? <button type="button" className="reel-step" disabled={disabled} onClick={() => onStep(-1)}>{before}</button> : <span className="reel-step" />}
+    {children}
+    {after ? <button type="button" className="reel-step" disabled={disabled} onClick={() => onStep(1)}>{after}</button> : <span className="reel-step" />}
   </div>;
 }
 

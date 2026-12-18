@@ -3,6 +3,8 @@ import { tacticalData as TACTICAL_DATA } from './tacticalData.ts';
 
 const clamp = (value, lower, upper) => Math.max(lower, Math.min(upper, value));
 const smoothStep = t => t * t * (3 - 2 * t);
+const BALL_TRAIL_SECONDS = .48;
+const BALL_TRAIL_FADE_SECONDS = .14;
 
 /**
  * ============================================================================
@@ -684,7 +686,11 @@ export class TacticalPitchEngine {
       this._placeBall();
     }
     for (const point of this.ballTrail) point.age += dt;
-    while (this.ballTrail.length && this.ballTrail[0].age > .14) this.ballTrail.shift();
+    if (!this.ball.inFlight && (this.ballTrail.at(-1)?.age ?? 0) > BALL_TRAIL_FADE_SECONDS) {
+      this.ballTrail.length = 0;
+    } else {
+      while (this.ballTrail.length && this.ballTrail[0].age > BALL_TRAIL_SECONDS) this.ballTrail.shift();
+    }
 
     // Spring-mesh goal net physics
     for (const key of ["top", "bottom"]) {
@@ -780,13 +786,13 @@ export class TacticalPitchEngine {
       [actor, event.actorName, event.type === "save" ? event.keeperId : event.actorId],
       [assister, event.assistName, event.assistId],
     ];
-    const radius = this.playerRadius;
+    const radius = this._markerRadius();
     const placed = [];
-    const height = Math.max(11, radius * 1.25);
+    const height = Math.max(11, radius * 1.42);
     const screenX = player => this.H - this.ny(player.y);
     const screenY = player => this.nx(player.x);
     ctx.save();
-    ctx.font = `800 ${height * .77}px Figtree, system-ui, sans-serif`;
+    ctx.font = `800 ${height * .77}px "Figtree Variable", system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     for (const [player, name, id] of tags) {
@@ -967,10 +973,10 @@ export class TacticalPitchEngine {
 
   _drawPlayers(flip) {
     const ctx = this.ctx;
-    const r = this.playerRadius;
+    const r = this._markerRadius();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = `800 ${Math.max(7.5, r * .92)}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
+    ctx.font = `850 ${Math.max(7.5, r * .93)}px "Unbounded Variable", system-ui, sans-serif`;
     const scene = this.activeEvent?.data;
     for (const p of this.allPlayers) {
       if (p.walkOffAlpha <= .02) continue;
@@ -1021,24 +1027,30 @@ export class TacticalPitchEngine {
     ctx.globalAlpha = 1;
   }
 
+  _markerRadius() {
+    // Use some of the existing marker clearance on wider broadcasts.
+    return this.playerRadius + (this.config.horizontal && this.H >= 520 ? .9 : 0);
+  }
+
   _drawTrail() {
-    // Age, rather than frame count, determines length on 60/120 Hz screens.
-    // Reproject every sample when the canvas resizes. Draw below role text.
+    if (this.ballTrail.length < 2) return;
     const ctx = this.ctx;
+    const last = this.ballTrail.at(-1);
+    const opacity = Math.max(0, 1 - last.age / BALL_TRAIL_FADE_SECONDS);
+    ctx.save();
     ctx.lineCap = "round";
-    for (let i = 1; i < this.ballTrail.length; i++) {
-      const a = this.ballTrail[i - 1], b = this.ballTrail[i];
-      const opacity = 1 - b.age / .14;
-      ctx.strokeStyle = "#fff";
-      ctx.globalAlpha = opacity * (b.isShot ? .78 : .51);
-      ctx.lineWidth = this.ballRadius * opacity * 1.2;
-      ctx.beginPath();
-      ctx.moveTo(this.nx(a.x), this.ny(a.y) - a.z * .65);
-      ctx.lineTo(this.nx(b.x), this.ny(b.y) - b.z * .65);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-    ctx.lineCap = "butt";
+    ctx.strokeStyle = "#fff";
+    ctx.globalAlpha = opacity * (last.isShot ? .94 : .64);
+    ctx.lineWidth = Math.max(1.8, this.ballRadius * (last.isShot ? .68 : .46));
+    ctx.setLineDash([1, Math.max(3.5, this.ballRadius * 1.25)]);
+    ctx.beginPath();
+    this.ballTrail.forEach((point, index) => {
+      const x = this.nx(point.x), y = this.ny(point.y) - point.z * .65;
+      if (index === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.restore();
   }
 
   _drawBall() {
@@ -1060,10 +1072,16 @@ export class TacticalPitchEngine {
     ctx.fillStyle = "#ffffff";
     ctx.strokeStyle = "#0d131b";
     ctx.lineWidth = 1.6;
+    ctx.save();
+    if (this.ball.flight?.isShot || this.ballTrail.at(-1)?.isShot) {
+      ctx.shadowColor = "#ffd84a";
+      ctx.shadowBlur = baseR * 2.1;
+    }
     ctx.beginPath();
     ctx.arc(bx, drawY, visualR, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    ctx.restore();
     ctx.fillStyle = "#142432";
     ctx.beginPath();
     ctx.arc(bx, drawY, visualR * .32, 0, Math.PI * 2);

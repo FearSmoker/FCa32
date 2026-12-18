@@ -4,7 +4,10 @@ import { roundLabel } from '../config/roundPresentation';
 import type { AlbumResponse } from '../types/api';
 import type { AlbumCatalogId, KnockoutTie, MatchReplay } from '../types/game';
 
-export function KnockoutBoard({ ties }: { ties: KnockoutTie[] }) {
+export function KnockoutBoard({ ties, selectableTies, selectedTieId, onSelectTie }: {
+  ties: KnockoutTie[]; selectableTies?: ReadonlySet<string>; selectedTieId?: string;
+  onSelectTie?: (tie: KnockoutTie) => void;
+}) {
   const rounds = useMemo(() => {
     const groups = new Map<KnockoutTie['roundCode'], KnockoutTie[]>();
     for (const tie of ties) {
@@ -66,11 +69,16 @@ export function KnockoutBoard({ ties }: { ties: KnockoutTie[] }) {
         <h3>{roundLabel(code, round[0].roundLabel)}</h3>
         <div>{round.map(tie => {
           const score = tie.status === 'completed' ? /^(\d+)\D+(\d+)/.exec(tie.scoreDisplay) : null;
-          return <article key={tie.tieId} data-tie-id={tie.tieId} data-user={tie.isUserTie} aria-label={tie.status === 'completed' ? tie.scoreDisplay : 'Upcoming'}>
+          const matchLabel = `${tie.homeTeamName} ${tie.homeEdition} vs ${tie.awayTeamName} ${tie.awayEdition}`;
+          const selectable = onSelectTie && selectableTies?.has(tie.tieId) && tie.status === 'completed';
+          return <article key={tie.tieId} data-tie-id={tie.tieId} data-user={tie.isUserTie}
+            data-selected={selectedTieId === tie.tieId} aria-label={tie.status === 'completed' ? tie.scoreDisplay : 'Upcoming'}>
             <span className={tie.winnerSide === 'home' ? 'bracket-winner' : undefined}>{tie.homeTeamName} {tie.homeEdition}</span>
             <strong>{score?.[1] ?? '—'}</strong>
             <span className={tie.winnerSide === 'away' ? 'bracket-winner' : undefined}>{tie.awayTeamName} {tie.awayEdition}</span>
             <strong>{score?.[2] ?? '—'}{tie.scoreDisplay.endsWith('(pens)') && <small> pens</small>}</strong>
+            {selectable && <button className="bracket-match-trigger" type="button" aria-label={`View match sheet: ${matchLabel}`}
+              aria-pressed={selectedTieId === tie.tieId} onClick={() => onSelectTie(tie)} />}
           </article>;
         })}</div>
       </section>)}
@@ -79,8 +87,8 @@ export function KnockoutBoard({ ties }: { ties: KnockoutTie[] }) {
   </section>;
 }
 
-export function StickerCampaignPanels({ catalog, stickerId, sessionId, champion }: {
-  catalog: AlbumCatalogId; stickerId: string; sessionId?: string; champion?: boolean;
+export function StickerCampaignPanels({ catalog, stickerId, sessionId, champion, onOpenAlbum }: {
+  catalog: AlbumCatalogId; stickerId: string; sessionId?: string; champion?: boolean; onOpenAlbum?: () => void;
 }) {
   const [album, setAlbum] = useState<AlbumResponse>();
   const [journey, setJourney] = useState<MatchReplay[]>();
@@ -114,6 +122,7 @@ export function StickerCampaignPanels({ catalog, stickerId, sessionId, champion 
           data-current={entry.stickerId === stickerId} aria-label={`${entry.teamName} · ${entry.collected ? 'collected' : 'uncollected'}`}
           title={entry.teamName}>{albumStart + index + 1}</li>)}
       </ol> : <p>{albumError ? 'Album preview unavailable' : album ? 'No stickers in this album yet' : 'Loading album…'}</p>}
+      {onOpenAlbum && <button className="btn btn-sm campaign-album-link" type="button" onClick={onOpenAlbum}>Open sticker album</button>}
     </section>
     {sessionId && gameApi.getReplays && <section className="surface-card panel-card campaign-sheet">
       <h2 className="font-display">{champion ? 'Road to the title' : 'Your campaign'}</h2>

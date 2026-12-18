@@ -65,11 +65,12 @@ export function TacticalPitch<Card extends PitchCard>({
   return (
     <div
       className="pitch-board"
-      data-layout={layout}
+      data-layout={layout ?? 'tactical'}
       role="region"
       aria-label={`${pitchLabel} (${formation})`}
     >
-      {/* Crisp Vector Football Pitch Markings + Chemistry Beams */}
+      <span className="pitch-front-face" aria-hidden="true" />
+      {/* The markings and all chemistry tiers share the same playing surface. */}
       <svg
         className="pitch-markings"
         viewBox="0 0 300 300"
@@ -221,7 +222,7 @@ export function TacticalPitch<Card extends PitchCard>({
         // Give the name the clear side of its card in those formations.
         let portraitLabel: 'above' | 'left' | 'right' | undefined;
         let landscapeLabel: 'left' | 'right' | undefined;
-        if (layout === 'showcase') {
+        {
           const close = formConfig.slots.filter(neighbor =>
             Math.abs(neighbor.x - spec.x) < nameWidth / 2 + 5 && Math.abs(neighbor.y - spec.y) < 16);
           if (close.some(neighbor => neighbor.y > spec.y)) {
@@ -240,6 +241,7 @@ export function TacticalPitch<Card extends PitchCard>({
           <div
             key={spec.slotIndex}
             className="pitch-node-wrapper"
+            data-place={isEligible || undefined}
             style={{ '--slot-x': `${spec.x}%`, '--slot-y': `${spec.y}%`, '--pitch-name-width': `${nameWidth}cqi` } as React.CSSProperties}
           >
             <SlotMarker

@@ -412,6 +412,11 @@ export interface MatchReplay extends FixtureSummary {
   penalties?: { home: number; away: number };
   aggregate?: { home: number; away: number; leg?: number };
   metrics: { home: MatchMetrics; away: MatchMetrics };
+  /** Cumulative samples indexed by completed match minute, starting at kick-off. */
+  liveStats?: Array<[
+    possessionHome: number, shotsHome: number, shotsAway: number, onTargetHome: number, onTargetAway: number,
+    expectedGoalsHome: number, expectedGoalsAway: number,
+  ]>;
   homeTactics?: { formation: FormationId; tacticsSource: string };
   awayTactics?: { formation: FormationId; tacticsSource: string };
   pitch?: { home: MatchPitchTeam; away: MatchPitchTeam; fouls: MatchEventItem[] };

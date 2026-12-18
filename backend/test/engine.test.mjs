@@ -5,13 +5,41 @@ import { Archive } from '../src/db/catalog.mjs';
 import { loadLeagues } from '../src/db/leagues.mjs';
 import { createLeague, createTournament, leagueSchedule, roomCapacity, validStart } from '../src/game/tournament.mjs';
 import { opponents, rng, simulateMatch, telemetry } from '../src/game/simulation.mjs';
-import { attributeFitVersion, cupReplayCalibrationVersion, expandedTacticsVersion, gegenpressRebalanceVersion, internationalCupCalibrationVersion, tacticsEngineVersion, uclPlaystyleCalibrationVersion, FORMATION_LIST, PLAYSTYLES, PLAYSTYLE_LIST, chemistryMeter, expectedGoals, lineupChemistry, pairChemistry, shapeMatch, styleEdge, styleFitParts,
+import { attributeFitVersion, createMatch, cupReplayCalibrationVersion, expandedTacticsVersion, gegenpressRebalanceVersion, internationalCupCalibrationVersion, tacticsEngineVersion, uclPlaystyleCalibrationVersion, FORMATION_LIST, PLAYSTYLES, PLAYSTYLE_LIST, chemistryMeter, expectedGoals, lineupChemistry, pairChemistry, shapeMatch, styleEdge, styleFitParts,
   teamChemistry, teamRatings } from '../src/game/engine/football-engine.mjs';
 import { appPlaystyle, engineCard, engineConfig, engineTeam, formations, prepareHistories } from '../src/game/engine/adapter.mjs';
 import { historicalTacticsLookup, originalAiTactics, OriginalTacticsUnavailable } from '../src/game/engine/historical-ai-tactics.mjs';
 import { FORMATIONS } from '../../frontend/src/config/brand.ts';
 import { calculateChemistry } from '../../frontend/src/config/chemistry.ts';
 import { describeDraftChemistry } from '../../frontend/src/config/chemistryDisplay.ts';
+
+test('live stats are cumulative and recording them preserves the match result',()=>{
+  const team=name=>({
+    name, formation:'4-3-3', mindset:'balanced', playstyle:'adaptiveMidBlock',
+    players:FORMATIONS['4-3-3'].slots.map(({role},i)=>({
+      id:name+i,pid:name+i,name:name+i,ovr:84,
+      pos:[role==='DM'?'CDM':role==='AM'?'CAM':role],
+    })),
+  });
+  const home=team('Home'),away=team('Away'),opts={seed:'broadcast-stats'};
+  const original=createMatch(home,away,opts).playTo(120);
+  const match=createMatch(home,away,{...opts,recordLiveStats:true});
+  const half=match.playTo(45);
+  const {liveStats,...full}=match.playTo(120);
+  assert.deepEqual(full,original);
+  assert.equal(half.liveStats.length,46);
+  assert.equal(liveStats.length,121);
+  assert.deepEqual(liveStats.slice(0,46),half.liveStats);
+  assert.deepEqual(liveStats[0],[50,0,0,0,0,0,0]);
+  assert.deepEqual(liveStats[120],[Math.round(full.possession*100),...full.shots,...full.shotsOnTarget,
+    ...full.xg.map(value=>Math.round(value*100)/100)]);
+  for(let i=1;i<liveStats.length;i++) {
+    const [possession, homeShots, awayShots, homeOnTarget, awayOnTarget]=liveStats[i];
+    assert.ok(possession>=29&&possession<=71);
+    assert.ok(homeOnTarget<=homeShots&&awayOnTarget<=awayShots);
+    assert.ok(liveStats[i].slice(1).every((value,column)=>value>=liveStats[i-1][column+1]));
+  }
+});
 
 test('formations contain eleven distinct slots and one keeper',()=>{
   for(const f of Object.values(FORMATIONS)) {

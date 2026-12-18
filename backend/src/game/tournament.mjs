@@ -201,7 +201,7 @@ export function createTournament(archive, humans, start, seed, preset='realistic
   let table=[],championId,thirdPlaceId;
   const play=(a,b,id,code,options={},round=rounds.length)=>{
     const experienced=team=>({...team,plan:{...team.plan,...planAt?.(team.id,round),matchesTogether:games.get(team.id)??0}});
-    const match=simulateMatch(experienced(a),experienced(b),{id,seed,competition,cfg,
+    const match=simulateMatch(experienced(a),experienced(b),{id,seed,competition,cfg,recordLiveStats:true,
       extraTime:comp!=='copa'||code==='FINAL',...options,...fixtureOptions?.(a,b)});
     for(const team of [a,b]) games.set(team.id,(games.get(team.id)??0)+1);
     return {...match,stageId:code,stageLabel:START_LABELS[code]??(comp==='ucl'?'League Phase':'Group Stage')};
@@ -491,7 +491,7 @@ export function createLeague(league, entrants, seed, preset, prior, planAt, engi
       const home={...teams[h],plan:homePlan}, away={...teams[a],plan:awayPlan};
       return fixturePlans(home,away,{competition,cfg,seed:stageSeed+'|'+round+'|'+h+'|'+a,...fixtureOptions(home,away)});
     }):undefined;
-    const outcome=simulateLeague(plans,{competition,legs,seed:stageSeed,cfg,schedule,tacticsAt,prepareFixture});
+    const outcome=simulateLeague(plans,{competition,legs,seed:stageSeed,cfg,schedule,tacticsAt,prepareFixture,recordLiveStats:true});
     for(const [day,fixtures] of Map.groupBy(outcome.fixtures,fixture=>fixture.round)) {
       const roundLabel=label+' '+day;
       const matches=fixtures.map(fixture=>{
@@ -518,7 +518,8 @@ export function createLeague(league, entrants, seed, preset, prior, planAt, engi
         const index=ids.get(clubId.get(order.find(row=>group.has(clubId.get(row.squadId))).squadId));
         return {...teams[index],plan:{...plans[index],...planAt?.(teams[index].id,rounds.length)},index};
       });
-      const match={...simulateMatch(...finalists,{id:'league-final',seed,competition,cfg,neutral:true,decisive:true,...fixtureOptions?.(...finalists)}),
+      const match={...simulateMatch(...finalists,{id:'league-final',seed,competition,cfg,neutral:true,decisive:true,
+        recordLiveStats:true,...fixtureOptions?.(...finalists)}),
         stageId:'HISTORICAL_FINAL',stageLabel,roundLabel:'Championship final',neutral:true};
       for(const team of finalists) {
         tier.set(team.id,team.id===match.winnerId?-2:-1);

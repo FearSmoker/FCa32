@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { gameApi } from '../api';
 import { userFacingError } from '../api/userFacingError';
 import { KnockoutBoard } from '../components/CampaignSheet';
@@ -75,6 +75,7 @@ export function ScoresView() {
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
   const [matchId, setMatchId] = useState('');
+  const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!id || !gameApi.getReplays || simulation.phase !== 'completed') return;
     const controller = new AbortController();
@@ -90,6 +91,18 @@ export function ScoresView() {
   const userMatches = useMemo(() => matches?.filter(match =>
     match.homeId === id || match.awayId === id || match.isUserHome || match.isUserAway) ?? [], [matches, id]);
   const selected = matches?.find(match => match.matchId === matchId) ?? userMatches.at(-1) ?? matches?.at(-1);
+  const ties = simulation?.knockoutBracket;
+  const tieMatches = useMemo(() => {
+    const byTie = new Map<string, MatchReplay>();
+    const latestFirst = [...matches ?? []].reverse();
+    for (const tie of ties ?? []) {
+      // Prefer the deciding leg when the tie was played over two fixtures.
+      const match = latestFirst.find(item => item.matchId === tie.tieId || item.matchId.startsWith(tie.tieId + '-'));
+      if (match) byTie.set(tie.tieId, match);
+    }
+    return byTie;
+  }, [matches, ties]);
+  const selectedTieId = [...tieMatches].find(([,match]) => match.matchId === selected?.matchId)?.[0];
   if (!simulation || simulation.phase !== 'completed') return <section className="surface-card panel-card">
     <h1 className="font-display">Scores and tables</h1>
     <p>Complete a campaign to view your scores and tables.</p>
@@ -128,17 +141,40 @@ export function ScoresView() {
         </table></div> : <p>No goals or assists recorded for your XI.</p>}
       </section>
     </div>}
-    {(filter === 'summary' || filter === 'knockouts') && <KnockoutBoard ties={simulation.knockoutBracket} />}
-    {(filter === 'summary' || filter === 'matches') && <>
-      {filter === 'matches' && matches?.length ? <label className="scores-fixture">Match
-        <select aria-label="Campaign match" value={selected?.matchId} onChange={event => setMatchId(event.target.value)}>
-          {matches.map(match => <option key={match.matchId} value={match.matchId}>{match.roundLabel} · {match.homeTeamName} vs {match.awayTeamName}</option>)}
-        </select>
-      </label> : null}
+    {(filter === 'summary' || filter === 'knockouts') && <KnockoutBoard ties={simulation.knockoutBracket}
+      selectableTies={new Set(tieMatches.keys())} selectedTieId={selectedTieId} onSelectTie={tie => {
+        const match = tieMatches.get(tie.tieId);
+        if (!match) return;
+        setMatchId(match.matchId);
+        requestAnimationFrame(() => {
+          sheet.current?.focus({ preventScroll: true });
+          sheet.current?.scrollIntoView({ block: 'nearest' });
+        });
+      }} />}
+    {(filter === 'summary' || filter === 'matches' || (filter === 'knockouts' && matchId)) && <div ref={sheet} className="scores-match-detail"
+      role="region" aria-label="Selected match details" tabIndex={-1}>
+      {filter === 'matches' && matches?.length ? <section className="surface-card panel-card scores-match-picker">
+        <div className="sheet-heading">
+          <h2 className="font-display">All matches</h2>
+          <label className="scores-fixture"><span className="visually-hidden">Match</span>
+            <select aria-label="Campaign match" value={selected?.matchId} onChange={event => setMatchId(event.target.value)}>
+              {matches.map(match => <option key={match.matchId} value={match.matchId}>{match.roundLabel} · {match.homeTeamName} vs {match.awayTeamName}</option>)}
+            </select>
+          </label>
+        </div>
+        {userMatches.length > 0 && <div className="scores-fixture-list" aria-label="Your campaign matches">
+          {userMatches.map(match => <button key={match.matchId} type="button" className="scores-fixture-row"
+            aria-pressed={selected?.matchId === match.matchId} onClick={() => setMatchId(match.matchId)}>
+            <small>{roundLabel(match.stageId, match.roundLabel)}</small>
+            <span>{match.homeTeamName} vs {match.awayTeamName}</span>
+            <strong>{match.homeGoals}–{match.awayGoals}</strong>
+          </button>)}
+        </div>}
+      </section> : null}
       {selected ? <MatchSheet match={selected} sessionId={simulation.sessionId} /> : error ? <div role="alert">{error} <button type="button" className="btn btn-sm"
         onClick={() => { setError(''); setRetry(value => value + 1); }}>Retry</button></div>
         : <p role="status">{matches ? 'No match sheets available.' : 'Loading match sheet…'}</p>}
-    </>}
+    </div>}
     <div className="hero-cta-row">
       <button type="button" className="btn btn-sm" onClick={() => setView('sticker')}>Your sticker</button>
       <button type="button" className="btn btn-sm" onClick={() => setView('simulation')}>Watch replays</button>

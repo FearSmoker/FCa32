@@ -66,7 +66,7 @@ export function practiceFixture(archive, draft, league, useLegacyChemistry=false
   const initialPool=draft.season?.editionYear?archive.squads.filter(squad=>squad.edition_year===draft.season.editionYear):undefined;
   away??=opponents(archive,1,new Set([featuredSquad.team_id]),rng(seed),
     historical?(initialPool??archive.squads).filter(squad=>archivedAiTactics(archive,squad)):initialPool,historicalOptions)[0];
-  const settings={id,seed,competition,cfg,neutral:true,decisive:false,historical};
+  const settings={id,seed,competition,cfg,neutral:true,decisive:false,historical,recordLiveStats:true};
   if(draft.historicalClub) {
     Object.assign(home.plan,engineTactics(style,playstyle));
     home.canAdapt=false;
