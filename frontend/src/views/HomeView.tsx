@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Shuffle } from 'lucide-react';
+import { LockKeyhole, Shuffle, Swords } from 'lucide-react';
 import { gameApi } from '../api';
 import { communityApi } from '../api/community';
 import { ApiClientError } from '../api/httpClient';
@@ -28,7 +28,8 @@ function reelNeighbor<T>(items: readonly T[], index: number, offset: number): T 
 export function HomeView() {
   const { competition, competitionTab, setCompetitionTab, catalogId, leagueChoice, bootstrap, bootstrapLoading,
     startNewGame, busyAction, setFriendsLobbyMode, setFreeModeOpen, inspectedCard, setInspectedCard, setView, session, refreshBootstrap, t } = useGame();
-  const accountId = useAccount().state?.user?.id;
+  const { state: account, setProfileOpen } = useAccount();
+  const accountId = account?.user?.id;
   const inLeague = competitionTab === 'leagues';
   const daily = inLeague ? undefined : bootstrap?.dailyChallenges[competition];
   const league = inLeague ? bootstrap?.leagues?.find(item => item.id === catalogId) : undefined;
@@ -348,6 +349,13 @@ export function HomeView() {
           <SquadProgress filled={filled} label={resumeLabel} />
           {readyForKickoff && <span className="squad-progress-kickoff" aria-hidden="true">Kick off</span>}
         </button>
+      </div>
+      <div className="hub-battle">
+        <button type="button" className="hub-battle-button" disabled={!accountId} onClick={() => setView('battle')}>
+          {accountId ? <Swords size={24} aria-hidden="true" /> : <LockKeyhole size={24} aria-hidden="true" />}
+          <span><strong>VS Battle</strong><small>{accountId ? 'Draft and play one-on-one' : 'Sign in to play'}</small></span>
+        </button>
+        {!accountId && <button type="button" className="btn btn-sm" onClick={() => setProfileOpen(true)}>Sign in</button>}
       </div>
     </section>
     <section className="matchday-packs" aria-labelledby="packs-heading">

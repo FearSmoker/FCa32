@@ -8,6 +8,7 @@ import { inDraftEditionRange, MAX_FREE_SQUADS } from '../../../frontend/src/conf
 import { Archive, completed, normalize } from '../db/catalog.mjs';
 import { createCupRecaps } from '../db/cupRecaps.mjs';
 import { createCommunity } from '../db/community.mjs';
+import { createBattle } from '../battle/service.mjs';
 import { loadLeagues, publicLeague, publicLeagueCatalog, selectLeagueEdition } from '../db/leagues.mjs';
 import { Store, decode } from '../db/store.mjs';
 import { assignRoles, playsRole } from '../game/positions.mjs';
@@ -502,6 +503,7 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
   const store=new Store(statePath,clock);
   const recaps=createCupRecaps(store.db,recapOptions);
   const community=createCommunity(store.db,{clock,limit,...communityOptions});
+  const battle=createBattle({store,community,archives,leagues,clock});
   const hashRoomPassword=roomPasswordHasher();
   const comp=value=>one(value,Object.keys(archives),'competition');
   const archive=value=>archives[comp(value)];
@@ -1422,11 +1424,12 @@ export function createGameRoutes({statePath, clock, limit, recapOptions, communi
 
   function close() {
     clearInterval(timer);
+    battle.close();
     community.close();
     recaps.close();
     store.db.close();
     for(const archive of new Set([...Object.values(archives),...Array.from(leagues.values(),league=>league.archive)])) archive.db.close();
   }
 
-  return {handle, close};
+  return {handle, close, attachBattle:battle.attach};
 }

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { BookOpen, ChartNoAxesColumnIncreasing, CircleHelp, House, Moon, SlidersHorizontal, Sparkles, SquareDashed, Sticker, Sun, UserRound } from 'lucide-react';
+import { BookOpen, ChartNoAxesColumnIncreasing, CircleHelp, House, Moon, SlidersHorizontal, Sparkles, SquareDashed, Sticker, Sun, Swords, UserRound } from 'lucide-react';
 import { isBackendConfigured } from '../../api';
 import { useGame, type AppView } from '../../state/GameContext';
 import { useAccount } from '../../state/AccountContext';
@@ -18,7 +18,7 @@ export function AppHeader() {
   const waitingForPick = view === 'draft' && session?.friendRoomCode === room?.roomCode &&
     Boolean(room?.turnSessionId && room.turnSessionId !== session?.sessionId);
   const scorePage = view === 'scores' || (view === 'simulation' && playView === 'sticker');
-  const showCompetition = view !== 'home' && !['simulation', 'sticker', 'scores'].includes(view) && !(view === 'draft' && session);
+  const showCompetition = view !== 'home' && !['simulation', 'sticker', 'scores', 'battle'].includes(view) && !(view === 'draft' && session);
   const themeButtons = <div className="theme-switch" role="group" aria-label="Color theme">
     <button type="button" aria-label="Light theme" aria-pressed={theme.resolvedTheme === 'light'} onClick={() => theme.setTheme('light')}><Sun size={15} aria-hidden="true" /></button>
     <button type="button" aria-label="Dark theme" aria-pressed={theme.resolvedTheme === 'dark'} onClick={() => theme.setTheme('dark')}><Moon size={15} aria-hidden="true" /></button>
@@ -39,6 +39,7 @@ export function AppHeader() {
     { id: 'archive', icon: BookOpen, label: t('nav.archive'), current: view === 'archive' },
     { id: 'scorers', icon: Sparkles, label: 'Scorers', current: view === 'scorers' || scorePage },
     ...(isBackendConfigured ? [{ id: 'ratings' as const, icon: ChartNoAxesColumnIncreasing, label: 'Ratings', current: view === 'ratings' || view === 'rating-review' }] : []),
+    { id: 'battle', icon: Swords, label: 'VS Battle', current: view === 'battle' },
   ];
 
   function navigate(destination: AppView) {
@@ -86,8 +87,12 @@ export function AppHeader() {
           {index === 1 && filled > 0 && id === 'draft' && <b className="rail-draft-count" aria-hidden="true">{filled}</b>}
         </button>)}
       <span className="dock-roll-slot">
-        <RollControl onClick={rollFromDock} label={view === 'home' ? 'Roll and play' : view === 'draft' ? 'Go to draft controls' : 'Open Draft Arena'}
-          subtitle={view === 'home' ? 'and play' : 'draft'} disabled={busyAction || waitingForPick} rolling={view === 'home' && busyAction} />
+        {view === 'battle' ? <button className="battle-dock-control" type="button" aria-label="Go to VS Battle controls"
+          onClick={() => document.querySelector('.battle-picks, .battle-queue, .battle-result, .battle-lobby, .battle-versus')?.scrollIntoView({block:'start'})}>
+          <Swords size={20} aria-hidden="true" />Battle
+        </button> : <RollControl onClick={rollFromDock}
+          label={view === 'home' ? 'Roll and play' : view === 'draft' ? 'Go to draft controls' : 'Open Draft Arena'}
+          subtitle={view === 'home' ? 'and play' : 'draft'} disabled={busyAction || waitingForPick} rolling={view === 'home' && busyAction} />}
       </span>
       <div className="rail-utilities">
         <div className="desktop-theme-controls">

@@ -262,7 +262,7 @@ function observedWeight(year, x, y) {
   return weights.get(hi);
 }
 
-function recordedSeasonWeight(a, b, first, second) {
+export function recordedSeasonWeight(a, b, first, second) {
   const domestic=observedWeight(first.year,first.domestic,second.domestic);
   const cup=observedWeight(first.year,first.cup,second.cup);
   // Overlapping sources describe one season of familiarity.

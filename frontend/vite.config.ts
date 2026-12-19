@@ -12,7 +12,7 @@ export default defineConfig({
     port: devPorts.frontend,
     strictPort: true,
     // Keep the browser-facing Host so the API can validate LAN request origins.
-    proxy: { '/api': { target: `http://127.0.0.1:${devPorts.backend}`, changeOrigin: false } },
+    proxy: { '/api': { target: `http://127.0.0.1:${devPorts.backend}`, changeOrigin: false, ws: true } },
     fs: {
       deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/backend/**'],
     },

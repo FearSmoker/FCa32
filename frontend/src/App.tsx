@@ -25,6 +25,7 @@ import { SummaryStickerView } from './views/SummaryStickerView';
 const ScoresView = lazy(() => import('./views/ScoresView').then(({ ScoresView }) => ({ default: ScoresView })));
 const RatingsView = lazy(() => import('./views/RatingsView').then(({ RatingsView }) => ({ default: RatingsView })));
 const ScorersView = lazy(() => import('./views/ScorersView').then(({ ScorersView }) => ({ default: ScorersView })));
+const BattleView = lazy(() => import('./views/BattleView').then(({ BattleView }) => ({ default: BattleView })));
 
 const AppContent: React.FC = () => {
   const { view, competitionTab, catalogId, draftForCompetition: session, room, errorMessage, clearError, setView, t, draftSetupStep,
@@ -97,6 +98,7 @@ const AppContent: React.FC = () => {
             </button>
           </div>}
         {view === 'home' && <HomeView />}
+        {view === 'battle' && <Suspense fallback={<p role="status">Loading VS Battle…</p>}><BattleView /></Suspense>}
         {view === 'league-setup' && <LeagueSetupView />}
         {view === 'free' && <FreeModeView />}
         {view === 'draft' && <DraftArenaView key={`${competitionTab}:${session?.seed ?? ''}`} />}

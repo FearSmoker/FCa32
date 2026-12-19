@@ -84,6 +84,7 @@ export function createApp({statePath=process.env.FCA_STATE_FILE||fileURLToPath(n
       }
     }
   });
+  game.attachBattle(server,origins);
   server.on('close',game.close);
   return server;
 }

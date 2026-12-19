@@ -26,7 +26,7 @@ import type {
   TournamentSticker,
 } from '../types/game';
 
-export type AppView = 'home' | 'league-setup' | 'free' | 'draft' | 'simulation' | 'sticker' | 'scores' | 'album' | 'archive' | 'scorers' | 'ratings' | 'rating-review';
+export type AppView = 'home' | 'league-setup' | 'free' | 'draft' | 'simulation' | 'sticker' | 'scores' | 'album' | 'archive' | 'scorers' | 'ratings' | 'rating-review' | 'battle';
 
 export type PlaybackMode = 'manual' | 'automatic';
 type PublishedSimulation = { snapshot: SimulationSnapshot; sticker: TournamentSticker | null };
@@ -153,6 +153,7 @@ const GameContext = createContext<GameContextValue | null>(null);
 
 export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [view, setView] = useState<AppView>(() => {
+    if (location.pathname === '/battle') return 'battle';
     const community = new URLSearchParams(location.search).get('community');
     return community === 'review' ? 'rating-review' : community === 'ratings' ? 'ratings' : 'home';
   });
@@ -262,6 +263,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const navigate = useCallback((next: AppView) => {
+    if (next === 'battle' && location.pathname !== '/battle') history.replaceState(history.state, '', '/battle');
+    else if (next !== 'battle' && location.pathname === '/battle') history.replaceState(history.state, '', '/');
     if (session && (next === 'draft' || next === 'simulation' || next === 'sticker')) {
       selectDraftCompetition(session);
       if (session.status !== 'completed') rememberSession(session.sessionId);

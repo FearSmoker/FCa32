@@ -6,6 +6,7 @@ import './styles/tokens.css';
 import './styles/global.css';
 import './styles/community.css';
 import './styles/matchday.css';
+import './styles/battle.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(
